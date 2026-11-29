@@ -129,6 +129,7 @@ export default defineConfig({
               { label: "Ecosystem", slug: "ecosystem" },
             ],
           },
+          { label: "Sponsor", link: "/sponsor/" },
         ],
       }),
     ),
