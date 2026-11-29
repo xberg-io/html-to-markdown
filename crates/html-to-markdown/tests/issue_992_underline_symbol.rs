@@ -39,6 +39,15 @@ fn should_wrap_u_and_ins_with_the_configured_symbol() {
 }
 
 #[test]
+fn should_close_a_raw_html_symbol_with_the_end_tag_of_its_element() {
+    assert_eq!(
+        markdown(&convert_with(r#"<span class="underline">"#)).trim(),
+        r#"<span class="underline">a</span> <span class="underline">b</span>"#,
+        "the attributes of the start tag do not leak into the end tag"
+    );
+}
+
+#[test]
 fn should_wrap_with_a_markdown_symbol() {
     assert_eq!(
         markdown(&convert_with("__")).trim(),

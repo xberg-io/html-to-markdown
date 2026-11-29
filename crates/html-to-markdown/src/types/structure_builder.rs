@@ -20,6 +20,18 @@ fn reversed_child_handles(tag: &crate::dom::HTMLTag) -> Vec<crate::dom::NodeHand
 
 /// Extract plain text from a tag's descendants, decoding HTML entities.
 fn extract_text(tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> String {
+    extract_text_walk(tag, parser, false)
+}
+
+/// Extract plain text from a tag's descendants, leaving a nested table's text out.
+///
+/// ~keep A nested table is a node of its own, so its text belongs to that table's grid and not
+/// ~keep to the cell that holds it.
+fn extract_text_without_tables(tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> String {
+    extract_text_walk(tag, parser, true)
+}
+
+fn extract_text_walk(tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser, skip_tables: bool) -> String {
     let mut buf = String::new();
     let mut stack = reversed_child_handles(tag);
 
@@ -36,6 +48,9 @@ fn extract_text(tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> Strin
             crate::dom::Node::Tag(child_tag) => {
                 let name = child_tag.name().as_utf8_str().to_ascii_lowercase();
                 if matches!(name.as_str(), "script" | "style" | "head") {
+                    continue;
+                }
+                if skip_tables && name == "table" {
                     continue;
                 }
                 // ~keep A `<br>` is a newline in the text, as it is in the grid's cell text.
@@ -63,6 +78,7 @@ fn collect_annotations(
     parser: &crate::dom::Parser,
     text: &str,
     annotations: &mut Vec<TextAnnotation>,
+    skip_tables: bool,
 ) {
     enum Frame {
         Visit(crate::dom::NodeHandle),
@@ -102,6 +118,9 @@ fn collect_annotations(
             crate::dom::Node::Tag(child_tag) => {
                 let name = child_tag.name().as_utf8_str().to_ascii_lowercase();
                 if matches!(name.as_str(), "script" | "style" | "head") {
+                    continue;
+                }
+                if skip_tables && name == "table" {
                     continue;
                 }
 
@@ -157,10 +176,18 @@ pub(crate) fn annotation_kind_for_tag(name: &str, tag: &crate::dom::HTMLTag) -> 
     }
 }
 
-fn collect_annotated_text(tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> (String, Vec<TextAnnotation>) {
-    let raw_text = extract_text(tag, parser);
+fn collect_annotated_text(
+    tag: &crate::dom::HTMLTag,
+    parser: &crate::dom::Parser,
+    skip_tables: bool,
+) -> (String, Vec<TextAnnotation>) {
+    let raw_text = if skip_tables {
+        extract_text_without_tables(tag, parser)
+    } else {
+        extract_text(tag, parser)
+    };
     let mut annotations = Vec::new();
-    collect_annotations(tag, parser, &raw_text, &mut annotations);
+    collect_annotations(tag, parser, &raw_text, &mut annotations, skip_tables);
     trim_annotated_text(&raw_text, annotations)
 }
 
@@ -204,9 +231,12 @@ fn extract_table_grid(table_tag: &crate::dom::HTMLTag, parser: &crate::dom::Pars
         let Some(crate::dom::Node::Tag(cell_tag)) = placed.handle.get(parser) else {
             continue;
         };
-        let (text, annotations) = collect_annotated_text(cell_tag, parser);
+        // ~keep The content is the cell as written, nested tables included; the plain text stops
+        // ~keep at a nested table, whose text its own grid reports.
+        let content = extract_text(cell_tag, parser).trim().to_string();
+        let (text, annotations) = collect_annotated_text(cell_tag, parser, true);
         cells.push(GridCell {
-            content: text.clone(),
+            content,
             text,
             annotations,
             row: placed.row,
@@ -222,7 +252,7 @@ fn extract_table_grid(table_tag: &crate::dom::HTMLTag, parser: &crate::dom::Pars
         .caption
         .and_then(|handle| match handle.get(parser) {
             Some(crate::dom::Node::Tag(caption_tag)) => {
-                let (text, annotations) = collect_annotated_text(caption_tag, parser);
+                let (text, annotations) = collect_annotated_text(caption_tag, parser, false);
                 (!text.is_empty()).then_some((text, annotations))
             }
             _ => None,
@@ -738,7 +768,7 @@ fn process_paragraph(
     parser: &crate::dom::Parser,
     parent_idx: Option<u32>,
 ) {
-    let (text, annotations) = collect_annotated_text(tag, parser);
+    let (text, annotations) = collect_annotated_text(tag, parser, false);
     if text.is_empty() {
         return;
     }
@@ -778,7 +808,7 @@ fn process_list_item(
     parser: &crate::dom::Parser,
     parent_idx: Option<u32>,
 ) {
-    let (text, annotations) = collect_annotated_text(tag, parser);
+    let (text, annotations) = collect_annotated_text(tag, parser, false);
     if text.is_empty() {
         return;
     }
@@ -799,7 +829,7 @@ fn process_table(
     parent_idx: Option<u32>,
 ) {
     let grid = extract_table_grid(tag, parser);
-    state.push_attached(DocumentNode {
+    let idx = state.push_attached(DocumentNode {
         id: make_node_id("table", &grid.rows.to_string(), state.nodes.len()),
         content: NodeContent::Table { grid },
         parent: state.current_group().or(parent_idx),
@@ -807,6 +837,53 @@ fn process_table(
         annotations: Vec::new(),
         attributes: None,
     });
+    attach_nested_tables(state, tag, parser, idx);
+}
+
+/// Report every table a cell of `tag` holds, in document order, as a child of the table that
+/// holds it.
+///
+/// ~keep The conversion path reports a nested table once, and this path gives it the same node so
+/// ~keep both structures describe the same document.
+fn attach_nested_tables(
+    state: &mut BuilderState,
+    tag: &crate::dom::HTMLTag,
+    parser: &crate::dom::Parser,
+    outer_idx: u32,
+) {
+    for handle in nested_tables(tag, parser) {
+        let Some(crate::dom::Node::Tag(nested_tag)) = handle.get(parser) else {
+            continue;
+        };
+        let grid = extract_table_grid(nested_tag, parser);
+        let idx = state.push(DocumentNode {
+            id: make_node_id("table", &grid.rows.to_string(), state.nodes.len()),
+            content: NodeContent::Table { grid },
+            parent: Some(outer_idx),
+            children: Vec::new(),
+            annotations: Vec::new(),
+            attributes: None,
+        });
+        state.add_child(outer_idx, idx);
+        attach_nested_tables(state, nested_tag, parser, idx);
+    }
+}
+
+/// The tables `tag` holds, outermost first; a table's own nested tables are not returned.
+fn nested_tables(tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> Vec<crate::dom::NodeHandle> {
+    let mut found = Vec::new();
+    let mut stack = reversed_child_handles(tag);
+    while let Some(handle) = stack.pop() {
+        let Some(crate::dom::Node::Tag(child_tag)) = handle.get(parser) else {
+            continue;
+        };
+        if child_tag.name().as_utf8_str().eq_ignore_ascii_case("table") {
+            found.push(handle);
+        } else {
+            stack.extend(reversed_child_handles(child_tag));
+        }
+    }
+    found
 }
 
 fn process_image(state: &mut BuilderState, tag: &crate::dom::HTMLTag, parent_idx: Option<u32>) {
@@ -843,7 +920,7 @@ fn process_heading(
     parent_idx: Option<u32>,
 ) {
     let level = tag_name[1..].parse::<u8>().unwrap_or(1);
-    let (text, annotations) = collect_annotated_text(tag, parser);
+    let (text, annotations) = collect_annotated_text(tag, parser, false);
     if text.is_empty() {
         return;
     }

@@ -42,9 +42,13 @@ pub struct TableLayout {
     pub caption: Option<NodeHandle>,
 }
 
-/// Spans larger than this are clamped, as the table renderer does, so a hostile
-/// `rowspan="4294967295"` cannot size the grid.
+/// The most columns one table may have: the renderer writes no wider table, so a cell past the
+/// last column shares it and a hostile `colspan` cannot size the grid.
 const MAX_TABLE_COLS: u32 = 1000;
+
+/// The most rows one cell may span, the limit HTML gives `rowspan`, so a hostile value cannot
+/// reach past the table it stands in.
+const MAX_ROW_SPAN: u32 = 65534;
 
 /// A row, and the row group it belongs to.
 struct TableRow {
@@ -87,7 +91,9 @@ pub fn layout(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<
         let mut col = 0u32;
         for cell_handle in row_cells(row.handle, parser, excluded) {
             let (col_span, raw_row_span) = spans(cell_handle, parser);
-            col = first_free_column(&columns, col, col_span, row_number);
+            // ~keep The table stays within MAX_TABLE_COLS columns: a cell past the last one shares
+            // ~keep it instead of growing `columns` to whatever the source asks for.
+            col = first_free_column(&columns, col, col_span, row_number).min(MAX_TABLE_COLS - 1);
             let row_span = resolve_row_span(group_ends[row_index], row_index, raw_row_span);
             let is_header = row.in_thead || tag_name(cell_handle, parser) == "th";
             cells.push(PositionedCell {
@@ -107,7 +113,7 @@ pub fn layout(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<
                 }
                 columns[index] = columns[index].max(covered_until);
             }
-            col = col.saturating_add(col_span);
+            col = col.saturating_add(col_span).min(MAX_TABLE_COLS);
         }
         cols = cols.max(col);
     }
@@ -261,12 +267,12 @@ fn caption(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<u32
 /// The cell's `(colspan, rowspan)`.
 ///
 /// `colspan` is at least 1 and at most [`MAX_TABLE_COLS`]; `rowspan` keeps the HTML `0` meaning
-/// "the rest of the row group" and is otherwise clamped the same way.
+/// "the rest of the row group" and is otherwise clamped to [`MAX_ROW_SPAN`].
 fn spans(cell_handle: NodeHandle, parser: &Parser<'_>) -> (u32, u32) {
     let Some(Node::Tag(cell)) = cell_handle.get(parser) else {
         return (1, 1);
     };
-    let span = |name: &str, zero_means_rest: bool| {
+    let span = |name: &str, zero_means_rest: bool, max: u32| {
         cell.attributes()
             .get(name)
             .flatten()
@@ -275,11 +281,14 @@ fn spans(cell_handle: NodeHandle, parser: &Parser<'_>) -> (u32, u32) {
                 if zero_means_rest && value == 0 {
                     0
                 } else {
-                    value.clamp(1, MAX_TABLE_COLS)
+                    value.clamp(1, max)
                 }
             })
     };
-    (span("colspan", false), span("rowspan", true))
+    (
+        span("colspan", false, MAX_TABLE_COLS),
+        span("rowspan", true, MAX_ROW_SPAN),
+    )
 }
 
 fn tag_name(handle: NodeHandle, parser: &Parser<'_>) -> String {

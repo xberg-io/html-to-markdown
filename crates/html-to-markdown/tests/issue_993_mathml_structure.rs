@@ -54,6 +54,37 @@ fn should_keep_the_inline_formula_in_its_paragraph() {
 }
 
 #[test]
+fn should_keep_a_formula_in_a_loose_paragraph_in_place() {
+    let options = ConversionOptions {
+        include_document_structure: true,
+        ..ConversionOptions::default()
+    };
+    let result = convert("<div>A<math><mi>x</mi></math>B</div>", Some(options)).expect("conversion should succeed");
+    let document = document(&result);
+    let paragraph = document
+        .nodes
+        .iter()
+        .find_map(|node| match &node.content {
+            NodeContent::Paragraph { text } => Some((text.clone(), node.annotations.clone())),
+            _ => None,
+        })
+        .expect("the loose text becomes a paragraph");
+
+    assert_eq!(paragraph.0, "AxB", "the formula's text stays between its neighbours");
+    assert_eq!(
+        paragraph.1,
+        vec![TextAnnotation {
+            start: 1,
+            end: 2,
+            kind: AnnotationKind::Formula {
+                mathml: "<math><mi>x</mi></math>".to_string(),
+            },
+        }],
+        "the formula annotates its own place in the loose paragraph"
+    );
+}
+
+#[test]
 fn should_emit_a_standalone_formula_as_a_node_in_place() {
     let result = convert_math();
     let document = document(&result);

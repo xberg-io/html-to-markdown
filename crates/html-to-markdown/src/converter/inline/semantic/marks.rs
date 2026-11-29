@@ -217,14 +217,19 @@ fn emit_strikethrough_wrapped(output: &mut String, content: &str, site: InlineSi
 
 /// Resolve `<u>`/`<ins>`'s wrapping pair from [`ConversionOptions::underline_symbol`].
 ///
-/// An HTML-ish symbol such as `<u>` closes with its matching end tag; every other symbol closes
-/// with itself.
+/// A raw HTML start tag such as `<u>` or `<span class="underline">` closes with the end tag of
+/// the element it opens; every other symbol closes with itself.
 fn resolve_underline_delimiters(symbol: &str) -> (String, String) {
     if symbol.starts_with('<') && !symbol.starts_with("</") {
-        (symbol.to_owned(), symbol.replace('<', "</"))
-    } else {
-        (symbol.to_owned(), symbol.to_owned())
+        let name: String = symbol[1..]
+            .chars()
+            .take_while(|c| !c.is_whitespace() && *c != '>' && *c != '/')
+            .collect();
+        if !name.is_empty() {
+            return (symbol.to_owned(), format!("</{name}>"));
+        }
     }
+    (symbol.to_owned(), symbol.to_owned())
 }
 
 /// Resolve `<ins>`'s wrapping delimiters for the current output format, then emit via

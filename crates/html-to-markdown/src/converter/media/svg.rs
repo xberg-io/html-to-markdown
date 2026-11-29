@@ -681,7 +681,14 @@ fn record_formula(
     use crate::converter::structure_capture;
 
     let inline = ctx.in_paragraph || ctx.in_heading || ctx.in_list_item || ctx.in_table_cell;
-    if inline && structure_capture::is_text_capture_active(ctx) {
+    // ~keep A capture that already holds text owns the text order: appending here keeps the formula
+    // ~keep where it stands, loose blocks included. A capture opened for the formula itself, at a
+    // ~keep block boundary, leaves it a node of its own.
+    let in_text_capture = ctx.structure_collector.as_ref().is_some_and(|collector| {
+        let collector = collector.borrow();
+        collector.has_active_text_capture() && (inline || collector.has_active_text_capture_with_content())
+    });
+    if in_text_capture {
         let token = collector.borrow_mut().begin_formula(mathml);
         structure_capture::append_text(ctx, text_content);
         collector.borrow_mut().finish_formula(token);

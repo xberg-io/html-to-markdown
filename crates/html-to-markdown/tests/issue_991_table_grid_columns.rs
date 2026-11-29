@@ -85,6 +85,39 @@ fn should_clamp_a_rowspan_to_the_table() {
 }
 
 #[test]
+fn should_allow_a_rowspan_up_to_the_length_of_its_row_group() {
+    let mut html = String::from("<table><tbody><tr><td rowspan=1001>A</td></tr>");
+    for _ in 0..1000 {
+        html.push_str("<tr><td></td></tr>");
+    }
+    html.push_str("</tbody></table>");
+    let grid = convert_grid(&html);
+
+    assert_eq!(
+        cell(&grid, "A").row_span,
+        1001,
+        "a rowspan is clamped to its group, not to the column limit"
+    );
+}
+
+#[test]
+fn should_keep_a_table_within_the_column_limit() {
+    let mut html = String::from("<table><tr>");
+    for _ in 0..2000 {
+        html.push_str("<td colspan=1000>x</td>");
+    }
+    html.push_str("</tr></table>");
+    let grid = convert_grid(&html);
+
+    assert_eq!(grid.cols, 1000, "the table stops at the column limit");
+    assert_eq!(
+        grid.cells.last().map(|cell| cell.col),
+        Some(999),
+        "a cell past the last column shares it instead of growing the grid"
+    );
+}
+
+#[test]
 fn should_treat_a_zero_colspan_as_one_column() {
     let html = concat!(
         "<table><tr><td colspan=0>A</td><td>B</td></tr>",

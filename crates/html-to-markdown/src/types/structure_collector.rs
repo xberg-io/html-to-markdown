@@ -243,6 +243,13 @@ impl StructureCollector {
         self.text_captures.iter().any(|capture| !capture.suspended)
     }
 
+    /// Whether an open capture already holds text, so text appended next shares its block.
+    pub(crate) fn has_active_text_capture_with_content(&self) -> bool {
+        self.text_captures
+            .iter()
+            .any(|capture| !capture.suspended && capture.text.chars().any(|c| !c.is_whitespace()))
+    }
+
     /// Start a paragraph for text outside any paragraph, heading or list item, such as the text
     /// of `<div>Words</div>` or the text after a list. A list container keeps its own text, so
     /// nothing starts inside one.

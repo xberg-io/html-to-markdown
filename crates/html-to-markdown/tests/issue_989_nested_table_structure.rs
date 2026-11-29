@@ -160,3 +160,42 @@ fn should_emit_each_table_of_a_chain_exactly_once() {
         "a table's cell text holds its own text and stops at the next table"
     );
 }
+
+#[test]
+fn should_report_the_nested_table_from_the_standalone_builder() {
+    let dom = html_to_markdown_rs::dom::parse(NESTED_TABLE_HTML, html_to_markdown_rs::dom::ParserOptions)
+        .expect("HTML should parse");
+    let document = html_to_markdown_rs::types::build_document_structure(&dom);
+    let tables = table_indices(&document);
+
+    assert_eq!(
+        tables.len(),
+        2,
+        "the builder reports the outer table and the nested one: {:?}",
+        document.nodes
+    );
+    assert_eq!(
+        document.nodes[tables[1]].parent,
+        Some(u32::try_from(tables[0]).expect("the node index fits in u32")),
+        "the nested table is a child of the table whose cell holds it"
+    );
+    assert_eq!(
+        document.nodes[tables[0]].children,
+        vec![u32::try_from(tables[1]).expect("the node index fits in u32")],
+        "the outer table lists the nested table as its child"
+    );
+
+    let outer = grid_of(&document.nodes[tables[0]]);
+    assert_eq!(
+        outer.cells[0].text, "outer",
+        "the outer cell's text stops at the nested table"
+    );
+    assert!(
+        outer.cells[0].content.contains('A'),
+        "the outer cell's content keeps what it wrote: {:?}",
+        outer.cells[0].content
+    );
+    let nested = grid_of(&document.nodes[tables[1]]);
+    let texts: Vec<&str> = nested.cells.iter().map(|cell| cell.text.as_str()).collect();
+    assert_eq!(texts, vec!["A", "B", "C", "D"]);
+}
