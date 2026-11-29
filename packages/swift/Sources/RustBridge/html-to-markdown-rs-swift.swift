@@ -1551,14 +1551,6 @@ extension GridCellRef {
         RustString(ptr: __swift_bridge__$GridCell$content(ptr))
     }
 
-    public func text() -> RustString {
-        RustString(ptr: __swift_bridge__$GridCell$text(ptr))
-    }
-
-    public func __alef_owned_vec_annotations() -> RustVec<RustString> {
-        RustVec(ptr: __swift_bridge__$GridCell$annotations(ptr))
-    }
-
     public func row() -> UInt32 {
         __swift_bridge__$GridCell$row(ptr)
     }
@@ -1581,6 +1573,14 @@ extension GridCellRef {
 
     public func inferredHeader() -> Bool {
         __swift_bridge__$GridCell$inferred_header(ptr)
+    }
+
+    public func text() -> RustString {
+        RustString(ptr: __swift_bridge__$GridCell$text(ptr))
+    }
+
+    public func __alef_owned_vec_annotations() -> RustVec<RustString> {
+        RustVec(ptr: __swift_bridge__$GridCell$annotations(ptr))
     }
 }
 extension GridCell: Vectorizable {
@@ -2771,8 +2771,8 @@ public class TableGrid: TableGridRefMut {
     }
 }
 extension TableGrid {
-    public convenience init<GenericIntoRustString: IntoRustString>(_ rows: UInt32, _ cols: UInt32, _ caption: Optional<GenericIntoRustString>, _ caption_annotations: RustVec<TextAnnotation>, _ cells: RustVec<GridCell>) {
-        self.init(ptr: __swift_bridge__$TableGrid$new(rows, cols, { if let rustString = optionalStringIntoRustString(caption) { rustString.isOwned = false; return rustString.ptr } else { return nil } }(), { let val = caption_annotations; val.isOwned = false; return val.ptr }(), { let val = cells; val.isOwned = false; return val.ptr }()))
+    public convenience init<GenericIntoRustString: IntoRustString>(_ rows: UInt32, _ cols: UInt32, _ cells: RustVec<GridCell>, _ caption: Optional<GenericIntoRustString>, _ caption_annotations: RustVec<TextAnnotation>) {
+        self.init(ptr: __swift_bridge__$TableGrid$new(rows, cols, { let val = cells; val.isOwned = false; return val.ptr }(), { if let rustString = optionalStringIntoRustString(caption) { rustString.isOwned = false; return rustString.ptr } else { return nil } }(), { let val = caption_annotations; val.isOwned = false; return val.ptr }()))
     }
 }
 public class TableGridRefMut: TableGridRef {
@@ -2796,16 +2796,16 @@ extension TableGridRef {
         __swift_bridge__$TableGrid$cols(ptr)
     }
 
+    public func __alef_owned_vec_cells() -> RustVec<RustString> {
+        RustVec(ptr: __swift_bridge__$TableGrid$cells(ptr))
+    }
+
     public func caption() -> Optional<RustString> {
         { let val = __swift_bridge__$TableGrid$caption(ptr); if val != nil { return RustString(ptr: val!) } else { return nil } }()
     }
 
     public func __alef_owned_vec_caption_annotations() -> RustVec<RustString> {
         RustVec(ptr: __swift_bridge__$TableGrid$caption_annotations(ptr))
-    }
-
-    public func __alef_owned_vec_cells() -> RustVec<RustString> {
-        RustVec(ptr: __swift_bridge__$TableGrid$cells(ptr))
     }
 }
 extension TableGrid: Vectorizable {

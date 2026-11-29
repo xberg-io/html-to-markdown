@@ -47,9 +47,9 @@ pub struct TableGrid {
 pub struct GridCell {
     /// The cell's rendered content, in the conversion's [`crate::OutputFormat`].
     ///
-    /// Markdown and Djot output render the cell as that format; plain output renders the plain
-    /// text. A cell that holds a nested table keeps that table's rows flattened here, because a
-    /// Markdown table cell cannot nest a table.
+    /// Markdown and Djot output render the cell as that format and flatten a nested table's rows
+    /// here, because a table cell cannot nest a table. Plain output renders the plain text, so a
+    /// nested table's text is absent from it, as it is from [`Self::text`].
     pub content: String,
     /// 0-indexed row position.
     pub row: u32,
