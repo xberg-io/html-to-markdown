@@ -120,3 +120,43 @@ fn should_keep_the_nested_content_in_the_markdown_but_not_in_the_text() {
         "the plain text belongs to the cell; the nested table keeps its own"
     );
 }
+
+#[test]
+fn should_emit_each_table_of_a_chain_exactly_once() {
+    let html = concat!(
+        "<table><tr><td>L1",
+        "<table><tr><td>L2",
+        "<table><tr><td>L3</td></tr></table>",
+        "</td></tr></table>",
+        "</td></tr></table>"
+    );
+    let options = ConversionOptions {
+        include_document_structure: true,
+        ..ConversionOptions::default()
+    };
+    let result = convert(html, Some(options)).expect("conversion should succeed");
+    let document = document(&result);
+    let tables = table_indices(document);
+
+    assert_eq!(tables.len(), 3, "each table is reported once: {:?}", document.nodes);
+    assert_eq!(result.tables.len(), 3);
+    assert_eq!(
+        document.nodes[tables[1]].parent,
+        Some(u32::try_from(tables[0]).expect("the node index fits in u32"))
+    );
+    assert_eq!(
+        document.nodes[tables[2]].parent,
+        Some(u32::try_from(tables[1]).expect("the node index fits in u32"))
+    );
+
+    let texts: Vec<&str> = result
+        .tables
+        .iter()
+        .map(|table| table.grid.cells[0].text.as_str())
+        .collect();
+    assert_eq!(
+        texts,
+        vec!["L1", "L2", "L3"],
+        "a table's cell text holds its own text and stops at the next table"
+    );
+}

@@ -192,15 +192,15 @@ pub struct Context {
     pub(crate) in_table_cell: bool,
     /// ~keep Deferred single-cell tables keep their surrounding cell context but render as blocks.
     pub(crate) allow_nested_table_markup: bool,
-    /// Are we inside a table that is itself inside a table cell?
-    ///
-    /// The enclosing cell's text is captured for its [`crate::types::GridCell`], and a nested
-    /// table keeps its text in its own grid, so structure text capture stops here.
-    pub(crate) in_nested_table: bool,
     /// Are we walking a table cell or caption for its [`crate::types::GridCell`] text?
     ///
     /// The grid keeps a cell's `<br>` as a `\n`, which the ordinary cell rendering folds away.
     pub(crate) capture_cell_text: bool,
+    /// Are we replaying a table's cells to build its grid?
+    ///
+    /// A nested table is already recorded by the normal render, so the replay must not collect
+    /// its grid again: each nesting level would otherwise replay its children once more.
+    pub(crate) in_table_grid_replay: bool,
     /// Are we inside a table cell (td/th) that holds only inputs and white space? A checkbox
     /// writes its state there. [`Self::for_cell`] decides it where the cell opens.
     pub(crate) in_cell_of_inputs: bool,
@@ -457,6 +457,16 @@ pub struct Context {
 }
 
 impl Context {
+    /// Whether a structure text capture must ignore this text because a nested table owns it.
+    ///
+    /// The flag lives on the collector rather than the context, because a nested table's walk
+    /// scopes are cloned from the table's own context, not from the cell that holds it.
+    pub(crate) fn table_text_capture_suppressed(&self) -> bool {
+        self.structure_collector
+            .as_ref()
+            .is_some_and(|collector| collector.borrow().nested_text_depth() > 0)
+    }
+
     #[cfg(feature = "visitor")]
     pub(crate) fn capture_visitor_output_start(&self, output: &String) -> Rc<Cell<usize>> {
         self.prune_visitor_output_starts();

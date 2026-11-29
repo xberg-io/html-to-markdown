@@ -90,6 +90,12 @@ pub struct StructureCollector {
     /// it instead of to the section around the outer table. `None` marks a table with no rows,
     /// which keeps the stack balanced without reporting an empty table.
     table_stack: Vec<Option<u32>>,
+    /// How many nested tables are open inside a cell whose text is being captured.
+    ///
+    /// A table inside a table cell keeps its text in its own grid, so the cell's capture skips
+    /// it; the depth is on the collector because the nested table's walk scopes do not inherit
+    /// it from the cell.
+    nested_text_depth: u32,
     /// For each open table, the position in `tables` its [`TableData`] takes when it finishes.
     ///
     /// A table is pushed before its cells render and its data only after, so its entry is
@@ -133,6 +139,7 @@ impl StructureCollector {
             list_stack: Vec::new(),
             table_stack: Vec::new(),
             table_data_starts: Vec::new(),
+            nested_text_depth: 0,
             tables: Vec::new(),
             text_captures: Vec::new(),
             completed_captures: None,
@@ -780,6 +787,21 @@ impl StructureCollector {
                 });
             }
         }
+    }
+
+    /// The number of nested tables whose text the enclosing cell's capture must skip.
+    pub(crate) const fn nested_text_depth(&self) -> u32 {
+        self.nested_text_depth
+    }
+
+    /// Stop the enclosing cell's text capture while a nested table is walked.
+    pub(crate) const fn enter_nested_table_text(&mut self) {
+        self.nested_text_depth = self.nested_text_depth.saturating_add(1);
+    }
+
+    /// Resume the enclosing cell's text capture after a nested table.
+    pub(crate) const fn exit_nested_table_text(&mut self) {
+        self.nested_text_depth = self.nested_text_depth.saturating_sub(1);
     }
 
     /// Open a [`AnnotationKind::Formula`] over the text the caller appends next.

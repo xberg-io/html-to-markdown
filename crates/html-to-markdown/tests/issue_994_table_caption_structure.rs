@@ -95,3 +95,69 @@ fn should_leave_the_caption_empty_when_the_table_has_none() {
 
     assert!(result.tables.is_empty(), "the default options do not extract tables");
 }
+
+#[test]
+fn should_report_a_caption_on_a_table_with_no_rows() {
+    let result = convert(
+        "<table><caption>Summary</caption></table>",
+        Some(ConversionOptions {
+            include_document_structure: true,
+            ..ConversionOptions::default()
+        }),
+    )
+    .expect("conversion should succeed");
+    let document = document(&result);
+
+    assert_eq!(document.nodes.len(), 1, "the caption is not a node of its own");
+    assert_eq!(table_grid(document).caption.as_deref(), Some("Summary"));
+    assert_eq!(result.tables.len(), 1);
+    assert_eq!(result.tables[0].grid.rows, 0);
+    assert!(
+        result.content.as_deref().unwrap_or_default().contains("Summary"),
+        "the Markdown keeps the caption: {:?}",
+        result.content
+    );
+}
+
+#[cfg(feature = "visitor")]
+#[test]
+fn should_not_add_visitor_callbacks_when_building_the_grid() {
+    use html_to_markdown_rs::visitor::{HtmlVisitor, VisitResult};
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Debug)]
+    struct CountingLinks(Arc<Mutex<usize>>);
+    impl HtmlVisitor for CountingLinks {
+        fn visit_link(
+            &mut self,
+            _ctx: &html_to_markdown_rs::NodeContext<'_>,
+            _href: &str,
+            _text: &str,
+            _title: Option<&str>,
+        ) -> VisitResult {
+            *self.0.lock().expect("counter") += 1;
+            VisitResult::Continue
+        }
+    }
+
+    let calls = |include_document_structure: bool| {
+        let counter = Arc::new(Mutex::new(0));
+        let options = ConversionOptions {
+            include_document_structure,
+            visitor: Some(Arc::new(Mutex::new(CountingLinks(Arc::clone(&counter))))),
+            ..ConversionOptions::default()
+        };
+        convert(
+            r#"<table><caption><a href="/cap">Cap</a></caption></table>"#,
+            Some(options),
+        )
+        .expect("conversion should succeed");
+        *counter.lock().expect("counter")
+    };
+
+    assert_eq!(
+        calls(true),
+        calls(false),
+        "the caption replay must not add visitor callbacks the render pass did not make"
+    );
+}

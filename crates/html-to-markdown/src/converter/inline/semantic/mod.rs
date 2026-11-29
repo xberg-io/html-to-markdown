@@ -17,7 +17,7 @@ mod typography;
 
 #[cfg(feature = "visitor")]
 pub use marks::visit_underline;
-pub use marks::{close_inserted, close_mark, close_strikethrough, open_underline};
+pub use marks::{close_inserted, close_mark, close_strikethrough, close_underline, open_underline};
 pub use typography::{ScriptEnd, close_abbreviation, close_italic_semantic, close_script, open_span};
 
 use crate::converter::inline::HandlerContext;

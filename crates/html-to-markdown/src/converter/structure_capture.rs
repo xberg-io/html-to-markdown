@@ -18,7 +18,7 @@ pub(super) fn append_text(ctx: &Context, text: &str) {
     super::heading_metadata::append(ctx, text);
     // ~keep A nested table keeps its text in its own grid, so the cell that holds it does not
     // ~keep repeat it. The markdown of both tables is unaffected.
-    if ctx.in_nested_table {
+    if ctx.table_text_capture_suppressed() {
         return;
     }
     if let Some(collector) = ctx.structure_collector.as_ref() {

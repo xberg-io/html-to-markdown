@@ -1239,12 +1239,12 @@ const _: fn() = || {
         crate::AnnotationKind::Subscript => {}
         crate::AnnotationKind::Superscript => {}
         crate::AnnotationKind::Highlight => {}
-        crate::AnnotationKind::Formula { mathml } => {
-            let _: String = mathml;
-        }
         crate::AnnotationKind::Link { url, title } => {
             let _: String = url;
             let _: Option<String> = title;
+        }
+        crate::AnnotationKind::Formula { mathml } => {
+            let _: String = mathml;
         }
     }
     match None::<crate::ConversionError>.unwrap() {
@@ -1426,14 +1426,14 @@ const _: fn() = || {
     {
         let GridCell = None::<crate::GridCell>.unwrap();
         let _: String = GridCell.content;
-        let _: String = GridCell.text;
-        let _: Vec<crate::TextAnnotation> = GridCell.annotations;
         let _: i64 = GridCell.row;
         let _: i64 = GridCell.col;
         let _: i64 = GridCell.row_span;
         let _: i64 = GridCell.col_span;
         let _: bool = GridCell.is_header;
         let _: bool = GridCell.inferred_header;
+        let _: String = GridCell.text;
+        let _: Vec<crate::TextAnnotation> = GridCell.annotations;
     }
     {
         let HeaderMetadata = None::<crate::HeaderMetadata>.unwrap();
@@ -1509,11 +1509,6 @@ const _: fn() = || {
             let _: String = text;
             let _: Option<String> = language;
         }
-        crate::NodeContent::Formula { mathml, text, display } => {
-            let _: String = mathml;
-            let _: String = text;
-            let _: bool = display;
-        }
         crate::NodeContent::Quote => {}
         crate::NodeContent::DefinitionList => {}
         crate::NodeContent::DefinitionItem { term, definition } => {
@@ -1535,6 +1530,11 @@ const _: fn() = || {
             let _: Option<String> = label;
             let _: Option<i64> = heading_level;
             let _: Option<String> = heading_text;
+        }
+        crate::NodeContent::Formula { mathml, text, display } => {
+            let _: String = mathml;
+            let _: String = text;
+            let _: bool = display;
         }
     }
     {
@@ -1581,9 +1581,9 @@ const _: fn() = || {
         let TableGrid = None::<crate::TableGrid>.unwrap();
         let _: i64 = TableGrid.rows;
         let _: i64 = TableGrid.cols;
+        let _: Vec<crate::GridCell> = TableGrid.cells;
         let _: Option<String> = TableGrid.caption;
         let _: Vec<crate::TextAnnotation> = TableGrid.caption_annotations;
-        let _: Vec<crate::GridCell> = TableGrid.cells;
     }
     {
         let TextAnnotation = None::<crate::TextAnnotation>.unwrap();
@@ -2244,16 +2244,16 @@ impl SseDecode for crate::AnnotationKind {
                 return crate::AnnotationKind::Highlight;
             }
             8 => {
-                let mut var_mathml = <String>::sse_decode(deserializer);
-                return crate::AnnotationKind::Formula { mathml: var_mathml };
-            }
-            9 => {
                 let mut var_url = <String>::sse_decode(deserializer);
                 let mut var_title = <Option<String>>::sse_decode(deserializer);
                 return crate::AnnotationKind::Link {
                     url: var_url,
                     title: var_title,
                 };
+            }
+            9 => {
+                let mut var_mathml = <String>::sse_decode(deserializer);
+                return crate::AnnotationKind::Formula { mathml: var_mathml };
             }
             _ => {
                 unimplemented!("");
@@ -2638,24 +2638,24 @@ impl SseDecode for crate::GridCell {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_content = <String>::sse_decode(deserializer);
-        let mut var_text = <String>::sse_decode(deserializer);
-        let mut var_annotations = <Vec<crate::TextAnnotation>>::sse_decode(deserializer);
         let mut var_row = <i64>::sse_decode(deserializer);
         let mut var_col = <i64>::sse_decode(deserializer);
         let mut var_rowSpan = <i64>::sse_decode(deserializer);
         let mut var_colSpan = <i64>::sse_decode(deserializer);
         let mut var_isHeader = <bool>::sse_decode(deserializer);
         let mut var_inferredHeader = <bool>::sse_decode(deserializer);
+        let mut var_text = <String>::sse_decode(deserializer);
+        let mut var_annotations = <Vec<crate::TextAnnotation>>::sse_decode(deserializer);
         return crate::GridCell {
             content: var_content,
-            text: var_text,
-            annotations: var_annotations,
             row: var_row,
             col: var_col,
             row_span: var_rowSpan,
             col_span: var_colSpan,
             is_header: var_isHeader,
             inferred_header: var_inferredHeader,
+            text: var_text,
+            annotations: var_annotations,
         };
     }
 }
@@ -3116,22 +3116,12 @@ impl SseDecode for crate::NodeContent {
                 };
             }
             7 => {
-                let mut var_mathml = <String>::sse_decode(deserializer);
-                let mut var_text = <String>::sse_decode(deserializer);
-                let mut var_display = <bool>::sse_decode(deserializer);
-                return crate::NodeContent::Formula {
-                    mathml: var_mathml,
-                    text: var_text,
-                    display: var_display,
-                };
-            }
-            8 => {
                 return crate::NodeContent::Quote;
             }
-            9 => {
+            8 => {
                 return crate::NodeContent::DefinitionList;
             }
-            10 => {
+            9 => {
                 let mut var_term = <String>::sse_decode(deserializer);
                 let mut var_definition = <String>::sse_decode(deserializer);
                 return crate::NodeContent::DefinitionItem {
@@ -3139,7 +3129,7 @@ impl SseDecode for crate::NodeContent {
                     definition: var_definition,
                 };
             }
-            11 => {
+            10 => {
                 let mut var_format = <String>::sse_decode(deserializer);
                 let mut var_content = <String>::sse_decode(deserializer);
                 return crate::NodeContent::RawBlock {
@@ -3147,11 +3137,11 @@ impl SseDecode for crate::NodeContent {
                     content: var_content,
                 };
             }
-            12 => {
+            11 => {
                 let mut var_entries = <Vec<crate::MetadataEntry>>::sse_decode(deserializer);
                 return crate::NodeContent::MetadataBlock { entries: var_entries };
             }
-            13 => {
+            12 => {
                 let mut var_label = <Option<String>>::sse_decode(deserializer);
                 let mut var_headingLevel = <Option<i64>>::sse_decode(deserializer);
                 let mut var_headingText = <Option<String>>::sse_decode(deserializer);
@@ -3159,6 +3149,16 @@ impl SseDecode for crate::NodeContent {
                     label: var_label,
                     heading_level: var_headingLevel,
                     heading_text: var_headingText,
+                };
+            }
+            13 => {
+                let mut var_mathml = <String>::sse_decode(deserializer);
+                let mut var_text = <String>::sse_decode(deserializer);
+                let mut var_display = <bool>::sse_decode(deserializer);
+                return crate::NodeContent::Formula {
+                    mathml: var_mathml,
+                    text: var_text,
+                    display: var_display,
                 };
             }
             _ => {
@@ -3686,15 +3686,15 @@ impl SseDecode for crate::TableGrid {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_rows = <i64>::sse_decode(deserializer);
         let mut var_cols = <i64>::sse_decode(deserializer);
+        let mut var_cells = <Vec<crate::GridCell>>::sse_decode(deserializer);
         let mut var_caption = <Option<String>>::sse_decode(deserializer);
         let mut var_captionAnnotations = <Vec<crate::TextAnnotation>>::sse_decode(deserializer);
-        let mut var_cells = <Vec<crate::GridCell>>::sse_decode(deserializer);
         return crate::TableGrid {
             rows: var_rows,
             cols: var_cols,
+            cells: var_cells,
             caption: var_caption,
             caption_annotations: var_captionAnnotations,
-            cells: var_cells,
         };
     }
 }
@@ -3972,15 +3972,15 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::AnnotationKind> {
             crate::AnnotationKind::Subscript => [5.into_dart()].into_dart(),
             crate::AnnotationKind::Superscript => [6.into_dart()].into_dart(),
             crate::AnnotationKind::Highlight => [7.into_dart()].into_dart(),
-            crate::AnnotationKind::Formula { mathml } => {
-                [8.into_dart(), mathml.into_into_dart().into_dart()].into_dart()
-            }
             crate::AnnotationKind::Link { url, title } => [
-                9.into_dart(),
+                8.into_dart(),
                 url.into_into_dart().into_dart(),
                 title.into_into_dart().into_dart(),
             ]
             .into_dart(),
+            crate::AnnotationKind::Formula { mathml } => {
+                [9.into_dart(), mathml.into_into_dart().into_dart()].into_dart()
+            }
             _ => {
                 unimplemented!("");
             }
@@ -4273,14 +4273,14 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::GridCell> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.content.into_into_dart().into_dart(),
-            self.0.text.into_into_dart().into_dart(),
-            self.0.annotations.into_into_dart().into_dart(),
             self.0.row.into_into_dart().into_dart(),
             self.0.col.into_into_dart().into_dart(),
             self.0.row_span.into_into_dart().into_dart(),
             self.0.col_span.into_into_dart().into_dart(),
             self.0.is_header.into_into_dart().into_dart(),
             self.0.inferred_header.into_into_dart().into_dart(),
+            self.0.text.into_into_dart().into_dart(),
+            self.0.annotations.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4587,39 +4587,39 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::NodeContent> {
                 language.into_into_dart().into_dart(),
             ]
             .into_dart(),
-            crate::NodeContent::Formula { mathml, text, display } => [
-                7.into_dart(),
-                mathml.into_into_dart().into_dart(),
-                text.into_into_dart().into_dart(),
-                display.into_into_dart().into_dart(),
-            ]
-            .into_dart(),
-            crate::NodeContent::Quote => [8.into_dart()].into_dart(),
-            crate::NodeContent::DefinitionList => [9.into_dart()].into_dart(),
+            crate::NodeContent::Quote => [7.into_dart()].into_dart(),
+            crate::NodeContent::DefinitionList => [8.into_dart()].into_dart(),
             crate::NodeContent::DefinitionItem { term, definition } => [
-                10.into_dart(),
+                9.into_dart(),
                 term.into_into_dart().into_dart(),
                 definition.into_into_dart().into_dart(),
             ]
             .into_dart(),
             crate::NodeContent::RawBlock { format, content } => [
-                11.into_dart(),
+                10.into_dart(),
                 format.into_into_dart().into_dart(),
                 content.into_into_dart().into_dart(),
             ]
             .into_dart(),
             crate::NodeContent::MetadataBlock { entries } => {
-                [12.into_dart(), entries.into_into_dart().into_dart()].into_dart()
+                [11.into_dart(), entries.into_into_dart().into_dart()].into_dart()
             }
             crate::NodeContent::Group {
                 label,
                 heading_level,
                 heading_text,
             } => [
-                13.into_dart(),
+                12.into_dart(),
                 label.into_into_dart().into_dart(),
                 heading_level.into_into_dart().into_dart(),
                 heading_text.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::NodeContent::Formula { mathml, text, display } => [
+                13.into_dart(),
+                mathml.into_into_dart().into_dart(),
+                text.into_into_dart().into_dart(),
+                display.into_into_dart().into_dart(),
             ]
             .into_dart(),
             _ => {
@@ -4901,9 +4901,9 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::TableGrid> {
         [
             self.0.rows.into_into_dart().into_dart(),
             self.0.cols.into_into_dart().into_dart(),
+            self.0.cells.into_into_dart().into_dart(),
             self.0.caption.into_into_dart().into_dart(),
             self.0.caption_annotations.into_into_dart().into_dart(),
-            self.0.cells.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -5144,14 +5144,14 @@ impl SseEncode for crate::AnnotationKind {
             crate::AnnotationKind::Highlight => {
                 <i32>::sse_encode(7, serializer);
             }
-            crate::AnnotationKind::Formula { mathml } => {
-                <i32>::sse_encode(8, serializer);
-                <String>::sse_encode(mathml, serializer);
-            }
             crate::AnnotationKind::Link { url, title } => {
-                <i32>::sse_encode(9, serializer);
+                <i32>::sse_encode(8, serializer);
                 <String>::sse_encode(url, serializer);
                 <Option<String>>::sse_encode(title, serializer);
+            }
+            crate::AnnotationKind::Formula { mathml } => {
+                <i32>::sse_encode(9, serializer);
+                <String>::sse_encode(mathml, serializer);
             }
             _ => {
                 unimplemented!("");
@@ -5399,14 +5399,14 @@ impl SseEncode for crate::GridCell {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.content, serializer);
-        <String>::sse_encode(self.text, serializer);
-        <Vec<crate::TextAnnotation>>::sse_encode(self.annotations, serializer);
         <i64>::sse_encode(self.row, serializer);
         <i64>::sse_encode(self.col, serializer);
         <i64>::sse_encode(self.row_span, serializer);
         <i64>::sse_encode(self.col_span, serializer);
         <bool>::sse_encode(self.is_header, serializer);
         <bool>::sse_encode(self.inferred_header, serializer);
+        <String>::sse_encode(self.text, serializer);
+        <Vec<crate::TextAnnotation>>::sse_encode(self.annotations, serializer);
     }
 }
 
@@ -5828,30 +5828,24 @@ impl SseEncode for crate::NodeContent {
                 <String>::sse_encode(text, serializer);
                 <Option<String>>::sse_encode(language, serializer);
             }
-            crate::NodeContent::Formula { mathml, text, display } => {
-                <i32>::sse_encode(7, serializer);
-                <String>::sse_encode(mathml, serializer);
-                <String>::sse_encode(text, serializer);
-                <bool>::sse_encode(display, serializer);
-            }
             crate::NodeContent::Quote => {
-                <i32>::sse_encode(8, serializer);
+                <i32>::sse_encode(7, serializer);
             }
             crate::NodeContent::DefinitionList => {
-                <i32>::sse_encode(9, serializer);
+                <i32>::sse_encode(8, serializer);
             }
             crate::NodeContent::DefinitionItem { term, definition } => {
-                <i32>::sse_encode(10, serializer);
+                <i32>::sse_encode(9, serializer);
                 <String>::sse_encode(term, serializer);
                 <String>::sse_encode(definition, serializer);
             }
             crate::NodeContent::RawBlock { format, content } => {
-                <i32>::sse_encode(11, serializer);
+                <i32>::sse_encode(10, serializer);
                 <String>::sse_encode(format, serializer);
                 <String>::sse_encode(content, serializer);
             }
             crate::NodeContent::MetadataBlock { entries } => {
-                <i32>::sse_encode(12, serializer);
+                <i32>::sse_encode(11, serializer);
                 <Vec<crate::MetadataEntry>>::sse_encode(entries, serializer);
             }
             crate::NodeContent::Group {
@@ -5859,10 +5853,16 @@ impl SseEncode for crate::NodeContent {
                 heading_level,
                 heading_text,
             } => {
-                <i32>::sse_encode(13, serializer);
+                <i32>::sse_encode(12, serializer);
                 <Option<String>>::sse_encode(label, serializer);
                 <Option<i64>>::sse_encode(heading_level, serializer);
                 <Option<String>>::sse_encode(heading_text, serializer);
+            }
+            crate::NodeContent::Formula { mathml, text, display } => {
+                <i32>::sse_encode(13, serializer);
+                <String>::sse_encode(mathml, serializer);
+                <String>::sse_encode(text, serializer);
+                <bool>::sse_encode(display, serializer);
             }
             _ => {
                 unimplemented!("");
@@ -6345,9 +6345,9 @@ impl SseEncode for crate::TableGrid {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i64>::sse_encode(self.rows, serializer);
         <i64>::sse_encode(self.cols, serializer);
+        <Vec<crate::GridCell>>::sse_encode(self.cells, serializer);
         <Option<String>>::sse_encode(self.caption, serializer);
         <Vec<crate::TextAnnotation>>::sse_encode(self.caption_annotations, serializer);
-        <Vec<crate::GridCell>>::sse_encode(self.cells, serializer);
     }
 }
 

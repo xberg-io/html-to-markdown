@@ -85,15 +85,67 @@ fn should_clamp_a_rowspan_to_the_table() {
 }
 
 #[test]
-fn should_treat_a_zero_span_as_a_single_cell() {
+fn should_treat_a_zero_colspan_as_one_column() {
     let html = concat!(
-        "<table><tr><td colspan=0>A</td><td rowspan=0>B</td></tr>",
+        "<table><tr><td colspan=0>A</td><td>B</td></tr>",
         "<tr><td>c</td><td>d</td></tr></table>"
     );
     let grid = convert_grid(html);
 
     assert_eq!(cell(&grid, "A").col_span, 1, "a colspan of 0 is one column");
-    assert_eq!(cell(&grid, "B").row_span, 1, "a rowspan of 0 is one row");
+    assert_eq!((cell(&grid, "B").row, cell(&grid, "B").col), (0, 1));
+}
+
+#[test]
+fn should_let_a_zero_rowspan_cover_the_rest_of_its_row_group() {
+    let html = concat!(
+        "<table><tr><td rowspan=0>A</td><td>B</td></tr>",
+        "<tr><td>C</td></tr></table>"
+    );
+    let grid = convert_grid(html);
+
+    assert_eq!(
+        cell(&grid, "A").row_span,
+        2,
+        "rowspan=0 covers every remaining row of the group"
+    );
+    assert_eq!((cell(&grid, "C").row, cell(&grid, "C").col), (1, 1));
+}
+
+#[test]
+fn should_not_let_a_rowspan_cross_a_row_group_boundary() {
+    let html = concat!(
+        "<table><thead><tr><th rowspan=2>H</th></tr></thead>",
+        "<tbody><tr><td>b</td></tr></tbody></table>"
+    );
+    let grid = convert_grid(html);
+
+    assert_eq!(
+        cell(&grid, "H").row_span,
+        1,
+        "a cell cannot span from <thead> into <tbody>"
+    );
+    assert_eq!(
+        (cell(&grid, "b").row, cell(&grid, "b").col),
+        (1, 0),
+        "the group after the header starts at column 0"
+    );
+}
+
+#[test]
+fn should_find_a_column_where_the_whole_colspan_is_free() {
+    let html = concat!(
+        "<table><tr><td>A</td><td rowspan=2>B</td><td>C</td></tr>",
+        "<tr><td colspan=2>d</td></tr></table>"
+    );
+    let grid = convert_grid(html);
+
+    assert_eq!(
+        (cell(&grid, "d").row, cell(&grid, "d").col),
+        (1, 2),
+        "column 0 is free but the colspan needs two free columns, and B covers column 1"
+    );
+    assert_eq!(cell(&grid, "d").col_span, 2);
 }
 
 #[test]

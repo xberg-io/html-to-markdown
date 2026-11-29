@@ -3,8 +3,8 @@
 //! Both structure paths used to place cells with their own naive column counter, so they
 //! disagreed about a rowspan from an earlier row and about which cells are headers. The layout
 //! here is the single answer: it reads the table's rows in the order the HTML table model
-//! defines, fills `columns` around spans, clamps every span to the table, and classifies header
-//! cells.
+//! defines, fills `columns` around spans, clamps every span to its row group, and classifies
+//! header cells.
 
 use std::collections::HashSet;
 
@@ -19,13 +19,13 @@ pub struct PositionedCell {
     pub row: u32,
     /// 0-indexed column of the cell's top-left corner.
     pub col: u32,
-    /// Rows the cell covers, clamped to the table.
+    /// Rows the cell covers, clamped to its row group.
     pub row_span: u32,
     /// Columns the cell covers, clamped to the table.
     pub col_span: u32,
     /// `<th>`, or any cell inside `<thead>`.
     pub is_header: bool,
-    /// First row of a table without an explicit header cell.
+    /// First row of a table whose first row has no explicit header cell.
     pub inferred_header: bool,
 }
 
@@ -46,6 +46,16 @@ pub struct TableLayout {
 /// `rowspan="4294967295"` cannot size the grid.
 const MAX_TABLE_COLS: u32 = 1000;
 
+/// A row, and the row group it belongs to.
+struct TableRow {
+    handle: NodeHandle,
+    /// Rows cannot span across a group boundary: an explicit `<thead>`/`<tbody>`/`<tfoot>`, or
+    /// the run of rows that are direct children of the table.
+    group: u32,
+    /// Whether the row is inside `<thead>`.
+    in_thead: bool,
+}
+
 /// Place every cell of a table and report its caption.
 ///
 /// `excluded` holds the node ids `exclude_selectors` removed; a table laid out for a conversion
@@ -53,36 +63,43 @@ const MAX_TABLE_COLS: u32 = 1000;
 #[allow(clippy::trivially_copy_pass_by_ref)]
 pub fn layout(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<u32>>) -> Option<TableLayout> {
     let rows = collect_rows(tag, parser, excluded);
-    if rows.is_empty() {
+    let caption = caption(tag, parser, excluded);
+    // ~keep A table with a caption but no rows is still a table worth reporting: the caption is
+    // ~keep part of the document, and Markdown writes it.
+    if rows.is_empty() && caption.is_none() {
         return None;
     }
+    let group_ends = row_group_ends(&rows);
 
     let mut cells = Vec::new();
+    // ~keep `columns[col]` is the first row after which `col` is free again. A new row group
+    // ~keep resets it: a cell cannot span the boundary, so the group after it starts clean.
     let mut columns: Vec<u32> = Vec::new();
     let mut cols = 0u32;
+    let mut current_group = rows.first().map_or(0, |row| row.group);
 
-    for (row_index, (row_handle, in_thead)) in rows.iter().enumerate() {
-        let row = row_index as u32;
+    for (row_index, row) in rows.iter().enumerate() {
+        let row_number = row_index as u32;
+        if row.group != current_group {
+            columns.clear();
+            current_group = row.group;
+        }
         let mut col = 0u32;
-        for cell_handle in row_cells(*row_handle, parser, excluded) {
-            while columns
-                .get(col as usize)
-                .is_some_and(|covered_until| *covered_until > row)
-            {
-                col += 1;
-            }
-            let (col_span, row_span) = spans(cell_handle, parser);
-            let is_header = *in_thead || tag_name(cell_handle, parser) == "th";
+        for cell_handle in row_cells(row.handle, parser, excluded) {
+            let (col_span, raw_row_span) = spans(cell_handle, parser);
+            col = first_free_column(&columns, col, col_span, row_number);
+            let row_span = resolve_row_span(group_ends[row_index], row_index, raw_row_span);
+            let is_header = row.in_thead || tag_name(cell_handle, parser) == "th";
             cells.push(PositionedCell {
                 handle: cell_handle,
-                row,
+                row: row_number,
                 col,
                 row_span,
                 col_span,
                 is_header,
                 inferred_header: false,
             });
-            let covered_until = row.saturating_add(row_span);
+            let covered_until = row_number.saturating_add(row_span);
             for column in col..col.saturating_add(col_span) {
                 let index = column as usize;
                 if columns.len() <= index {
@@ -100,7 +117,6 @@ pub fn layout(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<
     // ~keep gave it one earlier, so "inferred" means the first row and no header cell in it.
     let first_row_has_header = cells.iter().any(|cell| cell.row == 0 && cell.is_header);
     for cell in &mut cells {
-        cell.row_span = cell.row_span.min(rows_count.saturating_sub(cell.row)).max(1);
         cell.col_span = cell.col_span.min(cols.saturating_sub(cell.col)).max(1);
         cell.inferred_header = cell.row == 0 && !first_row_has_header;
     }
@@ -109,40 +125,110 @@ pub fn layout(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<
         rows: rows_count,
         cols,
         cells,
-        caption: caption(tag, parser, excluded),
+        caption,
     })
 }
 
-/// Whether the table has any row, using the same row discovery as [`layout`].
-pub fn has_rows(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<u32>>) -> bool {
-    !collect_rows(tag, parser, excluded).is_empty()
+/// Whether the table is worth a node: it has rows, or a caption without rows.
+pub fn reports_table(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<u32>>) -> bool {
+    !collect_rows(tag, parser, excluded).is_empty() || caption(tag, parser, excluded).is_some()
+}
+
+/// The first column at or after `start` where all `span` columns are free at `row`.
+fn first_free_column(columns: &[u32], start: u32, span: u32, row: u32) -> u32 {
+    let mut col = start;
+    loop {
+        let occupied = (col..col.saturating_add(span)).any(|column| {
+            columns
+                .get(column as usize)
+                .is_some_and(|covered_until| *covered_until > row)
+        });
+        if !occupied {
+            return col;
+        }
+        col = col.saturating_add(1);
+    }
+}
+
+/// For each row, one past the last row of the run that shares its group.
+///
+/// The scan runs once per group rather than once per cell, so a tall table stays linear.
+fn row_group_ends(rows: &[TableRow]) -> Vec<usize> {
+    let mut ends = vec![0; rows.len()];
+    let mut start = 0;
+    while start < rows.len() {
+        let group = rows[start].group;
+        let mut end = start + 1;
+        while end < rows.len() && rows[end].group == group {
+            end += 1;
+        }
+        ends[start..end].fill(end);
+        start = end;
+    }
+    ends
+}
+
+/// The rows a cell starting at `row_index` covers.
+///
+/// `rowspan="0"` means the rest of the cell's row group; any other value is clamped to the rows
+/// that remain in that group, because a cell cannot span a group boundary.
+fn resolve_row_span(group_end: usize, row_index: usize, raw_row_span: u32) -> u32 {
+    let remaining_in_group = (group_end - row_index) as u32;
+    if raw_row_span == 0 {
+        remaining_in_group
+    } else {
+        raw_row_span.min(remaining_in_group).max(1)
+    }
 }
 
 /// The table's rows in the order the HTML table model defines: each section in source order,
-/// with `<thead>` first and `<tfoot>` last. Each row carries whether it belongs to `<thead>`.
-fn collect_rows(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<u32>>) -> Vec<(NodeHandle, bool)> {
+/// with `<thead>` first and `<tfoot>` last. Each row carries its group and whether it is in
+/// `<thead>`.
+fn collect_rows(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<u32>>) -> Vec<TableRow> {
     let mut rows = Vec::new();
+    let mut next_group = 0u32;
+    // ~keep Rows that are direct children of the table form one implicit group.
+    let mut implicit_group = None;
     for child in crate::converter::utility::siblings::table_children(tag, parser) {
         if is_excluded(excluded, &child) {
             continue;
         }
-        let Some(Node::Tag(child_tag)) = child.get(parser) else {
+        if !matches!(child.get(parser), Some(Node::Tag(_))) {
             continue;
-        };
+        }
         let name = tag_name(child, parser);
         match name.as_str() {
             "thead" | "tbody" | "tfoot" => {
                 let in_thead = name == "thead";
+                let group = next_group;
+                next_group += 1;
+                let Some(Node::Tag(child_tag)) = child.get(parser) else {
+                    continue;
+                };
                 for row_handle in child_tag.children().top() {
                     if is_excluded(excluded, row_handle) {
                         continue;
                     }
                     if tag_name(*row_handle, parser) == "tr" {
-                        rows.push((*row_handle, in_thead));
+                        rows.push(TableRow {
+                            handle: *row_handle,
+                            group,
+                            in_thead,
+                        });
                     }
                 }
             }
-            "tr" | "row" => rows.push((child, false)),
+            "tr" | "row" => {
+                let group = *implicit_group.get_or_insert_with(|| {
+                    next_group += 1;
+                    next_group - 1
+                });
+                rows.push(TableRow {
+                    handle: child,
+                    group,
+                    in_thead: false,
+                });
+            }
             _ => {}
         }
     }
@@ -172,19 +258,28 @@ fn caption(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<u32
         .copied()
 }
 
-/// The cell's `(colspan, rowspan)`, each at least 1 and at most [`MAX_TABLE_COLS`].
+/// The cell's `(colspan, rowspan)`.
+///
+/// `colspan` is at least 1 and at most [`MAX_TABLE_COLS`]; `rowspan` keeps the HTML `0` meaning
+/// "the rest of the row group" and is otherwise clamped the same way.
 fn spans(cell_handle: NodeHandle, parser: &Parser<'_>) -> (u32, u32) {
     let Some(Node::Tag(cell)) = cell_handle.get(parser) else {
         return (1, 1);
     };
-    let span = |name: &str| {
+    let span = |name: &str, zero_means_rest: bool| {
         cell.attributes()
             .get(name)
             .flatten()
             .and_then(|value| value.as_utf8_str().parse::<u32>().ok())
-            .map_or(1, |value| value.clamp(1, MAX_TABLE_COLS))
+            .map_or(1, |value| {
+                if zero_means_rest && value == 0 {
+                    0
+                } else {
+                    value.clamp(1, MAX_TABLE_COLS)
+                }
+            })
     };
-    (span("colspan"), span("rowspan"))
+    (span("colspan", false), span("rowspan", true))
 }
 
 fn tag_name(handle: NodeHandle, parser: &Parser<'_>) -> String {

@@ -2839,12 +2839,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 7:
         return AnnotationKind_Highlight();
       case 8:
-        return AnnotationKind_Formula(mathml: dco_decode_String(raw[1]));
-      case 9:
         return AnnotationKind_Link(
           url: dco_decode_String(raw[1]),
           title: dco_decode_opt_String(raw[2]),
         );
+      case 9:
+        return AnnotationKind_Formula(mathml: dco_decode_String(raw[1]));
       default:
         throw Exception("unreachable");
     }
@@ -3246,14 +3246,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return GridCell(
       content: dco_decode_String(arr[0]),
-      text: dco_decode_String(arr[1]),
-      annotations: dco_decode_list_text_annotation(arr[2]),
-      row: dco_decode_i_64(arr[3]),
-      col: dco_decode_i_64(arr[4]),
-      rowSpan: dco_decode_i_64(arr[5]),
-      colSpan: dco_decode_i_64(arr[6]),
-      isHeader: dco_decode_bool(arr[7]),
-      inferredHeader: dco_decode_bool(arr[8]),
+      row: dco_decode_i_64(arr[1]),
+      col: dco_decode_i_64(arr[2]),
+      rowSpan: dco_decode_i_64(arr[3]),
+      colSpan: dco_decode_i_64(arr[4]),
+      isHeader: dco_decode_bool(arr[5]),
+      inferredHeader: dco_decode_bool(arr[6]),
+      text: dco_decode_String(arr[7]),
+      annotations: dco_decode_list_text_annotation(arr[8]),
     );
   }
 
@@ -3530,34 +3530,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           language: dco_decode_opt_String(raw[2]),
         );
       case 7:
-        return NodeContent_Formula(
-          mathml: dco_decode_String(raw[1]),
-          text: dco_decode_String(raw[2]),
-          display: dco_decode_bool(raw[3]),
-        );
-      case 8:
         return NodeContent_Quote();
-      case 9:
+      case 8:
         return NodeContent_DefinitionList();
-      case 10:
+      case 9:
         return NodeContent_DefinitionItem(
           term: dco_decode_String(raw[1]),
           definition: dco_decode_String(raw[2]),
         );
-      case 11:
+      case 10:
         return NodeContent_RawBlock(
           format: dco_decode_String(raw[1]),
           content: dco_decode_String(raw[2]),
         );
-      case 12:
+      case 11:
         return NodeContent_MetadataBlock(
           entries: dco_decode_list_metadata_entry(raw[1]),
         );
-      case 13:
+      case 12:
         return NodeContent_Group(
           label: dco_decode_opt_String(raw[1]),
           headingLevel: dco_decode_opt_box_autoadd_i_64(raw[2]),
           headingText: dco_decode_opt_String(raw[3]),
+        );
+      case 13:
+        return NodeContent_Formula(
+          mathml: dco_decode_String(raw[1]),
+          text: dco_decode_String(raw[2]),
+          display: dco_decode_bool(raw[3]),
         );
       default:
         throw Exception("unreachable");
@@ -3859,9 +3859,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return TableGrid(
       rows: dco_decode_i_64(arr[0]),
       cols: dco_decode_i_64(arr[1]),
-      caption: dco_decode_opt_String(arr[2]),
-      captionAnnotations: dco_decode_list_text_annotation(arr[3]),
-      cells: dco_decode_list_grid_cell(arr[4]),
+      cells: dco_decode_list_grid_cell(arr[2]),
+      caption: dco_decode_opt_String(arr[3]),
+      captionAnnotations: dco_decode_list_text_annotation(arr[4]),
     );
   }
 
@@ -4066,12 +4066,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 7:
         return AnnotationKind_Highlight();
       case 8:
-        var var_mathml = sse_decode_String(deserializer);
-        return AnnotationKind_Formula(mathml: var_mathml);
-      case 9:
         var var_url = sse_decode_String(deserializer);
         var var_title = sse_decode_opt_String(deserializer);
         return AnnotationKind_Link(url: var_url, title: var_title);
+      case 9:
+        var var_mathml = sse_decode_String(deserializer);
+        return AnnotationKind_Formula(mathml: var_mathml);
       default:
         throw UnimplementedError('');
     }
@@ -4657,24 +4657,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   GridCell sse_decode_grid_cell(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_content = sse_decode_String(deserializer);
-    var var_text = sse_decode_String(deserializer);
-    var var_annotations = sse_decode_list_text_annotation(deserializer);
     var var_row = sse_decode_i_64(deserializer);
     var var_col = sse_decode_i_64(deserializer);
     var var_rowSpan = sse_decode_i_64(deserializer);
     var var_colSpan = sse_decode_i_64(deserializer);
     var var_isHeader = sse_decode_bool(deserializer);
     var var_inferredHeader = sse_decode_bool(deserializer);
+    var var_text = sse_decode_String(deserializer);
+    var var_annotations = sse_decode_list_text_annotation(deserializer);
     return GridCell(
       content: var_content,
-      text: var_text,
-      annotations: var_annotations,
       row: var_row,
       col: var_col,
       rowSpan: var_rowSpan,
       colSpan: var_colSpan,
       isHeader: var_isHeader,
       inferredHeader: var_inferredHeader,
+      text: var_text,
+      annotations: var_annotations,
     );
   }
 
@@ -5061,33 +5061,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         var var_language = sse_decode_opt_String(deserializer);
         return NodeContent_Code(text: var_text, language: var_language);
       case 7:
-        var var_mathml = sse_decode_String(deserializer);
-        var var_text = sse_decode_String(deserializer);
-        var var_display = sse_decode_bool(deserializer);
-        return NodeContent_Formula(
-          mathml: var_mathml,
-          text: var_text,
-          display: var_display,
-        );
-      case 8:
         return NodeContent_Quote();
-      case 9:
+      case 8:
         return NodeContent_DefinitionList();
-      case 10:
+      case 9:
         var var_term = sse_decode_String(deserializer);
         var var_definition = sse_decode_String(deserializer);
         return NodeContent_DefinitionItem(
           term: var_term,
           definition: var_definition,
         );
-      case 11:
+      case 10:
         var var_format = sse_decode_String(deserializer);
         var var_content = sse_decode_String(deserializer);
         return NodeContent_RawBlock(format: var_format, content: var_content);
-      case 12:
+      case 11:
         var var_entries = sse_decode_list_metadata_entry(deserializer);
         return NodeContent_MetadataBlock(entries: var_entries);
-      case 13:
+      case 12:
         var var_label = sse_decode_opt_String(deserializer);
         var var_headingLevel = sse_decode_opt_box_autoadd_i_64(deserializer);
         var var_headingText = sse_decode_opt_String(deserializer);
@@ -5095,6 +5086,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           label: var_label,
           headingLevel: var_headingLevel,
           headingText: var_headingText,
+        );
+      case 13:
+        var var_mathml = sse_decode_String(deserializer);
+        var var_text = sse_decode_String(deserializer);
+        var var_display = sse_decode_bool(deserializer);
+        return NodeContent_Formula(
+          mathml: var_mathml,
+          text: var_text,
+          display: var_display,
         );
       default:
         throw UnimplementedError('');
@@ -5557,15 +5557,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_rows = sse_decode_i_64(deserializer);
     var var_cols = sse_decode_i_64(deserializer);
+    var var_cells = sse_decode_list_grid_cell(deserializer);
     var var_caption = sse_decode_opt_String(deserializer);
     var var_captionAnnotations = sse_decode_list_text_annotation(deserializer);
-    var var_cells = sse_decode_list_grid_cell(deserializer);
     return TableGrid(
       rows: var_rows,
       cols: var_cols,
+      cells: var_cells,
       caption: var_caption,
       captionAnnotations: var_captionAnnotations,
-      cells: var_cells,
     );
   }
 
@@ -6001,13 +6001,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(6, serializer);
       case AnnotationKind_Highlight():
         sse_encode_i_32(7, serializer);
-      case AnnotationKind_Formula(mathml: final mathml):
-        sse_encode_i_32(8, serializer);
-        sse_encode_String(mathml, serializer);
       case AnnotationKind_Link(url: final url, title: final title):
-        sse_encode_i_32(9, serializer);
+        sse_encode_i_32(8, serializer);
         sse_encode_String(url, serializer);
         sse_encode_opt_String(title, serializer);
+      case AnnotationKind_Formula(mathml: final mathml):
+        sse_encode_i_32(9, serializer);
+        sse_encode_String(mathml, serializer);
     }
   }
 
@@ -6479,14 +6479,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_grid_cell(GridCell self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.content, serializer);
-    sse_encode_String(self.text, serializer);
-    sse_encode_list_text_annotation(self.annotations, serializer);
     sse_encode_i_64(self.row, serializer);
     sse_encode_i_64(self.col, serializer);
     sse_encode_i_64(self.rowSpan, serializer);
     sse_encode_i_64(self.colSpan, serializer);
     sse_encode_bool(self.isHeader, serializer);
     sse_encode_bool(self.inferredHeader, serializer);
+    sse_encode_String(self.text, serializer);
+    sse_encode_list_text_annotation(self.annotations, serializer);
   }
 
   @protected
@@ -6826,42 +6826,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(6, serializer);
         sse_encode_String(text, serializer);
         sse_encode_opt_String(language, serializer);
-      case NodeContent_Formula(
-        mathml: final mathml,
-        text: final text,
-        display: final display,
-      ):
-        sse_encode_i_32(7, serializer);
-        sse_encode_String(mathml, serializer);
-        sse_encode_String(text, serializer);
-        sse_encode_bool(display, serializer);
       case NodeContent_Quote():
-        sse_encode_i_32(8, serializer);
+        sse_encode_i_32(7, serializer);
       case NodeContent_DefinitionList():
-        sse_encode_i_32(9, serializer);
+        sse_encode_i_32(8, serializer);
       case NodeContent_DefinitionItem(
         term: final term,
         definition: final definition,
       ):
-        sse_encode_i_32(10, serializer);
+        sse_encode_i_32(9, serializer);
         sse_encode_String(term, serializer);
         sse_encode_String(definition, serializer);
       case NodeContent_RawBlock(format: final format, content: final content):
-        sse_encode_i_32(11, serializer);
+        sse_encode_i_32(10, serializer);
         sse_encode_String(format, serializer);
         sse_encode_String(content, serializer);
       case NodeContent_MetadataBlock(entries: final entries):
-        sse_encode_i_32(12, serializer);
+        sse_encode_i_32(11, serializer);
         sse_encode_list_metadata_entry(entries, serializer);
       case NodeContent_Group(
         label: final label,
         headingLevel: final headingLevel,
         headingText: final headingText,
       ):
-        sse_encode_i_32(13, serializer);
+        sse_encode_i_32(12, serializer);
         sse_encode_opt_String(label, serializer);
         sse_encode_opt_box_autoadd_i_64(headingLevel, serializer);
         sse_encode_opt_String(headingText, serializer);
+      case NodeContent_Formula(
+        mathml: final mathml,
+        text: final text,
+        display: final display,
+      ):
+        sse_encode_i_32(13, serializer);
+        sse_encode_String(mathml, serializer);
+        sse_encode_String(text, serializer);
+        sse_encode_bool(display, serializer);
     }
   }
 
@@ -7294,9 +7294,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_64(self.rows, serializer);
     sse_encode_i_64(self.cols, serializer);
+    sse_encode_list_grid_cell(self.cells, serializer);
     sse_encode_opt_String(self.caption, serializer);
     sse_encode_list_text_annotation(self.captionAnnotations, serializer);
-    sse_encode_list_grid_cell(self.cells, serializer);
   }
 
   @protected

@@ -79,3 +79,58 @@ fn should_emit_a_standalone_formula_as_a_node_in_place() {
     assert_eq!(mathml, "<math><mi>b</mi></math>", "the node carries the MathML source");
     assert_eq!(text, "b", "the node carries the linear text");
 }
+
+#[test]
+fn should_record_a_formula_in_a_table_cell_once() {
+    let html = "<table><tr><td><math><mi>x</mi></math></td></tr></table>";
+    let options = ConversionOptions {
+        include_document_structure: true,
+        ..ConversionOptions::default()
+    };
+    let result = convert(html, Some(options)).expect("conversion should succeed");
+    let document = document(&result);
+
+    assert_eq!(
+        document
+            .nodes
+            .iter()
+            .filter(|node| matches!(node.content, NodeContent::Formula { .. }))
+            .count(),
+        0,
+        "a formula inside a table cell belongs to the cell, not to a node beside the table"
+    );
+    let cell = &result.tables[0].grid.cells[0];
+    assert_eq!(cell.text, "x");
+    assert_eq!(
+        cell.annotations,
+        vec![TextAnnotation {
+            start: 0,
+            end: 1,
+            kind: AnnotationKind::Formula {
+                mathml: "<math><mi>x</mi></math>".to_string(),
+            },
+        }]
+    );
+}
+
+#[test]
+fn should_linearize_a_fraction_in_the_standalone_builder() {
+    let html = "<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>";
+    let dom =
+        html_to_markdown_rs::dom::parse(html, html_to_markdown_rs::dom::ParserOptions).expect("HTML should parse");
+    let document = html_to_markdown_rs::types::build_document_structure(&dom);
+
+    let formula = document
+        .nodes
+        .iter()
+        .find_map(|node| match &node.content {
+            NodeContent::Formula { text, .. } => Some(text.clone()),
+            _ => None,
+        })
+        .expect("the document holds a formula node");
+
+    assert_eq!(
+        formula, "1/2",
+        "the standalone builder linearizes a formula the way the converter does"
+    );
+}

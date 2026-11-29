@@ -38,6 +38,11 @@ fn extract_text(tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> Strin
                 if matches!(name.as_str(), "script" | "style" | "head") {
                     continue;
                 }
+                // ~keep A `<br>` is a newline in the text, as it is in the grid's cell text.
+                if name == "br" {
+                    buf.push('\n');
+                    continue;
+                }
                 for child_handle in reversed_child_handles(child_tag) {
                     stack.push(child_handle);
                 }
@@ -97,6 +102,12 @@ fn collect_annotations(
             crate::dom::Node::Tag(child_tag) => {
                 let name = child_tag.name().as_utf8_str().to_ascii_lowercase();
                 if matches!(name.as_str(), "script" | "style" | "head") {
+                    continue;
+                }
+
+                // ~keep `extract_text` writes the newline a `<br>` stands for.
+                if name == "br" {
+                    offset += 1;
                     continue;
                 }
 
@@ -332,14 +343,17 @@ struct BuilderState {
     group_stack: Vec<(u8, u32)>,
     /// The document's head, the only `<head>` that gives a metadata block.
     head: Option<crate::dom::NodeHandle>,
+    /// The DOM lookups a formula's linear text needs, as the converter reads them.
+    dom_ctx: crate::converter::DomContext,
 }
 
 impl BuilderState {
-    const fn new(head: Option<crate::dom::NodeHandle>) -> Self {
+    const fn new(head: Option<crate::dom::NodeHandle>, dom_ctx: crate::converter::DomContext) -> Self {
         Self {
             nodes: Vec::new(),
             group_stack: Vec::new(),
             head,
+            dom_ctx,
         }
     }
 
@@ -401,7 +415,8 @@ impl BuilderState {
 #[must_use]
 pub fn build_document_structure(dom: &crate::dom::VDom<'_>) -> DocumentStructure {
     let parser = dom.parser();
-    let mut state = BuilderState::new(crate::converter::document_head(dom.children(), parser));
+    let dom_ctx = crate::converter::utility::caching::build_dom_context(dom, parser, 0);
+    let mut state = BuilderState::new(crate::converter::document_head(dom.children(), parser), dom_ctx);
 
     for handle in dom.children() {
         walk(&mut state, handle, parser, None, 0);
@@ -531,7 +546,13 @@ fn process_formula(
     if mathml.is_empty() {
         return;
     }
-    let text = extract_text(tag, parser).trim().to_string();
+    let text = crate::converter::utility::content::get_math_text_content(
+        handle,
+        parser,
+        &state.dom_ctx,
+        crate::options::HiddenContent::Drop,
+    );
+    let text = text.trim().to_string();
     let display = tag
         .attributes()
         .get("display")

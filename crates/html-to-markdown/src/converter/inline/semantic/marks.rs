@@ -232,18 +232,7 @@ fn resolve_underline_delimiters(symbol: &str) -> (String, String) {
 fn emit_inserted_wrapped(output: &mut String, content: &str, site: InlineSite<'_>) {
     let options = site.options;
     if !options.underline_symbol.is_empty() {
-        let (open, close) = resolve_underline_delimiters(&options.underline_symbol);
-        emit_wrapped_inline(
-            output,
-            content,
-            &InlineDelimiters {
-                open: &open,
-                close: &close,
-                merge_symbol: None,
-                sibling_tag_names: &INSERTED_SIBLING_TAGS,
-            },
-            site,
-        );
+        emit_underline_wrapped(output, content, site);
     } else if options.output_format == OutputFormat::Djot {
         emit_wrapped_inline(
             output,
@@ -259,6 +248,37 @@ fn emit_inserted_wrapped(output: &mut String, content: &str, site: InlineSite<'_
     } else {
         output.push_str(content);
     }
+}
+
+/// Tag names whose rendered underline pair is the same delimiter run, for adjacency merging.
+const UNDERLINE_SIBLING_TAGS: [&str; 2] = ["u", "ins"];
+
+/// Emit the configured underline wrapper around `content`, or the content alone.
+fn emit_underline_wrapped(output: &mut String, content: &str, site: InlineSite<'_>) {
+    if site.options.underline_symbol.is_empty() {
+        output.push_str(content);
+        return;
+    }
+    let (open, close) = resolve_underline_delimiters(&site.options.underline_symbol);
+    emit_wrapped_inline(
+        output,
+        content,
+        &InlineDelimiters {
+            open: &open,
+            close: &close,
+            merge_symbol: None,
+            sibling_tag_names: &UNDERLINE_SIBLING_TAGS,
+        },
+        site,
+    );
+}
+
+/// Close an underline element (`u`).
+///
+/// The visitor callback for `<u>` runs when the element opens, so this path only writes the
+/// configured wrapper and never asks the visitor a second time.
+pub fn close_underline(content: &str, handler: HandlerContext<'_>) {
+    emit_underline_wrapped(handler.output, content, handler.inline_site());
 }
 
 /// Handle strikethrough element (del, s tags).
@@ -398,7 +418,7 @@ pub fn open_underline(handler: HandlerContext<'_>, children: &mut Vec<crate::dom
         children.extend(tag.children().top().iter().copied());
         return Some(Open::children_only());
     }
-    open_marked(&handler, children, CaptureEnd::Inserted)
+    open_marked(&handler, children, CaptureEnd::Underline)
 }
 
 #[cfg(feature = "visitor")]

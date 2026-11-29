@@ -87,14 +87,6 @@ pub fn handle_table_with_context(
     handler: HandlerContext<'_>,
 ) {
     begin_table_output(node_handle, parser, handler);
-    let nested = handler.ctx.in_table_cell.then(|| super::super::Context {
-        in_nested_table: true,
-        ..handler.ctx.clone()
-    });
-    let handler = match nested.as_ref() {
-        Some(context) => HandlerContext::new(handler.options, context, handler.depth, handler.dom_ctx),
-        None => handler,
-    };
     let mut table_output = String::new();
     builder::handle_table(node_handle, parser, &mut table_output, handler);
 
@@ -107,10 +99,18 @@ fn begin_table_output(node_handle: &crate::dom::NodeHandle, parser: &crate::dom:
     let Some(ref sc) = handler.ctx.structure_collector else {
         return;
     };
+    // ~keep The enclosing cell's text capture stops at every table it holds, whether or not this
+    // ~keep table collects a grid of its own.
+    if handler.ctx.capture_cell_text {
+        sc.borrow_mut().enter_nested_table_text();
+    }
+    if handler.ctx.in_table_grid_replay {
+        return;
+    }
     let report = matches!(
         node_handle.get(parser),
         Some(crate::dom::Node::Tag(tag))
-            if crate::types::table_grid::has_rows(tag, parser, Some(&handler.ctx.excluded_node_ids))
+            if crate::types::table_grid::reports_table(tag, parser, Some(&handler.ctx.excluded_node_ids))
     );
     sc.borrow_mut().begin_table(report);
 }
@@ -123,8 +123,13 @@ fn append_table_output(
     table_output: &str,
 ) {
     if let Some(ref sc) = handler.ctx.structure_collector {
-        let grid = collect_table_grid(node_handle, parser, handler).unwrap_or_default();
-        sc.borrow_mut().finish_table(grid, table_output.trim().to_string());
+        if handler.ctx.capture_cell_text {
+            sc.borrow_mut().exit_nested_table_text();
+        }
+        if !handler.ctx.in_table_grid_replay {
+            let grid = collect_table_grid(node_handle, parser, handler).unwrap_or_default();
+            sc.borrow_mut().finish_table(grid, table_output.trim().to_string());
+        }
     }
 
     // ~keep A table that rendered to nothing (a blank layout spacer, an empty `<table>`)
@@ -234,6 +239,7 @@ fn collect_grid_cell(
     let mut cell_ctx = super::super::Context {
         in_table_cell: true,
         capture_cell_text: true,
+        in_table_grid_replay: true,
         in_cell_of_inputs: scanner::cell_holds_only_inputs(
             *cell_handle,
             parser,
@@ -311,6 +317,11 @@ fn collect_grid_caption(
     {
         caption_ctx.inline_collector = None;
     }
+    // ~keep The replay measures the caption; the visitor already saw its nodes in the render pass.
+    #[cfg(feature = "visitor")]
+    {
+        caption_ctx.visitor = None;
+    }
     caption_ctx.structure_collector = Some(std::rc::Rc::clone(&scratch));
 
     let mut sink = String::new();
@@ -344,16 +355,6 @@ pub fn open_table_with_context(
     children: &mut Vec<crate::dom::NodeHandle>,
 ) -> Option<crate::converter::walk::Open> {
     begin_table_output(node_handle, parser, handler);
-    // ~keep A table inside a table cell keeps its text in its own grid; the enclosing cell's
-    // ~keep text capture stops at this boundary.
-    let nested = handler.ctx.in_table_cell.then(|| super::super::Context {
-        in_nested_table: true,
-        ..handler.ctx.clone()
-    });
-    let handler = match nested.as_ref() {
-        Some(context) => HandlerContext::new(handler.options, context, handler.depth, handler.dom_ctx),
-        None => handler,
-    };
     match walk::open(node_handle, parser, handler, children) {
         walk::Opened::Children(open) => Some(open),
         walk::Opened::Complete(text) => {

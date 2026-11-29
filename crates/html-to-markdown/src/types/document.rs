@@ -120,16 +120,6 @@ pub enum NodeContent {
         #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
         language: Option<String>,
     },
-    /// A MathML formula standing on its own, in the place the source has it.
-    Formula {
-        /// The formula's MathML source, serialized from the element.
-        mathml: String,
-        /// The formula's linear text, as the converter writes it into the content.
-        text: String,
-        /// Whether the element asks for a display (block) layout (`display="block"`).
-        #[cfg_attr(feature = "serde", serde(default))]
-        display: bool,
-    },
     /// A block quote container.
     Quote,
     /// A definition list container.
@@ -164,6 +154,16 @@ pub enum NodeContent {
         /// The heading text that created this group.
         #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
         heading_text: Option<String>,
+    },
+    /// A MathML formula standing on its own, in the place the source has it.
+    Formula {
+        /// The formula's MathML source, serialized from the element.
+        mathml: String,
+        /// The formula's linear text, as the converter writes it into the content.
+        text: String,
+        /// Whether the element asks for a display (block) layout (`display="block"`).
+        #[cfg_attr(feature = "serde", serde(default))]
+        display: bool,
     },
 }
 
@@ -215,14 +215,6 @@ pub enum AnnotationKind {
     Superscript,
     /// Highlighted / marked text.
     Highlight,
-    /// A MathML formula inside a paragraph, heading or list item.
-    ///
-    /// The annotation's byte range covers the formula's linear text, and the variant carries the
-    /// MathML source the text stands for.
-    Formula {
-        /// The formula's MathML source, serialized from the element.
-        mathml: String,
-    },
     /// A hyperlink sourced from an `<a href="...">` element.
     Link {
         /// The URL from the `href` attribute, copied verbatim from the source HTML.
@@ -238,6 +230,14 @@ pub enum AnnotationKind {
         /// is copied verbatim — HTML entities within the title are not decoded.
         #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
         title: Option<String>,
+    },
+    /// A MathML formula inside a paragraph, heading or list item.
+    ///
+    /// The annotation's byte range covers the formula's linear text, and the variant carries the
+    /// MathML source the text stands for.
+    Formula {
+        /// The formula's MathML source, serialized from the element.
+        mathml: String,
     },
 }
 

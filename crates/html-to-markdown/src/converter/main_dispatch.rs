@@ -218,6 +218,7 @@ pub(super) fn close_capture<'a>(
         CaptureEnd::Mark => semantic::close_mark(content, inline),
         CaptureEnd::Strikethrough(tag_name) => semantic::close_strikethrough(tag_name, content, inline),
         CaptureEnd::Inserted => semantic::close_inserted(content, inline),
+        CaptureEnd::Underline => semantic::close_underline(content, inline),
         CaptureEnd::Script(end) => semantic::close_script(&end, content, inline),
         CaptureEnd::ItalicSemantic => semantic::close_italic_semantic(content, inline),
         CaptureEnd::Abbreviation => semantic::close_abbreviation(content, inline),

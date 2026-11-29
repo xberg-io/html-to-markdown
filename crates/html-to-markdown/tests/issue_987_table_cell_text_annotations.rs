@@ -153,3 +153,31 @@ fn should_keep_the_structure_path_and_the_grid_in_agreement_for_plain_output() {
         "plain output makes the rendered content and the plain text the same string"
     );
 }
+
+#[test]
+fn should_keep_a_line_break_from_the_standalone_builder() {
+    let html = "<table><tr><td>one<br><b>two</b></td></tr></table>";
+    let dom =
+        html_to_markdown_rs::dom::parse(html, html_to_markdown_rs::dom::ParserOptions).expect("HTML should parse");
+    let document = html_to_markdown_rs::types::build_document_structure(&dom);
+    let grid = document
+        .nodes
+        .iter()
+        .find_map(|node| match &node.content {
+            html_to_markdown_rs::types::NodeContent::Table { grid } => Some(grid),
+            _ => None,
+        })
+        .expect("the document holds a table node");
+    let cell = grid.cells.first().expect("the cell should be in the grid");
+
+    assert_eq!(cell.text, "one\ntwo");
+    assert_eq!(
+        cell.annotations,
+        vec![html_to_markdown_rs::types::TextAnnotation {
+            start: 4,
+            end: 7,
+            kind: AnnotationKind::Bold,
+        }],
+        "the annotation follows the newline the <br> stands for"
+    );
+}

@@ -56,7 +56,7 @@ Table extraction runs on every call. There is no opt-in flag. Use JSON output wi
 | `row_span`        | `u32`                 | How many rows the cell occupies, clamped to the table. Defaults to `1`.                          |
 | `col_span`        | `u32`                 | How many columns the cell occupies, clamped to the table. Defaults to `1`.                       |
 | `is_header`       | `bool`                | `true` for a `<th>`, or any cell inside `<thead>`; `false` for a `<td>` outside `<thead>`.        |
-| `inferred_header` | `bool`                | `true` for the first row of a table with no header cell, which Markdown renders as the header row. |
+| `inferred_header` | `bool`                | `true` for the first row when that row has no explicit header cell, which Markdown renders as the header row. |
 
 ## Basic Extraction
 

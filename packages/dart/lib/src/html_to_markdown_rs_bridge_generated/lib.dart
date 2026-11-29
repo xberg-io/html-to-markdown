@@ -325,15 +325,6 @@ sealed class AnnotationKind with _$AnnotationKind {
   /// Highlighted / marked text.
   const factory AnnotationKind.highlight() = AnnotationKind_Highlight;
 
-  /// A MathML formula inside a paragraph, heading or list item.
-  ///
-  /// The annotation's byte range covers the formula's linear text, and the variant carries the
-  /// MathML source the text stands for.
-  const factory AnnotationKind.formula({
-    /// The formula's MathML source, serialized from the element.
-    required String mathml,
-  }) = AnnotationKind_Formula;
-
   /// A hyperlink sourced from an `<a href="...">` element.
   const factory AnnotationKind.link({
     /// The URL from the `href` attribute, copied verbatim from the source HTML.
@@ -350,6 +341,15 @@ sealed class AnnotationKind with _$AnnotationKind {
     /// is copied verbatim — HTML entities within the title are not decoded.
     String? title,
   }) = AnnotationKind_Link;
+
+  /// A MathML formula inside a paragraph, heading or list item.
+  ///
+  /// The annotation's byte range covers the formula's linear text, and the variant carries the
+  /// MathML source the text stands for.
+  const factory AnnotationKind.formula({
+    /// The formula's MathML source, serialized from the element.
+    required String mathml,
+  }) = AnnotationKind_Formula;
 }
 
 /// Code block fence style in Markdown output.
@@ -1456,15 +1456,6 @@ class GridCell {
   /// Markdown table cell cannot nest a table.
   final String content;
 
-  /// The cell's plain text, with the inline markup rendered away.
-  ///
-  /// A `<br>` is a `\n`. Only the cell's own text appears: a nested table's text belongs to
-  /// that table's grid, not to the cell that holds it.
-  final String text;
-
-  /// Inline annotations within [`Self::text`], as byte offsets into that text.
-  final List<TextAnnotation> annotations;
-
   /// 0-indexed row position.
   final PlatformInt64 row;
 
@@ -1481,36 +1472,45 @@ class GridCell {
   final bool isHeader;
 
   /// Whether the Markdown rendering uses this cell's row as the table's header row without an
-  /// explicit header cell.
+  /// explicit header cell in it.
   ///
-  /// A table with no `<th>` and no `<thead>` still renders its first row as the Markdown header
-  /// row; this is that inference, reported separately from [`Self::is_header`], which stays
-  /// false for a `<td>`.
+  /// A first row with no `<th>` still renders as the Markdown header row even when a later row
+  /// holds one; this is that inference, reported separately from [`Self::is_header`], which
+  /// stays false for a `<td>`.
   final bool inferredHeader;
+
+  /// The cell's plain text, with the inline markup rendered away.
+  ///
+  /// A `<br>` is a `\n`. Only the cell's own text appears: a nested table's text belongs to
+  /// that table's grid, not to the cell that holds it.
+  final String text;
+
+  /// Inline annotations within [`Self::text`], as byte offsets into that text.
+  final List<TextAnnotation> annotations;
 
   const GridCell({
     required this.content,
-    required this.text,
-    required this.annotations,
     required this.row,
     required this.col,
     required this.rowSpan,
     required this.colSpan,
     required this.isHeader,
     required this.inferredHeader,
+    required this.text,
+    required this.annotations,
   });
 
   @override
   int get hashCode =>
       content.hashCode ^
-      text.hashCode ^
-      annotations.hashCode ^
       row.hashCode ^
       col.hashCode ^
       rowSpan.hashCode ^
       colSpan.hashCode ^
       isHeader.hashCode ^
-      inferredHeader.hashCode;
+      inferredHeader.hashCode ^
+      text.hashCode ^
+      annotations.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1518,14 +1518,14 @@ class GridCell {
       other is GridCell &&
           runtimeType == other.runtimeType &&
           content == other.content &&
-          text == other.text &&
-          annotations == other.annotations &&
           row == other.row &&
           col == other.col &&
           rowSpan == other.rowSpan &&
           colSpan == other.colSpan &&
           isHeader == other.isHeader &&
-          inferredHeader == other.inferredHeader;
+          inferredHeader == other.inferredHeader &&
+          text == other.text &&
+          annotations == other.annotations;
 }
 
 /// Header element metadata with hierarchy tracking.
@@ -2083,18 +2083,6 @@ sealed class NodeContent with _$NodeContent {
     String? language,
   }) = NodeContent_Code;
 
-  /// A MathML formula standing on its own, in the place the source has it.
-  const factory NodeContent.formula({
-    /// The formula's MathML source, serialized from the element.
-    required String mathml,
-
-    /// The formula's linear text, as the converter writes it into the content.
-    required String text,
-
-    /// Whether the element asks for a display (block) layout (`display="block"`).
-    required bool display,
-  }) = NodeContent_Formula;
-
   /// A block quote container.
   const factory NodeContent.quote() = NodeContent_Quote;
 
@@ -2136,6 +2124,18 @@ sealed class NodeContent with _$NodeContent {
     /// The heading text that created this group.
     String? headingText,
   }) = NodeContent_Group;
+
+  /// A MathML formula standing on its own, in the place the source has it.
+  const factory NodeContent.formula({
+    /// The formula's MathML source, serialized from the element.
+    required String mathml,
+
+    /// The formula's linear text, as the converter writes it into the content.
+    required String text,
+
+    /// Whether the element asks for a display (block) layout (`display="block"`).
+    required bool display,
+  }) = NodeContent_Formula;
 }
 
 /// Context information passed to all visitor methods.
@@ -2722,14 +2722,6 @@ class TableGrid {
   /// Number of columns.
   final PlatformInt64 cols;
 
-  /// The table's `<caption>` text, with the inline markup rendered away.
-  ///
-  /// `None` when the table has no caption, or when the caption is empty.
-  final String? caption;
-
-  /// Inline annotations within [`Self::caption`], as byte offsets into that text.
-  final List<TextAnnotation> captionAnnotations;
-
   /// All cells in the table as a flat, sparse list.
   ///
   /// The list is ordered by `(row, col)` but is **not** a dense `rows × cols` matrix: cells
@@ -2746,21 +2738,29 @@ class TableGrid {
   /// produces an empty vec.
   final List<GridCell> cells;
 
+  /// The table's `<caption>` text, with the inline markup rendered away.
+  ///
+  /// `None` when the table has no caption, or when the caption is empty.
+  final String? caption;
+
+  /// Inline annotations within [`Self::caption`], as byte offsets into that text.
+  final List<TextAnnotation> captionAnnotations;
+
   const TableGrid({
     required this.rows,
     required this.cols,
+    required this.cells,
     this.caption,
     required this.captionAnnotations,
-    required this.cells,
   });
 
   @override
   int get hashCode =>
       rows.hashCode ^
       cols.hashCode ^
+      cells.hashCode ^
       caption.hashCode ^
-      captionAnnotations.hashCode ^
-      cells.hashCode;
+      captionAnnotations.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2769,9 +2769,9 @@ class TableGrid {
           runtimeType == other.runtimeType &&
           rows == other.rows &&
           cols == other.cols &&
+          cells == other.cells &&
           caption == other.caption &&
-          captionAnnotations == other.captionAnnotations &&
-          cells == other.cells;
+          captionAnnotations == other.captionAnnotations;
 }
 
 /// A styling or semantic annotation that applies to a byte range within a node's text.

@@ -685,7 +685,9 @@ fn record_formula(
         let token = collector.borrow_mut().begin_formula(mathml);
         structure_capture::append_text(ctx, text_content);
         collector.borrow_mut().finish_formula(token);
-    } else {
+    } else if !ctx.in_table_cell {
+        // ~keep A cell's text is captured when its table builds the grid, so recording a node
+        // ~keep for a cell's formula would report it both inside and outside the table.
         collector
             .borrow_mut()
             .push_formula(mathml, text_content, is_display_block);

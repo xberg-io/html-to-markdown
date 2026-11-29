@@ -230,7 +230,7 @@ pub fn get_text_content(
     dom_ctx.text_content(*node_handle, parser)
 }
 
-pub(in crate::converter) fn get_math_text_content(
+pub fn get_math_text_content(
     node_handle: &crate::dom::NodeHandle,
     parser: &crate::dom::Parser,
     dom_ctx: &DomContext,

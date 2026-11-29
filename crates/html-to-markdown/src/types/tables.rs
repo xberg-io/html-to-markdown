@@ -10,17 +10,11 @@ use serde::{Deserialize, Serialize};
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct TableGrid {
     /// Number of rows.
+    #[cfg_attr(feature = "serde", serde(default))]
     pub rows: u32,
     /// Number of columns.
+    #[cfg_attr(feature = "serde", serde(default))]
     pub cols: u32,
-    /// The table's `<caption>` text, with the inline markup rendered away.
-    ///
-    /// `None` when the table has no caption, or when the caption is empty.
-    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "Option::is_none"))]
-    pub caption: Option<String>,
-    /// Inline annotations within [`Self::caption`], as byte offsets into that text.
-    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "Vec::is_empty"))]
-    pub caption_annotations: Vec<TextAnnotation>,
     /// All cells in the table as a flat, sparse list.
     ///
     /// The list is ordered by `(row, col)` but is **not** a dense `rows × cols` matrix: cells
@@ -35,7 +29,16 @@ pub struct TableGrid {
     ///
     /// The length of this vec is `≤ rows * cols`. An empty table (`rows == 0 || cols == 0`)
     /// produces an empty vec.
+    #[cfg_attr(feature = "serde", serde(default))]
     pub cells: Vec<GridCell>,
+    /// The table's `<caption>` text, with the inline markup rendered away.
+    ///
+    /// `None` when the table has no caption, or when the caption is empty.
+    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "Option::is_none"))]
+    pub caption: Option<String>,
+    /// Inline annotations within [`Self::caption`], as byte offsets into that text.
+    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "Vec::is_empty"))]
+    pub caption_annotations: Vec<TextAnnotation>,
 }
 
 /// A single cell in a table grid.
@@ -48,15 +51,6 @@ pub struct GridCell {
     /// text. A cell that holds a nested table keeps that table's rows flattened here, because a
     /// Markdown table cell cannot nest a table.
     pub content: String,
-    /// The cell's plain text, with the inline markup rendered away.
-    ///
-    /// A `<br>` is a `\n`. Only the cell's own text appears: a nested table's text belongs to
-    /// that table's grid, not to the cell that holds it.
-    #[cfg_attr(feature = "serde", serde(default))]
-    pub text: String,
-    /// Inline annotations within [`Self::text`], as byte offsets into that text.
-    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "Vec::is_empty"))]
-    pub annotations: Vec<TextAnnotation>,
     /// 0-indexed row position.
     pub row: u32,
     /// 0-indexed column position.
@@ -71,13 +65,22 @@ pub struct GridCell {
     #[cfg_attr(feature = "serde", serde(default))]
     pub is_header: bool,
     /// Whether the Markdown rendering uses this cell's row as the table's header row without an
-    /// explicit header cell.
+    /// explicit header cell in it.
     ///
-    /// A table with no `<th>` and no `<thead>` still renders its first row as the Markdown header
-    /// row; this is that inference, reported separately from [`Self::is_header`], which stays
-    /// false for a `<td>`.
+    /// A first row with no `<th>` still renders as the Markdown header row even when a later row
+    /// holds one; this is that inference, reported separately from [`Self::is_header`], which
+    /// stays false for a `<td>`.
     #[cfg_attr(feature = "serde", serde(default))]
     pub inferred_header: bool,
+    /// The cell's plain text, with the inline markup rendered away.
+    ///
+    /// A `<br>` is a `\n`. Only the cell's own text appears: a nested table's text belongs to
+    /// that table's grid, not to the cell that holds it.
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub text: String,
+    /// Inline annotations within [`Self::text`], as byte offsets into that text.
+    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "Vec::is_empty"))]
+    pub annotations: Vec<TextAnnotation>,
 }
 
 #[cfg(feature = "serde")]

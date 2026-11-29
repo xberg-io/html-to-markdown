@@ -82,3 +82,34 @@ fn should_annotate_u_and_ins_as_underline_in_the_structure() {
         ]
     );
 }
+
+#[cfg(feature = "visitor")]
+#[test]
+fn should_ask_the_visitor_about_u_once() {
+    use html_to_markdown_rs::visitor::{HtmlVisitor, VisitResult};
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Debug)]
+    struct CountingVisitor(Arc<Mutex<usize>>);
+    impl HtmlVisitor for CountingVisitor {
+        fn visit_underline(&mut self, _ctx: &html_to_markdown_rs::NodeContext<'_>, _text: &str) -> VisitResult {
+            *self.0.lock().expect("counter") += 1;
+            VisitResult::Continue
+        }
+    }
+
+    let calls = Arc::new(Mutex::new(0));
+    let options = ConversionOptions {
+        underline_symbol: "<u>".to_string(),
+        visitor: Some(Arc::new(Mutex::new(CountingVisitor(Arc::clone(&calls))))),
+        ..ConversionOptions::default()
+    };
+    let result = convert("<p><u>a</u></p>", Some(options)).expect("conversion should succeed");
+
+    assert_eq!(
+        *calls.lock().expect("counter"),
+        1,
+        "<u> must reach the visitor once, not once when it opens and again through <ins>'s closer"
+    );
+    assert_eq!(result.content.as_deref().unwrap_or_default().trim(), "<u>a</u>");
+}
