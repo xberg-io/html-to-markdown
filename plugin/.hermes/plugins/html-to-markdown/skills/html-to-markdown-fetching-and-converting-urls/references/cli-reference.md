@@ -1,7 +1,7 @@
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:32c82101a208e0e97636ed5c2cbaa2300d2f64c3722d5cdab216137984a6121e
-Source-Hash: blake3:3d6232c830f2c7549f8372c5a16ba865f453ca7f29ede8c610cdf41c4d7e42a7
+Content-Hash: blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b
+Source-Hash: blake3:10ccd8580406bf4e9fca8df3ed4d1023f08d67c6636fc8a0889327c71605dd22
 Schema-Version: v1
 -->
 
@@ -59,7 +59,7 @@ html-to-markdown [OPTIONS] [FILE]
 | `--escape-ascii`            | flag                  | off      | Escape all ASCII punctuation (strict CommonMark compliance).                        |
 | `--sub-symbol <SYMBOL>`     | string                | `""`     | Symbol wrapping `<sub>` text. E.g. `"~"`.                                           |
 | `--sup-symbol <SYMBOL>`     | string                | `""`     | Symbol wrapping `<sup>` text. E.g. `"^"`.                                           |
-| `--underline-symbol <SYMBOL>` | string              | `""`     | Symbol wrapping `<u>`/`<ins>` text. E.g. `"<u>"`. Empty drops the underline.        |
+| `--underline-symbol <SYMBOL>` | string              | `""`     | Symbol wrapping `<u>`/`<ins>` text. E.g. `"<u>"`. Empty leaves them unwrapped; Djot still writes `{+…+}` for `<ins>`. |
 | `--newline-style <STYLE>`   | `backslash`, `spaces` | `spaces` | `<br>` representation: `backslash` (`\`+newline) or `spaces` (two trailing spaces). |
 
 ## Code Blocks

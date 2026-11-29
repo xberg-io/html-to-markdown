@@ -52,7 +52,7 @@ html-to-markdown [OPTIONS] [FILE]
 | `--escape-ascii`            | flag                  | off      | Escape all ASCII punctuation (strict CommonMark compliance).                        |
 | `--sub-symbol <SYMBOL>`     | string                | `""`     | Symbol wrapping `<sub>` text. E.g. `"~"`.                                           |
 | `--sup-symbol <SYMBOL>`     | string                | `""`     | Symbol wrapping `<sup>` text. E.g. `"^"`.                                           |
-| `--underline-symbol <SYMBOL>` | string              | `""`     | Symbol wrapping `<u>`/`<ins>` text. E.g. `"<u>"`. Empty drops the underline.        |
+| `--underline-symbol <SYMBOL>` | string              | `""`     | Symbol wrapping `<u>`/`<ins>` text. E.g. `"<u>"`. Empty leaves them unwrapped; Djot still writes `{+…+}` for `<ins>`. |
 | `--newline-style <STYLE>`   | `backslash`, `spaces` | `spaces` | `<br>` representation: `backslash` (`\`+newline) or `spaces` (two trailing spaces). |
 
 ## Code Blocks
