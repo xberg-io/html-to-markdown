@@ -11,7 +11,7 @@ name: html-to-markdown
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
 Content-Hash: blake3:5abd004690ce3046e7a1c602d30fe8a23b961e3b6767988ebf6cc144c55d4a45
-Source-Hash: blake3:5d8dbef70f2667bf0d3bd2d99ae964fb1e0e04f1fe270074caf8dc3e7fd21d2a
+Source-Hash: blake3:3d6232c830f2c7549f8372c5a16ba865f453ca7f29ede8c610cdf41c4d7e42a7
 Schema-Version: v1
 -->
 
