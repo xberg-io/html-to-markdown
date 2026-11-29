@@ -51,6 +51,26 @@ fn wrong_outputs(html: &str, expected: [&str; 3]) -> Vec<String> {
     wrong
 }
 
+/// Convert like [`wrong_outputs`], with the expected text depending on the mode and the choice.
+fn wrong_outputs_with(html: &str, expected: impl Fn(Mode, HiddenContent) -> String) -> Vec<String> {
+    let mut wrong = Vec::new();
+    for mode in modes() {
+        for choice in CHOICES {
+            let expected = expected(mode, choice);
+            let output = convert_in(html, choice, mode);
+            if output != expected {
+                wrong.push(format!("{html} {mode:?} {choice:?}: {output:?}, expected {expected:?}"));
+            }
+        }
+    }
+    wrong
+}
+
+/// The text a raw-text element writes, with the `<` of every tag spelling escaped (issue #988).
+fn escaped_text(text: &str) -> String {
+    text.replace('<', "\\<")
+}
+
 /// The elements whose content HTML reads as text, and whether the converter writes that text.
 /// The text of a `title` element is the document title, which `issue_983_title_in_body_test` covers.
 const TEXT_ELEMENTS: [(&str, bool); 6] = [
@@ -73,12 +93,18 @@ fn should_leave_a_template_or_a_noscript_tag_in_the_text_of_an_element_as_text()
             r#"<template shadowrootmode="open"><p>x</p></template>"#,
         ] {
             let html = format!("<p>see</p><{name}>{text}</{name}><p>after</p>");
-            let expected = if writes_its_text {
-                format!("see\n\n{text}\n\nafter\n")
-            } else {
-                "see\n\nafter\n".to_owned()
-            };
-            wrong.extend(wrong_outputs(&html, [expected.as_str(); 3]));
+            wrong.extend(wrong_outputs_with(&html, |mode, _choice| {
+                if writes_its_text {
+                    let written = if mode.1 == OutputFormat::Markdown {
+                        escaped_text(text)
+                    } else {
+                        text.to_owned()
+                    };
+                    format!("see\n\n{written}\n\nafter\n")
+                } else {
+                    "see\n\nafter\n".to_owned()
+                }
+            }));
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
@@ -90,22 +116,35 @@ fn should_write_a_hidden_element_in_the_text_of_an_element_as_each_choice_reads_
     // ~keep as written. The converter reads the content of `<plaintext>`, `<noembed>` and
     // ~keep `<noframes>` as markup, so a kept element there converts like the same element that
     // ~keep is not hidden.
-    let (as_written, nothing, converted) = (
-        "see\n\n<div hidden>x</div>\n\nafter\n",
-        "see\n\nafter\n",
-        "see\n\nx\n\nafter\n",
-    );
+    // ~keep 0: the raw text as written, 1: nothing, 2: the kept element converted as markup.
+    let expected = |kind: u8, mode: Mode| -> String {
+        match kind {
+            0 => {
+                let text = if mode.1 == OutputFormat::Markdown {
+                    escaped_text("<div hidden>x</div>")
+                } else {
+                    "<div hidden>x</div>".to_owned()
+                };
+                format!("see\n\n{text}\n\nafter\n")
+            }
+            1 => "see\n\nafter\n".to_owned(),
+            _ => "see\n\nx\n\nafter\n".to_owned(),
+        }
+    };
     let mut wrong = Vec::new();
     for (name, dropped, kept) in [
-        ("textarea", as_written, as_written),
-        ("xmp", as_written, as_written),
-        ("iframe", nothing, nothing),
-        ("plaintext", nothing, converted),
-        ("noembed", nothing, converted),
-        ("noframes", nothing, converted),
+        ("textarea", 0, 0),
+        ("xmp", 0, 0),
+        ("iframe", 1, 1),
+        ("plaintext", 1, 2),
+        ("noembed", 1, 2),
+        ("noframes", 1, 2),
     ] {
         let html = format!("<p>see</p><{name}><div hidden>x</div></{name}><p>after</p>");
-        wrong.extend(wrong_outputs(&html, [dropped, kept, kept]));
+        wrong.extend(wrong_outputs_with(&html, |mode, choice| {
+            let kind = if choice == HiddenContent::Drop { dropped } else { kept };
+            expected(kind, mode)
+        }));
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

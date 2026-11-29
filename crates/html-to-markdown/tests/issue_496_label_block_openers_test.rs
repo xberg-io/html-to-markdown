@@ -142,7 +142,12 @@ fn should_not_escape_a_line_indented_into_code_range() {
 // ~keep markup is left alone.
 #[test]
 fn should_not_escape_inline_html_on_a_continuation_line() {
-    assert_tiers_agree(&image_with_alt_line("<span>x</span>"), "![A\n<span>x</span>\nZ](S)\n");
+    // ~keep The alt text spells a tag, so its `<` is escaped (issue #988); the line stays a
+    // ~keep continuation line, not a block opener.
+    assert_tiers_agree(
+        &image_with_alt_line("<span>x</span>"),
+        "![A\n\\<span>x\\</span>\nZ](S)\n",
+    );
 }
 
 #[test]

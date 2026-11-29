@@ -285,6 +285,8 @@
     "c/options/options_strong_em_underscore.md",
     "c/options/options_sub_symbol_tilde.md",
     "c/options/options_sup_symbol_caret.md",
+    "c/options/options_underline_symbol_default.md",
+    "c/options/options_underline_symbol_html.md",
     "c/options/options_url_escape_style_angle_default.md",
     "c/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "c/options/options_url_escape_style_percent_image.md",
@@ -647,6 +649,8 @@
     "csharp/options/options_strong_em_underscore.md",
     "csharp/options/options_sub_symbol_tilde.md",
     "csharp/options/options_sup_symbol_caret.md",
+    "csharp/options/options_underline_symbol_default.md",
+    "csharp/options/options_underline_symbol_html.md",
     "csharp/options/options_url_escape_style_angle_default.md",
     "csharp/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "csharp/options/options_url_escape_style_percent_image.md",
@@ -1009,6 +1013,8 @@
     "dart/options/options_strong_em_underscore.md",
     "dart/options/options_sub_symbol_tilde.md",
     "dart/options/options_sup_symbol_caret.md",
+    "dart/options/options_underline_symbol_default.md",
+    "dart/options/options_underline_symbol_html.md",
     "dart/options/options_url_escape_style_angle_default.md",
     "dart/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "dart/options/options_url_escape_style_percent_image.md",
@@ -1371,6 +1377,8 @@
     "elixir/options/options_strong_em_underscore.md",
     "elixir/options/options_sub_symbol_tilde.md",
     "elixir/options/options_sup_symbol_caret.md",
+    "elixir/options/options_underline_symbol_default.md",
+    "elixir/options/options_underline_symbol_html.md",
     "elixir/options/options_url_escape_style_angle_default.md",
     "elixir/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "elixir/options/options_url_escape_style_percent_image.md",
@@ -1733,6 +1741,8 @@
     "go/options/options_strong_em_underscore.md",
     "go/options/options_sub_symbol_tilde.md",
     "go/options/options_sup_symbol_caret.md",
+    "go/options/options_underline_symbol_default.md",
+    "go/options/options_underline_symbol_html.md",
     "go/options/options_url_escape_style_angle_default.md",
     "go/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "go/options/options_url_escape_style_percent_image.md",
@@ -2095,6 +2105,8 @@
     "java/options/options_strong_em_underscore.md",
     "java/options/options_sub_symbol_tilde.md",
     "java/options/options_sup_symbol_caret.md",
+    "java/options/options_underline_symbol_default.md",
+    "java/options/options_underline_symbol_html.md",
     "java/options/options_url_escape_style_angle_default.md",
     "java/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "java/options/options_url_escape_style_percent_image.md",
@@ -2452,6 +2464,8 @@
     "kotlin-android/options/options_strong_em_underscore.md",
     "kotlin-android/options/options_sub_symbol_tilde.md",
     "kotlin-android/options/options_sup_symbol_caret.md",
+    "kotlin-android/options/options_underline_symbol_default.md",
+    "kotlin-android/options/options_underline_symbol_html.md",
     "kotlin-android/options/options_url_escape_style_angle_default.md",
     "kotlin-android/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "kotlin-android/options/options_url_escape_style_percent_image.md",
@@ -2760,6 +2774,8 @@
     "php/options/options_strong_em_underscore.md",
     "php/options/options_sub_symbol_tilde.md",
     "php/options/options_sup_symbol_caret.md",
+    "php/options/options_underline_symbol_default.md",
+    "php/options/options_underline_symbol_html.md",
     "php/options/options_url_escape_style_angle_default.md",
     "php/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "php/options/options_url_escape_style_percent_image.md",
@@ -3073,6 +3089,8 @@
     "python/options/options_strong_em_underscore.md",
     "python/options/options_sub_symbol_tilde.md",
     "python/options/options_sup_symbol_caret.md",
+    "python/options/options_underline_symbol_default.md",
+    "python/options/options_underline_symbol_html.md",
     "python/options/options_url_escape_style_angle_default.md",
     "python/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "python/options/options_url_escape_style_percent_image.md",
@@ -3435,6 +3453,8 @@
     "r/options/options_strong_em_underscore.md",
     "r/options/options_sub_symbol_tilde.md",
     "r/options/options_sup_symbol_caret.md",
+    "r/options/options_underline_symbol_default.md",
+    "r/options/options_underline_symbol_html.md",
     "r/options/options_url_escape_style_angle_default.md",
     "r/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "r/options/options_url_escape_style_percent_image.md",
@@ -3797,6 +3817,8 @@
     "ruby/options/options_strong_em_underscore.md",
     "ruby/options/options_sub_symbol_tilde.md",
     "ruby/options/options_sup_symbol_caret.md",
+    "ruby/options/options_underline_symbol_default.md",
+    "ruby/options/options_underline_symbol_html.md",
     "ruby/options/options_url_escape_style_angle_default.md",
     "ruby/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "ruby/options/options_url_escape_style_percent_image.md",
@@ -4159,6 +4181,8 @@
     "rust/options/options_strong_em_underscore.md",
     "rust/options/options_sub_symbol_tilde.md",
     "rust/options/options_sup_symbol_caret.md",
+    "rust/options/options_underline_symbol_default.md",
+    "rust/options/options_underline_symbol_html.md",
     "rust/options/options_url_escape_style_angle_default.md",
     "rust/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "rust/options/options_url_escape_style_percent_image.md",
@@ -4521,6 +4545,8 @@
     "swift/options/options_strong_em_underscore.md",
     "swift/options/options_sub_symbol_tilde.md",
     "swift/options/options_sup_symbol_caret.md",
+    "swift/options/options_underline_symbol_default.md",
+    "swift/options/options_underline_symbol_html.md",
     "swift/options/options_url_escape_style_angle_default.md",
     "swift/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "swift/options/options_url_escape_style_percent_image.md",
@@ -4883,6 +4909,8 @@
     "typescript/options/options_strong_em_underscore.md",
     "typescript/options/options_sub_symbol_tilde.md",
     "typescript/options/options_sup_symbol_caret.md",
+    "typescript/options/options_underline_symbol_default.md",
+    "typescript/options/options_underline_symbol_html.md",
     "typescript/options/options_url_escape_style_angle_default.md",
     "typescript/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "typescript/options/options_url_escape_style_percent_image.md",
@@ -5245,6 +5273,8 @@
     "wasm/options/options_strong_em_underscore.md",
     "wasm/options/options_sub_symbol_tilde.md",
     "wasm/options/options_sup_symbol_caret.md",
+    "wasm/options/options_underline_symbol_default.md",
+    "wasm/options/options_underline_symbol_html.md",
     "wasm/options/options_url_escape_style_angle_default.md",
     "wasm/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "wasm/options/options_url_escape_style_percent_image.md",
@@ -5607,6 +5637,8 @@
     "zig/options/options_strong_em_underscore.md",
     "zig/options/options_sub_symbol_tilde.md",
     "zig/options/options_sup_symbol_caret.md",
+    "zig/options/options_underline_symbol_default.md",
+    "zig/options/options_underline_symbol_html.md",
     "zig/options/options_url_escape_style_angle_default.md",
     "zig/options/options_url_escape_style_percent_angle_brackets_in_url.md",
     "zig/options/options_url_escape_style_percent_image.md",
@@ -9089,6 +9121,30 @@
         "language": "c"
       },
       "path": "c/options/options_sup_symbol_caret.md",
+      "language": "c",
+      "target": "c",
+      "session": "c",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "c"
+      },
+      "path": "c/options/options_underline_symbol_default.md",
+      "language": "c",
+      "target": "c",
+      "session": "c",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "c"
+      },
+      "path": "c/options/options_underline_symbol_html.md",
       "language": "c",
       "target": "c",
       "session": "c",
@@ -13441,6 +13497,30 @@
     },
     {
       "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "csharp"
+      },
+      "path": "csharp/options/options_underline_symbol_default.md",
+      "language": "csharp",
+      "target": "csharp",
+      "session": "csharp",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "csharp"
+      },
+      "path": "csharp/options/options_underline_symbol_html.md",
+      "language": "csharp",
+      "target": "csharp",
+      "session": "csharp",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
         "fixture_id": "options_url_escape_style_angle_default",
         "language": "csharp"
       },
@@ -17777,6 +17857,30 @@
         "language": "dart"
       },
       "path": "dart/options/options_sup_symbol_caret.md",
+      "language": "dart",
+      "target": "dart",
+      "session": "dart",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "dart"
+      },
+      "path": "dart/options/options_underline_symbol_default.md",
+      "language": "dart",
+      "target": "dart",
+      "session": "dart",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "dart"
+      },
+      "path": "dart/options/options_underline_symbol_html.md",
       "language": "dart",
       "target": "dart",
       "session": "dart",
@@ -22129,6 +22233,30 @@
     },
     {
       "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "elixir"
+      },
+      "path": "elixir/options/options_underline_symbol_default.md",
+      "language": "elixir",
+      "target": "elixir",
+      "session": "elixir",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "elixir"
+      },
+      "path": "elixir/options/options_underline_symbol_html.md",
+      "language": "elixir",
+      "target": "elixir",
+      "session": "elixir",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
         "fixture_id": "options_url_escape_style_angle_default",
         "language": "elixir"
       },
@@ -26465,6 +26593,30 @@
         "language": "go"
       },
       "path": "go/options/options_sup_symbol_caret.md",
+      "language": "go",
+      "target": "go",
+      "session": "go",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "go"
+      },
+      "path": "go/options/options_underline_symbol_default.md",
+      "language": "go",
+      "target": "go",
+      "session": "go",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "go"
+      },
+      "path": "go/options/options_underline_symbol_html.md",
       "language": "go",
       "target": "go",
       "session": "go",
@@ -30817,6 +30969,30 @@
     },
     {
       "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "java"
+      },
+      "path": "java/options/options_underline_symbol_default.md",
+      "language": "java",
+      "target": "java",
+      "session": "java",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "java"
+      },
+      "path": "java/options/options_underline_symbol_html.md",
+      "language": "java",
+      "target": "java",
+      "session": "java",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
         "fixture_id": "options_url_escape_style_angle_default",
         "language": "java"
       },
@@ -35101,6 +35277,30 @@
     },
     {
       "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "kotlin_android"
+      },
+      "path": "kotlin-android/options/options_underline_symbol_default.md",
+      "language": "kotlin",
+      "target": "kotlin_android",
+      "session": "kotlin_android",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "kotlin_android"
+      },
+      "path": "kotlin-android/options/options_underline_symbol_html.md",
+      "language": "kotlin",
+      "target": "kotlin_android",
+      "session": "kotlin_android",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
         "fixture_id": "options_url_escape_style_angle_default",
         "language": "kotlin_android"
       },
@@ -38789,6 +38989,30 @@
         "language": "php"
       },
       "path": "php/options/options_sup_symbol_caret.md",
+      "language": "php",
+      "target": "php",
+      "session": "php",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "php"
+      },
+      "path": "php/options/options_underline_symbol_default.md",
+      "language": "php",
+      "target": "php",
+      "session": "php",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "php"
+      },
+      "path": "php/options/options_underline_symbol_html.md",
       "language": "php",
       "target": "php",
       "session": "php",
@@ -42545,6 +42769,30 @@
         "language": "python"
       },
       "path": "python/options/options_sup_symbol_caret.md",
+      "language": "python",
+      "target": "python",
+      "session": "python",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "python"
+      },
+      "path": "python/options/options_underline_symbol_default.md",
+      "language": "python",
+      "target": "python",
+      "session": "python",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "python"
+      },
+      "path": "python/options/options_underline_symbol_html.md",
       "language": "python",
       "target": "python",
       "session": "python",
@@ -46897,6 +47145,30 @@
     },
     {
       "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "r"
+      },
+      "path": "r/options/options_underline_symbol_default.md",
+      "language": "r",
+      "target": "r",
+      "session": "r",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "r"
+      },
+      "path": "r/options/options_underline_symbol_html.md",
+      "language": "r",
+      "target": "r",
+      "session": "r",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
         "fixture_id": "options_url_escape_style_angle_default",
         "language": "r"
       },
@@ -51233,6 +51505,30 @@
         "language": "ruby"
       },
       "path": "ruby/options/options_sup_symbol_caret.md",
+      "language": "ruby",
+      "target": "ruby",
+      "session": "ruby",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "ruby"
+      },
+      "path": "ruby/options/options_underline_symbol_default.md",
+      "language": "ruby",
+      "target": "ruby",
+      "session": "ruby",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "ruby"
+      },
+      "path": "ruby/options/options_underline_symbol_html.md",
       "language": "ruby",
       "target": "ruby",
       "session": "ruby",
@@ -55843,6 +56139,34 @@
     },
     {
       "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "rust"
+      },
+      "path": "rust/options/options_underline_symbol_default.md",
+      "language": "rust",
+      "target": "rust",
+      "session": "rust",
+      "requires": [
+        "crate:serde_json"
+      ],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "rust"
+      },
+      "path": "rust/options/options_underline_symbol_html.md",
+      "language": "rust",
+      "target": "rust",
+      "session": "rust",
+      "requires": [
+        "crate:serde_json"
+      ],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
         "fixture_id": "options_url_escape_style_angle_default",
         "language": "rust"
       },
@@ -60323,6 +60647,30 @@
     },
     {
       "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "swift"
+      },
+      "path": "swift/options/options_underline_symbol_default.md",
+      "language": "swift",
+      "target": "swift",
+      "session": "swift",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "swift"
+      },
+      "path": "swift/options/options_underline_symbol_html.md",
+      "language": "swift",
+      "target": "swift",
+      "session": "swift",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
         "fixture_id": "options_url_escape_style_angle_default",
         "language": "swift"
       },
@@ -64659,6 +65007,30 @@
         "language": "node"
       },
       "path": "typescript/options/options_sup_symbol_caret.md",
+      "language": "typescript",
+      "target": "node",
+      "session": "node",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "node"
+      },
+      "path": "typescript/options/options_underline_symbol_default.md",
+      "language": "typescript",
+      "target": "node",
+      "session": "node",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "node"
+      },
+      "path": "typescript/options/options_underline_symbol_html.md",
       "language": "typescript",
       "target": "node",
       "session": "node",
@@ -69011,6 +69383,30 @@
     },
     {
       "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "wasm"
+      },
+      "path": "wasm/options/options_underline_symbol_default.md",
+      "language": "typescript",
+      "target": "wasm",
+      "session": "wasm",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "wasm"
+      },
+      "path": "wasm/options/options_underline_symbol_html.md",
+      "language": "typescript",
+      "target": "wasm",
+      "session": "wasm",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
         "fixture_id": "options_url_escape_style_angle_default",
         "language": "wasm"
       },
@@ -73347,6 +73743,30 @@
         "language": "zig"
       },
       "path": "zig/options/options_sup_symbol_caret.md",
+      "language": "zig",
+      "target": "zig",
+      "session": "zig",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_default",
+        "language": "zig"
+      },
+      "path": "zig/options/options_underline_symbol_default.md",
+      "language": "zig",
+      "target": "zig",
+      "session": "zig",
+      "requires": [],
+      "side_effect": "safe"
+    },
+    {
+      "key": {
+        "fixture_id": "options_underline_symbol_html",
+        "language": "zig"
+      },
+      "path": "zig/options/options_underline_symbol_html.md",
       "language": "zig",
       "target": "zig",
       "session": "zig",
@@ -89073,6 +89493,134 @@
     },
     {
       "fixture_id": "options_sup_symbol_caret",
+      "language": "zig"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "c"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "csharp"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "dart"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "elixir"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "go"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "java"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "kotlin_android"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "node"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "php"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "python"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "r"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "ruby"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "rust"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "swift"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "wasm"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "zig"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "c"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "csharp"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "dart"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "elixir"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "go"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "java"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "kotlin_android"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "node"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "php"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "python"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "r"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "ruby"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "rust"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "swift"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "wasm"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
       "language": "zig"
     },
     {
@@ -111811,6 +112359,134 @@
     },
     {
       "fixture_id": "options_sup_symbol_caret",
+      "language": "zig"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "c"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "csharp"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "dart"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "elixir"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "go"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "java"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "kotlin_android"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "node"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "php"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "python"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "r"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "ruby"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "rust"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "swift"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "wasm"
+    },
+    {
+      "fixture_id": "options_underline_symbol_default",
+      "language": "zig"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "c"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "csharp"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "dart"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "elixir"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "go"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "java"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "kotlin_android"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "node"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "php"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "python"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "r"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "ruby"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "rust"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "swift"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
+      "language": "wasm"
+    },
+    {
+      "fixture_id": "options_underline_symbol_html",
       "language": "zig"
     },
     {

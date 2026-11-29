@@ -36,22 +36,27 @@ Table extraction runs on every call. There is no opt-in flag. Use JSON output wi
 
 ## TableGrid
 
-| Field   | Type            | Description                                                                                     |
-| ------- | --------------- | ----------------------------------------------------------------------------------------------- |
-| `rows`  | `u32`           | Number of rows in the table.                                                                    |
-| `cols`  | `u32`           | Number of columns in the table.                                                                 |
-| `cells` | `Vec<GridCell>` | Flat list of cells. May be shorter than `rows * cols` when cells span multiple rows or columns. |
+| Field                | Type                | Description                                                                                     |
+| -------------------- | ------------------- | ----------------------------------------------------------------------------------------------- |
+| `rows`               | `u32`               | Number of rows in the table.                                                                    |
+| `cols`               | `u32`               | Number of columns in the table.                                                                 |
+| `caption`            | `Option<String>`    | The `<caption>` text with inline markup flattened, or `None` when the table has no caption.      |
+| `caption_annotations`| `Vec<TextAnnotation>` | Inline annotations inside `caption`, as byte offsets into that text.                           |
+| `cells`              | `Vec<GridCell>`     | Flat list of cells. May be shorter than `rows * cols` when cells span multiple rows or columns. |
 
 ## GridCell
 
-| Field       | Type     | Description                                              |
-| ----------- | -------- | -------------------------------------------------------- |
-| `content`   | `String` | Cell text. Inline formatting is flattened to plain text. |
-| `row`       | `u32`    | 0-indexed row position.                                  |
-| `col`       | `u32`    | 0-indexed column position.                               |
-| `row_span`  | `u32`    | How many rows the cell occupies. Defaults to `1`.        |
-| `col_span`  | `u32`    | How many columns the cell occupies. Defaults to `1`.     |
-| `is_header` | `bool`   | `true` for `<th>`, `false` for `<td>`.                   |
+| Field             | Type                  | Description                                                                                     |
+| ----------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `content`         | `String`              | The cell rendered in the conversion's output format; plain output gives plain text. A nested table's rows stay flattened here, because a Markdown table cell cannot nest a table. |
+| `text`            | `String`              | Plain cell text with inline markup flattened. A `<br>` is a `\n`, and a nested table's text is not repeated. |
+| `annotations`     | `Vec<TextAnnotation>` | Inline annotations inside `text` (bold, link, code, subscript and so on), as byte offsets.       |
+| `row`             | `u32`                 | 0-indexed row position.                                                                          |
+| `col`             | `u32`                 | 0-indexed column position, after the columns an earlier row's rowspan covers.                    |
+| `row_span`        | `u32`                 | How many rows the cell occupies, clamped to the table. Defaults to `1`.                          |
+| `col_span`        | `u32`                 | How many columns the cell occupies, clamped to the table. Defaults to `1`.                       |
+| `is_header`       | `bool`                | `true` for a `<th>`, or any cell inside `<thead>`; `false` for a `<td>` outside `<thead>`.        |
+| `inferred_header` | `bool`                | `true` for the first row of a table with no header cell, which Markdown renders as the header row. |
 
 ## Basic Extraction
 

@@ -35,6 +35,7 @@ fn should_accept_the_exhaustive_conversion_options_literal_from_3_18_6() {
         convert_as_inline: defaults.convert_as_inline,
         sub_symbol: defaults.sub_symbol,
         sup_symbol: defaults.sup_symbol,
+        underline_symbol: defaults.underline_symbol,
         newline_style: defaults.newline_style,
         code_block_style: defaults.code_block_style,
         keep_inline_images_in: defaults.keep_inline_images_in,

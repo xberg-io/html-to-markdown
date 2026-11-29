@@ -93,6 +93,50 @@ const fn is_ascii_punct(b: u8) -> bool {
     )
 }
 
+/// Whether `bytes[i]` starts the raw HTML a `CommonMark` parser reads, such as `<sub>` or
+/// `</sub>`.
+///
+/// Only a real tag spelling counts: `<m:abc>` and `<foo.bar.baz>` are text to `CommonMark` (a tag
+/// name holds letters, digits and hyphens, and an open tag ends at white space, `/` or `>`), so
+/// they stay unescaped. Text that merely spells a tag is escaped so it cannot be re-read as live
+/// HTML, while a tag a handler writes on purpose never passes through this function (issue #988).
+pub fn opens_raw_html_tag(bytes: &[u8], index: usize) -> bool {
+    if bytes.get(index) != Some(&b'<') {
+        return false;
+    }
+    match bytes.get(index + 1) {
+        Some(b'/') => tag_name_end(bytes, index + 2).is_some_and(|end| is_tag_boundary(bytes.get(end))),
+        Some(b'!') => {
+            let rest = &bytes[index + 2..];
+            rest.starts_with(b"--") || rest.starts_with(b"[CDATA[") || rest.first().is_some_and(u8::is_ascii_alphabetic)
+        }
+        Some(b'?') => true,
+        Some(next) if next.is_ascii_alphabetic() => tag_name_end(bytes, index + 1)
+            .is_some_and(|end| is_tag_boundary(bytes.get(end)) || bytes.get(end) == Some(&b'/')),
+        _ => false,
+    }
+}
+
+/// Where a tag name that starts at `start` ends, or `None` when no name starts there.
+fn tag_name_end(bytes: &[u8], start: usize) -> Option<usize> {
+    if !bytes.get(start).is_some_and(u8::is_ascii_alphabetic) {
+        return None;
+    }
+    let mut end = start + 1;
+    while bytes
+        .get(end)
+        .is_some_and(|byte| byte.is_ascii_alphanumeric() || *byte == b'-')
+    {
+        end += 1;
+    }
+    Some(end)
+}
+
+/// What may follow an open or closing tag name: white space or `>`.
+const fn is_tag_boundary(byte: Option<&u8>) -> bool {
+    matches!(byte, Some(b'>' | b' ' | b'\t' | b'\n' | b'\r' | b'\x0C'))
+}
+
 /// Append the escaped form of `text` to `dest` in a single pass.
 ///
 /// Replaces the previous regex-based pipeline (three sequential `regex::replace_all`
@@ -127,7 +171,8 @@ pub fn escape_into(
         let needs_star = escape_asterisks && b == b'*';
         let needs_under = escape_underscores && b == b'_';
         let needs_backslash = b == b'\\' && backslash_needs_escape(bytes, i);
-        if needs_misc || needs_numbered || needs_star || needs_under || needs_backslash {
+        let needs_lt = opens_raw_html_tag(bytes, i);
+        if needs_misc || needs_numbered || needs_star || needs_under || needs_backslash || needs_lt {
             if i > run_start {
                 dest.push_str(&text[run_start..i]);
             }
@@ -178,6 +223,10 @@ fn escape_ascii_into(dest: &mut String, text: &str) {
 /// bare would change its meaning once the output is re-parsed as `CommonMark` — see
 /// [`backslash_needs_escape`] for the exact rule.
 ///
+/// A literal `<` that would open a raw HTML tag or an autolink is escaped the same way, also
+/// regardless of the flags: text that only spells a tag must not become live HTML, whereas a
+/// tag a handler writes on purpose never passes through here (issue #988).
+///
 /// # Arguments
 ///
 /// * `text` - Text to escape
@@ -204,7 +253,7 @@ pub fn escape(
 
     // ~keep Backslash escaping is not gated by any flag, so the all-flags-false
     // ~keep shortcut must first confirm there is no backslash to consider.
-    if !escape_misc && !escape_asterisks && !escape_underscores && !escape_ascii && !text.contains('\\') {
+    if !escape_misc && !escape_asterisks && !escape_underscores && !escape_ascii && !text.contains(['\\', '<']) {
         return Cow::Borrowed(text);
     }
 
@@ -217,6 +266,7 @@ pub fn escape(
             || (escape_asterisks && b == b'*')
             || (escape_underscores && b == b'_')
             || (b == b'\\' && backslash_needs_escape(bytes, i))
+            || opens_raw_html_tag(bytes, i)
     });
     if !needs_any {
         return Cow::Borrowed(text);

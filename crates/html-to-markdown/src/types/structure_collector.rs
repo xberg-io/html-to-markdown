@@ -86,6 +86,16 @@ pub struct StructureCollector {
     container_stack: Vec<u32>,
     /// Open list container indices (innermost last).
     list_stack: Vec<u32>,
+    /// Open table nodes (innermost last), so a nested table parents to the table whose cell holds
+    /// it instead of to the section around the outer table. `None` marks a table with no rows,
+    /// which keeps the stack balanced without reporting an empty table.
+    table_stack: Vec<Option<u32>>,
+    /// For each open table, the position in `tables` its [`TableData`] takes when it finishes.
+    ///
+    /// A table is pushed before its cells render and its data only after, so its entry is
+    /// reserved up front; that keeps `tables` in document order even though a nested table
+    /// finishes first.
+    table_data_starts: Vec<usize>,
     /// Extracted tables with both structured grid data and markdown rendering.
     ///
     /// Populated by [`push_table_data`] when document structure extraction is enabled.
@@ -121,6 +131,8 @@ impl StructureCollector {
             section_stack: Vec::new(),
             container_stack: Vec::new(),
             list_stack: Vec::new(),
+            table_stack: Vec::new(),
+            table_data_starts: Vec::new(),
             tables: Vec::new(),
             text_captures: Vec::new(),
             completed_captures: None,
@@ -227,8 +239,11 @@ impl StructureCollector {
     /// Start a paragraph for text outside any paragraph, heading or list item, such as the text
     /// of `<div>Words</div>` or the text after a list. A list container keeps its own text, so
     /// nothing starts inside one.
+    ///
+    /// An open table owns every text inside it — a caption, a cell — so nothing starts while a
+    /// table is being collected either; its text belongs in the grid.
     pub(crate) fn begin_loose_paragraph(&mut self) {
-        if self.has_active_text_capture() || !self.list_stack.is_empty() {
+        if self.has_active_text_capture() || !self.list_stack.is_empty() || !self.table_stack.is_empty() {
             return;
         }
         self.loose_paragraph = Some(self.begin_text_capture(TextCaptureKind::Paragraph));
@@ -476,6 +491,94 @@ impl StructureCollector {
         idx
     }
 
+    /// Start a table node before its cells render.
+    ///
+    /// The node is created up front, with an empty grid, so that:
+    ///
+    /// - the table appears in document order even though its grid is only known after rendering;
+    /// - a table nested in one of its cells is attached to it rather than to the surrounding
+    ///   section, and appears after it.
+    ///
+    /// `report` is false for a table with no rows: it keeps a marker on the stack so the matching
+    /// [`Self::finish_table`] pops the right entry, but creates no node and no [`TableData`], as
+    /// the structure never reported an empty table.
+    ///
+    /// Call [`Self::finish_table`] when the table's markdown and grid are ready.
+    pub(crate) fn begin_table(&mut self, report: bool) -> Option<u32> {
+        if !report {
+            self.table_data_starts.push(self.tables.len());
+            self.table_stack.push(None);
+            return None;
+        }
+        let parent = self
+            .table_stack
+            .iter()
+            .rev()
+            .find_map(|entry| *entry)
+            .or_else(|| self.current_structural_parent());
+        let id = Self::generate_id("table", "", self.nodes.len() as u32);
+        let idx = self.raw_push(DocumentNode {
+            id,
+            content: NodeContent::Table {
+                grid: TableGrid::default(),
+            },
+            parent,
+            children: Vec::new(),
+            annotations: Vec::new(),
+            attributes: None,
+        });
+        if let Some(p) = parent {
+            self.add_child(p, idx);
+        }
+        self.table_data_starts.push(self.tables.len());
+        self.table_stack.push(Some(idx));
+        Some(idx)
+    }
+
+    /// Finish the innermost open table: fill its node's grid and insert its [`TableData`] at the
+    /// position reserved for it. A table begun with `report: false` has neither, and only pops.
+    pub(crate) fn finish_table(&mut self, grid: TableGrid, markdown: String) {
+        let Some(reported) = self.table_stack.pop() else {
+            return;
+        };
+        let start = self
+            .table_data_starts
+            .pop()
+            .unwrap_or(self.tables.len())
+            .min(self.tables.len());
+        let Some(idx) = reported else {
+            return;
+        };
+        if let Some(node) = self.nodes.get_mut(idx as usize) {
+            node.content = NodeContent::Table { grid: grid.clone() };
+        }
+        self.tables.insert(start, TableData { grid, markdown });
+    }
+
+    /// Record a standalone MathML formula as a [`NodeContent::Formula`] node.
+    ///
+    /// Returns the node index.
+    pub(crate) fn push_formula(&mut self, mathml: &str, text: &str, display: bool) -> u32 {
+        let parent = self.current_structural_parent();
+        let id = Self::generate_id("formula", text, self.nodes.len() as u32);
+        let idx = self.raw_push(DocumentNode {
+            id,
+            content: NodeContent::Formula {
+                mathml: mathml.to_string(),
+                text: text.to_string(),
+                display,
+            },
+            parent,
+            children: Vec::new(),
+            annotations: Vec::new(),
+            attributes: None,
+        });
+        if let Some(p) = parent {
+            self.add_child(p, idx);
+        }
+        idx
+    }
+
     /// Record a table with both structured grid data and its markdown rendering.
     ///
     /// Adds the table to the document tree as a [`NodeContent::Table`] node and also
@@ -677,6 +780,18 @@ impl StructureCollector {
                 });
             }
         }
+    }
+
+    /// Open a [`AnnotationKind::Formula`] over the text the caller appends next.
+    pub(crate) fn begin_formula(&mut self, mathml: &str) -> u64 {
+        self.begin_annotation(AnnotationKind::Formula {
+            mathml: mathml.to_string(),
+        })
+    }
+
+    /// Close the formula annotation opened by [`Self::begin_formula`].
+    pub(crate) fn finish_formula(&mut self, token: u64) {
+        self.finish_annotation(token);
     }
 
     fn restore_captures(&mut self, snapshots: &[CaptureSnapshot]) {

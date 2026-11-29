@@ -199,6 +199,14 @@ pub struct ConversionArgs {
     #[arg(help_heading = "Text Formatting")]
     pub sup_symbol: Option<String>,
 
+    /// Markdown notation for underlined text
+    ///
+    /// Applies to <u> and <ins>. The empty default keeps the text and drops the underline.
+    /// Example: "<u>" wraps <u>text</u> as <u>text</u>
+    #[arg(long, value_name = "SYMBOL")]
+    #[arg(help_heading = "Text Formatting")]
+    pub underline_symbol: Option<String>,
+
     /// Line break style
     ///
     /// How to represent <br> tags:

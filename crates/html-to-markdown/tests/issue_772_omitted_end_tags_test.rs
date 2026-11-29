@@ -718,7 +718,7 @@ fn a_frameset_tag_that_makes_no_frameset_document_does_not_stop_the_repair() {
         ),
         (
             "<xmp><frameset></xmp><div><p>one</div>tail",
-            "<frameset>\n\none\n\ntail\n",
+            "\\<frameset>\n\none\n\ntail\n",
         ),
         ("<!-- <frameset> --><div><p>one</div>tail", "one\n\ntail\n"),
         ("<framesetter></framesetter><div><p>one</div>tail", "one\n\ntail\n"),
@@ -729,7 +729,7 @@ fn a_frameset_tag_that_makes_no_frameset_document_does_not_stop_the_repair() {
         ),
         (
             "<textarea><frameset></textarea><div><p>one</div>tail",
-            "<frameset>\n\none\n\ntail\n",
+            "\\<frameset>\n\none\n\ntail\n",
         ),
     ] {
         assert_default_and_tier2(html, expected);

@@ -36,7 +36,7 @@ fn should_not_end_a_comment_using_dashes_from_its_opener() {
             "<p>a</p>{opener}<plaintext><b>in</b></plaintext>--><p>mid</p><xmp><b>lit</b></xmp><noscript><p>hid</noscript><p>tail</p>"
         );
         for extract_metadata in [false, true] {
-            assert_routes(&html, "a\n\nmid\n\n<b>lit</b>\n\ntail\n", extract_metadata);
+            assert_routes(&html, "a\n\nmid\n\n\\<b>lit\\</b>\n\ntail\n", extract_metadata);
         }
     }
 }
@@ -99,7 +99,7 @@ fn should_drop_title_when_metadata_is_disabled_without_losing_body() {
 fn should_preserve_xmp_literal_markup_and_entities() {
     assert_routes(
         "<p>before</p><xmp><p> &amp;</xmp><p>visible</p>",
-        "before\n\n<p> &amp;\n\nvisible\n",
+        "before\n\n\\<p> &amp;\n\nvisible\n",
         false,
     );
 }

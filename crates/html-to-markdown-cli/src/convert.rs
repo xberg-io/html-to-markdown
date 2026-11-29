@@ -60,6 +60,7 @@ pub fn build_conversion_options(cli: &Cli) -> ConversionOptions {
         convert_as_inline: cli.convert_as_inline,
         sub_symbol: cli.sub_symbol.clone().unwrap_or(defaults.sub_symbol),
         sup_symbol: cli.sup_symbol.clone().unwrap_or(defaults.sup_symbol),
+        underline_symbol: cli.underline_symbol.clone().unwrap_or(defaults.underline_symbol),
         newline_style: cli.newline_style.map_or(defaults.newline_style, Into::into),
         code_block_style: cli.code_block_style.map_or(defaults.code_block_style, Into::into),
         keep_inline_images_in: cli

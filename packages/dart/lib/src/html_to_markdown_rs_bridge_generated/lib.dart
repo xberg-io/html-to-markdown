@@ -325,6 +325,15 @@ sealed class AnnotationKind with _$AnnotationKind {
   /// Highlighted / marked text.
   const factory AnnotationKind.highlight() = AnnotationKind_Highlight;
 
+  /// A MathML formula inside a paragraph, heading or list item.
+  ///
+  /// The annotation's byte range covers the formula's linear text, and the variant carries the
+  /// MathML source the text stands for.
+  const factory AnnotationKind.formula({
+    /// The formula's MathML source, serialized from the element.
+    required String mathml,
+  }) = AnnotationKind_Formula;
+
   /// A hyperlink sourced from an `<a href="...">` element.
   const factory AnnotationKind.link({
     /// The URL from the `href` attribute, copied verbatim from the source HTML.
@@ -510,6 +519,12 @@ class ConversionOptions {
 
   /// Markdown notation for superscript text (e.g. `"^"`).
   final String supSymbol;
+
+  /// Markdown notation for underlined text (e.g. `"<u>"`).
+  ///
+  /// Applies to `<u>` and `<ins>`. The empty default keeps their text and drops the
+  /// underline, as Markdown has no underline of its own.
+  final String underlineSymbol;
 
   /// How to encode hard line breaks (`<br>`) in Markdown.
   final NewlineStyle newlineStyle;
@@ -700,6 +715,7 @@ class ConversionOptions {
     required this.convertAsInline,
     required this.subSymbol,
     required this.supSymbol,
+    required this.underlineSymbol,
     required this.newlineStyle,
     required this.codeBlockStyle,
     required this.keepInlineImagesIn,
@@ -755,6 +771,7 @@ class ConversionOptions {
       convertAsInline.hashCode ^
       subSymbol.hashCode ^
       supSymbol.hashCode ^
+      underlineSymbol.hashCode ^
       newlineStyle.hashCode ^
       codeBlockStyle.hashCode ^
       keepInlineImagesIn.hashCode ^
@@ -812,6 +829,7 @@ class ConversionOptions {
           convertAsInline == other.convertAsInline &&
           subSymbol == other.subSymbol &&
           supSymbol == other.supSymbol &&
+          underlineSymbol == other.underlineSymbol &&
           newlineStyle == other.newlineStyle &&
           codeBlockStyle == other.codeBlockStyle &&
           keepInlineImagesIn == other.keepInlineImagesIn &&
@@ -920,6 +938,9 @@ class ConversionOptionsUpdate {
   /// Optional override for [`ConversionOptions::sup_symbol`].
   final String? supSymbol;
 
+  /// Optional override for [`ConversionOptions::underline_symbol`].
+  final String? underlineSymbol;
+
   /// Optional override for [`ConversionOptions::newline_style`].
   final NewlineStyle? newlineStyle;
 
@@ -1024,6 +1045,7 @@ class ConversionOptionsUpdate {
     this.convertAsInline,
     this.subSymbol,
     this.supSymbol,
+    this.underlineSymbol,
     this.newlineStyle,
     this.codeBlockStyle,
     this.keepInlineImagesIn,
@@ -1079,6 +1101,7 @@ class ConversionOptionsUpdate {
       convertAsInline.hashCode ^
       subSymbol.hashCode ^
       supSymbol.hashCode ^
+      underlineSymbol.hashCode ^
       newlineStyle.hashCode ^
       codeBlockStyle.hashCode ^
       keepInlineImagesIn.hashCode ^
@@ -1136,6 +1159,7 @@ class ConversionOptionsUpdate {
           convertAsInline == other.convertAsInline &&
           subSymbol == other.subSymbol &&
           supSymbol == other.supSymbol &&
+          underlineSymbol == other.underlineSymbol &&
           newlineStyle == other.newlineStyle &&
           codeBlockStyle == other.codeBlockStyle &&
           keepInlineImagesIn == other.keepInlineImagesIn &&
@@ -1425,8 +1449,21 @@ class DocumentStructure {
 
 /// A single cell in a table grid.
 class GridCell {
-  /// The text content of the cell.
+  /// The cell's rendered content, in the conversion's `OutputFormat`.
+  ///
+  /// Markdown and Djot output render the cell as that format; plain output renders the plain
+  /// text. A cell that holds a nested table keeps that table's rows flattened here, because a
+  /// Markdown table cell cannot nest a table.
   final String content;
+
+  /// The cell's plain text, with the inline markup rendered away.
+  ///
+  /// A `<br>` is a `\n`. Only the cell's own text appears: a nested table's text belongs to
+  /// that table's grid, not to the cell that holds it.
+  final String text;
+
+  /// Inline annotations within [`Self::text`], as byte offsets into that text.
+  final List<TextAnnotation> annotations;
 
   /// 0-indexed row position.
   final PlatformInt64 row;
@@ -1434,32 +1471,46 @@ class GridCell {
   /// 0-indexed column position.
   final PlatformInt64 col;
 
-  /// Number of rows this cell spans (default 1).
+  /// Number of rows this cell spans (default 1), clamped to the table.
   final PlatformInt64 rowSpan;
 
-  /// Number of columns this cell spans (default 1).
+  /// Number of columns this cell spans (default 1), clamped to the table.
   final PlatformInt64 colSpan;
 
-  /// Whether this is a header cell (`<th>`).
+  /// Whether this is a header cell: a `<th>`, or a cell inside `<thead>`.
   final bool isHeader;
+
+  /// Whether the Markdown rendering uses this cell's row as the table's header row without an
+  /// explicit header cell.
+  ///
+  /// A table with no `<th>` and no `<thead>` still renders its first row as the Markdown header
+  /// row; this is that inference, reported separately from [`Self::is_header`], which stays
+  /// false for a `<td>`.
+  final bool inferredHeader;
 
   const GridCell({
     required this.content,
+    required this.text,
+    required this.annotations,
     required this.row,
     required this.col,
     required this.rowSpan,
     required this.colSpan,
     required this.isHeader,
+    required this.inferredHeader,
   });
 
   @override
   int get hashCode =>
       content.hashCode ^
+      text.hashCode ^
+      annotations.hashCode ^
       row.hashCode ^
       col.hashCode ^
       rowSpan.hashCode ^
       colSpan.hashCode ^
-      isHeader.hashCode;
+      isHeader.hashCode ^
+      inferredHeader.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1467,11 +1518,14 @@ class GridCell {
       other is GridCell &&
           runtimeType == other.runtimeType &&
           content == other.content &&
+          text == other.text &&
+          annotations == other.annotations &&
           row == other.row &&
           col == other.col &&
           rowSpan == other.rowSpan &&
           colSpan == other.colSpan &&
-          isHeader == other.isHeader;
+          isHeader == other.isHeader &&
+          inferredHeader == other.inferredHeader;
 }
 
 /// Header element metadata with hierarchy tracking.
@@ -2028,6 +2082,18 @@ sealed class NodeContent with _$NodeContent {
     /// Programming language (from class="language-*" or similar).
     String? language,
   }) = NodeContent_Code;
+
+  /// A MathML formula standing on its own, in the place the source has it.
+  const factory NodeContent.formula({
+    /// The formula's MathML source, serialized from the element.
+    required String mathml,
+
+    /// The formula's linear text, as the converter writes it into the content.
+    required String text,
+
+    /// Whether the element asks for a display (block) layout (`display="block"`).
+    required bool display,
+  }) = NodeContent_Formula;
 
   /// A block quote container.
   const factory NodeContent.quote() = NodeContent_Quote;
@@ -2656,6 +2722,14 @@ class TableGrid {
   /// Number of columns.
   final PlatformInt64 cols;
 
+  /// The table's `<caption>` text, with the inline markup rendered away.
+  ///
+  /// `None` when the table has no caption, or when the caption is empty.
+  final String? caption;
+
+  /// Inline annotations within [`Self::caption`], as byte offsets into that text.
+  final List<TextAnnotation> captionAnnotations;
+
   /// All cells in the table as a flat, sparse list.
   ///
   /// The list is ordered by `(row, col)` but is **not** a dense `rows × cols` matrix: cells
@@ -2675,11 +2749,18 @@ class TableGrid {
   const TableGrid({
     required this.rows,
     required this.cols,
+    this.caption,
+    required this.captionAnnotations,
     required this.cells,
   });
 
   @override
-  int get hashCode => rows.hashCode ^ cols.hashCode ^ cells.hashCode;
+  int get hashCode =>
+      rows.hashCode ^
+      cols.hashCode ^
+      caption.hashCode ^
+      captionAnnotations.hashCode ^
+      cells.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2688,6 +2769,8 @@ class TableGrid {
           runtimeType == other.runtimeType &&
           rows == other.rows &&
           cols == other.cols &&
+          caption == other.caption &&
+          captionAnnotations == other.captionAnnotations &&
           cells == other.cells;
 }
 

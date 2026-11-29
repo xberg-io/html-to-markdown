@@ -2839,6 +2839,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 7:
         return AnnotationKind_Highlight();
       case 8:
+        return AnnotationKind_Formula(mathml: dco_decode_String(raw[1]));
+      case 9:
         return AnnotationKind_Link(
           url: dco_decode_String(raw[1]),
           title: dco_decode_opt_String(raw[2]),
@@ -3044,8 +3046,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ConversionOptions dco_decode_conversion_options(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 51)
-      throw Exception('unexpected arr length: expect 51 but see ${arr.length}');
+    if (arr.length != 52)
+      throw Exception('unexpected arr length: expect 52 but see ${arr.length}');
     return ConversionOptions(
       headingStyle: dco_decode_heading_style(arr[0]),
       listIndentType: dco_decode_list_indent_type(arr[1]),
@@ -3072,34 +3074,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       convertAsInline: dco_decode_bool(arr[22]),
       subSymbol: dco_decode_String(arr[23]),
       supSymbol: dco_decode_String(arr[24]),
-      newlineStyle: dco_decode_newline_style(arr[25]),
-      codeBlockStyle: dco_decode_code_block_style(arr[26]),
-      keepInlineImagesIn: dco_decode_list_String(arr[27]),
-      preprocessing: dco_decode_preprocessing_options(arr[28]),
-      encoding: dco_decode_String(arr[29]),
-      debug: dco_decode_bool(arr[30]),
-      stripTags: dco_decode_list_String(arr[31]),
-      preserveTags: dco_decode_list_String(arr[32]),
-      skipImages: dco_decode_bool(arr[33]),
-      inlineDataMedia: dco_decode_inline_data_media(arr[34]),
-      hiddenContent: dco_decode_hidden_content(arr[35]),
-      urlEscapeStyle: dco_decode_url_escape_style(arr[36]),
-      linkStyle: dco_decode_link_style(arr[37]),
-      outputFormat: dco_decode_output_format(arr[38]),
-      includeDocumentStructure: dco_decode_bool(arr[39]),
-      extractImages: dco_decode_bool(arr[40]),
-      maxImageSize: dco_decode_u_64(arr[41]),
-      maxInputSize: dco_decode_opt_box_autoadd_u_64(arr[42]),
-      captureSvg: dco_decode_bool(arr[43]),
-      inferDimensions: dco_decode_bool(arr[44]),
-      maxDepth: dco_decode_opt_box_autoadd_i_64(arr[45]),
-      excludeSelectors: dco_decode_list_String(arr[46]),
-      dataAsElements: dco_decode_opt_list_String(arr[47]),
-      tierStrategy: dco_decode_tier_strategy(arr[48]),
-      baseUrl: dco_decode_opt_String(arr[49]),
+      underlineSymbol: dco_decode_String(arr[25]),
+      newlineStyle: dco_decode_newline_style(arr[26]),
+      codeBlockStyle: dco_decode_code_block_style(arr[27]),
+      keepInlineImagesIn: dco_decode_list_String(arr[28]),
+      preprocessing: dco_decode_preprocessing_options(arr[29]),
+      encoding: dco_decode_String(arr[30]),
+      debug: dco_decode_bool(arr[31]),
+      stripTags: dco_decode_list_String(arr[32]),
+      preserveTags: dco_decode_list_String(arr[33]),
+      skipImages: dco_decode_bool(arr[34]),
+      inlineDataMedia: dco_decode_inline_data_media(arr[35]),
+      hiddenContent: dco_decode_hidden_content(arr[36]),
+      urlEscapeStyle: dco_decode_url_escape_style(arr[37]),
+      linkStyle: dco_decode_link_style(arr[38]),
+      outputFormat: dco_decode_output_format(arr[39]),
+      includeDocumentStructure: dco_decode_bool(arr[40]),
+      extractImages: dco_decode_bool(arr[41]),
+      maxImageSize: dco_decode_u_64(arr[42]),
+      maxInputSize: dco_decode_opt_box_autoadd_u_64(arr[43]),
+      captureSvg: dco_decode_bool(arr[44]),
+      inferDimensions: dco_decode_bool(arr[45]),
+      maxDepth: dco_decode_opt_box_autoadd_i_64(arr[46]),
+      excludeSelectors: dco_decode_list_String(arr[47]),
+      dataAsElements: dco_decode_opt_list_String(arr[48]),
+      tierStrategy: dco_decode_tier_strategy(arr[49]),
+      baseUrl: dco_decode_opt_String(arr[50]),
       visitor:
           dco_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
-            arr[50],
+            arr[51],
           ),
     );
   }
@@ -3108,8 +3111,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ConversionOptionsUpdate dco_decode_conversion_options_update(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 51)
-      throw Exception('unexpected arr length: expect 51 but see ${arr.length}');
+    if (arr.length != 52)
+      throw Exception('unexpected arr length: expect 52 but see ${arr.length}');
     return ConversionOptionsUpdate(
       headingStyle: dco_decode_opt_box_autoadd_heading_style(arr[0]),
       listIndentType: dco_decode_opt_box_autoadd_list_indent_type(arr[1]),
@@ -3136,36 +3139,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       convertAsInline: dco_decode_opt_box_autoadd_bool(arr[22]),
       subSymbol: dco_decode_opt_String(arr[23]),
       supSymbol: dco_decode_opt_String(arr[24]),
-      newlineStyle: dco_decode_opt_box_autoadd_newline_style(arr[25]),
-      codeBlockStyle: dco_decode_opt_box_autoadd_code_block_style(arr[26]),
-      keepInlineImagesIn: dco_decode_opt_list_String(arr[27]),
+      underlineSymbol: dco_decode_opt_String(arr[25]),
+      newlineStyle: dco_decode_opt_box_autoadd_newline_style(arr[26]),
+      codeBlockStyle: dco_decode_opt_box_autoadd_code_block_style(arr[27]),
+      keepInlineImagesIn: dco_decode_opt_list_String(arr[28]),
       preprocessing: dco_decode_opt_box_autoadd_preprocessing_options_update(
-        arr[28],
+        arr[29],
       ),
-      encoding: dco_decode_opt_String(arr[29]),
-      debug: dco_decode_opt_box_autoadd_bool(arr[30]),
-      stripTags: dco_decode_opt_list_String(arr[31]),
-      preserveTags: dco_decode_opt_list_String(arr[32]),
-      skipImages: dco_decode_opt_box_autoadd_bool(arr[33]),
-      inlineDataMedia: dco_decode_opt_box_autoadd_inline_data_media(arr[34]),
-      hiddenContent: dco_decode_opt_box_autoadd_hidden_content(arr[35]),
-      urlEscapeStyle: dco_decode_opt_box_autoadd_url_escape_style(arr[36]),
-      linkStyle: dco_decode_opt_box_autoadd_link_style(arr[37]),
-      outputFormat: dco_decode_opt_box_autoadd_output_format(arr[38]),
-      includeDocumentStructure: dco_decode_opt_box_autoadd_bool(arr[39]),
-      extractImages: dco_decode_opt_box_autoadd_bool(arr[40]),
-      maxImageSize: dco_decode_opt_box_autoadd_u_64(arr[41]),
-      maxInputSize: dco_decode_opt_box_autoadd_u_64(arr[42]),
-      captureSvg: dco_decode_opt_box_autoadd_bool(arr[43]),
-      inferDimensions: dco_decode_opt_box_autoadd_bool(arr[44]),
-      maxDepth: dco_decode_opt_box_autoadd_i_64(arr[45]),
-      excludeSelectors: dco_decode_opt_list_String(arr[46]),
-      dataAsElements: dco_decode_opt_list_String(arr[47]),
-      tierStrategy: dco_decode_opt_box_autoadd_tier_strategy(arr[48]),
-      baseUrl: dco_decode_opt_String(arr[49]),
+      encoding: dco_decode_opt_String(arr[30]),
+      debug: dco_decode_opt_box_autoadd_bool(arr[31]),
+      stripTags: dco_decode_opt_list_String(arr[32]),
+      preserveTags: dco_decode_opt_list_String(arr[33]),
+      skipImages: dco_decode_opt_box_autoadd_bool(arr[34]),
+      inlineDataMedia: dco_decode_opt_box_autoadd_inline_data_media(arr[35]),
+      hiddenContent: dco_decode_opt_box_autoadd_hidden_content(arr[36]),
+      urlEscapeStyle: dco_decode_opt_box_autoadd_url_escape_style(arr[37]),
+      linkStyle: dco_decode_opt_box_autoadd_link_style(arr[38]),
+      outputFormat: dco_decode_opt_box_autoadd_output_format(arr[39]),
+      includeDocumentStructure: dco_decode_opt_box_autoadd_bool(arr[40]),
+      extractImages: dco_decode_opt_box_autoadd_bool(arr[41]),
+      maxImageSize: dco_decode_opt_box_autoadd_u_64(arr[42]),
+      maxInputSize: dco_decode_opt_box_autoadd_u_64(arr[43]),
+      captureSvg: dco_decode_opt_box_autoadd_bool(arr[44]),
+      inferDimensions: dco_decode_opt_box_autoadd_bool(arr[45]),
+      maxDepth: dco_decode_opt_box_autoadd_i_64(arr[46]),
+      excludeSelectors: dco_decode_opt_list_String(arr[47]),
+      dataAsElements: dco_decode_opt_list_String(arr[48]),
+      tierStrategy: dco_decode_opt_box_autoadd_tier_strategy(arr[49]),
+      baseUrl: dco_decode_opt_String(arr[50]),
       visitor:
           dco_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
-            arr[50],
+            arr[51],
           ),
     );
   }
@@ -3238,15 +3242,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   GridCell dco_decode_grid_cell(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return GridCell(
       content: dco_decode_String(arr[0]),
-      row: dco_decode_i_64(arr[1]),
-      col: dco_decode_i_64(arr[2]),
-      rowSpan: dco_decode_i_64(arr[3]),
-      colSpan: dco_decode_i_64(arr[4]),
-      isHeader: dco_decode_bool(arr[5]),
+      text: dco_decode_String(arr[1]),
+      annotations: dco_decode_list_text_annotation(arr[2]),
+      row: dco_decode_i_64(arr[3]),
+      col: dco_decode_i_64(arr[4]),
+      rowSpan: dco_decode_i_64(arr[5]),
+      colSpan: dco_decode_i_64(arr[6]),
+      isHeader: dco_decode_bool(arr[7]),
+      inferredHeader: dco_decode_bool(arr[8]),
     );
   }
 
@@ -3523,24 +3530,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           language: dco_decode_opt_String(raw[2]),
         );
       case 7:
-        return NodeContent_Quote();
+        return NodeContent_Formula(
+          mathml: dco_decode_String(raw[1]),
+          text: dco_decode_String(raw[2]),
+          display: dco_decode_bool(raw[3]),
+        );
       case 8:
-        return NodeContent_DefinitionList();
+        return NodeContent_Quote();
       case 9:
+        return NodeContent_DefinitionList();
+      case 10:
         return NodeContent_DefinitionItem(
           term: dco_decode_String(raw[1]),
           definition: dco_decode_String(raw[2]),
         );
-      case 10:
+      case 11:
         return NodeContent_RawBlock(
           format: dco_decode_String(raw[1]),
           content: dco_decode_String(raw[2]),
         );
-      case 11:
+      case 12:
         return NodeContent_MetadataBlock(
           entries: dco_decode_list_metadata_entry(raw[1]),
         );
-      case 12:
+      case 13:
         return NodeContent_Group(
           label: dco_decode_opt_String(raw[1]),
           headingLevel: dco_decode_opt_box_autoadd_i_64(raw[2]),
@@ -3841,12 +3854,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TableGrid dco_decode_table_grid(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return TableGrid(
       rows: dco_decode_i_64(arr[0]),
       cols: dco_decode_i_64(arr[1]),
-      cells: dco_decode_list_grid_cell(arr[2]),
+      caption: dco_decode_opt_String(arr[2]),
+      captionAnnotations: dco_decode_list_text_annotation(arr[3]),
+      cells: dco_decode_list_grid_cell(arr[4]),
     );
   }
 
@@ -4051,6 +4066,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 7:
         return AnnotationKind_Highlight();
       case 8:
+        var var_mathml = sse_decode_String(deserializer);
+        return AnnotationKind_Formula(mathml: var_mathml);
+      case 9:
         var var_url = sse_decode_String(deserializer);
         var var_title = sse_decode_opt_String(deserializer);
         return AnnotationKind_Link(url: var_url, title: var_title);
@@ -4327,6 +4345,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_convertAsInline = sse_decode_bool(deserializer);
     var var_subSymbol = sse_decode_String(deserializer);
     var var_supSymbol = sse_decode_String(deserializer);
+    var var_underlineSymbol = sse_decode_String(deserializer);
     var var_newlineStyle = sse_decode_newline_style(deserializer);
     var var_codeBlockStyle = sse_decode_code_block_style(deserializer);
     var var_keepInlineImagesIn = sse_decode_list_String(deserializer);
@@ -4382,6 +4401,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       convertAsInline: var_convertAsInline,
       subSymbol: var_subSymbol,
       supSymbol: var_supSymbol,
+      underlineSymbol: var_underlineSymbol,
       newlineStyle: var_newlineStyle,
       codeBlockStyle: var_codeBlockStyle,
       keepInlineImagesIn: var_keepInlineImagesIn,
@@ -4451,6 +4471,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_convertAsInline = sse_decode_opt_box_autoadd_bool(deserializer);
     var var_subSymbol = sse_decode_opt_String(deserializer);
     var var_supSymbol = sse_decode_opt_String(deserializer);
+    var var_underlineSymbol = sse_decode_opt_String(deserializer);
     var var_newlineStyle = sse_decode_opt_box_autoadd_newline_style(
       deserializer,
     );
@@ -4523,6 +4544,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       convertAsInline: var_convertAsInline,
       subSymbol: var_subSymbol,
       supSymbol: var_supSymbol,
+      underlineSymbol: var_underlineSymbol,
       newlineStyle: var_newlineStyle,
       codeBlockStyle: var_codeBlockStyle,
       keepInlineImagesIn: var_keepInlineImagesIn,
@@ -4635,18 +4657,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   GridCell sse_decode_grid_cell(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_content = sse_decode_String(deserializer);
+    var var_text = sse_decode_String(deserializer);
+    var var_annotations = sse_decode_list_text_annotation(deserializer);
     var var_row = sse_decode_i_64(deserializer);
     var var_col = sse_decode_i_64(deserializer);
     var var_rowSpan = sse_decode_i_64(deserializer);
     var var_colSpan = sse_decode_i_64(deserializer);
     var var_isHeader = sse_decode_bool(deserializer);
+    var var_inferredHeader = sse_decode_bool(deserializer);
     return GridCell(
       content: var_content,
+      text: var_text,
+      annotations: var_annotations,
       row: var_row,
       col: var_col,
       rowSpan: var_rowSpan,
       colSpan: var_colSpan,
       isHeader: var_isHeader,
+      inferredHeader: var_inferredHeader,
     );
   }
 
@@ -5033,24 +5061,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         var var_language = sse_decode_opt_String(deserializer);
         return NodeContent_Code(text: var_text, language: var_language);
       case 7:
-        return NodeContent_Quote();
+        var var_mathml = sse_decode_String(deserializer);
+        var var_text = sse_decode_String(deserializer);
+        var var_display = sse_decode_bool(deserializer);
+        return NodeContent_Formula(
+          mathml: var_mathml,
+          text: var_text,
+          display: var_display,
+        );
       case 8:
-        return NodeContent_DefinitionList();
+        return NodeContent_Quote();
       case 9:
+        return NodeContent_DefinitionList();
+      case 10:
         var var_term = sse_decode_String(deserializer);
         var var_definition = sse_decode_String(deserializer);
         return NodeContent_DefinitionItem(
           term: var_term,
           definition: var_definition,
         );
-      case 10:
+      case 11:
         var var_format = sse_decode_String(deserializer);
         var var_content = sse_decode_String(deserializer);
         return NodeContent_RawBlock(format: var_format, content: var_content);
-      case 11:
+      case 12:
         var var_entries = sse_decode_list_metadata_entry(deserializer);
         return NodeContent_MetadataBlock(entries: var_entries);
-      case 12:
+      case 13:
         var var_label = sse_decode_opt_String(deserializer);
         var var_headingLevel = sse_decode_opt_box_autoadd_i_64(deserializer);
         var var_headingText = sse_decode_opt_String(deserializer);
@@ -5520,8 +5557,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_rows = sse_decode_i_64(deserializer);
     var var_cols = sse_decode_i_64(deserializer);
+    var var_caption = sse_decode_opt_String(deserializer);
+    var var_captionAnnotations = sse_decode_list_text_annotation(deserializer);
     var var_cells = sse_decode_list_grid_cell(deserializer);
-    return TableGrid(rows: var_rows, cols: var_cols, cells: var_cells);
+    return TableGrid(
+      rows: var_rows,
+      cols: var_cols,
+      caption: var_caption,
+      captionAnnotations: var_captionAnnotations,
+      cells: var_cells,
+    );
   }
 
   @protected
@@ -5956,8 +6001,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(6, serializer);
       case AnnotationKind_Highlight():
         sse_encode_i_32(7, serializer);
-      case AnnotationKind_Link(url: final url, title: final title):
+      case AnnotationKind_Formula(mathml: final mathml):
         sse_encode_i_32(8, serializer);
+        sse_encode_String(mathml, serializer);
+      case AnnotationKind_Link(url: final url, title: final title):
+        sse_encode_i_32(9, serializer);
         sse_encode_String(url, serializer);
         sse_encode_opt_String(title, serializer);
     }
@@ -6261,6 +6309,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self.convertAsInline, serializer);
     sse_encode_String(self.subSymbol, serializer);
     sse_encode_String(self.supSymbol, serializer);
+    sse_encode_String(self.underlineSymbol, serializer);
     sse_encode_newline_style(self.newlineStyle, serializer);
     sse_encode_code_block_style(self.codeBlockStyle, serializer);
     sse_encode_list_String(self.keepInlineImagesIn, serializer);
@@ -6329,6 +6378,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_bool(self.convertAsInline, serializer);
     sse_encode_opt_String(self.subSymbol, serializer);
     sse_encode_opt_String(self.supSymbol, serializer);
+    sse_encode_opt_String(self.underlineSymbol, serializer);
     sse_encode_opt_box_autoadd_newline_style(self.newlineStyle, serializer);
     sse_encode_opt_box_autoadd_code_block_style(
       self.codeBlockStyle,
@@ -6429,11 +6479,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_grid_cell(GridCell self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.content, serializer);
+    sse_encode_String(self.text, serializer);
+    sse_encode_list_text_annotation(self.annotations, serializer);
     sse_encode_i_64(self.row, serializer);
     sse_encode_i_64(self.col, serializer);
     sse_encode_i_64(self.rowSpan, serializer);
     sse_encode_i_64(self.colSpan, serializer);
     sse_encode_bool(self.isHeader, serializer);
+    sse_encode_bool(self.inferredHeader, serializer);
   }
 
   @protected
@@ -6773,30 +6826,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(6, serializer);
         sse_encode_String(text, serializer);
         sse_encode_opt_String(language, serializer);
-      case NodeContent_Quote():
+      case NodeContent_Formula(
+        mathml: final mathml,
+        text: final text,
+        display: final display,
+      ):
         sse_encode_i_32(7, serializer);
-      case NodeContent_DefinitionList():
+        sse_encode_String(mathml, serializer);
+        sse_encode_String(text, serializer);
+        sse_encode_bool(display, serializer);
+      case NodeContent_Quote():
         sse_encode_i_32(8, serializer);
+      case NodeContent_DefinitionList():
+        sse_encode_i_32(9, serializer);
       case NodeContent_DefinitionItem(
         term: final term,
         definition: final definition,
       ):
-        sse_encode_i_32(9, serializer);
+        sse_encode_i_32(10, serializer);
         sse_encode_String(term, serializer);
         sse_encode_String(definition, serializer);
       case NodeContent_RawBlock(format: final format, content: final content):
-        sse_encode_i_32(10, serializer);
+        sse_encode_i_32(11, serializer);
         sse_encode_String(format, serializer);
         sse_encode_String(content, serializer);
       case NodeContent_MetadataBlock(entries: final entries):
-        sse_encode_i_32(11, serializer);
+        sse_encode_i_32(12, serializer);
         sse_encode_list_metadata_entry(entries, serializer);
       case NodeContent_Group(
         label: final label,
         headingLevel: final headingLevel,
         headingText: final headingText,
       ):
-        sse_encode_i_32(12, serializer);
+        sse_encode_i_32(13, serializer);
         sse_encode_opt_String(label, serializer);
         sse_encode_opt_box_autoadd_i_64(headingLevel, serializer);
         sse_encode_opt_String(headingText, serializer);
@@ -7232,6 +7294,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_64(self.rows, serializer);
     sse_encode_i_64(self.cols, serializer);
+    sse_encode_opt_String(self.caption, serializer);
+    sse_encode_list_text_annotation(self.captionAnnotations, serializer);
     sse_encode_list_grid_cell(self.cells, serializer);
   }
 

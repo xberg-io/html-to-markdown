@@ -70,12 +70,16 @@ fn should_contain_preserved_iframe_body_and_drop_inert_head_elements() {
 fn should_keep_browser_visible_xmp_text_after_an_implicit_head_close() {
     for mut options in options_matrix() {
         options.extract_metadata = false;
+        // ~keep The xmp body is text; Markdown escapes its tag spellings (issue #988), plain
+        // ~keep text does not escape at all.
+        let expected = if options.output_format == OutputFormat::Markdown {
+            "s\\</head>\\<body>\\<p>after\\</p>\\</body>\\</html>\n"
+        } else {
+            "s</head><body><p>after</p></body></html>\n"
+        };
         let result =
             convert("<html><head><xmp/>s</head><body><p>after</p></body></html>", options).expect("convert xmp");
-        assert_eq!(
-            result.content.as_deref(),
-            Some("s</head><body><p>after</p></body></html>\n")
-        );
+        assert_eq!(result.content.as_deref(), Some(expected));
     }
 }
 
@@ -115,15 +119,17 @@ fn should_keep_closed_title_metadata_and_visible_tail() {
 fn should_keep_unclosed_xmp_literal_text_from_the_head() {
     for mut options in options_matrix() {
         options.extract_metadata = false;
+        let expected = if options.output_format == OutputFormat::Markdown {
+            "a \\<b>x\\</b> y\\</head>\\<body>\\<p>after\\</p>\\</body>\\</html>\n"
+        } else {
+            "a <b>x</b> y</head><body><p>after</p></body></html>\n"
+        };
         let result = convert(
             "<html><head><xmp>a <b>x</b> y</head><body><p>after</p></body></html>",
             options,
         )
         .expect("convert open xmp");
-        assert_eq!(
-            result.content.as_deref(),
-            Some("a <b>x</b> y</head><body><p>after</p></body></html>\n")
-        );
+        assert_eq!(result.content.as_deref(), Some(expected));
     }
 }
 

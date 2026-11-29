@@ -402,7 +402,18 @@ impl TagDispatcher<'_, '_> {
                 ) {
                     return true;
                 }
-                self.open_children();
+                self.opened = crate::converter::inline::semantic::open_underline(
+                    crate::converter::inline::HandlerContext::new((
+                        self.node_handle,
+                        self.parser,
+                        self.output,
+                        handler.options,
+                        handler.ctx,
+                        handler.depth,
+                        handler.dom_ctx,
+                    )),
+                    self.children,
+                );
             }
             "span" => {
                 self.opened = crate::converter::inline::semantic::open_span(

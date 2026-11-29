@@ -37,6 +37,7 @@ All options are passed via `ConversionOptions` (builder pattern in Rust, keyword
 | `newline_style`    | `"spaces"` \| `"backslash"`                          | `"spaces"`       | How to render `<br>` tags: two trailing spaces or backslash at end of line. |
 | `sub_symbol`       | `string`                                             | `""`             | Symbol to wrap `<sub>` content (e.g. `"~"` → `~text~`).                     |
 | `sup_symbol`       | `string`                                             | `""`             | Symbol to wrap `<sup>` content (e.g. `"^"` → `^text^`).                     |
+| `underline_symbol` | `string`                                             | `""`             | Symbol to wrap `<u>` and `<ins>` content (e.g. `"<u>"` → `<u>text</u>`). The empty default drops the underline. |
 | `highlight_style`  | `"double-equal"` \| `"html"` \| `"bold"` \| `"none"` | `"double-equal"` | Rendering of `<mark>` elements.                                             |
 
 ### Escaping

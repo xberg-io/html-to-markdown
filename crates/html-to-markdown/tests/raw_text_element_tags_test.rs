@@ -99,15 +99,15 @@ fn the_tags_inside_a_textarea_are_text() {
     for (html, expected) in [
         (
             "<textarea><b>bold</b><i>it</i></textarea><div><p>one</p></div>tail",
-            "<b>bold</b><i>it</i>\n\none\n\ntail",
+            "\\<b>bold\\</b>\\<i>it\\</i>\n\none\n\ntail",
         ),
         (
             "<textarea><b>bold</b><i>it</i></textarea><div><p>one</div>tail",
-            "<b>bold</b><i>it</i>\n\none\n\ntail",
+            "\\<b>bold\\</b>\\<i>it\\</i>\n\none\n\ntail",
         ),
         (
             "<TEXTAREA\x0Cname=a><b>bold</b><i>it</i></textarea\x0C><div><p>one</p></div>tail",
-            "<b>bold</b><i>it</i>\n\none\n\ntail",
+            "\\<b>bold\\</b>\\<i>it\\</i>\n\none\n\ntail",
         ),
     ] {
         for tier_strategy in [TierStrategy::Auto, TierStrategy::Tier2] {
@@ -705,7 +705,7 @@ fn an_apostrophe_in_an_unquoted_attribute_value_opens_no_quote() {
     for tier_strategy in [TierStrategy::Auto, TierStrategy::Tier2] {
         let markdown = content(html, tier_strategy);
         assert!(
-            markdown.contains("<b>x</b>") && markdown.ends_with("it's after"),
+            markdown.contains("\\<b>x\\</b>") && markdown.ends_with("it's after"),
             "{tier_strategy:?}: {html:?}: {markdown:?}"
         );
     }
@@ -756,7 +756,7 @@ fn an_equals_sign_in_an_unquoted_attribute_value_starts_no_value() {
         for html in [no_quotes, quotes] {
             assert_eq!(
                 content(html, tier_strategy),
-                "[link](/search?q='tis) <b>x</b>\n\nit's after",
+                "[link](/search?q='tis) \\<b>x\\</b>\n\nit's after",
                 "{tier_strategy:?}: {html:?}"
             );
         }
@@ -805,7 +805,7 @@ fn a_textarea_after_a_bogus_comment_is_an_element() {
     for tier_strategy in STRATEGIES {
         let markdown = content(html, tier_strategy);
         assert!(
-            markdown.contains("**Shown**") && markdown.contains("x <i>y</i>") && markdown.ends_with("after"),
+            markdown.contains("**Shown**") && markdown.contains("x \\<i>y\\</i>") && markdown.ends_with("after"),
             "{tier_strategy:?}: {markdown:?}"
         );
     }

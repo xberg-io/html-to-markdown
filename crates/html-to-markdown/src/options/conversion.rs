@@ -145,6 +145,11 @@ pub struct ConversionOptions {
     pub sub_symbol: String,
     /// Markdown notation for superscript text (e.g. `"^"`).
     pub sup_symbol: String,
+    /// Markdown notation for underlined text (e.g. `"<u>"`).
+    ///
+    /// Applies to `<u>` and `<ins>`. The empty default keeps their text and drops the
+    /// underline, as Markdown has no underline of its own.
+    pub underline_symbol: String,
     /// How to encode hard line breaks (`<br>`) in Markdown.
     pub newline_style: NewlineStyle,
     /// Style used for fenced code blocks (backticks or tilde).
@@ -330,6 +335,7 @@ impl Default for ConversionOptions {
             convert_as_inline: false,
             sub_symbol: String::new(),
             sup_symbol: String::new(),
+            underline_symbol: String::new(),
             newline_style: NewlineStyle::Spaces,
             code_block_style: CodeBlockStyle::default(),
             keep_inline_images_in: Vec::new(),
@@ -446,6 +452,7 @@ impl ConversionOptionsBuilder {
     builder_setter!(compact_tables, bool);
     builder_setter_into!(sub_symbol, String);
     builder_setter_into!(sup_symbol, String);
+    builder_setter_into!(underline_symbol, String);
 
     builder_setter!(escape_asterisks, bool);
     builder_setter!(escape_underscores, bool);
@@ -602,6 +609,8 @@ pub struct ConversionOptionsUpdate {
     pub sub_symbol: Option<String>,
     /// Optional override for [`ConversionOptions::sup_symbol`].
     pub sup_symbol: Option<String>,
+    /// Optional override for [`ConversionOptions::underline_symbol`].
+    pub underline_symbol: Option<String>,
     /// Optional override for [`ConversionOptions::newline_style`].
     pub newline_style: Option<NewlineStyle>,
     /// Optional override for [`ConversionOptions::code_block_style`].
@@ -694,6 +703,7 @@ impl ConversionOptions {
         apply!(convert_as_inline);
         apply!(sub_symbol);
         apply!(sup_symbol);
+        apply!(underline_symbol);
         apply!(newline_style);
         apply!(code_block_style);
         apply!(keep_inline_images_in);

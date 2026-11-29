@@ -144,7 +144,7 @@ fn should_strip_an_inert_wrapper_before_applying_preservation() {
             strip_tags: vec!["noscript".to_owned()],
             ..ConversionOptions::default()
         },
-        "<p>x\n\nvisible\n",
+        "\\<p>x\n\nvisible\n",
     );
 }
 

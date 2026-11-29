@@ -1,0 +1,81 @@
+//! Issue #993: a `MathML` formula is part of the document structure, in place, instead of being
+//! dropped from the text and lost as a standalone element.
+
+#![allow(missing_docs)]
+
+use html_to_markdown_rs::types::{AnnotationKind, DocumentStructure, NodeContent, TextAnnotation};
+use html_to_markdown_rs::{ConversionOptions, ConversionResult, convert};
+
+const MATH_HTML: &str = concat!(
+    "<p>x <math><mi>a</mi><mo>+</mo><mn>1</mn></math> y</p>",
+    "<math><mi>b</mi></math>"
+);
+
+fn convert_math() -> ConversionResult {
+    let options = ConversionOptions {
+        include_document_structure: true,
+        ..ConversionOptions::default()
+    };
+    convert(MATH_HTML, Some(options)).expect("conversion should succeed")
+}
+
+const fn document(result: &ConversionResult) -> &DocumentStructure {
+    result.document.as_ref().expect("the structure should be populated")
+}
+
+#[test]
+fn should_keep_the_inline_formula_in_its_paragraph() {
+    let result = convert_math();
+    let document = document(&result);
+    let paragraph = document
+        .nodes
+        .iter()
+        .find_map(|node| match &node.content {
+            NodeContent::Paragraph { text } => Some((text.clone(), node.annotations.clone())),
+            _ => None,
+        })
+        .expect("the document holds a paragraph");
+
+    assert_eq!(
+        paragraph.0, "x a+1 y",
+        "the paragraph text keeps the formula's linear form between its neighbours"
+    );
+    assert_eq!(
+        paragraph.1,
+        vec![TextAnnotation {
+            start: 2,
+            end: 5,
+            kind: AnnotationKind::Formula {
+                mathml: "<math><mi>a</mi><mo>+</mo><mn>1</mn></math>".to_string(),
+            },
+        }],
+        "the inline formula is an annotation carrying the MathML source"
+    );
+}
+
+#[test]
+fn should_emit_a_standalone_formula_as_a_node_in_place() {
+    let result = convert_math();
+    let document = document(&result);
+
+    let formula_position = document
+        .nodes
+        .iter()
+        .position(|node| matches!(node.content, NodeContent::Formula { .. }))
+        .expect("the standalone <math> is a formula node");
+    let paragraph_position = document
+        .nodes
+        .iter()
+        .position(|node| matches!(node.content, NodeContent::Paragraph { .. }))
+        .expect("the document holds a paragraph");
+
+    assert!(
+        formula_position > paragraph_position,
+        "the standalone formula follows the paragraph that precedes it in the source"
+    );
+    let NodeContent::Formula { mathml, text, .. } = &document.nodes[formula_position].content else {
+        unreachable!("the position was found by matching a formula node");
+    };
+    assert_eq!(mathml, "<math><mi>b</mi></math>", "the node carries the MathML source");
+    assert_eq!(text, "b", "the node carries the linear text");
+}

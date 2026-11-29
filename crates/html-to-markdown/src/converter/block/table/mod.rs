@@ -86,10 +86,33 @@ pub fn handle_table_with_context(
     output: &mut String,
     handler: HandlerContext<'_>,
 ) {
+    begin_table_output(node_handle, parser, handler);
+    let nested = handler.ctx.in_table_cell.then(|| super::super::Context {
+        in_nested_table: true,
+        ..handler.ctx.clone()
+    });
+    let handler = match nested.as_ref() {
+        Some(context) => HandlerContext::new(handler.options, context, handler.depth, handler.dom_ctx),
+        None => handler,
+    };
     let mut table_output = String::new();
     builder::handle_table(node_handle, parser, &mut table_output, handler);
 
     append_table_output(node_handle, parser, output, handler, &table_output);
+}
+
+/// Open the table's structure node before its cells render, so a nested table can parent to it
+/// and the table appears at its own place in document order.
+fn begin_table_output(node_handle: &crate::dom::NodeHandle, parser: &crate::dom::Parser, handler: HandlerContext<'_>) {
+    let Some(ref sc) = handler.ctx.structure_collector else {
+        return;
+    };
+    let report = matches!(
+        node_handle.get(parser),
+        Some(crate::dom::Node::Tag(tag))
+            if crate::types::table_grid::has_rows(tag, parser, Some(&handler.ctx.excluded_node_ids))
+    );
+    sc.borrow_mut().begin_table(report);
 }
 
 fn append_table_output(
@@ -100,9 +123,8 @@ fn append_table_output(
     table_output: &str,
 ) {
     if let Some(ref sc) = handler.ctx.structure_collector {
-        if let Some(grid) = collect_table_grid(node_handle, parser, handler) {
-            sc.borrow_mut().push_table_data(grid, table_output.trim().to_string());
-        }
+        let grid = collect_table_grid(node_handle, parser, handler).unwrap_or_default();
+        sc.borrow_mut().finish_table(grid, table_output.trim().to_string());
     }
 
     // ~keep A table that rendered to nothing (a blank layout spacer, an empty `<table>`)
@@ -149,8 +171,9 @@ fn append_table_output(
 
 /// Collect a [`crate::types::TableGrid`] from the DOM for the structure collector.
 ///
-/// Walks the table's rows and cells, extracting text content and span attributes
-/// to build a structured grid representation.
+/// The cell positions and header flags come from the layout the standalone builder shares. Each
+/// cell is walked once, producing both its rendered content and its plain text with the inline
+/// annotations the `DocumentStructure` records.
 fn collect_table_grid(
     node_handle: &crate::dom::NodeHandle,
     parser: &crate::dom::Parser,
@@ -159,129 +182,58 @@ fn collect_table_grid(
     let crate::dom::Node::Tag(tag) = node_handle.get(parser)? else {
         return None;
     };
+    let layout = crate::types::table_grid::layout(tag, parser, Some(&handler.ctx.excluded_node_ids))?;
 
-    let mut state = GridState::default();
-
-    for child_handle in crate::converter::utility::siblings::table_children(tag, parser) {
-        collect_grid_child(&child_handle, parser, handler, &mut state);
+    let mut cells = Vec::with_capacity(layout.cells.len());
+    for placed in layout.cells {
+        let (content, text, annotations) = collect_grid_cell(&placed.handle, parser, handler);
+        cells.push(crate::types::GridCell {
+            content,
+            text,
+            annotations,
+            row: placed.row,
+            col: placed.col,
+            row_span: placed.row_span,
+            col_span: placed.col_span,
+            is_header: placed.is_header,
+            inferred_header: placed.inferred_header,
+        });
     }
 
-    if state.row_index == 0 {
-        return None;
-    }
+    let (caption, caption_annotations) = layout.caption.map_or((None, Vec::new()), |handle| {
+        collect_grid_caption(handle, parser, handler)
+    });
 
     Some(crate::types::TableGrid {
-        rows: state.row_index,
-        cols: state.max_cols,
-        cells: state.grid_cells,
+        rows: layout.rows,
+        cols: layout.cols,
+        caption,
+        caption_annotations,
+        cells,
     })
 }
 
-#[derive(Default)]
-struct GridState {
-    cell_handles: Vec<crate::dom::NodeHandle>,
-    grid_cells: Vec<crate::types::GridCell>,
-    row_index: u32,
-    max_cols: u32,
-}
-
-fn collect_grid_child(
-    child_handle: &crate::dom::NodeHandle,
-    parser: &crate::dom::Parser,
-    handler: HandlerContext<'_>,
-    state: &mut GridState,
-) {
-    use utils::{is_tag_name, normalized_tag_name};
-
-    if handler.ctx.excluded_node_ids.contains(&child_handle.get_inner()) {
-        return;
-    }
-
-    let Some(crate::dom::Node::Tag(child_tag)) = child_handle.get(parser) else {
-        return;
-    };
-    let tag_name = normalized_tag_name(child_tag.name().as_utf8_str());
-    match tag_name.as_ref() {
-        "thead" | "tbody" | "tfoot" => {
-            let is_header_section = tag_name.as_ref() == "thead";
-            for row_handle in child_tag.children().top() {
-                if is_tag_name(row_handle, parser, handler.dom_ctx, "tr") {
-                    collect_grid_row(row_handle, parser, handler, state, is_header_section);
-                }
-            }
-        }
-        "tr" | "row" => {
-            collect_grid_row(child_handle, parser, handler, state, state.row_index == 0);
-        }
-        _ => {}
-    }
-}
-
-/// Process a single table row for grid collection.
-///
-/// `depth` is the row's own recursion depth; cell content is walked at `depth + 1`.
-fn collect_grid_row(
-    row_handle: &crate::dom::NodeHandle,
-    parser: &crate::dom::Parser,
-    handler: HandlerContext<'_>,
-    state: &mut GridState,
-    is_header_section: bool,
-) {
-    use cell::{collect_table_cells, get_colspan_rowspan};
-
-    if handler.ctx.excluded_node_ids.contains(&row_handle.get_inner()) {
-        return;
-    }
-
-    collect_table_cells(
-        row_handle,
-        parser,
-        handler.dom_ctx,
-        handler.ctx,
-        &mut state.cell_handles,
-    );
-
-    let mut col_index: u32 = 0;
-    for cell_handle in &state.cell_handles {
-        let is_header = is_header_section
-            || handler
-                .dom_ctx
-                .tag_name_for(*cell_handle, parser)
-                .is_some_and(|name| name.as_ref() == "th");
-
-        let content = collect_grid_cell_content(cell_handle, parser, handler);
-
-        let (colspan, rowspan) = get_colspan_rowspan(cell_handle, parser);
-
-        state.grid_cells.push(crate::types::GridCell {
-            content,
-            row: state.row_index,
-            col: col_index,
-            row_span: rowspan as u32,
-            col_span: colspan as u32,
-            is_header,
-        });
-
-        col_index += colspan as u32;
-    }
-    state.max_cols = state.max_cols.max(col_index);
-    state.row_index += 1;
-}
-
-fn collect_grid_cell_content(
+fn collect_grid_cell(
     cell_handle: &crate::dom::NodeHandle,
     parser: &crate::dom::Parser,
     handler: HandlerContext<'_>,
-) -> String {
-    let mut text = String::new();
+) -> (String, String, Vec<crate::types::TextAnnotation>) {
     // ~keep This walk runs after `builder::handle_table` has already rendered — and recorded —
-    // ~keep the same cells; it exists only to fill the `TableGrid` returned below, which is
-    // ~keep built from `text` and not from any collector. The collectors are `Rc`s that
-    // ~keep `..ctx.clone()` shares, so without detaching them here `include_document_structure`
-    // ~keep alone would add a third recording of every link, image and nested table in a cell —
-    // ~keep including into the very `DocumentStructure` this walk exists to build.
+    // ~keep the same cells; it exists only to fill the `TableGrid` returned here. The collectors
+    // ~keep are `Rc`s that `..ctx.clone()` shares, so pointing the walk at a fresh collector
+    // ~keep keeps every link, image and table in the cell out of the `DocumentStructure` this
+    // ~keep walk exists to build. The fresh collector's single text capture is what gives the
+    // ~keep cell its plain text and annotations, from the same walk that renders its content.
+    let scratch = std::rc::Rc::new(std::cell::RefCell::new(
+        crate::types::structure_collector::StructureCollector::new(),
+    ));
+    let capture = scratch
+        .borrow_mut()
+        .begin_text_capture(crate::types::structure_collector::TextCaptureKind::Paragraph);
+
     let mut cell_ctx = super::super::Context {
         in_table_cell: true,
+        capture_cell_text: true,
         in_cell_of_inputs: scanner::cell_holds_only_inputs(
             *cell_handle,
             parser,
@@ -295,11 +247,13 @@ fn collect_grid_cell_content(
         cell_ctx.metadata_collector = None;
         cell_ctx.header_capture = None;
     }
-    cell_ctx.structure_collector = None;
     #[cfg(feature = "inline-images")]
     {
         cell_ctx.inline_collector = None;
     }
+    cell_ctx.structure_collector = Some(std::rc::Rc::clone(&scratch));
+
+    let mut text = String::new();
     if let Some(crate::dom::Node::Tag(cell_tag)) = cell_handle.get(parser) {
         for child_handle in cell_tag.children().top() {
             super::super::walk_node(
@@ -315,7 +269,70 @@ fn collect_grid_cell_content(
             );
         }
     }
-    crate::text::normalize_whitespace_cow(&text).trim().to_string()
+    let (plain, annotations) = scratch.borrow_mut().finish_text_capture(capture);
+
+    let content = if handler.options.output_format == crate::options::OutputFormat::Plain {
+        plain.clone()
+    } else {
+        crate::text::normalize_whitespace_cow(&text).trim().to_string()
+    };
+    (content, plain, annotations)
+}
+
+/// The table's caption as plain text plus the annotations inside it.
+fn collect_grid_caption(
+    caption_handle: crate::dom::NodeHandle,
+    parser: &crate::dom::Parser,
+    handler: HandlerContext<'_>,
+) -> (Option<String>, Vec<crate::types::TextAnnotation>) {
+    let Some(crate::dom::Node::Tag(caption_tag)) = caption_handle.get(parser) else {
+        return (None, Vec::new());
+    };
+    let scratch = std::rc::Rc::new(std::cell::RefCell::new(
+        crate::types::structure_collector::StructureCollector::new(),
+    ));
+    let capture = scratch
+        .borrow_mut()
+        .begin_text_capture(crate::types::structure_collector::TextCaptureKind::Paragraph);
+
+    // ~keep A cell context suppresses block captures, so the caption's text lands in the single
+    // ~keep capture this walk opened, exactly as a cell's does.
+    let mut caption_ctx = super::super::Context {
+        in_table_cell: true,
+        capture_cell_text: true,
+        ..handler.ctx.clone()
+    };
+    #[cfg(feature = "metadata")]
+    {
+        caption_ctx.metadata_collector = None;
+        caption_ctx.header_capture = None;
+    }
+    #[cfg(feature = "inline-images")]
+    {
+        caption_ctx.inline_collector = None;
+    }
+    caption_ctx.structure_collector = Some(std::rc::Rc::clone(&scratch));
+
+    let mut sink = String::new();
+    for child_handle in caption_tag.children().top() {
+        super::super::walk_node(
+            child_handle,
+            parser,
+            &mut sink,
+            crate::converter::block::container::HandlerContext::new(
+                handler.options,
+                &caption_ctx,
+                handler.depth + 2,
+                handler.dom_ctx,
+            ),
+        );
+    }
+    let (text, annotations) = scratch.borrow_mut().finish_text_capture(capture);
+    if text.is_empty() {
+        (None, Vec::new())
+    } else {
+        (Some(text), annotations)
+    }
 }
 
 /// Open a table whose content is captured by the heap-backed Markdown walk.
@@ -326,6 +343,17 @@ pub fn open_table_with_context(
     handler: HandlerContext<'_>,
     children: &mut Vec<crate::dom::NodeHandle>,
 ) -> Option<crate::converter::walk::Open> {
+    begin_table_output(node_handle, parser, handler);
+    // ~keep A table inside a table cell keeps its text in its own grid; the enclosing cell's
+    // ~keep text capture stops at this boundary.
+    let nested = handler.ctx.in_table_cell.then(|| super::super::Context {
+        in_nested_table: true,
+        ..handler.ctx.clone()
+    });
+    let handler = match nested.as_ref() {
+        Some(context) => HandlerContext::new(handler.options, context, handler.depth, handler.dom_ctx),
+        None => handler,
+    };
     match walk::open(node_handle, parser, handler, children) {
         walk::Opened::Children(open) => Some(open),
         walk::Opened::Complete(text) => {

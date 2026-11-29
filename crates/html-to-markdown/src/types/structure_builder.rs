@@ -100,7 +100,13 @@ fn collect_annotations(
                     continue;
                 }
 
-                let kind = annotation_kind_for_tag(name.as_str(), child_tag);
+                let kind = if name == "math" {
+                    Some(AnnotationKind::Formula {
+                        mathml: crate::converter::media::svg::serialize_element(&handle, parser),
+                    })
+                } else {
+                    annotation_kind_for_tag(name.as_str(), child_tag)
+                };
 
                 stack.push(Frame::Finish { start: offset, kind });
                 for child_handle in reversed_child_handles(child_tag) {
@@ -172,95 +178,52 @@ pub(super) fn trim_annotated_text(text: &str, mut annotations: Vec<TextAnnotatio
 }
 
 /// Build a [`TableGrid`] from a `<table>` element.
+///
+/// The cell positions and header flags come from the shared layout that the conversion-time
+/// collector uses, so the two structure paths cannot disagree. The standalone builder has no
+/// conversion context, so it renders each cell from its own DOM text and collects the inline
+/// annotations from the tags it walks.
 fn extract_table_grid(table_tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> TableGrid {
-    let mut row_handles: Vec<crate::dom::NodeHandle> = Vec::new();
-    collect_tr_handles(table_tag, parser, &mut row_handles);
+    let Some(layout) = crate::types::table_grid::layout(table_tag, parser, None) else {
+        return TableGrid::default();
+    };
 
-    let mut cells: Vec<GridCell> = Vec::new();
-    let mut max_col: u32 = 0;
-
-    for (row_idx, row_handle) in row_handles.iter().enumerate() {
-        let Some(crate::dom::Node::Tag(row_tag)) = row_handle.get(parser) else {
+    let mut cells = Vec::with_capacity(layout.cells.len());
+    for placed in layout.cells {
+        let Some(crate::dom::Node::Tag(cell_tag)) = placed.handle.get(parser) else {
             continue;
         };
-
-        let mut col_idx: u32 = 0;
-        let row_children = row_tag.children();
-
-        for child_handle in row_children.top() {
-            let Some(crate::dom::Node::Tag(cell_tag)) = child_handle.get(parser) else {
-                continue;
-            };
-            let cell_name = cell_tag.name().as_utf8_str().to_ascii_lowercase();
-            let is_cell = cell_name == "td" || cell_name == "th";
-            if !is_cell {
-                continue;
-            }
-
-            let is_header = cell_name == "th";
-
-            let row_span = cell_tag
-                .attributes()
-                .get("rowspan")
-                .flatten()
-                .and_then(|v| v.as_utf8_str().parse::<u32>().ok())
-                .unwrap_or(1)
-                .max(1);
-
-            let col_span = cell_tag
-                .attributes()
-                .get("colspan")
-                .flatten()
-                .and_then(|v| v.as_utf8_str().parse::<u32>().ok())
-                .unwrap_or(1)
-                .max(1);
-
-            let content = extract_text(cell_tag, parser).trim().to_string();
-
-            cells.push(GridCell {
-                content,
-                row: row_idx as u32,
-                col: col_idx,
-                row_span,
-                col_span,
-                is_header,
-            });
-
-            col_idx += col_span;
-            if col_idx > max_col {
-                max_col = col_idx;
-            }
-        }
+        let (text, annotations) = collect_annotated_text(cell_tag, parser);
+        cells.push(GridCell {
+            content: text.clone(),
+            text,
+            annotations,
+            row: placed.row,
+            col: placed.col,
+            row_span: placed.row_span,
+            col_span: placed.col_span,
+            is_header: placed.is_header,
+            inferred_header: placed.inferred_header,
+        });
     }
 
-    let rows = row_handles.len() as u32;
+    let (caption, caption_annotations) = layout
+        .caption
+        .and_then(|handle| match handle.get(parser) {
+            Some(crate::dom::Node::Tag(caption_tag)) => {
+                let (text, annotations) = collect_annotated_text(caption_tag, parser);
+                (!text.is_empty()).then_some((text, annotations))
+            }
+            _ => None,
+        })
+        .map_or((None, Vec::new()), |(text, annotations)| (Some(text), annotations));
+
     TableGrid {
-        rows,
-        cols: max_col,
+        rows: layout.rows,
+        cols: layout.cols,
+        caption,
+        caption_annotations,
         cells,
-    }
-}
-
-/// Collect all `<tr>` `NodeHandle`s from within a table element.
-fn collect_tr_handles(
-    tag: &crate::dom::HTMLTag,
-    parser: &crate::dom::Parser,
-    result: &mut Vec<crate::dom::NodeHandle>,
-) {
-    let mut stack = crate::converter::utility::siblings::table_children(tag, parser);
-    stack.reverse();
-
-    while let Some(handle) = stack.pop() {
-        if let Some(crate::dom::Node::Tag(child_tag)) = handle.get(parser) {
-            let name = child_tag.name().as_utf8_str().to_ascii_lowercase();
-            if name == "tr" {
-                result.push(handle);
-            } else {
-                for child_handle in reversed_child_handles(child_tag) {
-                    stack.push(child_handle);
-                }
-            }
-        }
     }
 }
 
@@ -475,7 +438,7 @@ fn walk(
             if tag_name == "head" && state.head != Some(*handle) {
                 return;
             }
-            process_tag(state, tag_name.as_str(), tag, parser, parent_idx, depth);
+            process_tag(state, tag_name.as_str(), handle, parser, parent_idx, depth);
         }
     }
 }
@@ -484,11 +447,14 @@ fn walk(
 fn process_tag(
     state: &mut BuilderState,
     tag_name: &str,
-    tag: &crate::dom::HTMLTag,
+    handle: &crate::dom::NodeHandle,
     parser: &crate::dom::Parser,
     parent_idx: Option<u32>,
     depth: usize,
 ) {
+    let Some(crate::dom::Node::Tag(tag)) = handle.get(parser) else {
+        return;
+    };
     match tag_name {
         "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
             process_heading(state, tag_name, tag, parser, parent_idx);
@@ -508,6 +474,10 @@ fn process_tag(
 
         "table" => {
             process_table(state, tag, parser, parent_idx);
+        }
+
+        "math" => {
+            process_formula(state, handle, tag, parser, parent_idx);
         }
 
         "img" => {
@@ -547,6 +517,34 @@ fn process_tag(
             walk_children(state, tag, parser, parent_idx, depth);
         }
     }
+}
+
+/// Record a standalone `<math>` element as a [`NodeContent::Formula`] node.
+fn process_formula(
+    state: &mut BuilderState,
+    handle: &crate::dom::NodeHandle,
+    tag: &crate::dom::HTMLTag,
+    parser: &crate::dom::Parser,
+    parent_idx: Option<u32>,
+) {
+    let mathml = crate::converter::media::svg::serialize_element(handle, parser);
+    if mathml.is_empty() {
+        return;
+    }
+    let text = extract_text(tag, parser).trim().to_string();
+    let display = tag
+        .attributes()
+        .get("display")
+        .flatten()
+        .is_some_and(|value| value.as_utf8_str() == "block");
+    state.push_attached(DocumentNode {
+        id: make_node_id("formula", &text, state.nodes.len()),
+        content: NodeContent::Formula { mathml, text, display },
+        parent: state.current_group().or(parent_idx),
+        children: Vec::new(),
+        annotations: Vec::new(),
+        attributes: None,
+    });
 }
 
 fn process_raw_block(

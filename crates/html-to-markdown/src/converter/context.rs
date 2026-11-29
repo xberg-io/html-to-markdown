@@ -192,6 +192,15 @@ pub struct Context {
     pub(crate) in_table_cell: bool,
     /// ~keep Deferred single-cell tables keep their surrounding cell context but render as blocks.
     pub(crate) allow_nested_table_markup: bool,
+    /// Are we inside a table that is itself inside a table cell?
+    ///
+    /// The enclosing cell's text is captured for its [`crate::types::GridCell`], and a nested
+    /// table keeps its text in its own grid, so structure text capture stops here.
+    pub(crate) in_nested_table: bool,
+    /// Are we walking a table cell or caption for its [`crate::types::GridCell`] text?
+    ///
+    /// The grid keeps a cell's `<br>` as a `\n`, which the ordinary cell rendering folds away.
+    pub(crate) capture_cell_text: bool,
     /// Are we inside a table cell (td/th) that holds only inputs and white space? A checkbox
     /// writes its state there. [`Self::for_cell`] decides it where the cell opens.
     pub(crate) in_cell_of_inputs: bool,

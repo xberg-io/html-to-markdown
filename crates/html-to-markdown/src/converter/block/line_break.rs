@@ -59,7 +59,10 @@ pub fn handle(node_handle: &NodeHandle, parser: &Parser, output: &mut String, ha
 fn record_structure_break(ctx: &Context) {
     #[cfg(feature = "metadata")]
     crate::converter::heading_metadata::line_break(ctx);
-    if ctx.in_code_block || ctx.in_table_cell || ctx.in_layout_cell {
+    // ~keep A table cell's text is rendered by the cell, not captured as it is walked. The one
+    // ~keep exception is the grid's own walk, which records the cell's plain text and keeps a
+    // ~keep `<br>` as a `\n` there (`capture_cell_text`).
+    if ctx.in_code_block || ctx.in_layout_cell || (ctx.in_table_cell && !ctx.capture_cell_text) {
         return;
     }
     let Some(collector) = ctx.structure_collector.as_ref() else {

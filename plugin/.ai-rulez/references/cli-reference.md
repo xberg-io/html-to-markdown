@@ -52,6 +52,7 @@ html-to-markdown [OPTIONS] [FILE]
 | `--escape-ascii`            | flag                  | off      | Escape all ASCII punctuation (strict CommonMark compliance).                        |
 | `--sub-symbol <SYMBOL>`     | string                | `""`     | Symbol wrapping `<sub>` text. E.g. `"~"`.                                           |
 | `--sup-symbol <SYMBOL>`     | string                | `""`     | Symbol wrapping `<sup>` text. E.g. `"^"`.                                           |
+| `--underline-symbol <SYMBOL>` | string              | `""`     | Symbol wrapping `<u>`/`<ins>` text. E.g. `"<u>"`. Empty drops the underline.        |
 | `--newline-style <STYLE>`   | `backslash`, `spaces` | `spaces` | `<br>` representation: `backslash` (`\`+newline) or `spaces` (two trailing spaces). |
 
 ## Code Blocks
@@ -146,6 +147,7 @@ Metadata is returned in `result.metadata` within the JSON output (use `--json` t
 | `--strip-tags <TAGS>`    | comma-separated | none      | HTML tags to strip entirely (output only text content). E.g. `"script,style"`.      |
 | `--preserve-tags <TAGS>` | comma-separated | none      | HTML tags to keep verbatim as raw HTML in the output. E.g. `"details,summary"`.     |
 | `--skip-images`          | flag            | off       | Omit all `<img>` elements from the output entirely.                                 |
+| `--data-as-elements <ELEMENTS>` | comma-separated | `span,div` | Elements whose `data-as` attribute names the element to convert them as. Pass an empty value to turn the feature off. |
 | `--exclude-selectors <SELECTORS>` | comma-separated CSS selectors | none | Remove matching elements and their descendants before conversion. E.g. `".ad,#sidebar"`. |
 | `--max-depth <N>`        | integer         | unlimited | Silently truncate subtrees beyond this DOM nesting depth. Omit for unlimited depth. |
 
