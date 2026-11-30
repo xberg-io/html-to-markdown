@@ -1,7 +1,15 @@
 {
   "schema_version": "v1",
-  "source_hash": "blake3:9c74c4712a906dfc9934c0a04a6d6f5ee35cb326fae05303b1c8c45f6be97676",
+  "source_hash": "blake3:8ec8b33cc22f98745274b41888fb5a8172a5c9ec9a165af3a205da3a8c049923",
   "outputs": {
+    ".agents/plugins/marketplace.json": {
+      "content_hash": "blake3:b1d7504d173c334df5e7fa8a40cfb90879b96f5623a86f90385760831a783eea",
+      "mode": "0644"
+    },
+    ".claude-plugin/marketplace.json": {
+      "content_hash": "blake3:c87093586fad50ea341a3e9c22789922a884cace0a1e584a2a27fcbdb3faddfa",
+      "mode": "0644"
+    },
     ".claude-plugin/plugin.json": {
       "content_hash": "blake3:40f3290d3423ff25ab07589cef919b06f0c1f3565e584c6077be5262fcecef46",
       "mode": "0644"
@@ -16,6 +24,10 @@
     },
     ".cursor-plugin/commands/html-to-markdown-metadata.md": {
       "content_hash": "blake3:c03c898fc94f2cd7d1fdaaba584d8973cf9f7e1ea1ce731d7a5943979f033b26",
+      "mode": "0644"
+    },
+    ".cursor-plugin/marketplace.json": {
+      "content_hash": "blake3:e18b4fda3c87f2a1e119b97d576d2e949cef9f63c78931c14276525c0ba0f305",
       "mode": "0644"
     },
     ".cursor-plugin/plugin.json": {
@@ -216,6 +228,10 @@
     },
     ".factory-plugin/plugin.json": {
       "content_hash": "blake3:7f01dc45bf306d0855626cf8e7a77db00fb2e64e9dacc3d76ce0c4bef13f7214",
+      "mode": "0644"
+    },
+    ".github/plugin/marketplace.json": {
+      "content_hash": "blake3:c5447fb41b589f1028c24198136f8690b7a53aedcebc02137859233df5118256",
       "mode": "0644"
     },
     ".hermes/package/pyproject.toml": {

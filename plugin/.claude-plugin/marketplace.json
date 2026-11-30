@@ -1,0 +1,32 @@
+{
+  "name": "html-to-markdown",
+  "description": "Fast, lossless HTML→Markdown conversion with structured metadata, tables, and document-structure extraction.",
+  "owner": {
+    "name": "Kreuzberg, Inc.",
+    "email": "contact@xberg.io",
+    "url": "https://xberg.io"
+  },
+  "plugins": [
+    {
+      "name": "html-to-markdown",
+      "description": "Fast, lossless HTML→Markdown conversion with structured metadata, tables, and document-structure extraction.",
+      "version": "3.24.0",
+      "source": "./",
+      "category": "developer-tools",
+      "license": "MIT",
+      "homepage": "https://xberg.io",
+      "keywords": [
+        "html-to-markdown",
+        "markdown",
+        "html",
+        "conversion",
+        "metadata"
+      ],
+      "author": {
+        "name": "Kreuzberg, Inc.",
+        "email": "contact@xberg.io",
+        "url": "https://xberg.io"
+      }
+    }
+  ]
+}
