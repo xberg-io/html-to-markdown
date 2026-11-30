@@ -1,6 +1,6 @@
 [plugin]
 name = "html-to-markdown"
-version = "3.23.5"
+version = "3.24.0"
 runtimes = [
   "claude",
   "cursor",

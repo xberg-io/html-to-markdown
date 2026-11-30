@@ -9,9 +9,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.24.0] - 2026-11-30
+
+**Breaking:** the structure types gain fields. Exhaustive Rust struct literals and pattern matches without `..`
+need updating, and so do the regenerated bindings' constructors (Java records, Kotlin data classes, the WASM
+`GridCell` constructor, Ruby keyword arguments). `underline_symbol` is appended to `ConversionOptions`, so every
+earlier positional argument keeps its place.
+
+### Added
+
+- `GridCell` reports the cell's plain `text` and its inline `annotations` (bold, links, formulas and the rest) as
+  byte offsets into that text. `content` follows `output_format`: Markdown or Djot as before, the plain text for
+  `Plain`. A cell previously carried only `content`, always rendered as Markdown. (#987)
+- `underline_symbol` chooses how `<u>` and `<ins>` are written; the default keeps their text and drops the
+  wrapper, as Markdown has no underline of its own. Djot still writes `{+text+}`. (#992)
+- `DocumentStructure` keeps MathML in place: an inline `<math>` is a `Formula` annotation carrying its source, and
+  a standalone `<math>` is a `Formula` node with its linear text. (#993)
+- A table's `<caption>` is reported on its `Table` node, as text with its annotations. (#994)
+- `GridCell::inferred_header` reports the Markdown header-row inference separately from the source's own header
+  role. (#990)
+
 ### Changed
 
-- Drop `chrono` from the dependency tree: the `mcp` feature depends on `rmcp` 3.12 without its default `chrono` feature.
+- A cell's `is_header` is the role the source declares: a `<th>`, or a cell inside `<thead>`. A first row without
+  a header cell still renders as the Markdown header row, and that inference is now `inferred_header`. (#990)
+- Cell column placement skips the columns an earlier cell's `rowspan` covers, and `rowspan="0"` spans the rest of
+  its row group. (#991)
+- A nested table is one child node of the table whose cell holds it, in document order, and its text no longer
+  repeats in the enclosing cell's `text`. (#989)
+- Drop `chrono` from the dependency tree: the `mcp` feature depends on `rmcp` 3.12 without its default `chrono`
+  feature.
+
+### Fixed
+
+- Text that only spells an HTML tag is escaped, so `&lt;sub&gt;x&lt;/sub&gt;` stays text instead of becoming live
+  raw HTML. A tag written through a symbol option (`sub_symbol`, `underline_symbol`) is untouched, and
+  `<m:abc>`-style autolinks keep their spelling. (#988)
+- A formula inside a table caption is recorded once, as an annotation on the caption text rather than also as a
+  node of its own.
 
 ## [3.23.5] - 2026-11-26
 

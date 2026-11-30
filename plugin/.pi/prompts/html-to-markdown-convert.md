@@ -5,7 +5,7 @@ description: Convert HTML to Markdown
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
 Content-Hash: blake3:0901ea656b7d1f2388c4cef72949263a07c7e3ad049756e3fdaca2211fe6a160
-Source-Hash: blake3:10ccd8580406bf4e9fca8df3ed4d1023f08d67c6636fc8a0889327c71605dd22
+Source-Hash: blake3:9c74c4712a906dfc9934c0a04a6d6f5ee35cb326fae05303b1c8c45f6be97676
 Schema-Version: v1
 -->
 

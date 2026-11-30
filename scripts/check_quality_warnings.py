@@ -46,7 +46,7 @@ def _new_quality_warnings(head: dict[str, Any], baseline: dict[str, Any]) -> lis
 
 def _poly_payload(root: Path, paths: list[str]) -> tuple[int, dict[str, Any] | None]:
     result = subprocess.run(
-        ["poly", "lint", *paths, "--format", "json", "--no-workspace"],
+        ["poly", "lint", *paths, "--format", "json", "--workspace", "never"],
         cwd=root,
         check=False,
         capture_output=True,
