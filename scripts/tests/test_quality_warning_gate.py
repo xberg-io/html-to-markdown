@@ -159,7 +159,7 @@ def test_baseline_only_change_scans_unchanged_source_files(monkeypatch: pytest.M
     monkeypatch.setattr(check_quality_warnings, "_baseline_payload", baseline)
 
     assert check_quality_warnings.main() == 1
-    assert run.call_args_list[1].args[0] == ["poly", "lint", ".", "--format", "json", "--no-workspace"]
+    assert run.call_args_list[1].args[0] == ["poly", "lint", ".", "--format", "json", "--workspace", "never"]
     assert baseline.call_args.args == ("HEAD^", ["."])
 
 
