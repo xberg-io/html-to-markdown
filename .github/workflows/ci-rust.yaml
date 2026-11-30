@@ -112,7 +112,7 @@ jobs:
       - name: Install poly
         uses: polylint/polylint@v0
         with:
-          version: "0.36.0"
+          version: "0.36.1"
 
       - name: Setup mise for module freshness
         uses: xberg-io/actions/setup-mise@v1
