@@ -674,10 +674,6 @@ extension ConversionOptionsRef {
         RustString(ptr: __swift_bridge__$ConversionOptions$sup_symbol(ptr))
     }
 
-    public func underlineSymbol() -> RustString {
-        RustString(ptr: __swift_bridge__$ConversionOptions$underline_symbol(ptr))
-    }
-
     public func newlineStyle() -> RustString {
         RustString(ptr: __swift_bridge__$ConversionOptions$newline_style(ptr))
     }
@@ -776,6 +772,10 @@ extension ConversionOptionsRef {
 
     public func baseUrl() -> Optional<RustString> {
         { let val = __swift_bridge__$ConversionOptions$base_url(ptr); if val != nil { return RustString(ptr: val!) } else { return nil } }()
+    }
+
+    public func underlineSymbol() -> RustString {
+        RustString(ptr: __swift_bridge__$ConversionOptions$underline_symbol(ptr))
     }
 
     public func visitor() -> Optional<VisitorHandle> {
@@ -958,10 +958,6 @@ extension ConversionOptionsUpdateRef {
         { let val = __swift_bridge__$ConversionOptionsUpdate$sup_symbol(ptr); if val != nil { return RustString(ptr: val!) } else { return nil } }()
     }
 
-    public func underlineSymbol() -> Optional<RustString> {
-        { let val = __swift_bridge__$ConversionOptionsUpdate$underline_symbol(ptr); if val != nil { return RustString(ptr: val!) } else { return nil } }()
-    }
-
     public func newlineStyle() -> Optional<RustString> {
         { let val = __swift_bridge__$ConversionOptionsUpdate$newline_style(ptr); if val != nil { return RustString(ptr: val!) } else { return nil } }()
     }
@@ -1060,6 +1056,10 @@ extension ConversionOptionsUpdateRef {
 
     public func baseUrl() -> RustString {
         RustString(ptr: __swift_bridge__$ConversionOptionsUpdate$base_url(ptr))
+    }
+
+    public func underlineSymbol() -> Optional<RustString> {
+        { let val = __swift_bridge__$ConversionOptionsUpdate$underline_symbol(ptr); if val != nil { return RustString(ptr: val!) } else { return nil } }()
     }
 
     public func visitor() -> Optional<VisitorHandle> {

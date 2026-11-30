@@ -722,15 +722,14 @@ pub fn handle_math(
 
     let text_content = get_math_text_content(node_handle, parser, dom_ctx, options.hidden_content);
 
-    if text_content.is_empty() {
-        return;
-    }
-
     let is_display_block = tag
         .attributes()
         .get("display")
         .flatten()
         .is_some_and(|value| value.as_utf8_str() == "block");
+
+    // ~keep The structure keeps every formula, including one whose linear text is empty, so the
+    // ~keep MathML source is not lost; the Markdown output below still writes no text for it.
     if let Some(collector) = ctx.structure_collector.as_ref() {
         let mathml = serialize_element_at_depth(
             node_handle,
@@ -739,6 +738,10 @@ pub fn handle_math(
             effective_max_depth(options).min(depth.saturating_add(NATIVE_STACK_SAFE_DEPTH)),
         );
         record_formula(collector, ctx, &mathml, &text_content, is_display_block);
+    }
+
+    if text_content.is_empty() {
+        return;
     }
 
     let escaped_text = text::escape(

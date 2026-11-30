@@ -145,6 +145,94 @@ fn should_record_a_formula_in_a_table_cell_once() {
 }
 
 #[test]
+fn should_keep_a_textless_inline_formula() {
+    let options = ConversionOptions {
+        include_document_structure: true,
+        ..ConversionOptions::default()
+    };
+    let result =
+        convert("<p><math><mspace width=\"1em\"/></math></p>", Some(options)).expect("conversion should succeed");
+    let document = document(&result);
+    let paragraph = document
+        .nodes
+        .iter()
+        .find_map(|node| match &node.content {
+            NodeContent::Paragraph { text } => Some((text.clone(), node.annotations.clone())),
+            _ => None,
+        })
+        .expect("the paragraph that holds the formula is kept");
+
+    assert_eq!(paragraph.0, "", "the formula has no linear text");
+    assert_eq!(
+        paragraph.1,
+        vec![TextAnnotation {
+            start: 0,
+            end: 0,
+            kind: AnnotationKind::Formula {
+                mathml: "<math><mspace width=\"1em\" /></math>".to_string(),
+            },
+        }],
+        "the textless formula keeps its MathML source as an empty-range annotation"
+    );
+}
+
+#[test]
+fn should_keep_a_textless_formula_in_the_standalone_builder() {
+    let html = "<p><math><mspace width=\"1em\"/></math></p>";
+    let dom =
+        html_to_markdown_rs::dom::parse(html, html_to_markdown_rs::dom::ParserOptions).expect("HTML should parse");
+    let document = html_to_markdown_rs::types::build_document_structure(&dom);
+
+    let paragraph = document
+        .nodes
+        .iter()
+        .find_map(|node| match &node.content {
+            NodeContent::Paragraph { text } => Some((text.clone(), node.annotations.clone())),
+            _ => None,
+        })
+        .expect("the standalone builder keeps the paragraph that holds the formula");
+
+    assert_eq!(paragraph.0, "", "the formula has no linear text");
+    assert_eq!(
+        paragraph.1,
+        vec![TextAnnotation {
+            start: 0,
+            end: 0,
+            kind: AnnotationKind::Formula {
+                mathml: "<math><mspace width=\"1em\" /></math>".to_string(),
+            },
+        }],
+        "the standalone builder keeps the textless formula's MathML source too"
+    );
+}
+
+#[test]
+fn should_emit_a_textless_standalone_formula_as_a_node() {
+    let html = "<math><mspace width=\"1em\"/></math>";
+    let options = ConversionOptions {
+        include_document_structure: true,
+        ..ConversionOptions::default()
+    };
+    let result = convert(html, Some(options)).expect("conversion should succeed");
+    let document = document(&result);
+
+    let formula = document
+        .nodes
+        .iter()
+        .find_map(|node| match &node.content {
+            NodeContent::Formula { mathml, text, .. } => Some((mathml.clone(), text.clone())),
+            _ => None,
+        })
+        .expect("the standalone textless <math> is a formula node");
+
+    assert_eq!(
+        formula.0, "<math><mspace width=\"1em\" /></math>",
+        "the node carries the MathML source"
+    );
+    assert_eq!(formula.1, "", "the node carries no linear text");
+}
+
+#[test]
 fn should_linearize_a_fraction_in_the_standalone_builder() {
     let html = "<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>";
     let dom =

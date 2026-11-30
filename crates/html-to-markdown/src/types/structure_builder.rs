@@ -94,7 +94,11 @@ fn collect_annotations(
             Frame::Finish { start, kind } => {
                 let end = offset;
                 if let Some(kind) = kind {
-                    if start < end && end <= text.len() {
+                    // ~keep A formula with no linear text (an `<mspace>` alone) keeps its range at
+                    // ~keep zero length so its MathML source is not lost; every other empty element
+                    // ~keep would only add a range that points at nothing.
+                    let keeps_empty_range = matches!(kind, AnnotationKind::Formula { .. });
+                    if (start < end || (keeps_empty_range && start == end)) && end <= text.len() {
                         annotations.push(TextAnnotation {
                             start: start as u32,
                             end: end as u32,
@@ -205,7 +209,14 @@ pub(super) fn trim_annotated_text(text: &str, mut annotations: Vec<TextAnnotatio
     annotations.retain_mut(|annotation| {
         let start = (annotation.start as usize).max(text_start);
         let end = (annotation.end as usize).min(text_end);
-        if start >= end {
+        // ~keep A formula with no linear text (an `<mspace>` alone) sits at a zero-length range.
+        // ~keep Keeping that range is what carries its MathML source; every other empty range
+        // ~keep points at nothing and is dropped.
+        let keeps_empty_range = start == end && matches!(annotation.kind, AnnotationKind::Formula { .. });
+        if start >= end && !keeps_empty_range {
+            return false;
+        }
+        if start > end {
             return false;
         }
         annotation.start = (start - text_start) as u32;
@@ -769,7 +780,9 @@ fn process_paragraph(
     parent_idx: Option<u32>,
 ) {
     let (text, annotations) = collect_annotated_text(tag, parser, false);
-    if text.is_empty() {
+    // ~keep A paragraph whose only content is a textless formula keeps its MathML as an
+    // ~keep annotation, so it is written with an empty text instead of dropped.
+    if text.is_empty() && !super::carries_a_textless_formula(&annotations) {
         return;
     }
     state.push_attached(DocumentNode {

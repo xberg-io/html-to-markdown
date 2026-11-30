@@ -145,11 +145,6 @@ pub struct ConversionOptions {
     pub sub_symbol: String,
     /// Markdown notation for superscript text (e.g. `"^"`).
     pub sup_symbol: String,
-    /// Markdown notation for underlined text (e.g. `"<u>"`).
-    ///
-    /// Applies to `<u>` and `<ins>`. The empty default keeps their text and drops the
-    /// underline, as Markdown has no underline of its own.
-    pub underline_symbol: String,
     /// How to encode hard line breaks (`<br>`) in Markdown.
     pub newline_style: NewlineStyle,
     /// Style used for fenced code blocks (backticks or tilde).
@@ -290,6 +285,15 @@ pub struct ConversionOptions {
     /// Default `None` — no resolution, output byte-identical to versions before this
     /// option existed.
     pub base_url: Option<String>,
+
+    /// Markdown notation for underlined text (e.g. `"<u>"`).
+    ///
+    /// Applies to `<u>` and `<ins>`. The empty default keeps their text and drops the
+    /// underline, as Markdown has no underline of its own.
+    ///
+    /// A new option is appended rather than grouped with the marks it belongs with, so the
+    /// generated bindings keep every earlier positional constructor argument in place.
+    pub underline_symbol: String,
 
     /// Optional visitor for custom traversal logic.
     ///
@@ -609,8 +613,6 @@ pub struct ConversionOptionsUpdate {
     pub sub_symbol: Option<String>,
     /// Optional override for [`ConversionOptions::sup_symbol`].
     pub sup_symbol: Option<String>,
-    /// Optional override for [`ConversionOptions::underline_symbol`].
-    pub underline_symbol: Option<String>,
     /// Optional override for [`ConversionOptions::newline_style`].
     pub newline_style: Option<NewlineStyle>,
     /// Optional override for [`ConversionOptions::code_block_style`].
@@ -661,6 +663,8 @@ pub struct ConversionOptionsUpdate {
     pub tier_strategy: Option<TierStrategy>,
     /// Optional override for [`ConversionOptions::base_url`].
     pub base_url: Option<Option<String>>,
+    /// Optional override for [`ConversionOptions::underline_symbol`].
+    pub underline_symbol: Option<String>,
     /// Optional override for [`ConversionOptions::visitor`].
     #[cfg(feature = "visitor")]
     #[cfg_attr(any(feature = "serde", feature = "metadata"), serde(skip))]

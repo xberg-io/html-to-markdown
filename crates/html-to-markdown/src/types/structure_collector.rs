@@ -270,7 +270,7 @@ impl StructureCollector {
             return;
         };
         let (text, annotations) = self.finish_text_capture(id);
-        if !text.is_empty() {
+        if !text.is_empty() || super::carries_a_textless_formula(&annotations) {
             self.push_paragraph_with_annotations(&text, annotations);
         }
     }
@@ -430,7 +430,7 @@ impl StructureCollector {
     }
 
     pub(crate) fn push_paragraph_with_annotations(&mut self, text: &str, annotations: Vec<TextAnnotation>) -> u32 {
-        if text.is_empty() {
+        if text.is_empty() && !super::carries_a_textless_formula(&annotations) {
             return u32::MAX;
         }
         let parent = self.current_structural_parent();
@@ -786,10 +786,13 @@ impl StructureCollector {
                 continue;
             };
             let annotation = capture.open_annotations.remove(position);
-            if annotation.start < capture.text.len() {
+            let end = capture.text.len();
+            // ~keep A textless formula keeps its zero-length range, which carries its MathML.
+            let textless = end == annotation.start && matches!(annotation.kind, AnnotationKind::Formula { .. });
+            if annotation.start < end || textless {
                 capture.annotations.push(TextAnnotation {
                     start: annotation.start as u32,
-                    end: capture.text.len() as u32,
+                    end: end as u32,
                     kind: annotation.kind,
                 });
             }

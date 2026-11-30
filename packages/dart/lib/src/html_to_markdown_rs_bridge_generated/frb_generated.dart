@@ -3074,32 +3074,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       convertAsInline: dco_decode_bool(arr[22]),
       subSymbol: dco_decode_String(arr[23]),
       supSymbol: dco_decode_String(arr[24]),
-      underlineSymbol: dco_decode_String(arr[25]),
-      newlineStyle: dco_decode_newline_style(arr[26]),
-      codeBlockStyle: dco_decode_code_block_style(arr[27]),
-      keepInlineImagesIn: dco_decode_list_String(arr[28]),
-      preprocessing: dco_decode_preprocessing_options(arr[29]),
-      encoding: dco_decode_String(arr[30]),
-      debug: dco_decode_bool(arr[31]),
-      stripTags: dco_decode_list_String(arr[32]),
-      preserveTags: dco_decode_list_String(arr[33]),
-      skipImages: dco_decode_bool(arr[34]),
-      inlineDataMedia: dco_decode_inline_data_media(arr[35]),
-      hiddenContent: dco_decode_hidden_content(arr[36]),
-      urlEscapeStyle: dco_decode_url_escape_style(arr[37]),
-      linkStyle: dco_decode_link_style(arr[38]),
-      outputFormat: dco_decode_output_format(arr[39]),
-      includeDocumentStructure: dco_decode_bool(arr[40]),
-      extractImages: dco_decode_bool(arr[41]),
-      maxImageSize: dco_decode_u_64(arr[42]),
-      maxInputSize: dco_decode_opt_box_autoadd_u_64(arr[43]),
-      captureSvg: dco_decode_bool(arr[44]),
-      inferDimensions: dco_decode_bool(arr[45]),
-      maxDepth: dco_decode_opt_box_autoadd_i_64(arr[46]),
-      excludeSelectors: dco_decode_list_String(arr[47]),
-      dataAsElements: dco_decode_opt_list_String(arr[48]),
-      tierStrategy: dco_decode_tier_strategy(arr[49]),
-      baseUrl: dco_decode_opt_String(arr[50]),
+      newlineStyle: dco_decode_newline_style(arr[25]),
+      codeBlockStyle: dco_decode_code_block_style(arr[26]),
+      keepInlineImagesIn: dco_decode_list_String(arr[27]),
+      preprocessing: dco_decode_preprocessing_options(arr[28]),
+      encoding: dco_decode_String(arr[29]),
+      debug: dco_decode_bool(arr[30]),
+      stripTags: dco_decode_list_String(arr[31]),
+      preserveTags: dco_decode_list_String(arr[32]),
+      skipImages: dco_decode_bool(arr[33]),
+      inlineDataMedia: dco_decode_inline_data_media(arr[34]),
+      hiddenContent: dco_decode_hidden_content(arr[35]),
+      urlEscapeStyle: dco_decode_url_escape_style(arr[36]),
+      linkStyle: dco_decode_link_style(arr[37]),
+      outputFormat: dco_decode_output_format(arr[38]),
+      includeDocumentStructure: dco_decode_bool(arr[39]),
+      extractImages: dco_decode_bool(arr[40]),
+      maxImageSize: dco_decode_u_64(arr[41]),
+      maxInputSize: dco_decode_opt_box_autoadd_u_64(arr[42]),
+      captureSvg: dco_decode_bool(arr[43]),
+      inferDimensions: dco_decode_bool(arr[44]),
+      maxDepth: dco_decode_opt_box_autoadd_i_64(arr[45]),
+      excludeSelectors: dco_decode_list_String(arr[46]),
+      dataAsElements: dco_decode_opt_list_String(arr[47]),
+      tierStrategy: dco_decode_tier_strategy(arr[48]),
+      baseUrl: dco_decode_opt_String(arr[49]),
+      underlineSymbol: dco_decode_String(arr[50]),
       visitor:
           dco_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
             arr[51],
@@ -3139,34 +3139,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       convertAsInline: dco_decode_opt_box_autoadd_bool(arr[22]),
       subSymbol: dco_decode_opt_String(arr[23]),
       supSymbol: dco_decode_opt_String(arr[24]),
-      underlineSymbol: dco_decode_opt_String(arr[25]),
-      newlineStyle: dco_decode_opt_box_autoadd_newline_style(arr[26]),
-      codeBlockStyle: dco_decode_opt_box_autoadd_code_block_style(arr[27]),
-      keepInlineImagesIn: dco_decode_opt_list_String(arr[28]),
+      newlineStyle: dco_decode_opt_box_autoadd_newline_style(arr[25]),
+      codeBlockStyle: dco_decode_opt_box_autoadd_code_block_style(arr[26]),
+      keepInlineImagesIn: dco_decode_opt_list_String(arr[27]),
       preprocessing: dco_decode_opt_box_autoadd_preprocessing_options_update(
-        arr[29],
+        arr[28],
       ),
-      encoding: dco_decode_opt_String(arr[30]),
-      debug: dco_decode_opt_box_autoadd_bool(arr[31]),
-      stripTags: dco_decode_opt_list_String(arr[32]),
-      preserveTags: dco_decode_opt_list_String(arr[33]),
-      skipImages: dco_decode_opt_box_autoadd_bool(arr[34]),
-      inlineDataMedia: dco_decode_opt_box_autoadd_inline_data_media(arr[35]),
-      hiddenContent: dco_decode_opt_box_autoadd_hidden_content(arr[36]),
-      urlEscapeStyle: dco_decode_opt_box_autoadd_url_escape_style(arr[37]),
-      linkStyle: dco_decode_opt_box_autoadd_link_style(arr[38]),
-      outputFormat: dco_decode_opt_box_autoadd_output_format(arr[39]),
-      includeDocumentStructure: dco_decode_opt_box_autoadd_bool(arr[40]),
-      extractImages: dco_decode_opt_box_autoadd_bool(arr[41]),
-      maxImageSize: dco_decode_opt_box_autoadd_u_64(arr[42]),
-      maxInputSize: dco_decode_opt_box_autoadd_u_64(arr[43]),
-      captureSvg: dco_decode_opt_box_autoadd_bool(arr[44]),
-      inferDimensions: dco_decode_opt_box_autoadd_bool(arr[45]),
-      maxDepth: dco_decode_opt_box_autoadd_i_64(arr[46]),
-      excludeSelectors: dco_decode_opt_list_String(arr[47]),
-      dataAsElements: dco_decode_opt_list_String(arr[48]),
-      tierStrategy: dco_decode_opt_box_autoadd_tier_strategy(arr[49]),
-      baseUrl: dco_decode_opt_String(arr[50]),
+      encoding: dco_decode_opt_String(arr[29]),
+      debug: dco_decode_opt_box_autoadd_bool(arr[30]),
+      stripTags: dco_decode_opt_list_String(arr[31]),
+      preserveTags: dco_decode_opt_list_String(arr[32]),
+      skipImages: dco_decode_opt_box_autoadd_bool(arr[33]),
+      inlineDataMedia: dco_decode_opt_box_autoadd_inline_data_media(arr[34]),
+      hiddenContent: dco_decode_opt_box_autoadd_hidden_content(arr[35]),
+      urlEscapeStyle: dco_decode_opt_box_autoadd_url_escape_style(arr[36]),
+      linkStyle: dco_decode_opt_box_autoadd_link_style(arr[37]),
+      outputFormat: dco_decode_opt_box_autoadd_output_format(arr[38]),
+      includeDocumentStructure: dco_decode_opt_box_autoadd_bool(arr[39]),
+      extractImages: dco_decode_opt_box_autoadd_bool(arr[40]),
+      maxImageSize: dco_decode_opt_box_autoadd_u_64(arr[41]),
+      maxInputSize: dco_decode_opt_box_autoadd_u_64(arr[42]),
+      captureSvg: dco_decode_opt_box_autoadd_bool(arr[43]),
+      inferDimensions: dco_decode_opt_box_autoadd_bool(arr[44]),
+      maxDepth: dco_decode_opt_box_autoadd_i_64(arr[45]),
+      excludeSelectors: dco_decode_opt_list_String(arr[46]),
+      dataAsElements: dco_decode_opt_list_String(arr[47]),
+      tierStrategy: dco_decode_opt_box_autoadd_tier_strategy(arr[48]),
+      baseUrl: dco_decode_opt_String(arr[49]),
+      underlineSymbol: dco_decode_opt_String(arr[50]),
       visitor:
           dco_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
             arr[51],
@@ -4345,7 +4345,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_convertAsInline = sse_decode_bool(deserializer);
     var var_subSymbol = sse_decode_String(deserializer);
     var var_supSymbol = sse_decode_String(deserializer);
-    var var_underlineSymbol = sse_decode_String(deserializer);
     var var_newlineStyle = sse_decode_newline_style(deserializer);
     var var_codeBlockStyle = sse_decode_code_block_style(deserializer);
     var var_keepInlineImagesIn = sse_decode_list_String(deserializer);
@@ -4371,6 +4370,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_dataAsElements = sse_decode_opt_list_String(deserializer);
     var var_tierStrategy = sse_decode_tier_strategy(deserializer);
     var var_baseUrl = sse_decode_opt_String(deserializer);
+    var var_underlineSymbol = sse_decode_String(deserializer);
     var var_visitor =
         sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
           deserializer,
@@ -4401,7 +4401,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       convertAsInline: var_convertAsInline,
       subSymbol: var_subSymbol,
       supSymbol: var_supSymbol,
-      underlineSymbol: var_underlineSymbol,
       newlineStyle: var_newlineStyle,
       codeBlockStyle: var_codeBlockStyle,
       keepInlineImagesIn: var_keepInlineImagesIn,
@@ -4427,6 +4426,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       dataAsElements: var_dataAsElements,
       tierStrategy: var_tierStrategy,
       baseUrl: var_baseUrl,
+      underlineSymbol: var_underlineSymbol,
       visitor: var_visitor,
     );
   }
@@ -4471,7 +4471,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_convertAsInline = sse_decode_opt_box_autoadd_bool(deserializer);
     var var_subSymbol = sse_decode_opt_String(deserializer);
     var var_supSymbol = sse_decode_opt_String(deserializer);
-    var var_underlineSymbol = sse_decode_opt_String(deserializer);
     var var_newlineStyle = sse_decode_opt_box_autoadd_newline_style(
       deserializer,
     );
@@ -4514,6 +4513,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       deserializer,
     );
     var var_baseUrl = sse_decode_opt_String(deserializer);
+    var var_underlineSymbol = sse_decode_opt_String(deserializer);
     var var_visitor =
         sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
           deserializer,
@@ -4544,7 +4544,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       convertAsInline: var_convertAsInline,
       subSymbol: var_subSymbol,
       supSymbol: var_supSymbol,
-      underlineSymbol: var_underlineSymbol,
       newlineStyle: var_newlineStyle,
       codeBlockStyle: var_codeBlockStyle,
       keepInlineImagesIn: var_keepInlineImagesIn,
@@ -4570,6 +4569,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       dataAsElements: var_dataAsElements,
       tierStrategy: var_tierStrategy,
       baseUrl: var_baseUrl,
+      underlineSymbol: var_underlineSymbol,
       visitor: var_visitor,
     );
   }
@@ -6309,7 +6309,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self.convertAsInline, serializer);
     sse_encode_String(self.subSymbol, serializer);
     sse_encode_String(self.supSymbol, serializer);
-    sse_encode_String(self.underlineSymbol, serializer);
     sse_encode_newline_style(self.newlineStyle, serializer);
     sse_encode_code_block_style(self.codeBlockStyle, serializer);
     sse_encode_list_String(self.keepInlineImagesIn, serializer);
@@ -6335,6 +6334,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_list_String(self.dataAsElements, serializer);
     sse_encode_tier_strategy(self.tierStrategy, serializer);
     sse_encode_opt_String(self.baseUrl, serializer);
+    sse_encode_String(self.underlineSymbol, serializer);
     sse_encode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
       self.visitor,
       serializer,
@@ -6378,7 +6378,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_bool(self.convertAsInline, serializer);
     sse_encode_opt_String(self.subSymbol, serializer);
     sse_encode_opt_String(self.supSymbol, serializer);
-    sse_encode_opt_String(self.underlineSymbol, serializer);
     sse_encode_opt_box_autoadd_newline_style(self.newlineStyle, serializer);
     sse_encode_opt_box_autoadd_code_block_style(
       self.codeBlockStyle,
@@ -6416,6 +6415,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_list_String(self.dataAsElements, serializer);
     sse_encode_opt_box_autoadd_tier_strategy(self.tierStrategy, serializer);
     sse_encode_opt_String(self.baseUrl, serializer);
+    sse_encode_opt_String(self.underlineSymbol, serializer);
     sse_encode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
       self.visitor,
       serializer,

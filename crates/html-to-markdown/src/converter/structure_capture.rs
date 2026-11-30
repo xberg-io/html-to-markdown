@@ -181,7 +181,8 @@ fn finish_block(capture: Option<BlockTextCapture>, tag_name: &str, tag: &crate::
         return;
     };
     let (text, annotations) = collector.borrow_mut().finish_text_capture(capture.id);
-    if text.is_empty() {
+    // ~keep A block whose only content is a textless formula has no text but keeps its MathML.
+    if text.is_empty() && !crate::types::carries_a_textless_formula(&annotations) {
         return;
     }
     let mut collector = collector.borrow_mut();

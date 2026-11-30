@@ -1304,7 +1304,6 @@ const _: fn() = || {
         let _: bool = ConversionOptions.convert_as_inline;
         let _: String = ConversionOptions.sub_symbol;
         let _: String = ConversionOptions.sup_symbol;
-        let _: String = ConversionOptions.underline_symbol;
         let _: crate::NewlineStyle = ConversionOptions.newline_style;
         let _: crate::CodeBlockStyle = ConversionOptions.code_block_style;
         let _: Vec<String> = ConversionOptions.keep_inline_images_in;
@@ -1330,6 +1329,7 @@ const _: fn() = || {
         let _: Option<Vec<String>> = ConversionOptions.data_as_elements;
         let _: crate::TierStrategy = ConversionOptions.tier_strategy;
         let _: Option<String> = ConversionOptions.base_url;
+        let _: String = ConversionOptions.underline_symbol;
         let _: Option<VisitorHandle> = ConversionOptions.visitor;
     }
     {
@@ -1359,7 +1359,6 @@ const _: fn() = || {
         let _: Option<bool> = ConversionOptionsUpdate.convert_as_inline;
         let _: Option<String> = ConversionOptionsUpdate.sub_symbol;
         let _: Option<String> = ConversionOptionsUpdate.sup_symbol;
-        let _: Option<String> = ConversionOptionsUpdate.underline_symbol;
         let _: Option<crate::NewlineStyle> = ConversionOptionsUpdate.newline_style;
         let _: Option<crate::CodeBlockStyle> = ConversionOptionsUpdate.code_block_style;
         let _: Option<Vec<String>> = ConversionOptionsUpdate.keep_inline_images_in;
@@ -1385,6 +1384,7 @@ const _: fn() = || {
         let _: Option<Vec<String>> = ConversionOptionsUpdate.data_as_elements;
         let _: Option<crate::TierStrategy> = ConversionOptionsUpdate.tier_strategy;
         let _: Option<String> = ConversionOptionsUpdate.base_url;
+        let _: Option<String> = ConversionOptionsUpdate.underline_symbol;
         let _: Option<VisitorHandle> = ConversionOptionsUpdate.visitor;
     }
     {
@@ -2358,7 +2358,6 @@ impl SseDecode for crate::ConversionOptions {
         let mut var_convertAsInline = <bool>::sse_decode(deserializer);
         let mut var_subSymbol = <String>::sse_decode(deserializer);
         let mut var_supSymbol = <String>::sse_decode(deserializer);
-        let mut var_underlineSymbol = <String>::sse_decode(deserializer);
         let mut var_newlineStyle = <crate::NewlineStyle>::sse_decode(deserializer);
         let mut var_codeBlockStyle = <crate::CodeBlockStyle>::sse_decode(deserializer);
         let mut var_keepInlineImagesIn = <Vec<String>>::sse_decode(deserializer);
@@ -2384,6 +2383,7 @@ impl SseDecode for crate::ConversionOptions {
         let mut var_dataAsElements = <Option<Vec<String>>>::sse_decode(deserializer);
         let mut var_tierStrategy = <crate::TierStrategy>::sse_decode(deserializer);
         let mut var_baseUrl = <Option<String>>::sse_decode(deserializer);
+        let mut var_underlineSymbol = <String>::sse_decode(deserializer);
         let mut var_visitor = <Option<VisitorHandle>>::sse_decode(deserializer);
         return crate::ConversionOptions {
             heading_style: var_headingStyle,
@@ -2411,7 +2411,6 @@ impl SseDecode for crate::ConversionOptions {
             convert_as_inline: var_convertAsInline,
             sub_symbol: var_subSymbol,
             sup_symbol: var_supSymbol,
-            underline_symbol: var_underlineSymbol,
             newline_style: var_newlineStyle,
             code_block_style: var_codeBlockStyle,
             keep_inline_images_in: var_keepInlineImagesIn,
@@ -2437,6 +2436,7 @@ impl SseDecode for crate::ConversionOptions {
             data_as_elements: var_dataAsElements,
             tier_strategy: var_tierStrategy,
             base_url: var_baseUrl,
+            underline_symbol: var_underlineSymbol,
             visitor: var_visitor,
         };
     }
@@ -2470,7 +2470,6 @@ impl SseDecode for crate::ConversionOptionsUpdate {
         let mut var_convertAsInline = <Option<bool>>::sse_decode(deserializer);
         let mut var_subSymbol = <Option<String>>::sse_decode(deserializer);
         let mut var_supSymbol = <Option<String>>::sse_decode(deserializer);
-        let mut var_underlineSymbol = <Option<String>>::sse_decode(deserializer);
         let mut var_newlineStyle = <Option<crate::NewlineStyle>>::sse_decode(deserializer);
         let mut var_codeBlockStyle = <Option<crate::CodeBlockStyle>>::sse_decode(deserializer);
         let mut var_keepInlineImagesIn = <Option<Vec<String>>>::sse_decode(deserializer);
@@ -2496,6 +2495,7 @@ impl SseDecode for crate::ConversionOptionsUpdate {
         let mut var_dataAsElements = <Option<Vec<String>>>::sse_decode(deserializer);
         let mut var_tierStrategy = <Option<crate::TierStrategy>>::sse_decode(deserializer);
         let mut var_baseUrl = <Option<String>>::sse_decode(deserializer);
+        let mut var_underlineSymbol = <Option<String>>::sse_decode(deserializer);
         let mut var_visitor = <Option<VisitorHandle>>::sse_decode(deserializer);
         return crate::ConversionOptionsUpdate {
             heading_style: var_headingStyle,
@@ -2523,7 +2523,6 @@ impl SseDecode for crate::ConversionOptionsUpdate {
             convert_as_inline: var_convertAsInline,
             sub_symbol: var_subSymbol,
             sup_symbol: var_supSymbol,
-            underline_symbol: var_underlineSymbol,
             newline_style: var_newlineStyle,
             code_block_style: var_codeBlockStyle,
             keep_inline_images_in: var_keepInlineImagesIn,
@@ -2549,6 +2548,7 @@ impl SseDecode for crate::ConversionOptionsUpdate {
             data_as_elements: var_dataAsElements,
             tier_strategy: var_tierStrategy,
             base_url: var_baseUrl,
+            underline_symbol: var_underlineSymbol,
             visitor: var_visitor,
         };
     }
@@ -4085,7 +4085,6 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::ConversionOptions> {
             self.0.convert_as_inline.into_into_dart().into_dart(),
             self.0.sub_symbol.into_into_dart().into_dart(),
             self.0.sup_symbol.into_into_dart().into_dart(),
-            self.0.underline_symbol.into_into_dart().into_dart(),
             self.0.newline_style.into_into_dart().into_dart(),
             self.0.code_block_style.into_into_dart().into_dart(),
             self.0.keep_inline_images_in.into_into_dart().into_dart(),
@@ -4111,6 +4110,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::ConversionOptions> {
             self.0.data_as_elements.into_into_dart().into_dart(),
             self.0.tier_strategy.into_into_dart().into_dart(),
             self.0.base_url.into_into_dart().into_dart(),
+            self.0.underline_symbol.into_into_dart().into_dart(),
             self.0.visitor.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -4151,7 +4151,6 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::ConversionOptionsUpdate
             self.0.convert_as_inline.into_into_dart().into_dart(),
             self.0.sub_symbol.into_into_dart().into_dart(),
             self.0.sup_symbol.into_into_dart().into_dart(),
-            self.0.underline_symbol.into_into_dart().into_dart(),
             self.0.newline_style.into_into_dart().into_dart(),
             self.0.code_block_style.into_into_dart().into_dart(),
             self.0.keep_inline_images_in.into_into_dart().into_dart(),
@@ -4177,6 +4176,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::ConversionOptionsUpdate
             self.0.data_as_elements.into_into_dart().into_dart(),
             self.0.tier_strategy.into_into_dart().into_dart(),
             self.0.base_url.into_into_dart().into_dart(),
+            self.0.underline_symbol.into_into_dart().into_dart(),
             self.0.visitor.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -5259,7 +5259,6 @@ impl SseEncode for crate::ConversionOptions {
         <bool>::sse_encode(self.convert_as_inline, serializer);
         <String>::sse_encode(self.sub_symbol, serializer);
         <String>::sse_encode(self.sup_symbol, serializer);
-        <String>::sse_encode(self.underline_symbol, serializer);
         <crate::NewlineStyle>::sse_encode(self.newline_style, serializer);
         <crate::CodeBlockStyle>::sse_encode(self.code_block_style, serializer);
         <Vec<String>>::sse_encode(self.keep_inline_images_in, serializer);
@@ -5285,6 +5284,7 @@ impl SseEncode for crate::ConversionOptions {
         <Option<Vec<String>>>::sse_encode(self.data_as_elements, serializer);
         <crate::TierStrategy>::sse_encode(self.tier_strategy, serializer);
         <Option<String>>::sse_encode(self.base_url, serializer);
+        <String>::sse_encode(self.underline_symbol, serializer);
         <Option<VisitorHandle>>::sse_encode(self.visitor, serializer);
     }
 }
@@ -5317,7 +5317,6 @@ impl SseEncode for crate::ConversionOptionsUpdate {
         <Option<bool>>::sse_encode(self.convert_as_inline, serializer);
         <Option<String>>::sse_encode(self.sub_symbol, serializer);
         <Option<String>>::sse_encode(self.sup_symbol, serializer);
-        <Option<String>>::sse_encode(self.underline_symbol, serializer);
         <Option<crate::NewlineStyle>>::sse_encode(self.newline_style, serializer);
         <Option<crate::CodeBlockStyle>>::sse_encode(self.code_block_style, serializer);
         <Option<Vec<String>>>::sse_encode(self.keep_inline_images_in, serializer);
@@ -5343,6 +5342,7 @@ impl SseEncode for crate::ConversionOptionsUpdate {
         <Option<Vec<String>>>::sse_encode(self.data_as_elements, serializer);
         <Option<crate::TierStrategy>>::sse_encode(self.tier_strategy, serializer);
         <Option<String>>::sse_encode(self.base_url, serializer);
+        <Option<String>>::sse_encode(self.underline_symbol, serializer);
         <Option<VisitorHandle>>::sse_encode(self.visitor, serializer);
     }
 }

@@ -520,12 +520,6 @@ class ConversionOptions {
   /// Markdown notation for superscript text (e.g. `"^"`).
   final String supSymbol;
 
-  /// Markdown notation for underlined text (e.g. `"<u>"`).
-  ///
-  /// Applies to `<u>` and `<ins>`. The empty default keeps their text and drops the
-  /// underline, as Markdown has no underline of its own.
-  final String underlineSymbol;
-
   /// How to encode hard line breaks (`<br>`) in Markdown.
   final NewlineStyle newlineStyle;
 
@@ -682,6 +676,15 @@ class ConversionOptions {
   /// option existed.
   final String? baseUrl;
 
+  /// Markdown notation for underlined text (e.g. `"<u>"`).
+  ///
+  /// Applies to `<u>` and `<ins>`. The empty default keeps their text and drops the
+  /// underline, as Markdown has no underline of its own.
+  ///
+  /// A new option is appended rather than grouped with the marks it belongs with, so the
+  /// generated bindings keep every earlier positional constructor argument in place.
+  final String underlineSymbol;
+
   /// Optional visitor for custom traversal logic.
   ///
   /// When set, the visitor's callbacks are invoked for matching HTML elements
@@ -715,7 +718,6 @@ class ConversionOptions {
     required this.convertAsInline,
     required this.subSymbol,
     required this.supSymbol,
-    required this.underlineSymbol,
     required this.newlineStyle,
     required this.codeBlockStyle,
     required this.keepInlineImagesIn,
@@ -741,6 +743,7 @@ class ConversionOptions {
     this.dataAsElements,
     required this.tierStrategy,
     this.baseUrl,
+    required this.underlineSymbol,
     this.visitor,
   });
 
@@ -771,7 +774,6 @@ class ConversionOptions {
       convertAsInline.hashCode ^
       subSymbol.hashCode ^
       supSymbol.hashCode ^
-      underlineSymbol.hashCode ^
       newlineStyle.hashCode ^
       codeBlockStyle.hashCode ^
       keepInlineImagesIn.hashCode ^
@@ -797,6 +799,7 @@ class ConversionOptions {
       dataAsElements.hashCode ^
       tierStrategy.hashCode ^
       baseUrl.hashCode ^
+      underlineSymbol.hashCode ^
       visitor.hashCode;
 
   @override
@@ -829,7 +832,6 @@ class ConversionOptions {
           convertAsInline == other.convertAsInline &&
           subSymbol == other.subSymbol &&
           supSymbol == other.supSymbol &&
-          underlineSymbol == other.underlineSymbol &&
           newlineStyle == other.newlineStyle &&
           codeBlockStyle == other.codeBlockStyle &&
           keepInlineImagesIn == other.keepInlineImagesIn &&
@@ -855,6 +857,7 @@ class ConversionOptions {
           dataAsElements == other.dataAsElements &&
           tierStrategy == other.tierStrategy &&
           baseUrl == other.baseUrl &&
+          underlineSymbol == other.underlineSymbol &&
           visitor == other.visitor;
 }
 
@@ -938,9 +941,6 @@ class ConversionOptionsUpdate {
   /// Optional override for [`ConversionOptions::sup_symbol`].
   final String? supSymbol;
 
-  /// Optional override for [`ConversionOptions::underline_symbol`].
-  final String? underlineSymbol;
-
   /// Optional override for [`ConversionOptions::newline_style`].
   final NewlineStyle? newlineStyle;
 
@@ -1016,6 +1016,9 @@ class ConversionOptionsUpdate {
   /// Optional override for [`ConversionOptions::base_url`].
   final String? baseUrl;
 
+  /// Optional override for [`ConversionOptions::underline_symbol`].
+  final String? underlineSymbol;
+
   /// Optional override for [`ConversionOptions::visitor`].
   final VisitorHandle? visitor;
 
@@ -1045,7 +1048,6 @@ class ConversionOptionsUpdate {
     this.convertAsInline,
     this.subSymbol,
     this.supSymbol,
-    this.underlineSymbol,
     this.newlineStyle,
     this.codeBlockStyle,
     this.keepInlineImagesIn,
@@ -1071,6 +1073,7 @@ class ConversionOptionsUpdate {
     this.dataAsElements,
     this.tierStrategy,
     this.baseUrl,
+    this.underlineSymbol,
     this.visitor,
   });
 
@@ -1101,7 +1104,6 @@ class ConversionOptionsUpdate {
       convertAsInline.hashCode ^
       subSymbol.hashCode ^
       supSymbol.hashCode ^
-      underlineSymbol.hashCode ^
       newlineStyle.hashCode ^
       codeBlockStyle.hashCode ^
       keepInlineImagesIn.hashCode ^
@@ -1127,6 +1129,7 @@ class ConversionOptionsUpdate {
       dataAsElements.hashCode ^
       tierStrategy.hashCode ^
       baseUrl.hashCode ^
+      underlineSymbol.hashCode ^
       visitor.hashCode;
 
   @override
@@ -1159,7 +1162,6 @@ class ConversionOptionsUpdate {
           convertAsInline == other.convertAsInline &&
           subSymbol == other.subSymbol &&
           supSymbol == other.supSymbol &&
-          underlineSymbol == other.underlineSymbol &&
           newlineStyle == other.newlineStyle &&
           codeBlockStyle == other.codeBlockStyle &&
           keepInlineImagesIn == other.keepInlineImagesIn &&
@@ -1185,6 +1187,7 @@ class ConversionOptionsUpdate {
           dataAsElements == other.dataAsElements &&
           tierStrategy == other.tierStrategy &&
           baseUrl == other.baseUrl &&
+          underlineSymbol == other.underlineSymbol &&
           visitor == other.visitor;
 }
 
@@ -1451,9 +1454,9 @@ class DocumentStructure {
 class GridCell {
   /// The cell's rendered content, in the conversion's `OutputFormat`.
   ///
-  /// Markdown and Djot output render the cell as that format; plain output renders the plain
-  /// text. A cell that holds a nested table keeps that table's rows flattened here, because a
-  /// Markdown table cell cannot nest a table.
+  /// Markdown and Djot output render the cell as that format and flatten a nested table's rows
+  /// here, because a table cell cannot nest a table. Plain output renders the plain text, so a
+  /// nested table's text is absent from it, as it is from [`Self::text`].
   final String content;
 
   /// 0-indexed row position.
