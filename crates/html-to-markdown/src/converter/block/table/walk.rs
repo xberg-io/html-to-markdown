@@ -462,6 +462,9 @@ impl TableWalk {
         } else {
             ctx.text_in_markers = true;
             ctx.escapes_hyphens = true;
+            // ~keep The grid capture records the caption's structure from its own replay, so this
+            // ~keep render walk must not record it again (a formula would be a node and an annotation).
+            ctx.structure_collector = None;
         }
         let ctx = if matches!(spec.kind, CellKind::Caption) {
             ctx

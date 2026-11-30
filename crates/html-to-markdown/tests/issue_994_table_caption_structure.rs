@@ -161,3 +161,38 @@ fn should_not_add_visitor_callbacks_when_building_the_grid() {
         "the caption replay must not add visitor callbacks the render pass did not make"
     );
 }
+
+#[test]
+fn should_record_a_caption_formula_in_the_caption_only() {
+    let result = convert(
+        "<table><caption><math><mi>x</mi></math></caption><tr><td>A</td></tr></table>",
+        Some(ConversionOptions {
+            include_document_structure: true,
+            ..ConversionOptions::default()
+        }),
+    )
+    .expect("conversion should succeed");
+    let document = document(&result);
+
+    assert!(
+        !document
+            .nodes
+            .iter()
+            .any(|node| matches!(node.content, NodeContent::Formula { .. })),
+        "the caption's formula is not a node of its own: {:?}",
+        document.nodes
+    );
+    let grid = table_grid(document);
+    assert_eq!(grid.caption.as_deref(), Some("x"));
+    assert_eq!(
+        grid.caption_annotations,
+        vec![TextAnnotation {
+            start: 0,
+            end: 1,
+            kind: AnnotationKind::Formula {
+                mathml: "<math><mi>x</mi></math>".to_string(),
+            },
+        }],
+        "the formula annotates the caption text"
+    );
+}
