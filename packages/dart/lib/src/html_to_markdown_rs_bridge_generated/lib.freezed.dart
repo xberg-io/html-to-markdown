@@ -435,7 +435,7 @@ extension AnnotationKindPatterns on AnnotationKind {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AnnotationKind_Bold value)?  bold,TResult Function( AnnotationKind_Italic value)?  italic,TResult Function( AnnotationKind_Underline value)?  underline,TResult Function( AnnotationKind_Strikethrough value)?  strikethrough,TResult Function( AnnotationKind_Code value)?  code,TResult Function( AnnotationKind_Subscript value)?  subscript,TResult Function( AnnotationKind_Superscript value)?  superscript,TResult Function( AnnotationKind_Highlight value)?  highlight,TResult Function( AnnotationKind_Link value)?  link,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AnnotationKind_Bold value)?  bold,TResult Function( AnnotationKind_Italic value)?  italic,TResult Function( AnnotationKind_Underline value)?  underline,TResult Function( AnnotationKind_Strikethrough value)?  strikethrough,TResult Function( AnnotationKind_Code value)?  code,TResult Function( AnnotationKind_Subscript value)?  subscript,TResult Function( AnnotationKind_Superscript value)?  superscript,TResult Function( AnnotationKind_Highlight value)?  highlight,TResult Function( AnnotationKind_Link value)?  link,TResult Function( AnnotationKind_Formula value)?  formula,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AnnotationKind_Bold() when bold != null:
@@ -447,7 +447,8 @@ return code(_that);case AnnotationKind_Subscript() when subscript != null:
 return subscript(_that);case AnnotationKind_Superscript() when superscript != null:
 return superscript(_that);case AnnotationKind_Highlight() when highlight != null:
 return highlight(_that);case AnnotationKind_Link() when link != null:
-return link(_that);case _:
+return link(_that);case AnnotationKind_Formula() when formula != null:
+return formula(_that);case _:
   return orElse();
 
 }
@@ -465,7 +466,7 @@ return link(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AnnotationKind_Bold value)  bold,required TResult Function( AnnotationKind_Italic value)  italic,required TResult Function( AnnotationKind_Underline value)  underline,required TResult Function( AnnotationKind_Strikethrough value)  strikethrough,required TResult Function( AnnotationKind_Code value)  code,required TResult Function( AnnotationKind_Subscript value)  subscript,required TResult Function( AnnotationKind_Superscript value)  superscript,required TResult Function( AnnotationKind_Highlight value)  highlight,required TResult Function( AnnotationKind_Link value)  link,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AnnotationKind_Bold value)  bold,required TResult Function( AnnotationKind_Italic value)  italic,required TResult Function( AnnotationKind_Underline value)  underline,required TResult Function( AnnotationKind_Strikethrough value)  strikethrough,required TResult Function( AnnotationKind_Code value)  code,required TResult Function( AnnotationKind_Subscript value)  subscript,required TResult Function( AnnotationKind_Superscript value)  superscript,required TResult Function( AnnotationKind_Highlight value)  highlight,required TResult Function( AnnotationKind_Link value)  link,required TResult Function( AnnotationKind_Formula value)  formula,}){
 final _that = this;
 switch (_that) {
 case AnnotationKind_Bold():
@@ -477,7 +478,8 @@ return code(_that);case AnnotationKind_Subscript():
 return subscript(_that);case AnnotationKind_Superscript():
 return superscript(_that);case AnnotationKind_Highlight():
 return highlight(_that);case AnnotationKind_Link():
-return link(_that);}
+return link(_that);case AnnotationKind_Formula():
+return formula(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -491,7 +493,7 @@ return link(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AnnotationKind_Bold value)?  bold,TResult? Function( AnnotationKind_Italic value)?  italic,TResult? Function( AnnotationKind_Underline value)?  underline,TResult? Function( AnnotationKind_Strikethrough value)?  strikethrough,TResult? Function( AnnotationKind_Code value)?  code,TResult? Function( AnnotationKind_Subscript value)?  subscript,TResult? Function( AnnotationKind_Superscript value)?  superscript,TResult? Function( AnnotationKind_Highlight value)?  highlight,TResult? Function( AnnotationKind_Link value)?  link,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AnnotationKind_Bold value)?  bold,TResult? Function( AnnotationKind_Italic value)?  italic,TResult? Function( AnnotationKind_Underline value)?  underline,TResult? Function( AnnotationKind_Strikethrough value)?  strikethrough,TResult? Function( AnnotationKind_Code value)?  code,TResult? Function( AnnotationKind_Subscript value)?  subscript,TResult? Function( AnnotationKind_Superscript value)?  superscript,TResult? Function( AnnotationKind_Highlight value)?  highlight,TResult? Function( AnnotationKind_Link value)?  link,TResult? Function( AnnotationKind_Formula value)?  formula,}){
 final _that = this;
 switch (_that) {
 case AnnotationKind_Bold() when bold != null:
@@ -503,7 +505,8 @@ return code(_that);case AnnotationKind_Subscript() when subscript != null:
 return subscript(_that);case AnnotationKind_Superscript() when superscript != null:
 return superscript(_that);case AnnotationKind_Highlight() when highlight != null:
 return highlight(_that);case AnnotationKind_Link() when link != null:
-return link(_that);case _:
+return link(_that);case AnnotationKind_Formula() when formula != null:
+return formula(_that);case _:
   return null;
 
 }
@@ -520,7 +523,7 @@ return link(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  bold,TResult Function()?  italic,TResult Function()?  underline,TResult Function()?  strikethrough,TResult Function()?  code,TResult Function()?  subscript,TResult Function()?  superscript,TResult Function()?  highlight,TResult Function( String url,  String? title)?  link,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  bold,TResult Function()?  italic,TResult Function()?  underline,TResult Function()?  strikethrough,TResult Function()?  code,TResult Function()?  subscript,TResult Function()?  superscript,TResult Function()?  highlight,TResult Function( String url,  String? title)?  link,TResult Function( String mathml)?  formula,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AnnotationKind_Bold() when bold != null:
 return bold();case AnnotationKind_Italic() when italic != null:
@@ -531,7 +534,8 @@ return code();case AnnotationKind_Subscript() when subscript != null:
 return subscript();case AnnotationKind_Superscript() when superscript != null:
 return superscript();case AnnotationKind_Highlight() when highlight != null:
 return highlight();case AnnotationKind_Link() when link != null:
-return link(_that.url,_that.title);case _:
+return link(_that.url,_that.title);case AnnotationKind_Formula() when formula != null:
+return formula(_that.mathml);case _:
   return orElse();
 
 }
@@ -549,7 +553,7 @@ return link(_that.url,_that.title);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  bold,required TResult Function()  italic,required TResult Function()  underline,required TResult Function()  strikethrough,required TResult Function()  code,required TResult Function()  subscript,required TResult Function()  superscript,required TResult Function()  highlight,required TResult Function( String url,  String? title)  link,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  bold,required TResult Function()  italic,required TResult Function()  underline,required TResult Function()  strikethrough,required TResult Function()  code,required TResult Function()  subscript,required TResult Function()  superscript,required TResult Function()  highlight,required TResult Function( String url,  String? title)  link,required TResult Function( String mathml)  formula,}) {final _that = this;
 switch (_that) {
 case AnnotationKind_Bold():
 return bold();case AnnotationKind_Italic():
@@ -560,7 +564,8 @@ return code();case AnnotationKind_Subscript():
 return subscript();case AnnotationKind_Superscript():
 return superscript();case AnnotationKind_Highlight():
 return highlight();case AnnotationKind_Link():
-return link(_that.url,_that.title);}
+return link(_that.url,_that.title);case AnnotationKind_Formula():
+return formula(_that.mathml);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -574,7 +579,7 @@ return link(_that.url,_that.title);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  bold,TResult? Function()?  italic,TResult? Function()?  underline,TResult? Function()?  strikethrough,TResult? Function()?  code,TResult? Function()?  subscript,TResult? Function()?  superscript,TResult? Function()?  highlight,TResult? Function( String url,  String? title)?  link,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  bold,TResult? Function()?  italic,TResult? Function()?  underline,TResult? Function()?  strikethrough,TResult? Function()?  code,TResult? Function()?  subscript,TResult? Function()?  superscript,TResult? Function()?  highlight,TResult? Function( String url,  String? title)?  link,TResult? Function( String mathml)?  formula,}) {final _that = this;
 switch (_that) {
 case AnnotationKind_Bold() when bold != null:
 return bold();case AnnotationKind_Italic() when italic != null:
@@ -585,7 +590,8 @@ return code();case AnnotationKind_Subscript() when subscript != null:
 return subscript();case AnnotationKind_Superscript() when superscript != null:
 return superscript();case AnnotationKind_Highlight() when highlight != null:
 return highlight();case AnnotationKind_Link() when link != null:
-return link(_that.url,_that.title);case _:
+return link(_that.url,_that.title);case AnnotationKind_Formula() when formula != null:
+return formula(_that.mathml);case _:
   return null;
 
 }
@@ -923,6 +929,75 @@ class _$AnnotationKind_LinkCopyWithImpl<$Res>
 url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AnnotationKind_Formula extends AnnotationKind {
+  const AnnotationKind_Formula({required this.mathml}): super._();
+
+
+/// The formula's MathML source, serialized from the element.
+ final  String mathml;
+
+/// Create a copy of AnnotationKind
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AnnotationKind_FormulaCopyWith<AnnotationKind_Formula> get copyWith => _$AnnotationKind_FormulaCopyWithImpl<AnnotationKind_Formula>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AnnotationKind_Formula&&(identical(other.mathml, mathml) || other.mathml == mathml));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,mathml);
+}
+
+@override
+String toString() {
+    return 'AnnotationKind.formula(mathml: $mathml)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AnnotationKind_FormulaCopyWith<$Res> implements $AnnotationKindCopyWith<$Res> {
+  factory $AnnotationKind_FormulaCopyWith(AnnotationKind_Formula value, $Res Function(AnnotationKind_Formula) _then) = _$AnnotationKind_FormulaCopyWithImpl;
+@useResult
+$Res call({
+ String mathml
+});
+
+
+
+
+}
+/// @nodoc
+class _$AnnotationKind_FormulaCopyWithImpl<$Res>
+    implements $AnnotationKind_FormulaCopyWith<$Res> {
+  _$AnnotationKind_FormulaCopyWithImpl(this._self, this._then);
+
+  final AnnotationKind_Formula _self;
+  final $Res Function(AnnotationKind_Formula) _then;
+
+/// Create a copy of AnnotationKind
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? mathml = null,}) {
+  return _then(AnnotationKind_Formula(
+mathml: null == mathml ? _self.mathml : mathml // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -1715,7 +1790,7 @@ extension NodeContentPatterns on NodeContent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NodeContent_Heading value)?  heading,TResult Function( NodeContent_Paragraph value)?  paragraph,TResult Function( NodeContent_List value)?  list,TResult Function( NodeContent_ListItem value)?  listItem,TResult Function( NodeContent_Table value)?  table,TResult Function( NodeContent_Image value)?  image,TResult Function( NodeContent_Code value)?  code,TResult Function( NodeContent_Quote value)?  quote,TResult Function( NodeContent_DefinitionList value)?  definitionList,TResult Function( NodeContent_DefinitionItem value)?  definitionItem,TResult Function( NodeContent_RawBlock value)?  rawBlock,TResult Function( NodeContent_MetadataBlock value)?  metadataBlock,TResult Function( NodeContent_Group value)?  group,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NodeContent_Heading value)?  heading,TResult Function( NodeContent_Paragraph value)?  paragraph,TResult Function( NodeContent_List value)?  list,TResult Function( NodeContent_ListItem value)?  listItem,TResult Function( NodeContent_Table value)?  table,TResult Function( NodeContent_Image value)?  image,TResult Function( NodeContent_Code value)?  code,TResult Function( NodeContent_Quote value)?  quote,TResult Function( NodeContent_DefinitionList value)?  definitionList,TResult Function( NodeContent_DefinitionItem value)?  definitionItem,TResult Function( NodeContent_RawBlock value)?  rawBlock,TResult Function( NodeContent_MetadataBlock value)?  metadataBlock,TResult Function( NodeContent_Group value)?  group,TResult Function( NodeContent_Formula value)?  formula,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case NodeContent_Heading() when heading != null:
@@ -1731,7 +1806,8 @@ return definitionList(_that);case NodeContent_DefinitionItem() when definitionIt
 return definitionItem(_that);case NodeContent_RawBlock() when rawBlock != null:
 return rawBlock(_that);case NodeContent_MetadataBlock() when metadataBlock != null:
 return metadataBlock(_that);case NodeContent_Group() when group != null:
-return group(_that);case _:
+return group(_that);case NodeContent_Formula() when formula != null:
+return formula(_that);case _:
   return orElse();
 
 }
@@ -1749,7 +1825,7 @@ return group(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NodeContent_Heading value)  heading,required TResult Function( NodeContent_Paragraph value)  paragraph,required TResult Function( NodeContent_List value)  list,required TResult Function( NodeContent_ListItem value)  listItem,required TResult Function( NodeContent_Table value)  table,required TResult Function( NodeContent_Image value)  image,required TResult Function( NodeContent_Code value)  code,required TResult Function( NodeContent_Quote value)  quote,required TResult Function( NodeContent_DefinitionList value)  definitionList,required TResult Function( NodeContent_DefinitionItem value)  definitionItem,required TResult Function( NodeContent_RawBlock value)  rawBlock,required TResult Function( NodeContent_MetadataBlock value)  metadataBlock,required TResult Function( NodeContent_Group value)  group,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NodeContent_Heading value)  heading,required TResult Function( NodeContent_Paragraph value)  paragraph,required TResult Function( NodeContent_List value)  list,required TResult Function( NodeContent_ListItem value)  listItem,required TResult Function( NodeContent_Table value)  table,required TResult Function( NodeContent_Image value)  image,required TResult Function( NodeContent_Code value)  code,required TResult Function( NodeContent_Quote value)  quote,required TResult Function( NodeContent_DefinitionList value)  definitionList,required TResult Function( NodeContent_DefinitionItem value)  definitionItem,required TResult Function( NodeContent_RawBlock value)  rawBlock,required TResult Function( NodeContent_MetadataBlock value)  metadataBlock,required TResult Function( NodeContent_Group value)  group,required TResult Function( NodeContent_Formula value)  formula,}){
 final _that = this;
 switch (_that) {
 case NodeContent_Heading():
@@ -1765,7 +1841,8 @@ return definitionList(_that);case NodeContent_DefinitionItem():
 return definitionItem(_that);case NodeContent_RawBlock():
 return rawBlock(_that);case NodeContent_MetadataBlock():
 return metadataBlock(_that);case NodeContent_Group():
-return group(_that);}
+return group(_that);case NodeContent_Formula():
+return formula(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -1779,7 +1856,7 @@ return group(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NodeContent_Heading value)?  heading,TResult? Function( NodeContent_Paragraph value)?  paragraph,TResult? Function( NodeContent_List value)?  list,TResult? Function( NodeContent_ListItem value)?  listItem,TResult? Function( NodeContent_Table value)?  table,TResult? Function( NodeContent_Image value)?  image,TResult? Function( NodeContent_Code value)?  code,TResult? Function( NodeContent_Quote value)?  quote,TResult? Function( NodeContent_DefinitionList value)?  definitionList,TResult? Function( NodeContent_DefinitionItem value)?  definitionItem,TResult? Function( NodeContent_RawBlock value)?  rawBlock,TResult? Function( NodeContent_MetadataBlock value)?  metadataBlock,TResult? Function( NodeContent_Group value)?  group,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NodeContent_Heading value)?  heading,TResult? Function( NodeContent_Paragraph value)?  paragraph,TResult? Function( NodeContent_List value)?  list,TResult? Function( NodeContent_ListItem value)?  listItem,TResult? Function( NodeContent_Table value)?  table,TResult? Function( NodeContent_Image value)?  image,TResult? Function( NodeContent_Code value)?  code,TResult? Function( NodeContent_Quote value)?  quote,TResult? Function( NodeContent_DefinitionList value)?  definitionList,TResult? Function( NodeContent_DefinitionItem value)?  definitionItem,TResult? Function( NodeContent_RawBlock value)?  rawBlock,TResult? Function( NodeContent_MetadataBlock value)?  metadataBlock,TResult? Function( NodeContent_Group value)?  group,TResult? Function( NodeContent_Formula value)?  formula,}){
 final _that = this;
 switch (_that) {
 case NodeContent_Heading() when heading != null:
@@ -1795,7 +1872,8 @@ return definitionList(_that);case NodeContent_DefinitionItem() when definitionIt
 return definitionItem(_that);case NodeContent_RawBlock() when rawBlock != null:
 return rawBlock(_that);case NodeContent_MetadataBlock() when metadataBlock != null:
 return metadataBlock(_that);case NodeContent_Group() when group != null:
-return group(_that);case _:
+return group(_that);case NodeContent_Formula() when formula != null:
+return formula(_that);case _:
   return null;
 
 }
@@ -1812,7 +1890,7 @@ return group(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PlatformInt64 level,  String text)?  heading,TResult Function( String text)?  paragraph,TResult Function( bool ordered)?  list,TResult Function( String text)?  listItem,TResult Function( TableGrid grid)?  table,TResult Function( String? description,  String? src,  PlatformInt64? imageIndex)?  image,TResult Function( String text,  String? language)?  code,TResult Function()?  quote,TResult Function()?  definitionList,TResult Function( String term,  String definition)?  definitionItem,TResult Function( String format,  String content)?  rawBlock,TResult Function( List<MetadataEntry> entries)?  metadataBlock,TResult Function( String? label,  PlatformInt64? headingLevel,  String? headingText)?  group,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PlatformInt64 level,  String text)?  heading,TResult Function( String text)?  paragraph,TResult Function( bool ordered)?  list,TResult Function( String text)?  listItem,TResult Function( TableGrid grid)?  table,TResult Function( String? description,  String? src,  PlatformInt64? imageIndex)?  image,TResult Function( String text,  String? language)?  code,TResult Function()?  quote,TResult Function()?  definitionList,TResult Function( String term,  String definition)?  definitionItem,TResult Function( String format,  String content)?  rawBlock,TResult Function( List<MetadataEntry> entries)?  metadataBlock,TResult Function( String? label,  PlatformInt64? headingLevel,  String? headingText)?  group,TResult Function( String mathml,  String text,  bool display)?  formula,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case NodeContent_Heading() when heading != null:
 return heading(_that.level,_that.text);case NodeContent_Paragraph() when paragraph != null:
@@ -1827,7 +1905,8 @@ return definitionList();case NodeContent_DefinitionItem() when definitionItem !=
 return definitionItem(_that.term,_that.definition);case NodeContent_RawBlock() when rawBlock != null:
 return rawBlock(_that.format,_that.content);case NodeContent_MetadataBlock() when metadataBlock != null:
 return metadataBlock(_that.entries);case NodeContent_Group() when group != null:
-return group(_that.label,_that.headingLevel,_that.headingText);case _:
+return group(_that.label,_that.headingLevel,_that.headingText);case NodeContent_Formula() when formula != null:
+return formula(_that.mathml,_that.text,_that.display);case _:
   return orElse();
 
 }
@@ -1845,7 +1924,7 @@ return group(_that.label,_that.headingLevel,_that.headingText);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PlatformInt64 level,  String text)  heading,required TResult Function( String text)  paragraph,required TResult Function( bool ordered)  list,required TResult Function( String text)  listItem,required TResult Function( TableGrid grid)  table,required TResult Function( String? description,  String? src,  PlatformInt64? imageIndex)  image,required TResult Function( String text,  String? language)  code,required TResult Function()  quote,required TResult Function()  definitionList,required TResult Function( String term,  String definition)  definitionItem,required TResult Function( String format,  String content)  rawBlock,required TResult Function( List<MetadataEntry> entries)  metadataBlock,required TResult Function( String? label,  PlatformInt64? headingLevel,  String? headingText)  group,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PlatformInt64 level,  String text)  heading,required TResult Function( String text)  paragraph,required TResult Function( bool ordered)  list,required TResult Function( String text)  listItem,required TResult Function( TableGrid grid)  table,required TResult Function( String? description,  String? src,  PlatformInt64? imageIndex)  image,required TResult Function( String text,  String? language)  code,required TResult Function()  quote,required TResult Function()  definitionList,required TResult Function( String term,  String definition)  definitionItem,required TResult Function( String format,  String content)  rawBlock,required TResult Function( List<MetadataEntry> entries)  metadataBlock,required TResult Function( String? label,  PlatformInt64? headingLevel,  String? headingText)  group,required TResult Function( String mathml,  String text,  bool display)  formula,}) {final _that = this;
 switch (_that) {
 case NodeContent_Heading():
 return heading(_that.level,_that.text);case NodeContent_Paragraph():
@@ -1860,7 +1939,8 @@ return definitionList();case NodeContent_DefinitionItem():
 return definitionItem(_that.term,_that.definition);case NodeContent_RawBlock():
 return rawBlock(_that.format,_that.content);case NodeContent_MetadataBlock():
 return metadataBlock(_that.entries);case NodeContent_Group():
-return group(_that.label,_that.headingLevel,_that.headingText);}
+return group(_that.label,_that.headingLevel,_that.headingText);case NodeContent_Formula():
+return formula(_that.mathml,_that.text,_that.display);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1874,7 +1954,7 @@ return group(_that.label,_that.headingLevel,_that.headingText);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PlatformInt64 level,  String text)?  heading,TResult? Function( String text)?  paragraph,TResult? Function( bool ordered)?  list,TResult? Function( String text)?  listItem,TResult? Function( TableGrid grid)?  table,TResult? Function( String? description,  String? src,  PlatformInt64? imageIndex)?  image,TResult? Function( String text,  String? language)?  code,TResult? Function()?  quote,TResult? Function()?  definitionList,TResult? Function( String term,  String definition)?  definitionItem,TResult? Function( String format,  String content)?  rawBlock,TResult? Function( List<MetadataEntry> entries)?  metadataBlock,TResult? Function( String? label,  PlatformInt64? headingLevel,  String? headingText)?  group,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PlatformInt64 level,  String text)?  heading,TResult? Function( String text)?  paragraph,TResult? Function( bool ordered)?  list,TResult? Function( String text)?  listItem,TResult? Function( TableGrid grid)?  table,TResult? Function( String? description,  String? src,  PlatformInt64? imageIndex)?  image,TResult? Function( String text,  String? language)?  code,TResult? Function()?  quote,TResult? Function()?  definitionList,TResult? Function( String term,  String definition)?  definitionItem,TResult? Function( String format,  String content)?  rawBlock,TResult? Function( List<MetadataEntry> entries)?  metadataBlock,TResult? Function( String? label,  PlatformInt64? headingLevel,  String? headingText)?  group,TResult? Function( String mathml,  String text,  bool display)?  formula,}) {final _that = this;
 switch (_that) {
 case NodeContent_Heading() when heading != null:
 return heading(_that.level,_that.text);case NodeContent_Paragraph() when paragraph != null:
@@ -1889,7 +1969,8 @@ return definitionList();case NodeContent_DefinitionItem() when definitionItem !=
 return definitionItem(_that.term,_that.definition);case NodeContent_RawBlock() when rawBlock != null:
 return rawBlock(_that.format,_that.content);case NodeContent_MetadataBlock() when metadataBlock != null:
 return metadataBlock(_that.entries);case NodeContent_Group() when group != null:
-return group(_that.label,_that.headingLevel,_that.headingText);case _:
+return group(_that.label,_that.headingLevel,_that.headingText);case NodeContent_Formula() when formula != null:
+return formula(_that.mathml,_that.text,_that.display);case _:
   return null;
 
 }
@@ -2745,6 +2826,81 @@ label: freezed == label ? _self.label : label // ignore: cast_nullable_to_non_nu
 as String?,headingLevel: freezed == headingLevel ? _self.headingLevel : headingLevel // ignore: cast_nullable_to_non_nullable
 as PlatformInt64?,headingText: freezed == headingText ? _self.headingText : headingText // ignore: cast_nullable_to_non_nullable
 as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class NodeContent_Formula extends NodeContent {
+  const NodeContent_Formula({required this.mathml, required this.text, required this.display}): super._();
+
+
+/// The formula's MathML source, serialized from the element.
+ final  String mathml;
+/// The formula's linear text, as the converter writes it into the content.
+ final  String text;
+/// Whether the element asks for a display (block) layout (`display="block"`).
+ final  bool display;
+
+/// Create a copy of NodeContent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$NodeContent_FormulaCopyWith<NodeContent_Formula> get copyWith => _$NodeContent_FormulaCopyWithImpl<NodeContent_Formula>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NodeContent_Formula&&(identical(other.mathml, mathml) || other.mathml == mathml)&&(identical(other.text, text) || other.text == text)&&(identical(other.display, display) || other.display == display));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,mathml,text,display);
+}
+
+@override
+String toString() {
+    return 'NodeContent.formula(mathml: $mathml, text: $text, display: $display)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $NodeContent_FormulaCopyWith<$Res> implements $NodeContentCopyWith<$Res> {
+  factory $NodeContent_FormulaCopyWith(NodeContent_Formula value, $Res Function(NodeContent_Formula) _then) = _$NodeContent_FormulaCopyWithImpl;
+@useResult
+$Res call({
+ String mathml, String text, bool display
+});
+
+
+
+
+}
+/// @nodoc
+class _$NodeContent_FormulaCopyWithImpl<$Res>
+    implements $NodeContent_FormulaCopyWith<$Res> {
+  _$NodeContent_FormulaCopyWithImpl(this._self, this._then);
+
+  final NodeContent_Formula _self;
+  final $Res Function(NodeContent_Formula) _then;
+
+/// Create a copy of NodeContent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? mathml = null,Object? text = null,Object? display = null,}) {
+  return _then(NodeContent_Formula(
+mathml: null == mathml ? _self.mathml : mathml // ignore: cast_nullable_to_non_nullable
+as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
+as String,display: null == display ? _self.display : display // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

@@ -46,7 +46,7 @@ fn should_treat_quotes_inside_unquoted_values_as_literal_bytes() {
         let html = "<p>before</p><a href=/x title=it's>link</a><textarea><b>x</b></textarea><p>it's after</p>";
         assert_eq!(
             content(html, strategy),
-            "before\n\n[link](/x \"it's\") <b>x</b>\n\nit's after\n",
+            "before\n\n[link](/x \"it's\") \\<b>x\\</b>\n\nit's after\n",
             "{strategy:?}"
         );
     }
@@ -145,7 +145,7 @@ fn should_repair_paragraph_boundaries_beside_unusual_raw_text_tags() {
         ] {
             assert_eq!(
                 content(html, strategy),
-                "Hello\n\nsome <b>bold</b> text\n\nworld\n",
+                "Hello\n\nsome \\<b>bold\\</b> text\n\nworld\n",
                 "{strategy:?}: {html}"
             );
         }

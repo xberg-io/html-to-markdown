@@ -244,14 +244,15 @@ fn should_not_resolve_link_like_text_inside_textarea() {
 
     assert_eq!(
         out,
-        "see <a href=\"x.html\">here</a> <img src=\"pic.png\" alt=\"pic\">\n\n[real](https://example.com/dir/real.html)\n"
+        // ~keep The raw text stays text, and its tag spellings are escaped (issue #988).
+        "see \\<a href=\"x.html\">here\\</a> \\<img src=\"pic.png\" alt=\"pic\">\n\n[real](https://example.com/dir/real.html)\n"
     );
 }
 
 #[test]
 fn should_not_resolve_link_like_text_inside_other_raw_text_elements() {
     for (element, expected) in [
-        ("xmp", "see <a href=\"x.html\">here</a>\n\nafter\n"),
+        ("xmp", "see \\<a href=\"x.html\">here\\</a>\n\nafter\n"),
         ("iframe", "after\n"),
         ("noscript", "after\n"),
         ("noembed", "see [here](x.html)\n\nafter\n"),

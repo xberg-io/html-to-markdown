@@ -669,6 +669,38 @@ fn write_graphic_as_image(
     output.push(')');
 }
 
+/// Put the formula into the document structure: an annotation where a block capture is open (a
+/// paragraph, heading or list item, or a table cell), a node of its own where it stands alone.
+fn record_formula(
+    collector: &crate::types::structure_collector::StructureCollectorHandle,
+    ctx: &crate::converter::Context,
+    mathml: &str,
+    text_content: &str,
+    is_display_block: bool,
+) {
+    use crate::converter::structure_capture;
+
+    let inline = ctx.in_paragraph || ctx.in_heading || ctx.in_list_item || ctx.in_table_cell;
+    // ~keep A capture that already holds text owns the text order: appending here keeps the formula
+    // ~keep where it stands, loose blocks included. A capture opened for the formula itself, at a
+    // ~keep block boundary, leaves it a node of its own.
+    let in_text_capture = ctx.structure_collector.as_ref().is_some_and(|collector| {
+        let collector = collector.borrow();
+        collector.has_active_text_capture() && (inline || collector.has_active_text_capture_with_content())
+    });
+    if in_text_capture {
+        let token = collector.borrow_mut().begin_formula(mathml);
+        structure_capture::append_text(ctx, text_content);
+        collector.borrow_mut().finish_formula(token);
+    } else if !ctx.in_table_cell {
+        // ~keep A cell's text is captured when its table builds the grid, so recording a node
+        // ~keep for a cell's formula would report it both inside and outside the table.
+        collector
+            .borrow_mut()
+            .push_formula(mathml, text_content, is_display_block);
+    }
+}
+
 /// Handle `MathML` element conversion to Markdown.
 ///
 /// Outputs visible `MathML` text content with escaping.
@@ -680,12 +712,33 @@ pub fn handle_math(
     context: MediaContext<'_>,
 ) {
     let MediaContext {
-        options, ctx, dom_ctx, ..
+        options,
+        ctx,
+        depth,
+        dom_ctx,
     } = context;
     use crate::converter::utility::content::get_math_text_content;
     use crate::text;
 
     let text_content = get_math_text_content(node_handle, parser, dom_ctx, options.hidden_content);
+
+    let is_display_block = tag
+        .attributes()
+        .get("display")
+        .flatten()
+        .is_some_and(|value| value.as_utf8_str() == "block");
+
+    // ~keep The structure keeps every formula, including one whose linear text is empty, so the
+    // ~keep MathML source is not lost; the Markdown output below still writes no text for it.
+    if let Some(collector) = ctx.structure_collector.as_ref() {
+        let mathml = serialize_element_at_depth(
+            node_handle,
+            parser,
+            depth,
+            effective_max_depth(options).min(depth.saturating_add(NATIVE_STACK_SAFE_DEPTH)),
+        );
+        record_formula(collector, ctx, &mathml, &text_content, is_display_block);
+    }
 
     if text_content.is_empty() {
         return;
@@ -698,12 +751,6 @@ pub fn handle_math(
         options.escape_underscores,
         options.escape_ascii,
     );
-
-    let is_display_block = tag
-        .attributes()
-        .get("display")
-        .flatten()
-        .is_some_and(|v| v.as_utf8_str() == "block");
 
     if is_display_block && !ctx.in_paragraph && !ctx.convert_as_inline {
         output.push_str("\n\n");

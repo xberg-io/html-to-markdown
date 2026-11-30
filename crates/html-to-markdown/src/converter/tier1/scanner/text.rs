@@ -440,6 +440,22 @@ fn trailing_text_suffix<'a>(state: &Tier1State, trailing: &'a str, next: NextEle
     (trailing, false)
 }
 
+/// The offset within `raw` of a `<` that decodes to the raw HTML `CommonMark` reads, or `None`.
+///
+/// The decoded text is checked because a text run reaches this far either raw or with character
+/// references still in it (`&lt;sub&gt;`).
+fn spells_raw_html_tag(raw: &str, has_entities: bool) -> Option<usize> {
+    if !has_entities && !raw.contains('<') {
+        return None;
+    }
+    let decoded = crate::text::decode_html_entities_cow(raw);
+    let bytes = decoded.as_bytes();
+    bytes
+        .iter()
+        .enumerate()
+        .find_map(|(index, byte)| (*byte == b'<' && crate::text::opens_raw_html_tag(bytes, index)).then_some(index))
+}
+
 struct TextEmission<'a> {
     raw: &'a str,
     has_entities: bool,
@@ -451,6 +467,14 @@ struct TextEmission<'a> {
 }
 
 fn emit_normal_text(state: &mut Tier1State, emission: TextEmission<'_>) -> Result<(), BailReason> {
+    // ~keep Tier-1 writes text without escaping it (it only runs when the escaping options are
+    // ~keep at their defaults), so text that spells a tag or an autolink must reach Tier-2,
+    // ~keep which escapes it (issue #988).
+    if let Some(offset) = spells_raw_html_tag(emission.raw, emission.has_entities) {
+        return Err(BailReason::LiteralLt {
+            offset: emission.base_offset + offset,
+        });
+    }
     let in_cell = state.in_table_cell();
     let escape_asterisks = in_cell
         && state

@@ -1,5 +1,7 @@
 //! Structured table types aligned with Xberg's `TableGrid`.
 
+use super::document::TextAnnotation;
+
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
@@ -8,8 +10,10 @@ use serde::{Deserialize, Serialize};
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct TableGrid {
     /// Number of rows.
+    #[cfg_attr(feature = "serde", serde(default))]
     pub rows: u32,
     /// Number of columns.
+    #[cfg_attr(feature = "serde", serde(default))]
     pub cols: u32,
     /// All cells in the table as a flat, sparse list.
     ///
@@ -25,28 +29,58 @@ pub struct TableGrid {
     ///
     /// The length of this vec is `≤ rows * cols`. An empty table (`rows == 0 || cols == 0`)
     /// produces an empty vec.
+    #[cfg_attr(feature = "serde", serde(default))]
     pub cells: Vec<GridCell>,
+    /// The table's `<caption>` text, with the inline markup rendered away.
+    ///
+    /// `None` when the table has no caption, or when the caption is empty.
+    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "Option::is_none"))]
+    pub caption: Option<String>,
+    /// Inline annotations within [`Self::caption`], as byte offsets into that text.
+    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "Vec::is_empty"))]
+    pub caption_annotations: Vec<TextAnnotation>,
 }
 
 /// A single cell in a table grid.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct GridCell {
-    /// The text content of the cell.
+    /// The cell's rendered content, in the conversion's [`crate::OutputFormat`].
+    ///
+    /// Markdown and Djot output render the cell as that format and flatten a nested table's rows
+    /// here, because a table cell cannot nest a table. Plain output renders the plain text, so a
+    /// nested table's text is absent from it, as it is from [`Self::text`].
     pub content: String,
     /// 0-indexed row position.
     pub row: u32,
     /// 0-indexed column position.
     pub col: u32,
-    /// Number of rows this cell spans (default 1).
+    /// Number of rows this cell spans (default 1), clamped to the table.
     #[cfg_attr(feature = "serde", serde(default = "default_span"))]
     pub row_span: u32,
-    /// Number of columns this cell spans (default 1).
+    /// Number of columns this cell spans (default 1), clamped to the table.
     #[cfg_attr(feature = "serde", serde(default = "default_span"))]
     pub col_span: u32,
-    /// Whether this is a header cell (`<th>`).
+    /// Whether this is a header cell: a `<th>`, or a cell inside `<thead>`.
     #[cfg_attr(feature = "serde", serde(default))]
     pub is_header: bool,
+    /// Whether the Markdown rendering uses this cell's row as the table's header row without an
+    /// explicit header cell in it.
+    ///
+    /// A first row with no `<th>` still renders as the Markdown header row even when a later row
+    /// holds one; this is that inference, reported separately from [`Self::is_header`], which
+    /// stays false for a `<td>`.
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub inferred_header: bool,
+    /// The cell's plain text, with the inline markup rendered away.
+    ///
+    /// A `<br>` is a `\n`. Only the cell's own text appears: a nested table's text belongs to
+    /// that table's grid, not to the cell that holds it.
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub text: String,
+    /// Inline annotations within [`Self::text`], as byte offsets into that text.
+    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "Vec::is_empty"))]
+    pub annotations: Vec<TextAnnotation>,
 }
 
 #[cfg(feature = "serde")]

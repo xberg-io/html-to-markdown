@@ -6,6 +6,7 @@ mod document;
 mod result;
 pub mod structure_builder;
 pub mod structure_collector;
+pub(crate) mod table_grid;
 mod tables;
 mod warnings;
 
@@ -17,3 +18,13 @@ pub use structure_builder::build_document_structure;
 pub use structure_collector::{StructureCollector, StructureCollectorHandle};
 pub use tables::{GridCell, TableData, TableGrid};
 pub use warnings::{ProcessingWarning, WarningKind};
+
+/// Whether `annotations` holds a formula at a zero-length range.
+///
+/// A paragraph whose only content is a textless formula has no text but still has its MathML,
+/// so the callers that drop empty blocks ask this first.
+pub(crate) fn carries_a_textless_formula(annotations: &[TextAnnotation]) -> bool {
+    annotations
+        .iter()
+        .any(|annotation| matches!(annotation.kind, AnnotationKind::Formula { .. }))
+}

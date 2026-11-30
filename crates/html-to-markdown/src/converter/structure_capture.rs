@@ -16,6 +16,11 @@ pub(super) struct ElementTextCapture {
 pub(super) fn append_text(ctx: &Context, text: &str) {
     #[cfg(feature = "metadata")]
     super::heading_metadata::append(ctx, text);
+    // ~keep A nested table keeps its text in its own grid, so the cell that holds it does not
+    // ~keep repeat it. The markdown of both tables is unaffected.
+    if ctx.table_text_capture_suppressed() {
+        return;
+    }
     if let Some(collector) = ctx.structure_collector.as_ref() {
         let mut collector = collector.borrow_mut();
         if ctx.in_heading && !ctx.in_code {
@@ -176,7 +181,8 @@ fn finish_block(capture: Option<BlockTextCapture>, tag_name: &str, tag: &crate::
         return;
     };
     let (text, annotations) = collector.borrow_mut().finish_text_capture(capture.id);
-    if text.is_empty() {
+    // ~keep A block whose only content is a textless formula has no text but keeps its MathML.
+    if text.is_empty() && !crate::types::carries_a_textless_formula(&annotations) {
         return;
     }
     let mut collector = collector.borrow_mut();

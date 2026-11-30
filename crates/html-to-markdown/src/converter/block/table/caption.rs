@@ -25,6 +25,10 @@ pub fn handle_caption(
     handler: HandlerContext<'_>,
 ) {
     if let Some(crate::dom::Node::Tag(tag)) = node_handle.get(parser) {
+        // ~keep The table's grid capture records the caption's structure, so the render pass must
+        // ~keep not collect it again: a formula would become both an annotation and a node.
+        let mut render_ctx = handler.ctx.clone();
+        render_ctx.structure_collector = None;
         let mut text = String::new();
         let children = tag.children();
         {
@@ -35,7 +39,7 @@ pub fn handle_caption(
                     &mut text,
                     crate::converter::block::container::HandlerContext::new(
                         handler.options,
-                        handler.ctx,
+                        &render_ctx,
                         handler.depth + 1,
                         handler.dom_ctx,
                     ),

@@ -218,6 +218,7 @@ pub(super) fn close_capture<'a>(
         CaptureEnd::Mark => semantic::close_mark(content, inline),
         CaptureEnd::Strikethrough(tag_name) => semantic::close_strikethrough(tag_name, content, inline),
         CaptureEnd::Inserted => semantic::close_inserted(content, inline),
+        CaptureEnd::Underline => semantic::close_underline(content, inline),
         CaptureEnd::Script(end) => semantic::close_script(&end, content, inline),
         CaptureEnd::ItalicSemantic => semantic::close_italic_semantic(content, inline),
         CaptureEnd::Abbreviation => semantic::close_abbreviation(content, inline),
@@ -402,7 +403,18 @@ impl TagDispatcher<'_, '_> {
                 ) {
                     return true;
                 }
-                self.open_children();
+                self.opened = crate::converter::inline::semantic::open_underline(
+                    crate::converter::inline::HandlerContext::new((
+                        self.node_handle,
+                        self.parser,
+                        self.output,
+                        handler.options,
+                        handler.ctx,
+                        handler.depth,
+                        handler.dom_ctx,
+                    )),
+                    self.children,
+                );
             }
             "span" => {
                 self.opened = crate::converter::inline::semantic::open_span(

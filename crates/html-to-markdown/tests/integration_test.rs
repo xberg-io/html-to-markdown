@@ -294,7 +294,9 @@ fn test_unicode_content() {
 fn test_html_entities() {
     let html = "<p>&lt;div&gt; &amp; &quot;quotes&quot;</p>";
     let result = convert(html, None).unwrap();
-    assert_eq!(result, "<div> & \"quotes\"\n");
+    // ~keep The text spells a tag, so it is escaped; unescaped it would re-parse as live HTML
+    // ~keep (issue #988).
+    assert_eq!(result, "\\<div> & \"quotes\"\n");
 }
 
 #[test]

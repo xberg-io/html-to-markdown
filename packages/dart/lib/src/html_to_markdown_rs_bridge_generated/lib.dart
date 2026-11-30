@@ -341,6 +341,15 @@ sealed class AnnotationKind with _$AnnotationKind {
     /// is copied verbatim — HTML entities within the title are not decoded.
     String? title,
   }) = AnnotationKind_Link;
+
+  /// A MathML formula inside a paragraph, heading or list item.
+  ///
+  /// The annotation's byte range covers the formula's linear text, and the variant carries the
+  /// MathML source the text stands for.
+  const factory AnnotationKind.formula({
+    /// The formula's MathML source, serialized from the element.
+    required String mathml,
+  }) = AnnotationKind_Formula;
 }
 
 /// Code block fence style in Markdown output.
@@ -667,6 +676,15 @@ class ConversionOptions {
   /// option existed.
   final String? baseUrl;
 
+  /// Markdown notation for underlined text (e.g. `"<u>"`).
+  ///
+  /// Applies to `<u>` and `<ins>`. The empty default keeps their text and drops the
+  /// underline, as Markdown has no underline of its own.
+  ///
+  /// A new option is appended rather than grouped with the marks it belongs with, so the
+  /// generated bindings keep every earlier positional constructor argument in place.
+  final String underlineSymbol;
+
   /// Optional visitor for custom traversal logic.
   ///
   /// When set, the visitor's callbacks are invoked for matching HTML elements
@@ -725,6 +743,7 @@ class ConversionOptions {
     this.dataAsElements,
     required this.tierStrategy,
     this.baseUrl,
+    required this.underlineSymbol,
     this.visitor,
   });
 
@@ -780,6 +799,7 @@ class ConversionOptions {
       dataAsElements.hashCode ^
       tierStrategy.hashCode ^
       baseUrl.hashCode ^
+      underlineSymbol.hashCode ^
       visitor.hashCode;
 
   @override
@@ -837,6 +857,7 @@ class ConversionOptions {
           dataAsElements == other.dataAsElements &&
           tierStrategy == other.tierStrategy &&
           baseUrl == other.baseUrl &&
+          underlineSymbol == other.underlineSymbol &&
           visitor == other.visitor;
 }
 
@@ -995,6 +1016,9 @@ class ConversionOptionsUpdate {
   /// Optional override for [`ConversionOptions::base_url`].
   final String? baseUrl;
 
+  /// Optional override for [`ConversionOptions::underline_symbol`].
+  final String? underlineSymbol;
+
   /// Optional override for [`ConversionOptions::visitor`].
   final VisitorHandle? visitor;
 
@@ -1049,6 +1073,7 @@ class ConversionOptionsUpdate {
     this.dataAsElements,
     this.tierStrategy,
     this.baseUrl,
+    this.underlineSymbol,
     this.visitor,
   });
 
@@ -1104,6 +1129,7 @@ class ConversionOptionsUpdate {
       dataAsElements.hashCode ^
       tierStrategy.hashCode ^
       baseUrl.hashCode ^
+      underlineSymbol.hashCode ^
       visitor.hashCode;
 
   @override
@@ -1161,6 +1187,7 @@ class ConversionOptionsUpdate {
           dataAsElements == other.dataAsElements &&
           tierStrategy == other.tierStrategy &&
           baseUrl == other.baseUrl &&
+          underlineSymbol == other.underlineSymbol &&
           visitor == other.visitor;
 }
 
@@ -1425,7 +1452,11 @@ class DocumentStructure {
 
 /// A single cell in a table grid.
 class GridCell {
-  /// The text content of the cell.
+  /// The cell's rendered content, in the conversion's `OutputFormat`.
+  ///
+  /// Markdown and Djot output render the cell as that format and flatten a nested table's rows
+  /// here, because a table cell cannot nest a table. Plain output renders the plain text, so a
+  /// nested table's text is absent from it, as it is from [`Self::text`].
   final String content;
 
   /// 0-indexed row position.
@@ -1434,14 +1465,31 @@ class GridCell {
   /// 0-indexed column position.
   final PlatformInt64 col;
 
-  /// Number of rows this cell spans (default 1).
+  /// Number of rows this cell spans (default 1), clamped to the table.
   final PlatformInt64 rowSpan;
 
-  /// Number of columns this cell spans (default 1).
+  /// Number of columns this cell spans (default 1), clamped to the table.
   final PlatformInt64 colSpan;
 
-  /// Whether this is a header cell (`<th>`).
+  /// Whether this is a header cell: a `<th>`, or a cell inside `<thead>`.
   final bool isHeader;
+
+  /// Whether the Markdown rendering uses this cell's row as the table's header row without an
+  /// explicit header cell in it.
+  ///
+  /// A first row with no `<th>` still renders as the Markdown header row even when a later row
+  /// holds one; this is that inference, reported separately from [`Self::is_header`], which
+  /// stays false for a `<td>`.
+  final bool inferredHeader;
+
+  /// The cell's plain text, with the inline markup rendered away.
+  ///
+  /// A `<br>` is a `\n`. Only the cell's own text appears: a nested table's text belongs to
+  /// that table's grid, not to the cell that holds it.
+  final String text;
+
+  /// Inline annotations within [`Self::text`], as byte offsets into that text.
+  final List<TextAnnotation> annotations;
 
   const GridCell({
     required this.content,
@@ -1450,6 +1498,9 @@ class GridCell {
     required this.rowSpan,
     required this.colSpan,
     required this.isHeader,
+    required this.inferredHeader,
+    required this.text,
+    required this.annotations,
   });
 
   @override
@@ -1459,7 +1510,10 @@ class GridCell {
       col.hashCode ^
       rowSpan.hashCode ^
       colSpan.hashCode ^
-      isHeader.hashCode;
+      isHeader.hashCode ^
+      inferredHeader.hashCode ^
+      text.hashCode ^
+      annotations.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1471,7 +1525,10 @@ class GridCell {
           col == other.col &&
           rowSpan == other.rowSpan &&
           colSpan == other.colSpan &&
-          isHeader == other.isHeader;
+          isHeader == other.isHeader &&
+          inferredHeader == other.inferredHeader &&
+          text == other.text &&
+          annotations == other.annotations;
 }
 
 /// Header element metadata with hierarchy tracking.
@@ -2070,6 +2127,18 @@ sealed class NodeContent with _$NodeContent {
     /// The heading text that created this group.
     String? headingText,
   }) = NodeContent_Group;
+
+  /// A MathML formula standing on its own, in the place the source has it.
+  const factory NodeContent.formula({
+    /// The formula's MathML source, serialized from the element.
+    required String mathml,
+
+    /// The formula's linear text, as the converter writes it into the content.
+    required String text,
+
+    /// Whether the element asks for a display (block) layout (`display="block"`).
+    required bool display,
+  }) = NodeContent_Formula;
 }
 
 /// Context information passed to all visitor methods.
@@ -2672,14 +2741,29 @@ class TableGrid {
   /// produces an empty vec.
   final List<GridCell> cells;
 
+  /// The table's `<caption>` text, with the inline markup rendered away.
+  ///
+  /// `None` when the table has no caption, or when the caption is empty.
+  final String? caption;
+
+  /// Inline annotations within [`Self::caption`], as byte offsets into that text.
+  final List<TextAnnotation> captionAnnotations;
+
   const TableGrid({
     required this.rows,
     required this.cols,
     required this.cells,
+    this.caption,
+    required this.captionAnnotations,
   });
 
   @override
-  int get hashCode => rows.hashCode ^ cols.hashCode ^ cells.hashCode;
+  int get hashCode =>
+      rows.hashCode ^
+      cols.hashCode ^
+      cells.hashCode ^
+      caption.hashCode ^
+      captionAnnotations.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2688,7 +2772,9 @@ class TableGrid {
           runtimeType == other.runtimeType &&
           rows == other.rows &&
           cols == other.cols &&
-          cells == other.cells;
+          cells == other.cells &&
+          caption == other.caption &&
+          captionAnnotations == other.captionAnnotations;
 }
 
 /// A styling or semantic annotation that applies to a byte range within a node's text.

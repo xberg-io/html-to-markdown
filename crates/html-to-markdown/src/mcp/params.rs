@@ -78,6 +78,7 @@ pub struct ConvertConfig {
     pub sub_symbol: Option<String>,
     /// Markdown notation for superscript text (e.g. `"^"`). Default empty.
     pub sup_symbol: Option<String>,
+    pub underline_symbol: Option<String>,
     /// Hard line-break syntax: `"spaces"` (default) or `"backslash"`.
     pub newline_style: Option<String>,
     /// Fenced code block style: `"backticks"` (default), `"tildes"`, or `"indented"`.
@@ -299,6 +300,7 @@ impl ConvertConfig {
         update.convert_as_inline = self.convert_as_inline.take();
         update.sub_symbol = self.sub_symbol.take();
         update.sup_symbol = self.sup_symbol.take();
+        update.underline_symbol = self.underline_symbol.take();
     }
 
     fn apply_formatting_options(&mut self, update: &mut ConversionOptionsUpdate) -> Result<(), InvalidEnumValue> {

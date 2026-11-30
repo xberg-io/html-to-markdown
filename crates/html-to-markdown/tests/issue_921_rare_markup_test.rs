@@ -70,7 +70,8 @@ fn should_keep_the_metadata_only_head_policy() {
 fn should_keep_the_plaintext_markup_policy_and_literal_xmp_control() {
     // ~keep Unlike xmp, plaintext is converted as markup; issue #753 pins this contract.
     assert_conversion("<plaintext><base href=\"https://example.com/\">", "");
-    assert_conversion("<xmp><p>", "<p>\n");
+    // ~keep The tag-shaped text is escaped so it cannot become live HTML (issue #988).
+    assert_conversion("<xmp><p>", "\\<p>\n");
 }
 
 #[test]

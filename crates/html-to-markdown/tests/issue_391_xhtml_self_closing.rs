@@ -73,6 +73,11 @@ fn should_keep_self_closing_markup_in_raw_text_as_written() {
             .expect("conversion should succeed")
             .content
             .unwrap_or_default();
-        assert!(content.contains("<br/><td/>"), "input: {html:?}; actual: {content:?}");
+        // ~keep Raw text stays text: the markup is neither parsed into a break nor written as
+        // ~keep live HTML, so its `<` is escaped (issue #988).
+        assert!(
+            content.contains(r"\<br/>\<td/>"),
+            "input: {html:?}; actual: {content:?}"
+        );
     }
 }

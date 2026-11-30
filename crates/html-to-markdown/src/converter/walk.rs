@@ -146,6 +146,8 @@ pub enum CaptureEnd {
     /// The name of the element: `del`, `s` or `strike`.
     Strikethrough(&'static str),
     Inserted,
+    /// An underlined `u`, whose visitor callback already ran when the element opened.
+    Underline,
     Script(crate::converter::inline::semantic::ScriptEnd),
     ItalicSemantic,
     Abbreviation,

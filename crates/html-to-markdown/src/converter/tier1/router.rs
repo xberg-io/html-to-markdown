@@ -266,6 +266,7 @@ fn escaping_differs(options: &ConversionOptions) -> bool {
         || options.default_title
         || !options.sub_symbol.is_empty()
         || !options.sup_symbol.is_empty()
+        || !options.underline_symbol.is_empty()
         || options.highlight_style != HighlightStyle::None
 }
 

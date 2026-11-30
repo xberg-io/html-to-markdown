@@ -267,13 +267,13 @@ fn should_keep_tag_shaped_text_that_a_selector_matches_under_each_choice() {
             r#"<p>Va</p><textarea><div class="x">Qb</div></textarea><p>Vc</p>"#,
             "keepforms",
             OutputFormat::Markdown,
-            "Va\n\n<div class=\"x\">Qb</div>\n\nVc\n",
+            "Va\n\n\\<div class=\"x\">Qb\\</div>\n\nVc\n",
         ),
         (
             r#"<p>Va</p><textarea><p class="x">Qb</textarea><p>Vc</p>"#,
             "keepforms",
             OutputFormat::Markdown,
-            "Va\n\n<p class=\"x\">Qb\n\nVc\n",
+            "Va\n\n\\<p class=\"x\">Qb\n\nVc\n",
         ),
         (
             r#"<p>Va</p><svg><text class="x">Xb</text><text>Qc</text></svg>"#,

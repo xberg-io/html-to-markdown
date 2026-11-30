@@ -513,13 +513,23 @@ fn the_text_of_a_textarea_keeps_the_name_and_the_value_of_an_owner_mark() {
     let hidden = format!("<div hidden>{}</div>", script(WITH_TAG));
     let authored = script_with_a_mark_in_parts("<?x?>", "<?y?>", "<?z?>", AUTHORED);
     let closed = format!("<textarea>{authored}</textarea>{hidden}<p>tail</p>");
+    // ~keep The textarea text is text, so its processing-instruction and end-tag spellings are
+    // ~keep escaped (issue #988); the author marks themselves are unchanged.
+    let escaped = authored
+        .replace("<?x?>", r"\<?x?>")
+        .replace("<?y?>", r"\<?y?>")
+        .replace("<?z?>", r"\<?z?>")
+        .replace("</script>", r"\</script>");
     assert_eq!(
         content_with(&closed, |_| {}),
-        vec![format!("{authored}\n\ntail\n"); ROUTES.len()],
+        vec![format!("{escaped}\n\ntail\n"); ROUTES.len()],
         "{closed:?}"
     );
     let open = format!("{hidden}<textarea>{authored}<p>tail</p>");
-    let written = format!("<script type=\"application/ld+json\" {AUTHORED_MARK}>{AUTHORED}</script><p>tail</p>\n");
+    // ~keep The textarea never closes, so the hidden script's restored body is text too, and
+    // ~keep every tag spelling in it is escaped (issue #988).
+    let written = format!("<script type=\"application/ld+json\" {AUTHORED_MARK}>{AUTHORED}</script><p>tail</p>\n")
+        .replace('<', "\\<");
     assert_eq!(content_with(&open, |_| {}), vec![written; ROUTES.len()], "{open:?}");
 }
 

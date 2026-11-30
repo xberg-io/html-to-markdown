@@ -1,0 +1,44 @@
+[
+  {
+    "id": "options_underline_symbol_html",
+    "description": "Underline rendered with an HTML tag symbol for u and ins",
+    "input": {
+      "html": "<p><u>a</u> <ins>b</ins></p>",
+      "options": {
+        "underline_symbol": "<u>"
+      }
+    },
+    "assertions": [
+      {
+        "type": "contains_all",
+        "field": "content",
+        "values": ["<u>a</u>", "<u>b</u>"]
+      }
+    ],
+    "docs": {
+      "topic": "options",
+      "stem": "options_underline_symbol_html",
+      "title": "Underline rendered with an HTML tag symbol for u and ins"
+    }
+  },
+  {
+    "id": "options_underline_symbol_default",
+    "description": "Underline is transparent by default",
+    "input": {
+      "html": "<p><u>a</u> <ins>b</ins></p>",
+      "options": {}
+    },
+    "assertions": [
+      {
+        "type": "equals",
+        "field": "content",
+        "value": "a b\n"
+      }
+    ],
+    "docs": {
+      "topic": "options",
+      "stem": "options_underline_symbol_default",
+      "title": "Underline is transparent by default"
+    }
+  }
+]

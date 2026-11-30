@@ -2843,6 +2843,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           url: dco_decode_String(raw[1]),
           title: dco_decode_opt_String(raw[2]),
         );
+      case 9:
+        return AnnotationKind_Formula(mathml: dco_decode_String(raw[1]));
       default:
         throw Exception("unreachable");
     }
@@ -3044,8 +3046,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ConversionOptions dco_decode_conversion_options(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 51)
-      throw Exception('unexpected arr length: expect 51 but see ${arr.length}');
+    if (arr.length != 52)
+      throw Exception('unexpected arr length: expect 52 but see ${arr.length}');
     return ConversionOptions(
       headingStyle: dco_decode_heading_style(arr[0]),
       listIndentType: dco_decode_list_indent_type(arr[1]),
@@ -3097,9 +3099,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       dataAsElements: dco_decode_opt_list_String(arr[47]),
       tierStrategy: dco_decode_tier_strategy(arr[48]),
       baseUrl: dco_decode_opt_String(arr[49]),
+      underlineSymbol: dco_decode_String(arr[50]),
       visitor:
           dco_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
-            arr[50],
+            arr[51],
           ),
     );
   }
@@ -3108,8 +3111,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ConversionOptionsUpdate dco_decode_conversion_options_update(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 51)
-      throw Exception('unexpected arr length: expect 51 but see ${arr.length}');
+    if (arr.length != 52)
+      throw Exception('unexpected arr length: expect 52 but see ${arr.length}');
     return ConversionOptionsUpdate(
       headingStyle: dco_decode_opt_box_autoadd_heading_style(arr[0]),
       listIndentType: dco_decode_opt_box_autoadd_list_indent_type(arr[1]),
@@ -3163,9 +3166,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       dataAsElements: dco_decode_opt_list_String(arr[47]),
       tierStrategy: dco_decode_opt_box_autoadd_tier_strategy(arr[48]),
       baseUrl: dco_decode_opt_String(arr[49]),
+      underlineSymbol: dco_decode_opt_String(arr[50]),
       visitor:
           dco_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
-            arr[50],
+            arr[51],
           ),
     );
   }
@@ -3238,8 +3242,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   GridCell dco_decode_grid_cell(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return GridCell(
       content: dco_decode_String(arr[0]),
       row: dco_decode_i_64(arr[1]),
@@ -3247,6 +3251,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       rowSpan: dco_decode_i_64(arr[3]),
       colSpan: dco_decode_i_64(arr[4]),
       isHeader: dco_decode_bool(arr[5]),
+      inferredHeader: dco_decode_bool(arr[6]),
+      text: dco_decode_String(arr[7]),
+      annotations: dco_decode_list_text_annotation(arr[8]),
     );
   }
 
@@ -3546,6 +3553,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           headingLevel: dco_decode_opt_box_autoadd_i_64(raw[2]),
           headingText: dco_decode_opt_String(raw[3]),
         );
+      case 13:
+        return NodeContent_Formula(
+          mathml: dco_decode_String(raw[1]),
+          text: dco_decode_String(raw[2]),
+          display: dco_decode_bool(raw[3]),
+        );
       default:
         throw Exception("unreachable");
     }
@@ -3841,12 +3854,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TableGrid dco_decode_table_grid(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return TableGrid(
       rows: dco_decode_i_64(arr[0]),
       cols: dco_decode_i_64(arr[1]),
       cells: dco_decode_list_grid_cell(arr[2]),
+      caption: dco_decode_opt_String(arr[3]),
+      captionAnnotations: dco_decode_list_text_annotation(arr[4]),
     );
   }
 
@@ -4054,6 +4069,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         var var_url = sse_decode_String(deserializer);
         var var_title = sse_decode_opt_String(deserializer);
         return AnnotationKind_Link(url: var_url, title: var_title);
+      case 9:
+        var var_mathml = sse_decode_String(deserializer);
+        return AnnotationKind_Formula(mathml: var_mathml);
       default:
         throw UnimplementedError('');
     }
@@ -4352,6 +4370,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_dataAsElements = sse_decode_opt_list_String(deserializer);
     var var_tierStrategy = sse_decode_tier_strategy(deserializer);
     var var_baseUrl = sse_decode_opt_String(deserializer);
+    var var_underlineSymbol = sse_decode_String(deserializer);
     var var_visitor =
         sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
           deserializer,
@@ -4407,6 +4426,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       dataAsElements: var_dataAsElements,
       tierStrategy: var_tierStrategy,
       baseUrl: var_baseUrl,
+      underlineSymbol: var_underlineSymbol,
       visitor: var_visitor,
     );
   }
@@ -4493,6 +4513,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       deserializer,
     );
     var var_baseUrl = sse_decode_opt_String(deserializer);
+    var var_underlineSymbol = sse_decode_opt_String(deserializer);
     var var_visitor =
         sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
           deserializer,
@@ -4548,6 +4569,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       dataAsElements: var_dataAsElements,
       tierStrategy: var_tierStrategy,
       baseUrl: var_baseUrl,
+      underlineSymbol: var_underlineSymbol,
       visitor: var_visitor,
     );
   }
@@ -4640,6 +4662,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_rowSpan = sse_decode_i_64(deserializer);
     var var_colSpan = sse_decode_i_64(deserializer);
     var var_isHeader = sse_decode_bool(deserializer);
+    var var_inferredHeader = sse_decode_bool(deserializer);
+    var var_text = sse_decode_String(deserializer);
+    var var_annotations = sse_decode_list_text_annotation(deserializer);
     return GridCell(
       content: var_content,
       row: var_row,
@@ -4647,6 +4672,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       rowSpan: var_rowSpan,
       colSpan: var_colSpan,
       isHeader: var_isHeader,
+      inferredHeader: var_inferredHeader,
+      text: var_text,
+      annotations: var_annotations,
     );
   }
 
@@ -5058,6 +5086,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           label: var_label,
           headingLevel: var_headingLevel,
           headingText: var_headingText,
+        );
+      case 13:
+        var var_mathml = sse_decode_String(deserializer);
+        var var_text = sse_decode_String(deserializer);
+        var var_display = sse_decode_bool(deserializer);
+        return NodeContent_Formula(
+          mathml: var_mathml,
+          text: var_text,
+          display: var_display,
         );
       default:
         throw UnimplementedError('');
@@ -5521,7 +5558,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_rows = sse_decode_i_64(deserializer);
     var var_cols = sse_decode_i_64(deserializer);
     var var_cells = sse_decode_list_grid_cell(deserializer);
-    return TableGrid(rows: var_rows, cols: var_cols, cells: var_cells);
+    var var_caption = sse_decode_opt_String(deserializer);
+    var var_captionAnnotations = sse_decode_list_text_annotation(deserializer);
+    return TableGrid(
+      rows: var_rows,
+      cols: var_cols,
+      cells: var_cells,
+      caption: var_caption,
+      captionAnnotations: var_captionAnnotations,
+    );
   }
 
   @protected
@@ -5960,6 +6005,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(8, serializer);
         sse_encode_String(url, serializer);
         sse_encode_opt_String(title, serializer);
+      case AnnotationKind_Formula(mathml: final mathml):
+        sse_encode_i_32(9, serializer);
+        sse_encode_String(mathml, serializer);
     }
   }
 
@@ -6286,6 +6334,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_list_String(self.dataAsElements, serializer);
     sse_encode_tier_strategy(self.tierStrategy, serializer);
     sse_encode_opt_String(self.baseUrl, serializer);
+    sse_encode_String(self.underlineSymbol, serializer);
     sse_encode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
       self.visitor,
       serializer,
@@ -6366,6 +6415,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_list_String(self.dataAsElements, serializer);
     sse_encode_opt_box_autoadd_tier_strategy(self.tierStrategy, serializer);
     sse_encode_opt_String(self.baseUrl, serializer);
+    sse_encode_opt_String(self.underlineSymbol, serializer);
     sse_encode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
       self.visitor,
       serializer,
@@ -6434,6 +6484,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.rowSpan, serializer);
     sse_encode_i_64(self.colSpan, serializer);
     sse_encode_bool(self.isHeader, serializer);
+    sse_encode_bool(self.inferredHeader, serializer);
+    sse_encode_String(self.text, serializer);
+    sse_encode_list_text_annotation(self.annotations, serializer);
   }
 
   @protected
@@ -6800,6 +6853,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_opt_String(label, serializer);
         sse_encode_opt_box_autoadd_i_64(headingLevel, serializer);
         sse_encode_opt_String(headingText, serializer);
+      case NodeContent_Formula(
+        mathml: final mathml,
+        text: final text,
+        display: final display,
+      ):
+        sse_encode_i_32(13, serializer);
+        sse_encode_String(mathml, serializer);
+        sse_encode_String(text, serializer);
+        sse_encode_bool(display, serializer);
     }
   }
 
@@ -7233,6 +7295,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.rows, serializer);
     sse_encode_i_64(self.cols, serializer);
     sse_encode_list_grid_cell(self.cells, serializer);
+    sse_encode_opt_String(self.caption, serializer);
+    sse_encode_list_text_annotation(self.captionAnnotations, serializer);
   }
 
   @protected

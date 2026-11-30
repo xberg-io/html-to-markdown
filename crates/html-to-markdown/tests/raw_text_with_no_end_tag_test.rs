@@ -49,7 +49,8 @@ fn should_read_a_raw_text_tag_in_a_body_that_is_read_again_as_markup() {
 #[test]
 fn should_keep_the_text_of_an_xmp_that_closes() {
     assert_on_both_routes(&[
-        ("<xmp><b>c</b></xmp><p>x</p>", "<b>c</b>\n\nx"),
+        // ~keep The body is text, and its tag spellings are escaped (issue #988).
+        ("<xmp><b>c</b></xmp><p>x</p>", "\\<b>c\\</b>\n\nx"),
         ("<xmp>a &amp; b</xmp>", "a &amp; b"),
     ]);
 }

@@ -1278,6 +1278,15 @@ char *htm_conversion_options_sub_symbol(HTMAlefHandle handle);
 char *htm_conversion_options_sup_symbol(HTMAlefHandle handle);
 
 /**
+ * Get the `underline_symbol` field from a `ConversionOptions`.
+ * A non-null returned pointer is owned by the caller.
+ * It must be freed with `htm_free_string`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+char *htm_conversion_options_underline_symbol(HTMAlefHandle handle);
+
+/**
  * Get the `newline_style` field from a `ConversionOptions`.
  * A non-null returned handle is owned by the caller.
  * It must be freed with `htm_newline_style_free`.
@@ -1940,6 +1949,15 @@ char *htm_conversion_options_update_sub_symbol(HTMAlefHandle handle);
  * Pointer must be a valid handle returned by this library.
  */
 char *htm_conversion_options_update_sup_symbol(HTMAlefHandle handle);
+
+/**
+ * Get the `underline_symbol` field from a `ConversionOptionsUpdate`.
+ * A non-null returned pointer is owned by the caller.
+ * It must be freed with `htm_free_string`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+char *htm_conversion_options_update_underline_symbol(HTMAlefHandle handle);
 
 /**
  * Get the `newline_style` field from a `ConversionOptionsUpdate`.
@@ -2645,6 +2663,24 @@ void htm_grid_cell_free(HTMAlefHandle handle);
 char *htm_grid_cell_content(HTMAlefHandle handle);
 
 /**
+ * Get the `text` field from a `GridCell`.
+ * A non-null returned pointer is owned by the caller.
+ * It must be freed with `htm_free_string`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+char *htm_grid_cell_text(HTMAlefHandle handle);
+
+/**
+ * Get the `annotations` field from a `GridCell`.
+ * A non-null returned pointer is owned by the caller.
+ * It must be freed with `htm_free_string`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+char *htm_grid_cell_annotations(HTMAlefHandle handle);
+
+/**
  * Get the `row` field from a `GridCell`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
@@ -2678,6 +2714,13 @@ uint32_t htm_grid_cell_col_span(HTMAlefHandle handle);
  * Pointer must be a valid handle returned by this library.
  */
 int32_t htm_grid_cell_is_header(HTMAlefHandle handle);
+
+/**
+ * Get the `inferred_header` field from a `GridCell`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+int32_t htm_grid_cell_inferred_header(HTMAlefHandle handle);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -3589,6 +3632,24 @@ uint32_t htm_table_grid_rows(HTMAlefHandle handle);
  * Pointer must be a valid handle returned by this library.
  */
 uint32_t htm_table_grid_cols(HTMAlefHandle handle);
+
+/**
+ * Get the `caption` field from a `TableGrid`.
+ * A non-null returned pointer is owned by the caller.
+ * It must be freed with `htm_free_string`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+char *htm_table_grid_caption(HTMAlefHandle handle);
+
+/**
+ * Get the `caption_annotations` field from a `TableGrid`.
+ * A non-null returned pointer is owned by the caller.
+ * It must be freed with `htm_free_string`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+char *htm_table_grid_caption_annotations(HTMAlefHandle handle);
 
 /**
  * Get the `cells` field from a `TableGrid`.

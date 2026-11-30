@@ -484,9 +484,12 @@ fn render_data_child(
 }
 
 fn render_caption(tag: &crate::dom::HTMLTag<'_>, output: &mut String, env: DataEnv<'_>) {
+    // ~keep The table's grid capture records the caption's structure, so the render pass must not
+    // ~keep collect it again: a formula would become both an annotation and a node.
     let caption_ctx = super::super::super::Context {
         text_in_markers: true,
         escapes_hyphens: true,
+        structure_collector: None,
         ..env.handler.ctx.clone()
     };
     let mut text = String::new();

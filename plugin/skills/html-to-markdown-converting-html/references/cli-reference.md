@@ -1,7 +1,7 @@
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:ec16c1e751b4da47ea8a7b5ca1caa53a21f693dd568d2f80237e6252b4679443
-Source-Hash: blake3:5d8dbef70f2667bf0d3bd2d99ae964fb1e0e04f1fe270074caf8dc3e7fd21d2a
+Content-Hash: blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b
+Source-Hash: blake3:10ccd8580406bf4e9fca8df3ed4d1023f08d67c6636fc8a0889327c71605dd22
 Schema-Version: v1
 -->
 
@@ -59,6 +59,7 @@ html-to-markdown [OPTIONS] [FILE]
 | `--escape-ascii`            | flag                  | off      | Escape all ASCII punctuation (strict CommonMark compliance).                        |
 | `--sub-symbol <SYMBOL>`     | string                | `""`     | Symbol wrapping `<sub>` text. E.g. `"~"`.                                           |
 | `--sup-symbol <SYMBOL>`     | string                | `""`     | Symbol wrapping `<sup>` text. E.g. `"^"`.                                           |
+| `--underline-symbol <SYMBOL>` | string              | `""`     | Symbol wrapping `<u>`/`<ins>` text. E.g. `"<u>"`. Empty leaves them unwrapped; Djot still writes `{+…+}` for `<ins>`. |
 | `--newline-style <STYLE>`   | `backslash`, `spaces` | `spaces` | `<br>` representation: `backslash` (`\`+newline) or `spaces` (two trailing spaces). |
 
 ## Code Blocks
@@ -153,6 +154,7 @@ Metadata is returned in `result.metadata` within the JSON output (use `--json` t
 | `--strip-tags <TAGS>`    | comma-separated | none      | HTML tags to strip entirely (output only text content). E.g. `"script,style"`.      |
 | `--preserve-tags <TAGS>` | comma-separated | none      | HTML tags to keep verbatim as raw HTML in the output. E.g. `"details,summary"`.     |
 | `--skip-images`          | flag            | off       | Omit all `<img>` elements from the output entirely.                                 |
+| `--data-as-elements <ELEMENTS>` | comma-separated | `span,div` | Elements whose `data-as` attribute names the element to convert them as. Pass an empty value to turn the feature off. |
 | `--exclude-selectors <SELECTORS>` | comma-separated CSS selectors | none | Remove matching elements and their descendants before conversion. E.g. `".ad,#sidebar"`. |
 | `--max-depth <N>`        | integer         | unlimited | Silently truncate subtrees beyond this DOM nesting depth. Omit for unlimited depth. |
 

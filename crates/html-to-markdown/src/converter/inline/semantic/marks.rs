@@ -3,7 +3,8 @@
 //! Contains:
 //! - Mark (highlight) element with configurable styles
 //! - Strikethrough (del, s tags) with ~~ syntax
-//! - Inserted/underlined text (ins, u tags) with == syntax
+//! - Inserted/underlined text (ins, u tags), transparent by default and wrapped in
+//!   `underline_symbol` when one is set
 
 use crate::converter::inline::{
     HandlerContext,
@@ -214,11 +215,30 @@ fn emit_strikethrough_wrapped(output: &mut String, content: &str, site: InlineSi
     );
 }
 
+/// Resolve `<u>`/`<ins>`'s wrapping pair from [`ConversionOptions::underline_symbol`].
+///
+/// A raw HTML start tag such as `<u>` or `<span class="underline">` closes with the end tag of
+/// the element it opens; every other symbol closes with itself.
+fn resolve_underline_delimiters(symbol: &str) -> (String, String) {
+    if symbol.starts_with('<') && !symbol.starts_with("</") {
+        let name: String = symbol[1..]
+            .chars()
+            .take_while(|c| !c.is_whitespace() && *c != '>' && *c != '/')
+            .collect();
+        if !name.is_empty() {
+            return (symbol.to_owned(), format!("</{name}>"));
+        }
+    }
+    (symbol.to_owned(), symbol.to_owned())
+}
+
 /// Resolve `<ins>`'s wrapping delimiters for the current output format, then emit via
 /// [`emit_wrapped_inline`].
 fn emit_inserted_wrapped(output: &mut String, content: &str, site: InlineSite<'_>) {
     let options = site.options;
-    if options.output_format == OutputFormat::Djot {
+    if !options.underline_symbol.is_empty() {
+        emit_underline_wrapped(output, content, site);
+    } else if options.output_format == OutputFormat::Djot {
         emit_wrapped_inline(
             output,
             content,
@@ -233,6 +253,37 @@ fn emit_inserted_wrapped(output: &mut String, content: &str, site: InlineSite<'_
     } else {
         output.push_str(content);
     }
+}
+
+/// Tag names whose rendered underline pair is the same delimiter run, for adjacency merging.
+const UNDERLINE_SIBLING_TAGS: [&str; 2] = ["u", "ins"];
+
+/// Emit the configured underline wrapper around `content`, or the content alone.
+fn emit_underline_wrapped(output: &mut String, content: &str, site: InlineSite<'_>) {
+    if site.options.underline_symbol.is_empty() {
+        output.push_str(content);
+        return;
+    }
+    let (open, close) = resolve_underline_delimiters(&site.options.underline_symbol);
+    emit_wrapped_inline(
+        output,
+        content,
+        &InlineDelimiters {
+            open: &open,
+            close: &close,
+            merge_symbol: None,
+            sibling_tag_names: &UNDERLINE_SIBLING_TAGS,
+        },
+        site,
+    );
+}
+
+/// Close an underline element (`u`).
+///
+/// The visitor callback for `<u>` runs when the element opens, so this path only writes the
+/// configured wrapper and never asks the visitor a second time.
+pub fn close_underline(content: &str, handler: HandlerContext<'_>) {
+    emit_underline_wrapped(handler.output, content, handler.inline_site());
 }
 
 /// Handle strikethrough element (del, s tags).
@@ -262,7 +313,10 @@ pub fn open_strikethrough(
 /// Lists the children in `children`, as [`open_strikethrough`] does.
 // ~keep In code `<ins>` writes no `==`, as `<del>` writes no `~~`: there the mark is text.
 pub fn open_inserted(handler: HandlerContext<'_>, children: &mut Vec<crate::dom::NodeHandle>) -> Option<Open> {
-    if handler.options.output_format != OutputFormat::Djot && !handler.context.in_code {
+    if handler.options.underline_symbol.is_empty()
+        && handler.options.output_format != OutputFormat::Djot
+        && !handler.context.in_code
+    {
         let Some(crate::dom::Node::Tag(tag)) = handler.node_handle.get(handler.parser) else {
             return None;
         };
@@ -357,6 +411,21 @@ pub fn close_inserted(content: &str, handler: HandlerContext<'_>) {
 /// Supports visitor callbacks when enabled, which can provide custom formatting.
 ///
 /// Returns whether the visitor wrote or skipped the element, so that the walk does not open it.
+/// Open an underline element (`u`).
+///
+/// The content is transparent by default; with [`ConversionOptions::underline_symbol`] set, the
+/// walk captures the children and [`close_inserted`] writes the symbol around them.
+pub fn open_underline(handler: HandlerContext<'_>, children: &mut Vec<crate::dom::NodeHandle>) -> Option<Open> {
+    let Some(crate::dom::Node::Tag(tag)) = handler.node_handle.get(handler.parser) else {
+        return None;
+    };
+    if handler.options.underline_symbol.is_empty() || handler.context.in_code {
+        children.extend(tag.children().top().iter().copied());
+        return Some(Open::children_only());
+    }
+    open_marked(&handler, children, CaptureEnd::Underline)
+}
+
 #[cfg(feature = "visitor")]
 pub fn visit_underline(
     node_handle: &crate::dom::NodeHandle,
