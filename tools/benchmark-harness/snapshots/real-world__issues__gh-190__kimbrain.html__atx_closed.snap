@@ -236,7 +236,7 @@ ament_cppcheck를 사용한다.
 \- 포인터 구문은 char * c 처럼
 사용하며 char* c나 char *c를 허용하지 않는다.  
 \- 중첩 템플릿은
-set<list<string>> 처럼 사용한다.  
+set<list\<string>> 처럼 사용한다.  
    
 **Python Style**  
 Python 코드 스타일은 Python Enhancement Proposals의 PEP 8을 준수한다.  

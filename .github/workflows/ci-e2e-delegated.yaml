@@ -268,7 +268,7 @@ jobs:
       # ~keep `alef e2e generate` formats every suite it emits by shelling out to poly. With
       # poly absent this job failed all 16 languages with "poly not found on PATH" before the
       # drift check below ever ran, so the gate could not report on the drift it exists to catch.
-      - { "name": "Install poly", "uses": "polylint/polylint@v0", "with": { "version": "0.36.0" } }
+      - { "name": "Install poly", "uses": "polylint/polylint@v0", "with": { "version": "0.36.1" } }
       # ~keep Alef runs `dart format` on the generated suite; omitting Dart makes freshness
       # compare unformatted output with committed formatted files.
       - { "name": "Setup Dart", "uses": "dart-lang/setup-dart@v1" }

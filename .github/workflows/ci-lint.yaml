@@ -120,7 +120,7 @@ jobs:
           install-args: python
       - uses: polylint/polylint@v0
         with:
-          version: "0.36.0"
+          version: "0.36.1"
       - run: mise run check:quality-warnings
         env:
           QUALITY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

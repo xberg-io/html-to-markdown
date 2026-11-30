@@ -209,7 +209,7 @@
       "median_ms": 3.4475203666666667,
       "mad_ms": 0.008489533333333243,
       "mb_per_s": 45.148985255773816,
-      "output_bytes": 39513
+      "output_bytes": 39514
     },
     {
       "fixture": "real-world/issues/gh-121-hacker-news.html",
