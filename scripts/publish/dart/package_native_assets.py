@@ -14,7 +14,6 @@ PLATFORMS = {
     "windows-arm64": ("windows-aarch64", "html_to_markdown_rs_dart.dll"),
     "linux-x64": ("linux-x86_64", "libhtml_to_markdown_rs_dart.so"),
     "macos-arm64": ("macos-aarch64", "libhtml_to_markdown_rs_dart.dylib"),
-    "macos-x64": ("macos-x86_64", "libhtml_to_markdown_rs_dart.dylib"),
     "windows-x64": ("windows-x86_64", "html_to_markdown_rs_dart.dll"),
 }
 

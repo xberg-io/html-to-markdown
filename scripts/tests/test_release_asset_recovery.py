@@ -47,7 +47,6 @@ def test_live_inventory_rejects_missing_duplicate_and_incomplete_assets() -> Non
                 "aarch64-apple-darwin",
                 "aarch64-pc-windows-msvc",
                 "aarch64-unknown-linux-gnu",
-                "x86_64-apple-darwin",
                 "x86_64-pc-windows-msvc",
                 "x86_64-unknown-linux-gnu",
             )

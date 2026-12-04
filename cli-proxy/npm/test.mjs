@@ -112,6 +112,7 @@ test("bundledPackageNames orders the host libc first on linux and is empty for u
   assert.deepEqual(bundledPackageNames("linux", "x64", false), [`${scope}-linux-x64-gnu`, `${scope}-linux-x64-musl`]);
   assert.deepEqual(bundledPackageNames("linux", "x64", true), [`${scope}-linux-x64-musl`, `${scope}-linux-x64-gnu`]);
   assert.deepEqual(bundledPackageNames("darwin", "arm64", false), [`${scope}-darwin-arm64`]);
+  assert.deepEqual(bundledPackageNames("darwin", "x64", false), []);
   assert.deepEqual(bundledPackageNames("win32", "x64", false), [`${scope}-win32-x64`]);
   assert.deepEqual(bundledPackageNames("freebsd", "x64", false), []);
 });

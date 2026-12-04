@@ -8,7 +8,10 @@ case "$os" in
 Darwin)
   case "$arch" in
   arm64) rid="osx-arm64" ;;
-  x86_64) rid="osx-x64" ;;
+  x86_64)
+    echo "Intel macOS (x86_64) is not supported; xberg-io ships Apple Silicon (arm64) builds only" >&2
+    exit 1
+    ;;
   *)
     echo "unsupported macOS arch: $arch" >&2
     exit 1

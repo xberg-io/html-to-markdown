@@ -882,7 +882,6 @@ jobs:
           - { os: ubuntu-latest, rid: linux-x64, target: x86_64-unknown-linux-gnu }
           - { os: ubuntu-24.04-arm, rid: linux-arm64, target: aarch64-unknown-linux-gnu }
           - { os: macos-26, rid: macos-arm64, target: aarch64-apple-darwin }
-          - { os: macos-26-intel, rid: macos-x64, target: x86_64-apple-darwin }
           - { os: windows-latest, rid: windows-x64, target: x86_64-pc-windows-msvc }
           - { os: windows-11-arm, rid: windows-arm64, target: aarch64-pc-windows-msvc }
     steps:
@@ -1046,7 +1045,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-26, macos-26-intel]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-26]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1195,13 +1194,6 @@ jobs:
       matrix:
         include:
           - { os: macos-26, target: aarch64-apple-darwin, rust_target: "", use_napi_cross: false, use_zig_cross: false }
-          - {
-              os: macos-26-intel,
-              target: x86_64-apple-darwin,
-              rust_target: "",
-              use_napi_cross: false,
-              use_zig_cross: false,
-            }
           - {
               os: ubuntu-latest,
               target: x86_64-unknown-linux-gnu,
@@ -1359,7 +1351,6 @@ jobs:
           - { os: ubuntu-latest, label: linux }
           - { os: ubuntu-24.04-arm, label: linux-aarch64 }
           - { os: macos-26, label: macos-arm64 }
-          - { os: macos-26-intel, label: macos-x86_64 }
           - { os: ubuntu-latest, label: windows-x64, dock_platform: x64-mingw-ucrt }
     steps:
       - uses: actions/checkout@v7
@@ -1412,19 +1403,9 @@ jobs:
 
       # ~keep The CI profile locks Ruby 3.3 besides mise.toml's Ruby (mise.ci.toml).
       - uses: xberg-io/actions/setup-mise@v1
-        if: matrix.os != 'macos-26-intel'
         with:
           mise-env: ci
           tools: ruby=3.3
-
-      # ~keep No precompiled macOS x86_64 Ruby for mise: its lock entry is the source tarball, so
-      # this leg would compile Ruby. The version matches mise.ci.toml's 3.3 pin exactly.
-      - uses: ruby/setup-ruby@v1
-        if: matrix.os == 'macos-26-intel'
-        with:
-          ruby-version: "3.3.13"
-          bundler: "4.0.3"
-          bundler-cache: false
 
       - name: Install Ruby dependencies
         shell: bash
@@ -1505,7 +1486,7 @@ jobs:
           for f in packages/ruby/pkg/*.gem; do
             base="$(basename "$f")"
             case "$base" in
-              *-x86_64-linux.gem|*-aarch64-linux.gem|*-arm64-darwin.gem|*-x86_64-darwin.gem|*-x64-mingw32.gem|*-x64-mingw-ucrt.gem|*-arm64-mingw-ucrt.gem) ;;
+              *-x86_64-linux.gem|*-aarch64-linux.gem|*-arm64-darwin.gem|*-x64-mingw32.gem|*-x64-mingw-ucrt.gem|*-arm64-mingw-ucrt.gem) ;;
               *) echo "Removing non-canonical source gem $base"; rm -f "$f" ;;
             esac
           done
@@ -1607,7 +1588,6 @@ jobs:
           - { os: ubuntu-latest, platform: linux-x64, target: x86_64-unknown-linux-gnu }
           - { os: ubuntu-24.04-arm, platform: linux-arm64, target: aarch64-unknown-linux-gnu }
           - { os: macos-26, platform: darwin-arm64, target: aarch64-apple-darwin }
-          - { os: macos-26-intel, platform: darwin-x64, target: x86_64-apple-darwin }
           - { os: windows-latest, platform: windows-x64, target: x86_64-pc-windows-msvc }
           - { os: windows-11-arm, platform: windows-arm64, target: aarch64-pc-windows-msvc }
     steps:
@@ -1670,7 +1650,6 @@ jobs:
           - { os: ubuntu-latest, platform: linux-x64, target: x86_64-unknown-linux-gnu }
           - { os: ubuntu-24.04-arm, platform: linux-arm64, target: aarch64-unknown-linux-gnu }
           - { os: macos-26, platform: darwin-arm64, target: aarch64-apple-darwin }
-          - { os: macos-26-intel, platform: darwin-x64, target: x86_64-apple-darwin }
           - { os: windows-latest, platform: windows-x64, target: x86_64-pc-windows-msvc }
           - { os: windows-11-arm, platform: windows-arm64, target: aarch64-pc-windows-msvc }
     steps:
@@ -1723,7 +1702,6 @@ jobs:
           - { os: ubuntu-latest, platform: linux-x86_64, target: x86_64-unknown-linux-gnu }
           - { os: ubuntu-24.04-arm, platform: linux-aarch64, target: aarch64-unknown-linux-gnu }
           - { os: macos-26, platform: macos-arm64, target: aarch64-apple-darwin }
-          - { os: macos-26-intel, platform: macos-x86_64, target: x86_64-apple-darwin }
           - { os: windows-latest, platform: windows-x86_64, target: x86_64-pc-windows-msvc }
           - { os: windows-11-arm, platform: windows-aarch64, target: aarch64-pc-windows-msvc }
     steps:
@@ -1778,7 +1756,6 @@ jobs:
           - { os: ubuntu-latest, rid: linux-x64, target: x86_64-unknown-linux-gnu }
           - { os: ubuntu-24.04-arm, rid: linux-arm64, target: aarch64-unknown-linux-gnu }
           - { os: macos-26, rid: osx-arm64, target: aarch64-apple-darwin }
-          - { os: macos-26-intel, rid: osx-x64, target: x86_64-apple-darwin }
           - { os: windows-latest, rid: win-x64, target: x86_64-pc-windows-msvc }
           - { os: windows-11-arm, rid: win-arm64, target: aarch64-pc-windows-msvc }
     steps:
@@ -1833,7 +1810,6 @@ jobs:
           - { os: ubuntu-latest, label: linux-x86_64, target: x86_64-unknown-linux-gnu }
           - { os: ubuntu-24.04-arm, label: linux-aarch64, target: aarch64-unknown-linux-gnu }
           - { os: macos-26, label: macos-arm64, target: aarch64-apple-darwin }
-          - { os: macos-26-intel, label: macos-x86_64, target: x86_64-apple-darwin }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1997,11 +1973,10 @@ jobs:
       checkout-ref: ${{ needs.prepare.outputs.checkout_ref }}
       dry-run: ${{ needs.prepare.outputs.dry_run }}
       build-musl: true
-      # ~keep Best-effort: the scarce macOS x64 and Windows arm64 runners must not block a release.
+      # ~keep Best-effort: the scarce Windows arm64 runner must not block a release.
       # The npm CLI proxy bundles whichever of these archives exist and downloads the rest.
       extra-targets: >-
         [
-          {"os": "macos-26-intel", "target": "x86_64-apple-darwin"},
           {"os": "windows-11-arm", "target": "aarch64-pc-windows-msvc"}
         ]
       checksums: true
@@ -2613,7 +2588,7 @@ jobs:
       - name: Stage runtimes/<rid>/native into NuGet project
         shell: bash
         env:
-          CSHARP_RIDS: linux-x64 linux-arm64 osx-arm64 osx-x64 win-x64 win-arm64
+          CSHARP_RIDS: linux-x64 linux-arm64 osx-arm64 win-x64 win-arm64
         run: |
           mkdir -p packages/csharp/HtmlToMarkdown/runtimes
           for dir in dist/csharp-ffi/*/; do
@@ -2708,7 +2683,7 @@ jobs:
           version: ${{ needs.prepare.outputs.version }}
           lib-name: html_to_markdown_nif
           nif-versions: "2.16,2.17"
-          targets: x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,aarch64-apple-darwin,x86_64-apple-darwin
+          targets: x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,aarch64-apple-darwin
           output-path: packages/elixir/checksum-Elixir.HtmlToMarkdown.Native.exs
           token: ${{ steps.app-token.outputs.token }}
 

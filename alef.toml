@@ -19,6 +19,9 @@ languages = [
   "zig",
 ]
 
+[workspace.targets]
+mac_intel = false
+
 # ~keep Consumer manifests contain maintained toolchain/dependency settings and JNI tasks,
 # while archived changelogs are human-owned historical records. Release dependency pins are
 # updated by scripts/sync_consumer_versions.py.

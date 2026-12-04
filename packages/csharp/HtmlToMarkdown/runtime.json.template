@@ -25,11 +25,6 @@
         "XbergIo.HtmlToMarkdown.runtime.osx-arm64": "{{VERSION}}"
       }
     },
-    "osx-x64": {
-      "XbergIo.HtmlToMarkdown": {
-        "XbergIo.HtmlToMarkdown.runtime.osx-x64": "{{VERSION}}"
-      }
-    },
     "win-arm64": {
       "XbergIo.HtmlToMarkdown": {
         "XbergIo.HtmlToMarkdown.runtime.win-arm64": "{{VERSION}}"

@@ -336,7 +336,6 @@ dependencies named `@xberg-io/html-to-markdown-<platform>`. See the
     "@xberg-io/html-to-markdown-linux-arm64-gnu": "3.8.0",
     "@xberg-io/html-to-markdown-linux-x64-musl": "3.8.0",
     "@xberg-io/html-to-markdown-linux-arm64-musl": "3.8.0",
-    "@xberg-io/html-to-markdown-darwin-x64": "3.8.0",
     "@xberg-io/html-to-markdown-darwin-arm64": "3.8.0",
     "@xberg-io/html-to-markdown-win32-x64-msvc": "3.8.0",
     "@xberg-io/html-to-markdown-win32-arm64-msvc": "3.8.0"

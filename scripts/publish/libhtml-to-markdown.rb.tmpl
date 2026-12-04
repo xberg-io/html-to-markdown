@@ -7,16 +7,12 @@ class LibhtmlToMarkdown < Formula
   version "${version}"
   license "MIT"
 
+  # macOS is Apple Silicon only. The url stays at on_macos scope, not in an on_arm block, so
+  # Homebrew's every-os/arch validation always finds a url; depends_on refuses Intel installs.
   on_macos do
-    on_arm do
-      url "https://github.com/xberg-io/html-to-markdown/releases/download/v#{version}/html-to-markdown-rs-ffi-v#{version}-aarch64-apple-darwin.tar.gz"
-      sha256 "${ffi_macos_arm_sha}"
-    end
-
-    on_intel do
-      url "https://github.com/xberg-io/html-to-markdown/releases/download/v#{version}/html-to-markdown-rs-ffi-v#{version}-x86_64-apple-darwin.tar.gz"
-      sha256 "${ffi_macos_intel_sha}"
-    end
+    url "https://github.com/xberg-io/html-to-markdown/releases/download/v#{version}/html-to-markdown-rs-ffi-v#{version}-aarch64-apple-darwin.tar.gz"
+    sha256 "${ffi_macos_arm_sha}"
+    depends_on arch: :arm64
   end
 
   on_linux do

@@ -88,3 +88,10 @@ def test_download_without_a_sums_asset_is_refused(tmp_path: Path) -> None:
 
     with pytest.raises(RuntimeError, match="refusing to install unverified binary"):
         downloader._verify_download(archive, archive.name, None)
+
+
+def test_intel_macos_is_refused_rather_than_mapped_to_a_missing_asset(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(downloader.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(downloader.platform, "machine", lambda: "x86_64")
+    with pytest.raises(RuntimeError, match="Intel macOS"):
+        downloader._target_triple()
