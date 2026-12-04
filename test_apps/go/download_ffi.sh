@@ -30,8 +30,8 @@ Darwin)
     PLATFORM="macos-arm64"
     ;;
   x86_64)
-    PLATFORM_RUST="x86_64-apple-darwin"
-    PLATFORM="macos-x86_64"
+    echo "Intel macOS (x86_64) is not supported; xberg-io ships Apple Silicon (arm64) builds only" >&2
+    exit 1
     ;;
   *)
     echo "Unsupported Darwin arch: $(uname -m)" >&2

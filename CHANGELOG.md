@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** Intel macOS (`x86_64-apple-darwin`) is no longer built or published. Apple Silicon (arm64) stays. The
+  native libraries on Intel macOS were pinned to the last x86_64 macOS ONNX Runtime (1.23.2), which the org is moving
+  past. The CLI, Python wheels, npm `darwin-x64` package, Ruby `x86_64-darwin` gem, Go/C FFI archives, Java, C#
+  (`osx-x64`), Elixir NIF and Dart natives are dropped. The npm and PyPI CLI proxies and the Go/C# staging scripts
+  now fail with a clear error on an Intel Mac instead of requesting a missing asset.
+
 ## [3.24.0] - 2026-11-30
 
 **Breaking:** the structure types gain fields. Exhaustive Rust struct literals and pattern matches without `..`

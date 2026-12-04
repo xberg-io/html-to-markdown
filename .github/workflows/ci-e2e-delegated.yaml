@@ -287,10 +287,9 @@ jobs:
           fi
         shell: bash
   # ~keep The FFI crate is the shared cross-compile base for the C, Go, Java, and
-  # C# publish legs, all of which build it for macos-26-intel (darwin x64) and
-  # windows-11-arm (windows arm64) too. Those two targets were previously only
-  # ever compiled at publish time — cover them here so a cross-compile break
-  # surfaces on the commit that causes it, not at tag time.
+  # C# publish legs, all of which build it for windows-11-arm (windows arm64) too.
+  # That target was previously only ever compiled at publish time — cover it here
+  # so a cross-compile break surfaces on the commit that causes it, not at tag time.
   build-node-linux-arm64-gnu:
     name: "Build: Node (aarch64-unknown-linux-gnu, napi-cross)"
     if: inputs.task == 'build-node-linux-arm64-gnu'

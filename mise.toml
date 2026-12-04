@@ -2,7 +2,7 @@
 # rust-toolchain.toml. alef is pinned here and must equal alef_version in alef.toml. ~keep
 [settings]
 lockfile = true
-lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "macos-x64", "windows-x64"]
+lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "windows-x64"]
 
 [task_config]
 includes = ["mise-tasks/shared.toml", "mise-tasks"]

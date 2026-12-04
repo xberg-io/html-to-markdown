@@ -23,7 +23,6 @@ ARCHIVE = "HtmlToMarkdown-rs.artifactbundle.zip"
 RECEIPT = "HtmlToMarkdown-rs.artifactbundle.release.json"
 TRIPLES = (
     "arm64-apple-macosx",
-    "x86_64-apple-macosx",
     "arm64-apple-ios",
     "arm64-apple-ios-simulator",
     "x86_64-apple-ios-simulator",

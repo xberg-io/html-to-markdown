@@ -14,7 +14,6 @@
       "template": "scripts/publish/libhtml-to-markdown.rb.tmpl",
       "assets": {
         "ffi_macos_arm_sha": "html-to-markdown-rs-ffi-${tag}-aarch64-apple-darwin.tar.gz",
-        "ffi_macos_intel_sha": "html-to-markdown-rs-ffi-${tag}-x86_64-apple-darwin.tar.gz",
         "ffi_linux_arm_sha": "html-to-markdown-rs-ffi-${tag}-aarch64-unknown-linux-gnu.tar.gz",
         "ffi_linux_intel_sha": "html-to-markdown-rs-ffi-${tag}-x86_64-unknown-linux-gnu.tar.gz"
       }

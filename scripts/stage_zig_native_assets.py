@@ -7,7 +7,6 @@ from pathlib import Path
 TARGETS = {
     "x86_64-unknown-linux-gnu": ("linux-x64", "libhtml_to_markdown_ffi.so"),
     "aarch64-unknown-linux-gnu": ("linux-arm64", "libhtml_to_markdown_ffi.so"),
-    "x86_64-apple-darwin": ("osx-x64", "libhtml_to_markdown_ffi.dylib"),
     "aarch64-apple-darwin": ("osx-arm64", "libhtml_to_markdown_ffi.dylib"),
     "x86_64-pc-windows-msvc": ("win-x64", "html_to_markdown_ffi.dll"),
     "aarch64-pc-windows-msvc": ("win-arm64", "html_to_markdown_ffi.dll"),

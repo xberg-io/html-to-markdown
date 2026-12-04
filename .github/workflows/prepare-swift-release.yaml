@@ -33,4 +33,4 @@ jobs:
       header-path: target/release/build/html-to-markdown-rs-swift-*/out
       submodules: recursive
       expected-triples: >-
-        arm64-apple-macosx,x86_64-apple-macosx,arm64-apple-ios,arm64-apple-ios-simulator,x86_64-apple-ios-simulator,x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu
+        arm64-apple-macosx,arm64-apple-ios,arm64-apple-ios-simulator,x86_64-apple-ios-simulator,x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu
