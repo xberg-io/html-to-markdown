@@ -36,7 +36,6 @@
   ],
   "optionalDependencies": {
     "@xberg-io/html-to-markdown-darwin-arm64": "3.24.0",
-    "@xberg-io/html-to-markdown-darwin-x64": "3.24.0",
     "@xberg-io/html-to-markdown-linux-arm64-gnu": "3.24.0",
     "@xberg-io/html-to-markdown-linux-arm64-musl": "3.24.0",
     "@xberg-io/html-to-markdown-linux-x64-gnu": "3.24.0",
@@ -52,7 +51,6 @@
       "aarch64-unknown-linux-gnu",
       "x86_64-unknown-linux-musl",
       "aarch64-unknown-linux-musl",
-      "x86_64-apple-darwin",
       "aarch64-apple-darwin",
       "x86_64-pc-windows-msvc",
       "aarch64-pc-windows-msvc"

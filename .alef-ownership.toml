@@ -36,7 +36,6 @@ owned_paths = [
   "crates/html-to-markdown-node/binding.cjs",
   "crates/html-to-markdown-node/index.mjs",
   "crates/html-to-markdown-node/npm/darwin-arm64/package.json",
-  "crates/html-to-markdown-node/npm/darwin-x64/package.json",
   "crates/html-to-markdown-node/npm/linux-arm64-gnu/package.json",
   "crates/html-to-markdown-node/npm/linux-arm64-musl/package.json",
   "crates/html-to-markdown-node/npm/linux-x64-gnu/package.json",
