@@ -26,7 +26,7 @@ export function pinnedTag(env = process.env) {
   return `v${version}`;
 }
 
-function targetTriple() {
+export function targetTriple() {
   const type = os.type();
   const arch = os.arch();
 

@@ -1,7 +1,7 @@
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:33dd90268a7637ff545d129b1751d8afce361b4d9a4ffac98c0b9a3ae2d83466
-Source-Hash: blake3:8ec8b33cc22f98745274b41888fb5a8172a5c9ec9a165af3a205da3a8c049923
+Content-Hash: blake3:fd7e8540db96f237b5f0f4389adff46985c6b1a152a96fb18777f75c5cc7d0e8
+Source-Hash: blake3:a456749f98efc341fb2c7e8015cc89a52d7e993dd02f6db07d906229a7faba37
 Schema-Version: v1
 -->
 
@@ -343,7 +343,6 @@ dependencies named `@xberg-io/html-to-markdown-<platform>`. See the
     "@xberg-io/html-to-markdown-linux-arm64-gnu": "3.8.0",
     "@xberg-io/html-to-markdown-linux-x64-musl": "3.8.0",
     "@xberg-io/html-to-markdown-linux-arm64-musl": "3.8.0",
-    "@xberg-io/html-to-markdown-darwin-x64": "3.8.0",
     "@xberg-io/html-to-markdown-darwin-arm64": "3.8.0",
     "@xberg-io/html-to-markdown-win32-x64-msvc": "3.8.0",
     "@xberg-io/html-to-markdown-win32-arm64-msvc": "3.8.0"

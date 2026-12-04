@@ -6,7 +6,7 @@ name: html-to-markdown-extracting-tables
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
 Content-Hash: blake3:d581ed76f6325d95c7906b89a227dabe3598860edfd1a5b4a22e4fbbb085f140
-Source-Hash: blake3:8ec8b33cc22f98745274b41888fb5a8172a5c9ec9a165af3a205da3a8c049923
+Source-Hash: blake3:a456749f98efc341fb2c7e8015cc89a52d7e993dd02f6db07d906229a7faba37
 Schema-Version: v1
 -->
 

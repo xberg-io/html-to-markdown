@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { mock, test } from "node:test";
 
 import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -14,6 +14,7 @@ import {
   pinnedTag,
   resolveBundledBinary,
   selectArchiveName,
+  targetTriple,
   verifyChecksum,
 } from "./install.js";
 
@@ -115,6 +116,19 @@ test("bundledPackageNames orders the host libc first on linux and is empty for u
   assert.deepEqual(bundledPackageNames("darwin", "x64", false), []);
   assert.deepEqual(bundledPackageNames("win32", "x64", false), [`${scope}-win32-x64`]);
   assert.deepEqual(bundledPackageNames("freebsd", "x64", false), []);
+});
+
+test("targetTriple fails closed on Intel macOS and maps Apple Silicon", () => {
+  const type = mock.method(os, "type", () => "Darwin");
+  const arch = mock.method(os, "arch", () => "x64");
+  try {
+    assert.throws(() => targetTriple(), /Intel macOS .* not supported/);
+    arch.mock.mockImplementation(() => "arm64");
+    assert.equal(targetTriple(), "aarch64-apple-darwin");
+  } finally {
+    type.mock.restore();
+    arch.mock.restore();
+  }
 });
 
 test("isMusl reads the glibc runtime from the process report", () => {
