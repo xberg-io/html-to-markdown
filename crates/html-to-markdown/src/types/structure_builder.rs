@@ -8,223 +8,12 @@ use std::collections::HashMap;
 
 use crate::options::conversion::NATIVE_STACK_SAFE_DEPTH;
 
-use super::document::{AnnotationKind, DocumentNode, DocumentStructure, MetadataEntry, NodeContent, TextAnnotation};
+use super::document::{DocumentNode, DocumentStructure, MetadataEntry, NodeContent};
 use super::tables::{GridCell, TableGrid};
 
-fn reversed_child_handles(tag: &crate::dom::HTMLTag) -> Vec<crate::dom::NodeHandle> {
-    let children = tag.children();
-    let mut handles: Vec<_> = children.top().iter().copied().collect();
-    handles.reverse();
-    handles
-}
-
-/// Extract plain text from a tag's descendants, decoding HTML entities.
-fn extract_text(tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> String {
-    extract_text_walk(tag, parser, false)
-}
-
-/// Extract plain text from a tag's descendants, leaving a nested table's text out.
-///
-/// ~keep A nested table is a node of its own, so its text belongs to that table's grid and not
-/// ~keep to the cell that holds it.
-fn extract_text_without_tables(tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> String {
-    extract_text_walk(tag, parser, true)
-}
-
-fn extract_text_walk(tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser, skip_tables: bool) -> String {
-    let mut buf = String::new();
-    let mut stack = reversed_child_handles(tag);
-
-    while let Some(handle) = stack.pop() {
-        let Some(node) = handle.get(parser) else {
-            continue;
-        };
-        match node {
-            crate::dom::Node::Raw(bytes) => {
-                let raw = bytes.as_utf8_str();
-                let decoded = crate::text::decode_html_entities_cow(raw.as_ref());
-                buf.push_str(&decoded);
-            }
-            crate::dom::Node::Tag(child_tag) => {
-                let name = child_tag.name().as_utf8_str().to_ascii_lowercase();
-                if matches!(name.as_str(), "script" | "style" | "head") {
-                    continue;
-                }
-                if skip_tables && name == "table" {
-                    continue;
-                }
-                // ~keep A `<br>` is a newline in the text, as it is in the grid's cell text.
-                if name == "br" {
-                    buf.push('\n');
-                    continue;
-                }
-                for child_handle in reversed_child_handles(child_tag) {
-                    stack.push(child_handle);
-                }
-            }
-            crate::dom::Node::Comment(_) => {}
-        }
-    }
-
-    buf
-}
-
-/// Scan the children of `tag` and collect [`TextAnnotation`]s into `annotations`.
-///
-/// `text` is the pre-extracted full text of the enclosing block node; annotation
-/// byte offsets are computed relative to that string.
-fn collect_annotations(
-    tag: &crate::dom::HTMLTag,
-    parser: &crate::dom::Parser,
-    text: &str,
-    annotations: &mut Vec<TextAnnotation>,
-    skip_tables: bool,
-) {
-    enum Frame {
-        Visit(crate::dom::NodeHandle),
-        Finish { start: usize, kind: Option<AnnotationKind> },
-    }
-
-    let mut offset = 0usize;
-    let mut stack: Vec<_> = reversed_child_handles(tag).into_iter().map(Frame::Visit).collect();
-
-    while let Some(frame) = stack.pop() {
-        let handle = match frame {
-            Frame::Visit(handle) => handle,
-            Frame::Finish { start, kind } => {
-                let end = offset;
-                if let Some(kind) = kind {
-                    // ~keep A formula with no linear text (an `<mspace>` alone) keeps its range at
-                    // ~keep zero length so its MathML source is not lost; every other empty element
-                    // ~keep would only add a range that points at nothing.
-                    let keeps_empty_range = matches!(kind, AnnotationKind::Formula { .. });
-                    if (start < end || (keeps_empty_range && start == end)) && end <= text.len() {
-                        annotations.push(TextAnnotation {
-                            start: start as u32,
-                            end: end as u32,
-                            kind,
-                        });
-                    }
-                }
-                continue;
-            }
-        };
-
-        let Some(node) = handle.get(parser) else {
-            continue;
-        };
-        match node {
-            crate::dom::Node::Raw(bytes) => {
-                let raw = bytes.as_utf8_str();
-                let decoded = crate::text::decode_html_entities_cow(raw.as_ref());
-                offset += decoded.len();
-            }
-            crate::dom::Node::Tag(child_tag) => {
-                let name = child_tag.name().as_utf8_str().to_ascii_lowercase();
-                if matches!(name.as_str(), "script" | "style" | "head") {
-                    continue;
-                }
-                if skip_tables && name == "table" {
-                    continue;
-                }
-
-                // ~keep `extract_text` writes the newline a `<br>` stands for.
-                if name == "br" {
-                    offset += 1;
-                    continue;
-                }
-
-                let kind = if name == "math" {
-                    Some(AnnotationKind::Formula {
-                        mathml: crate::converter::media::svg::serialize_element(&handle, parser),
-                    })
-                } else {
-                    annotation_kind_for_tag(name.as_str(), child_tag)
-                };
-
-                stack.push(Frame::Finish { start: offset, kind });
-                for child_handle in reversed_child_handles(child_tag) {
-                    stack.push(Frame::Visit(child_handle));
-                }
-            }
-            crate::dom::Node::Comment(_) => {}
-        }
-    }
-}
-
-pub(crate) fn annotation_kind_for_tag(name: &str, tag: &crate::dom::HTMLTag) -> Option<AnnotationKind> {
-    match name {
-        "strong" | "b" => Some(AnnotationKind::Bold),
-        "em" | "i" => Some(AnnotationKind::Italic),
-        "u" | "ins" => Some(AnnotationKind::Underline),
-        "s" | "del" | "strike" => Some(AnnotationKind::Strikethrough),
-        "code" | "kbd" | "samp" => Some(AnnotationKind::Code),
-        "sub" => Some(AnnotationKind::Subscript),
-        "sup" => Some(AnnotationKind::Superscript),
-        "mark" => Some(AnnotationKind::Highlight),
-        "a" => {
-            let url = tag
-                .attributes()
-                .get("href")
-                .flatten()
-                .map(|value| value.as_utf8_str().to_string())
-                .unwrap_or_default();
-            let title = tag
-                .attributes()
-                .get("title")
-                .flatten()
-                .map(|value| value.as_utf8_str().to_string());
-            Some(AnnotationKind::Link { url, title })
-        }
-        _ => None,
-    }
-}
-
-fn collect_annotated_text(
-    tag: &crate::dom::HTMLTag,
-    parser: &crate::dom::Parser,
-    skip_tables: bool,
-) -> (String, Vec<TextAnnotation>) {
-    let raw_text = if skip_tables {
-        extract_text_without_tables(tag, parser)
-    } else {
-        extract_text(tag, parser)
-    };
-    let mut annotations = Vec::new();
-    collect_annotations(tag, parser, &raw_text, &mut annotations, skip_tables);
-    trim_annotated_text(&raw_text, annotations)
-}
-
-/// Trim the white space from the ends of `text` and move `annotations` to the trimmed text.
-///
-/// ~keep The end is the start plus the length of the trimmed slice, so it is never before the
-/// ~keep start. Two indexes measured from the two ends cross when the text is only white space,
-/// ~keep and a slice between them panics (issue #749). Such text gives the empty text here, and
-/// ~keep neither structure builder records a heading, paragraph or list item for empty text.
-pub(super) fn trim_annotated_text(text: &str, mut annotations: Vec<TextAnnotation>) -> (String, Vec<TextAnnotation>) {
-    let without_leading = text.trim_start();
-    let trimmed = without_leading.trim_end();
-    let text_start = text.len() - without_leading.len();
-    let text_end = text_start + trimmed.len();
-    annotations.retain_mut(|annotation| {
-        let start = (annotation.start as usize).max(text_start);
-        let end = (annotation.end as usize).min(text_end);
-        // ~keep A formula with no linear text (an `<mspace>` alone) sits at a zero-length range.
-        // ~keep Keeping that range is what carries its MathML source; every other empty range
-        // ~keep points at nothing and is dropped.
-        let keeps_empty_range = start == end && matches!(annotation.kind, AnnotationKind::Formula { .. });
-        if start >= end && !keeps_empty_range {
-            return false;
-        }
-        if start > end {
-            return false;
-        }
-        annotation.start = (start - text_start) as u32;
-        annotation.end = (end - text_start) as u32;
-        true
-    });
-    (trimmed.to_owned(), annotations)
-}
+pub(crate) use super::structure_text::annotation_kind_for_tag;
+pub(super) use super::structure_text::trim_annotated_text;
+use super::structure_text::{collect_annotated_text, extract_text, reversed_child_handles};
 
 /// Build a [`TableGrid`] from a `<table>` element.
 ///
@@ -232,7 +21,11 @@ pub(super) fn trim_annotated_text(text: &str, mut annotations: Vec<TextAnnotatio
 /// collector uses, so the two structure paths cannot disagree. The standalone builder has no
 /// conversion context, so it renders each cell from its own DOM text and collects the inline
 /// annotations from the tags it walks.
-fn extract_table_grid(table_tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> TableGrid {
+fn extract_table_grid(
+    table_tag: &crate::dom::HTMLTag,
+    parser: &crate::dom::Parser,
+    dom_ctx: &crate::converter::DomContext,
+) -> TableGrid {
     let Some(layout) = crate::types::table_grid::layout(table_tag, parser, None) else {
         return TableGrid::default();
     };
@@ -244,8 +37,8 @@ fn extract_table_grid(table_tag: &crate::dom::HTMLTag, parser: &crate::dom::Pars
         };
         // ~keep The content is the cell as written, nested tables included; the plain text stops
         // ~keep at a nested table, whose text its own grid reports.
-        let content = extract_text(cell_tag, parser).trim().to_string();
-        let (text, annotations) = collect_annotated_text(cell_tag, parser, true);
+        let content = extract_text(cell_tag, parser, dom_ctx).trim().to_string();
+        let (text, annotations) = collect_annotated_text(cell_tag, parser, dom_ctx, true);
         cells.push(GridCell {
             content,
             text,
@@ -263,7 +56,7 @@ fn extract_table_grid(table_tag: &crate::dom::HTMLTag, parser: &crate::dom::Pars
         .caption
         .and_then(|handle| match handle.get(parser) {
             Some(crate::dom::Node::Tag(caption_tag)) => {
-                let (text, annotations) = collect_annotated_text(caption_tag, parser, false);
+                let (text, annotations) = collect_annotated_text(caption_tag, parser, dom_ctx, false);
                 (!text.is_empty()).then_some((text, annotations))
             }
             _ => None,
@@ -298,7 +91,11 @@ fn make_node_id(node_type: &str, text: &str, index: usize) -> String {
 ///
 /// Returns `(term_text, definition_text)` tuples.  Consecutive `<dt>` elements share
 /// the next `<dd>`; orphan `<dd>`s use an empty term.
-fn collect_definition_items(dl_tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> Vec<(String, String)> {
+fn collect_definition_items(
+    dl_tag: &crate::dom::HTMLTag,
+    parser: &crate::dom::Parser,
+    dom_ctx: &crate::converter::DomContext,
+) -> Vec<(String, String)> {
     let mut items: Vec<(String, String)> = Vec::new();
     let mut pending_terms: Vec<String> = Vec::new();
 
@@ -310,10 +107,10 @@ fn collect_definition_items(dl_tag: &crate::dom::HTMLTag, parser: &crate::dom::P
         let name = child_tag.name().as_utf8_str().to_ascii_lowercase();
         match name.as_str() {
             "dt" => {
-                pending_terms.push(extract_text(child_tag, parser).trim().to_string());
+                pending_terms.push(extract_text(child_tag, parser, dom_ctx).trim().to_string());
             }
             "dd" => {
-                let definition = extract_text(child_tag, parser).trim().to_string();
+                let definition = extract_text(child_tag, parser, dom_ctx).trim().to_string();
                 if pending_terms.is_empty() {
                     items.push((String::new(), definition));
                 } else {
@@ -339,7 +136,11 @@ fn collect_definition_items(dl_tag: &crate::dom::HTMLTag, parser: &crate::dom::P
 }
 
 /// Extract `<meta name=… content=…>` and `<title>` entries from a `<head>` element.
-fn extract_head_metadata_entries(head_tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> Vec<MetadataEntry> {
+fn extract_head_metadata_entries(
+    head_tag: &crate::dom::HTMLTag,
+    parser: &crate::dom::Parser,
+    dom_ctx: &crate::converter::DomContext,
+) -> Vec<MetadataEntry> {
     let mut entries: Vec<MetadataEntry> = Vec::new();
 
     let children = head_tag.children();
@@ -350,7 +151,7 @@ fn extract_head_metadata_entries(head_tag: &crate::dom::HTMLTag, parser: &crate:
         let name = child_tag.name().as_utf8_str().to_ascii_lowercase();
         match name.as_str() {
             "title" => {
-                let title = extract_text(child_tag, parser).trim().to_string();
+                let title = extract_text(child_tag, parser, dom_ctx).trim().to_string();
                 if !title.is_empty() {
                     entries.push(MetadataEntry {
                         key: "title".to_string(),
@@ -624,7 +425,7 @@ fn process_raw_block(
     } else {
         "css".to_string()
     };
-    let content = extract_text(tag, parser);
+    let content = extract_text(tag, parser, &state.dom_ctx);
     if content.trim().is_empty() {
         return;
     }
@@ -639,7 +440,7 @@ fn process_raw_block(
 }
 
 fn process_head(state: &mut BuilderState, tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) {
-    let entries = extract_head_metadata_entries(tag, parser);
+    let entries = extract_head_metadata_entries(tag, parser, &state.dom_ctx);
     if entries.is_empty() {
         return;
     }
@@ -699,7 +500,8 @@ fn process_code_block(
     parser: &crate::dom::Parser,
     parent_idx: Option<u32>,
 ) {
-    let (text, language) = find_code_child(tag, parser).unwrap_or_else(|| (extract_text(tag, parser), None));
+    let (text, language) = find_code_child(tag, parser, &state.dom_ctx)
+        .unwrap_or_else(|| (extract_text(tag, parser, &state.dom_ctx), None));
     state.push_attached(DocumentNode {
         id: make_node_id("code", &text, state.nodes.len()),
         content: NodeContent::Code { text, language },
@@ -710,7 +512,11 @@ fn process_code_block(
     });
 }
 
-fn find_code_child(tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> Option<(String, Option<String>)> {
+fn find_code_child(
+    tag: &crate::dom::HTMLTag,
+    parser: &crate::dom::Parser,
+    dom_ctx: &crate::converter::DomContext,
+) -> Option<(String, Option<String>)> {
     for child_handle in tag.children().top() {
         let Some(crate::dom::Node::Tag(child_tag)) = child_handle.get(parser) else {
             continue;
@@ -724,7 +530,7 @@ fn find_code_child(tag: &crate::dom::HTMLTag, parser: &crate::dom::Parser) -> Op
                 .split_whitespace()
                 .find_map(|token| token.strip_prefix("language-").map(str::to_string))
         });
-        return Some((extract_text(child_tag, parser), language));
+        return Some((extract_text(child_tag, parser, dom_ctx), language));
     }
     None
 }
@@ -761,7 +567,7 @@ fn process_definition_list(
         annotations: Vec::new(),
         attributes: None,
     });
-    for (term, definition) in collect_definition_items(tag, parser) {
+    for (term, definition) in collect_definition_items(tag, parser, &state.dom_ctx) {
         state.push_attached(DocumentNode {
             id: make_node_id("definition_item", &term, state.nodes.len()),
             content: NodeContent::DefinitionItem { term, definition },
@@ -779,7 +585,7 @@ fn process_paragraph(
     parser: &crate::dom::Parser,
     parent_idx: Option<u32>,
 ) {
-    let (text, annotations) = collect_annotated_text(tag, parser, false);
+    let (text, annotations) = collect_annotated_text(tag, parser, &state.dom_ctx, false);
     // ~keep A paragraph whose only content is a textless formula keeps its MathML as an
     // ~keep annotation, so it is written with an empty text instead of dropped.
     if text.is_empty() && !super::carries_a_textless_formula(&annotations) {
@@ -821,7 +627,7 @@ fn process_list_item(
     parser: &crate::dom::Parser,
     parent_idx: Option<u32>,
 ) {
-    let (text, annotations) = collect_annotated_text(tag, parser, false);
+    let (text, annotations) = collect_annotated_text(tag, parser, &state.dom_ctx, false);
     if text.is_empty() {
         return;
     }
@@ -841,7 +647,7 @@ fn process_table(
     parser: &crate::dom::Parser,
     parent_idx: Option<u32>,
 ) {
-    let grid = extract_table_grid(tag, parser);
+    let grid = extract_table_grid(tag, parser, &state.dom_ctx);
     let idx = state.push_attached(DocumentNode {
         id: make_node_id("table", &grid.rows.to_string(), state.nodes.len()),
         content: NodeContent::Table { grid },
@@ -868,7 +674,7 @@ fn attach_nested_tables(
         let Some(crate::dom::Node::Tag(nested_tag)) = handle.get(parser) else {
             continue;
         };
-        let grid = extract_table_grid(nested_tag, parser);
+        let grid = extract_table_grid(nested_tag, parser, &state.dom_ctx);
         let idx = state.push(DocumentNode {
             id: make_node_id("table", &grid.rows.to_string(), state.nodes.len()),
             content: NodeContent::Table { grid },
@@ -933,7 +739,7 @@ fn process_heading(
     parent_idx: Option<u32>,
 ) {
     let level = tag_name[1..].parse::<u8>().unwrap_or(1);
-    let (text, annotations) = collect_annotated_text(tag, parser, false);
+    let (text, annotations) = collect_annotated_text(tag, parser, &state.dom_ctx, false);
     if text.is_empty() {
         return;
     }
