@@ -31,6 +31,7 @@ pub struct ProcessingWarning {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
+#[non_exhaustive]
 pub enum WarningKind {
     /// An image could not be extracted (e.g. invalid data URI, unsupported format).
     ImageExtractionFailed,

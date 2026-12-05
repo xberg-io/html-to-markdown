@@ -170,8 +170,8 @@ importers:
         specifier: ^26.6.6
         version: 26.6.6
       '@xberg-io/html-to-markdown':
-        specifier: ^3.23.5
-        version: 3.23.5
+        specifier: ^3.24.0
+        version: 3.24.0
       vitest:
         specifier: ^5.0.5
         version: 5.1.0(@types/node@26.6.6)(vite@8.3.4(@types/node@26.6.6))
@@ -316,60 +316,60 @@ packages:
   '@vitest/spy@5.1.0':
     resolution: {integrity: sha512-2DPO5OMHWKrBngC+fCmTQqemNF0gidRhp3lxbBmRhW+M1XJrfgPpqNqWVevXtn2f2ufD5ZaR1B6B641aAlcX5A==}
 
-  '@xberg-io/html-to-markdown-darwin-arm64@3.23.5':
-    resolution: {integrity: sha512-kY1fmlzrL0NOnoDgETS1cAX/f/16C72zSZdr3URn1M4Vq2NkrpFG6AAsDFJggEq3inRQaGO+xa4vg3JoGge6VQ==}
+  '@xberg-io/html-to-markdown-darwin-arm64@3.24.0':
+    resolution: {integrity: sha512-wgMCFL/WZ36fZnDhHmOB2RqidoLVvYptlpPcw/IZBV6jvpgUSO5tarytNoS15Yv3fAuGD6cOWpFhk6Ac/zovDg==}
     engines: {node: '>= 22'}
     cpu: [arm64]
     os: [darwin]
 
-  '@xberg-io/html-to-markdown-darwin-x64@3.23.5':
-    resolution: {integrity: sha512-iBopEEmFS0G3LFlY6QQHSEaQJV5n9wPwsYMhRsojiUKZLurxpcWMGou00ZBaVbSGHaPbng2BzMXNyt9ZTozCnA==}
+  '@xberg-io/html-to-markdown-darwin-x64@3.24.0':
+    resolution: {integrity: sha512-w9FVuxNceoZ1ynomVAk0vrF/DwziMCWBra62/Zjzv7DrU9W8sXh5j4s0WXOEQA+njaosuQDtqUvLqF/fQ92BmA==}
     engines: {node: '>= 22'}
     cpu: [x64]
     os: [darwin]
 
-  '@xberg-io/html-to-markdown-linux-arm64-gnu@3.23.5':
-    resolution: {integrity: sha512-UCiH09gat7Rr0oj3yJ03Ui8L8Ae8NWs/ho8uvxYTRQqL1UrJ9TP2O8gCOSEpLfZSqYO/KEufTdwysLB8wr47wg==}
+  '@xberg-io/html-to-markdown-linux-arm64-gnu@3.24.0':
+    resolution: {integrity: sha512-lrIaW6svHizXheWNt1BmWpJZ3v9nxaunBU8QNM9AX5lebY0xBuR61+g90wkKwPCbKrbK8D+j5JrPX7r/AQb7wA==}
     engines: {node: '>= 22'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@xberg-io/html-to-markdown-linux-arm64-musl@3.23.5':
-    resolution: {integrity: sha512-sB6D0zJaj76kdTcTdTbOGEq9vS+m5qACLJrjY+sWkjxZ6exvpGX2JL6SovU10sbttxjuy9MhgWWT3SN9xXzJcQ==}
+  '@xberg-io/html-to-markdown-linux-arm64-musl@3.24.0':
+    resolution: {integrity: sha512-YB7fSJNmcH/S0Lc/vnDFMCtcCBz4dkSAUuF7jMmuv2t3wy6mnr3vd96XBMUlUaArfss0OwJI8CeikMhFLYCh1g==}
     engines: {node: '>= 22'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@xberg-io/html-to-markdown-linux-x64-gnu@3.23.5':
-    resolution: {integrity: sha512-lal7w/rf+owZPO1hPtfUEuYUDPnSKTe5ThGVqpoguqzMi/AbCngOm4/GfTo2ZgMFBiHeTS1EBdBWRYIBVHvg+A==}
+  '@xberg-io/html-to-markdown-linux-x64-gnu@3.24.0':
+    resolution: {integrity: sha512-1n+PGvJiXvTSul95iAmU+jNYlntsII2FKJvr+MsPprkpm33Q+RAD4pwwzrey7R0ftM04+j8PqjIln6fmXqA5Jw==}
     engines: {node: '>= 22'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@xberg-io/html-to-markdown-linux-x64-musl@3.23.5':
-    resolution: {integrity: sha512-yUFtYN/lYUAIEiFbqntkOW6QuUNJG2k4hq5x194cwfrbvOFDliqT3LbQBEEDDPZ0Y/9rNnn2rZNQylJMwJLhsg==}
+  '@xberg-io/html-to-markdown-linux-x64-musl@3.24.0':
+    resolution: {integrity: sha512-hm+x5YYxTE1ABGFGMWfrlXs/syuqC/v6u1BYFIknqFkj02C9Sl97oMoPaMqPmEJiZ3St0ibw2oiiGgsDRp1HtQ==}
     engines: {node: '>= 22'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@xberg-io/html-to-markdown-win32-arm64-msvc@3.23.5':
-    resolution: {integrity: sha512-tOGQr5C/KZno9bQWYW02FxgA1yElAWlviq21JKIryhls2vS172wCkCHN9LZ6SJcixny/licjg4hOmeCLEueolg==}
+  '@xberg-io/html-to-markdown-win32-arm64-msvc@3.24.0':
+    resolution: {integrity: sha512-hSEuH/DoQLfjso+dXSoEHTFd5KDQTClwE/+rIHB6kDJJeM7sHg/caNIYqSzZZW7k1Jj33vCxbLvNhsNU/IO/Ag==}
     engines: {node: '>= 22'}
     cpu: [arm64]
     os: [win32]
 
-  '@xberg-io/html-to-markdown-win32-x64-msvc@3.23.5':
-    resolution: {integrity: sha512-wHkXJQTpKes9+oetFudTHb18NNz025xmvikQYAqBdlI+OnpYdzSztpZzu43tZfTMZLGulSbFo7nDfP5ryZkGKw==}
+  '@xberg-io/html-to-markdown-win32-x64-msvc@3.24.0':
+    resolution: {integrity: sha512-X+GnMrYe6VeqEuxftagT2I6EFDQTBcUOSTVW8YRbL2UPBh3G++BP2h7IyZz3tENJaWAfmkwIxfeJU/Y9pK9mqA==}
     engines: {node: '>= 22'}
     cpu: [x64]
     os: [win32]
 
-  '@xberg-io/html-to-markdown@3.23.5':
-    resolution: {integrity: sha512-ShlyIH5KGZPzCmgWk/8sXkBdEqCT1z15OyaUsUosBRrau5Mnjow5o883Tp1eBUvUmVOdF6T1YKNWqaP6Rk/OFQ==}
+  '@xberg-io/html-to-markdown@3.24.0':
+    resolution: {integrity: sha512-2ROqee58fzrgegFfJuPBjS8Zzri/SRt3yO007q1vmx3jVqJFCENVV5E0P3cxp7zg2tQW9quw4ZHv/jpbghfDCg==}
     engines: {node: '>= 22'}
 
   assertion-error@2.0.1:
@@ -705,40 +705,40 @@ snapshots:
 
   '@vitest/spy@5.1.0': {}
 
-  '@xberg-io/html-to-markdown-darwin-arm64@3.23.5':
+  '@xberg-io/html-to-markdown-darwin-arm64@3.24.0':
     optional: true
 
-  '@xberg-io/html-to-markdown-darwin-x64@3.23.5':
+  '@xberg-io/html-to-markdown-darwin-x64@3.24.0':
     optional: true
 
-  '@xberg-io/html-to-markdown-linux-arm64-gnu@3.23.5':
+  '@xberg-io/html-to-markdown-linux-arm64-gnu@3.24.0':
     optional: true
 
-  '@xberg-io/html-to-markdown-linux-arm64-musl@3.23.5':
+  '@xberg-io/html-to-markdown-linux-arm64-musl@3.24.0':
     optional: true
 
-  '@xberg-io/html-to-markdown-linux-x64-gnu@3.23.5':
+  '@xberg-io/html-to-markdown-linux-x64-gnu@3.24.0':
     optional: true
 
-  '@xberg-io/html-to-markdown-linux-x64-musl@3.23.5':
+  '@xberg-io/html-to-markdown-linux-x64-musl@3.24.0':
     optional: true
 
-  '@xberg-io/html-to-markdown-win32-arm64-msvc@3.23.5':
+  '@xberg-io/html-to-markdown-win32-arm64-msvc@3.24.0':
     optional: true
 
-  '@xberg-io/html-to-markdown-win32-x64-msvc@3.23.5':
+  '@xberg-io/html-to-markdown-win32-x64-msvc@3.24.0':
     optional: true
 
-  '@xberg-io/html-to-markdown@3.23.5':
+  '@xberg-io/html-to-markdown@3.24.0':
     optionalDependencies:
-      '@xberg-io/html-to-markdown-darwin-arm64': 3.23.5
-      '@xberg-io/html-to-markdown-darwin-x64': 3.23.5
-      '@xberg-io/html-to-markdown-linux-arm64-gnu': 3.23.5
-      '@xberg-io/html-to-markdown-linux-arm64-musl': 3.23.5
-      '@xberg-io/html-to-markdown-linux-x64-gnu': 3.23.5
-      '@xberg-io/html-to-markdown-linux-x64-musl': 3.23.5
-      '@xberg-io/html-to-markdown-win32-arm64-msvc': 3.23.5
-      '@xberg-io/html-to-markdown-win32-x64-msvc': 3.23.5
+      '@xberg-io/html-to-markdown-darwin-arm64': 3.24.0
+      '@xberg-io/html-to-markdown-darwin-x64': 3.24.0
+      '@xberg-io/html-to-markdown-linux-arm64-gnu': 3.24.0
+      '@xberg-io/html-to-markdown-linux-arm64-musl': 3.24.0
+      '@xberg-io/html-to-markdown-linux-x64-gnu': 3.24.0
+      '@xberg-io/html-to-markdown-linux-x64-musl': 3.24.0
+      '@xberg-io/html-to-markdown-win32-arm64-msvc': 3.24.0
+      '@xberg-io/html-to-markdown-win32-x64-msvc': 3.24.0
 
   assertion-error@2.0.1: {}
 

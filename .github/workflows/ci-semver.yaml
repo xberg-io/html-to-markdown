@@ -1,0 +1,37 @@
+name: CI Semver
+
+# The release tag is the first ref whose manifest version is the version about to be published:
+# the check compares that version's API with the last published release and fails when the change
+# requires a bigger bump than the manifest declares. In particular, adding a variant to an
+# exhaustive public enum fails a minor release, so a new variant must ship with
+# `#[non_exhaustive]` or a major version. Running this on main would flag every pending breaking
+# change before its version is chosen, so the tag is the gate. (#999)
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-semver-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  semver:
+    name: "Validate: semver"
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # ~keep all-features so an enum behind an optional feature is checked too; the heuristic
+      # default skips features named `unstable` or `_`-prefixed, which this crate does not use.
+      - name: Check semver
+        uses: obi1kenobi/cargo-semver-checks-action@v2
+        with:
+          package: html-to-markdown-rs
+          feature-group: all-features

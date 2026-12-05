@@ -72,6 +72,7 @@ pub struct DocumentNode {
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[cfg_attr(feature = "serde", serde(tag = "node_type", rename_all = "snake_case"))]
+#[non_exhaustive]
 pub enum NodeContent {
     /// A heading element (h1-h6).
     Heading {
@@ -197,6 +198,7 @@ pub struct TextAnnotation {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[cfg_attr(feature = "serde", serde(tag = "annotation_type", rename_all = "snake_case"))]
+#[non_exhaustive]
 pub enum AnnotationKind {
     /// Bold / strong emphasis.
     #[default]

@@ -73,7 +73,7 @@ fn page(shape: Shape, depth: usize) -> String {
 const fn code_indent(style: CodeBlockStyle) -> &'static str {
     match style {
         CodeBlockStyle::Indented => "    ",
-        CodeBlockStyle::Backticks | CodeBlockStyle::Tildes => "",
+        CodeBlockStyle::Backticks | CodeBlockStyle::Tildes | _ => "",
     }
 }
 

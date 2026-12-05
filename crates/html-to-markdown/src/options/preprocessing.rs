@@ -9,6 +9,7 @@ use crate::options::validation::normalize_token;
 ///
 /// Controls the extent of cleanup performed before conversion. Higher levels remove more elements.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum PreprocessingPreset {
     /// Minimal cleanup. Remove only essential noise (scripts, styles).
     Minimal,

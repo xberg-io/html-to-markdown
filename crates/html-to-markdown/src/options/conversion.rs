@@ -35,6 +35,7 @@ const fn default_max_input_size() -> Option<u64> {
     derive(serde::Serialize, serde::Deserialize)
 )]
 #[cfg_attr(any(feature = "serde", feature = "metadata"), serde(rename_all = "snake_case"))]
+#[non_exhaustive]
 pub enum TierStrategy {
     /// Automatically pick the best tier for the input (default).
     ///

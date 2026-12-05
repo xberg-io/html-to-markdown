@@ -114,7 +114,7 @@ fn wrong_in_the_head_in(tiers: &[TierStrategy], html: &str, expected: &str) -> V
             let output = convert_in(&html, choice, tier);
             let expected = match choice {
                 HiddenContent::All => format!("{expected}\nBODY\n"),
-                HiddenContent::Drop | HiddenContent::Reachable => expected.to_string(),
+                _ => expected.to_string(),
             };
             if output != expected {
                 wrong.push(format!(

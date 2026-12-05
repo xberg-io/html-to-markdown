@@ -167,8 +167,8 @@ importers:
   .:
     devDependencies:
       '@xberg-io/html-to-markdown-wasm':
-        specifier: ^3.23.5
-        version: 3.23.5
+        specifier: ^3.24.0
+        version: 3.24.0
       rollup:
         specifier: ^4.67.2
         version: 4.67.4
@@ -466,8 +466,8 @@ packages:
   '@vitest/spy@5.1.0':
     resolution: {integrity: sha512-2DPO5OMHWKrBngC+fCmTQqemNF0gidRhp3lxbBmRhW+M1XJrfgPpqNqWVevXtn2f2ufD5ZaR1B6B641aAlcX5A==}
 
-  '@xberg-io/html-to-markdown-wasm@3.23.5':
-    resolution: {integrity: sha512-Xzr0iCoR2CMHo03TlReabhdDQGOIe/ceW0DlCMizVHX0IZ2brH+6LhVFKWZ8DbGrjHpJ+3C12O6+51SCW/YL/Q==}
+  '@xberg-io/html-to-markdown-wasm@3.24.0':
+    resolution: {integrity: sha512-8YIbjjqiXth0ZypbcwD+UL7UD8hDGxScwk9lkIRVrV2Ke7ZkwjsUkhL3wpIn1UrMdST1HNGAu0QMyghlUYm7Jw==}
     engines: {node: '>= 22'}
 
   assertion-error@2.0.1:
@@ -884,7 +884,7 @@ snapshots:
 
   '@vitest/spy@5.1.0': {}
 
-  '@xberg-io/html-to-markdown-wasm@3.23.5': {}
+  '@xberg-io/html-to-markdown-wasm@3.24.0': {}
 
   assertion-error@2.0.1: {}
 

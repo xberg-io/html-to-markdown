@@ -7,6 +7,7 @@
 ///
 /// Controls how headings (h1-h6) are rendered in the output Markdown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum HeadingStyle {
     /// Underlined style (=== for h1, --- for h2).
     Underlined,
@@ -37,6 +38,7 @@ impl HeadingStyle {
 ///
 /// Controls whether list items are indented with spaces or tabs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum ListIndentType {
     /// Use spaces for indentation. Default. Width controlled by `list_indent_width`.
     #[default]
@@ -64,6 +66,7 @@ impl ListIndentType {
 ///
 /// Determines how sequences of whitespace characters (spaces, tabs, newlines) are processed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum WhitespaceMode {
     /// Collapse multiple whitespace characters to single spaces. Default. Matches browser behavior.
     #[default]
@@ -91,6 +94,7 @@ impl WhitespaceMode {
 ///
 /// Controls how soft line breaks (from `<br>` or line breaks in source) are rendered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum NewlineStyle {
     /// Two trailing spaces at end of line. Default. Standard Markdown syntax.
     #[default]
@@ -118,6 +122,7 @@ impl NewlineStyle {
 ///
 /// Determines how code blocks (`<pre><code>`) are rendered in Markdown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum CodeBlockStyle {
     /// Indented code blocks (4 spaces). `CommonMark` standard.
     Indented,
@@ -148,6 +153,7 @@ impl CodeBlockStyle {
 ///
 /// Controls how highlighted text is rendered in Markdown output.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum HighlightStyle {
     /// Double equals syntax (==text==). Default. Pandoc-compatible.
     #[default]
@@ -183,6 +189,7 @@ impl HighlightStyle {
 /// Controls whether links and images use inline `[text](url)` syntax or
 /// reference-style `[text][1]` syntax with definitions collected at the end.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum LinkStyle {
     /// Inline links: `[text](url)`. Default.
     #[default]
@@ -219,6 +226,7 @@ impl LinkStyle {
 /// unreserved character or `/`, producing a destination safe for all Markdown
 /// parsers: `[text](url%20with%20spaces)`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum UrlEscapeStyle {
     /// Wrap destinations that contain spaces or newlines in angle brackets. Default.
     #[default]
@@ -259,6 +267,7 @@ impl UrlEscapeStyle {
 /// `DropElement` do the same thing to a link's `data:` address: write the link's text with no
 /// destination. Unlike an image, a link's text is never dropped along with the address.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum InlineDataMedia {
     /// Write the `data:` URL as the destination, payload included. Default.
     #[default]
@@ -322,6 +331,7 @@ impl InlineDataMedia {
 /// starts at the doctype, at the `<html>` tag or at the first metadata element, and it ends
 /// where the body starts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum HiddenContent {
     /// Drop the text a browser does not show at first. Default.
     #[default]
@@ -365,6 +375,7 @@ impl HiddenContent {
 ///
 /// Specifies the target markup language format for the conversion output.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum OutputFormat {
     /// Standard Markdown (`CommonMark` compatible). Default.
     #[default]
