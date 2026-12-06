@@ -18,5 +18,5 @@ task_sets = [
 ]
 
 [overrides."github:xberg-io/alef"]
-version = "0.134.16"
-reason = "alef.toml pins alef_version 0.134.16 and the committed bindings are generated with it; the baseline pins an older alef"
+version = "0.134.17"
+reason = "alef.toml pins alef_version 0.134.17 and the committed bindings are generated with it; the baseline pins an older alef"
