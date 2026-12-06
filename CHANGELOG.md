@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the public output and option enums are `#[non_exhaustive]`: `NodeContent`, `AnnotationKind`, `WarningKind`, `ConversionError`, and the option enums (`HeadingStyle`, `ListIndentType`, `WhitespaceMode`, `NewlineStyle`, `CodeBlockStyle`, `HighlightStyle`, `LinkStyle`, `UrlEscapeStyle`, `InlineDataMedia`, `HiddenContent`, `OutputFormat`, `PreprocessingPreset`, `TierStrategy`). A downstream exhaustive `match` needs a `_` arm from now on; after that, adding a variant is a minor change instead of a compile break for every dependent crate (#999).
+- CI runs `cargo-semver-checks` on every release tag, so a minor release that adds a variant to an enum that is still exhaustive fails before publishing.
+
 ### Fixed
 
 - `build_document_structure` linearizes inline `<math>` the way `convert()` does, so a paragraph's `text` and its formula annotation are the same on both structure paths: `<p>a <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math> b</p>` reports `a 1/2 b` in the standalone builder too (#996).

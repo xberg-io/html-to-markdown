@@ -7,6 +7,7 @@ pub type Result<T> = std::result::Result<T, ConversionError>;
 
 /// Errors that can occur during HTML to Markdown conversion.
 #[derive(Error, Debug)]
+#[non_exhaustive]
 pub enum ConversionError {
     /// HTML parsing error
     #[error("HTML parsing error: {0}")]

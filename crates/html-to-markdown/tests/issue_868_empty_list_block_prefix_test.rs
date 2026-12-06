@@ -245,8 +245,8 @@ fn retained_expected(tag: &str, options: &ConversionOptions) -> &'static str {
     match (tag, options.whitespace_mode) {
         ("figcaption", WhitespaceMode::Normalized) => "- a\n\n*x*\n\nb\n",
         ("figcaption", WhitespaceMode::Strict) => "- a\n\n*x*\n\n\u{a0}b\n",
-        (_, WhitespaceMode::Normalized) => "- a\n\n  x\n\n  b\n",
         (_, WhitespaceMode::Strict) => "- a\n\n  x\n\n  \u{a0}b\n",
+        _ => "- a\n\n  x\n\n  b\n",
     }
 }
 
