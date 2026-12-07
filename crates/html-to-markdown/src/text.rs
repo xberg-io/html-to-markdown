@@ -137,6 +137,31 @@ const fn is_tag_boundary(byte: Option<&u8>) -> bool {
     matches!(byte, Some(b'>' | b' ' | b'\t' | b'\n' | b'\r' | b'\x0C'))
 }
 
+/// The longest entity name `CommonMark` reads, matching the link destination scanner.
+const MAX_ENTITY_NAME_LEN: usize = 32;
+
+/// Whether `bytes[i]` starts an entity-shaped character reference: `&name;` or `&#name;`,
+/// with an alphanumeric name of one to [`MAX_ENTITY_NAME_LEN`] bytes.
+///
+/// Text that spells a reference must not reach the parser as a live one. Like
+/// [`opens_raw_html_tag`] this matches the shape only, not the entity table: a name that no
+/// entity defines is still safest escaped, and the escape is harmless (issue #1006).
+pub fn opens_character_reference(bytes: &[u8], index: usize) -> bool {
+    if bytes.get(index) != Some(&b'&') {
+        return false;
+    }
+    let mut name_start = index + 1;
+    if bytes.get(name_start) == Some(&b'#') {
+        name_start += 1;
+    }
+    let name_len = bytes[name_start..]
+        .iter()
+        .take_while(|byte| byte.is_ascii_alphanumeric())
+        .take(MAX_ENTITY_NAME_LEN + 1)
+        .count();
+    name_len > 0 && name_len <= MAX_ENTITY_NAME_LEN && bytes.get(name_start + name_len) == Some(&b';')
+}
+
 /// Append the escaped form of `text` to `dest` in a single pass.
 ///
 /// Replaces the previous regex-based pipeline (three sequential `regex::replace_all`
@@ -165,19 +190,12 @@ pub fn escape_into(
     let mut run_start = 0;
     let mut i = 0;
     while i < bytes.len() {
-        let b = bytes[i];
-        let needs_misc = escape_misc && is_misc_escape(b);
-        let needs_numbered = escape_misc && (b == b'.' || b == b')') && i > 0 && bytes[i - 1].is_ascii_digit();
-        let needs_star = escape_asterisks && b == b'*';
-        let needs_under = escape_underscores && b == b'_';
-        let needs_backslash = b == b'\\' && backslash_needs_escape(bytes, i);
-        let needs_lt = opens_raw_html_tag(bytes, i);
-        if needs_misc || needs_numbered || needs_star || needs_under || needs_backslash || needs_lt {
+        if needs_escape_at(bytes, i, escape_misc, escape_asterisks, escape_underscores) {
             if i > run_start {
                 dest.push_str(&text[run_start..i]);
             }
             dest.push('\\');
-            dest.push(b as char);
+            dest.push(bytes[i] as char);
             i += 1;
             run_start = i;
         } else {
@@ -187,6 +205,29 @@ pub fn escape_into(
     if i > run_start {
         dest.push_str(&text[run_start..]);
     }
+}
+
+/// Whether the byte at `bytes[i]` needs a backslash before it under the given flags.
+///
+/// Backslashes and entity-shaped ampersands are escaped regardless of the flags, and a
+/// literal `<` too when it would open raw HTML (see [`escape`]).
+#[inline]
+fn needs_escape_at(
+    bytes: &[u8],
+    i: usize,
+    escape_misc: bool,
+    escape_asterisks: bool,
+    escape_underscores: bool,
+) -> bool {
+    let b = bytes[i];
+    let needs_misc = escape_misc && is_misc_escape(b);
+    let needs_numbered = escape_misc && (b == b'.' || b == b')') && i > 0 && bytes[i - 1].is_ascii_digit();
+    let needs_star = escape_asterisks && b == b'*';
+    let needs_under = escape_underscores && b == b'_';
+    let needs_backslash = b == b'\\' && backslash_needs_escape(bytes, i);
+    let needs_lt = opens_raw_html_tag(bytes, i);
+    let needs_amp = opens_character_reference(bytes, i);
+    needs_misc || needs_numbered || needs_star || needs_under || needs_backslash || needs_lt || needs_amp
 }
 
 /// Append the `escape_ascii` form of `text` to `dest` in a single pass.
@@ -227,6 +268,10 @@ fn escape_ascii_into(dest: &mut String, text: &str) {
 /// regardless of the flags: text that only spells a tag must not become live HTML, whereas a
 /// tag a handler writes on purpose never passes through here (issue #988).
 ///
+/// A literal `&` that starts an entity-shaped reference (`&amp;`, `&#39;`) is escaped
+/// regardless of the flags as well: a parser would otherwise decode the text and show the
+/// character it stands for (issue #1006).
+///
 /// # Arguments
 ///
 /// * `text` - Text to escape
@@ -251,9 +296,9 @@ pub fn escape(
         return Cow::Borrowed("");
     }
 
-    // ~keep Backslash escaping is not gated by any flag, so the all-flags-false
-    // ~keep shortcut must first confirm there is no backslash to consider.
-    if !escape_misc && !escape_asterisks && !escape_underscores && !escape_ascii && !text.contains(['\\', '<']) {
+    // ~keep Backslash and entity escaping are not gated by any flag, so the all-flags-false
+    // ~keep shortcut must first confirm there is neither a backslash nor an entity-shaped `&`.
+    if !escape_misc && !escape_asterisks && !escape_underscores && !escape_ascii && !text.contains(['\\', '<', '&']) {
         return Cow::Borrowed(text);
     }
 
@@ -267,6 +312,7 @@ pub fn escape(
             || (escape_underscores && b == b'_')
             || (b == b'\\' && backslash_needs_escape(bytes, i))
             || opens_raw_html_tag(bytes, i)
+            || opens_character_reference(bytes, i)
     });
     if !needs_any {
         return Cow::Borrowed(text);
@@ -765,6 +811,26 @@ mod tests {
         assert_eq!(escape("foo [bar]", true, false, false, false), r"foo \[bar\]");
         assert_eq!(escape("1. Item", true, false, false, false), r"1\. Item");
         assert_eq!(escape("1) Item", true, false, false, false), r"1\) Item");
+    }
+
+    #[test]
+    fn should_escape_an_entity_shaped_ampersand_with_all_flags_false() {
+        assert_eq!(
+            escape("&amp; &nbsp; &#39; &#x27;", false, false, false, false),
+            r"\&amp; \&nbsp; \&#39; \&#x27;"
+        );
+        assert_eq!(escape("&name;", false, false, false, false), r"\&name;");
+    }
+
+    #[test]
+    fn should_not_escape_an_ampersand_that_starts_no_reference() {
+        assert_eq!(escape("A & B", false, false, false, false), "A & B");
+        assert_eq!(escape("A &copy 2024", false, false, false, false), "A &copy 2024");
+        assert_eq!(escape("A & x;", false, false, false, false), "A & x;");
+        assert!(matches!(
+            escape("A & B", false, false, false, false),
+            std::borrow::Cow::Borrowed(_)
+        ));
     }
 
     #[test]

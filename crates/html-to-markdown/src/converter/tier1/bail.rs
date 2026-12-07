@@ -44,6 +44,9 @@ pub enum BailReason {
         offset: usize,
     },
 
+    /// A literal entity-shaped `&` (issue #1006); Tier-2 escapes it.
+    LiteralAmpersand(usize),
+
     /// A CDATA section was encountered.
     Cdata {
         /// Byte offset of `<![CDATA[` in the input.
@@ -328,6 +331,7 @@ impl fmt::Display for BailReason {
             }
             Self::EofWithOpenBlock { open_count } => write!(f, "EOF with {open_count} unclosed block element(s)"),
             Self::LiteralLt { offset } => write!(f, "literal '<' at byte offset {offset}"),
+            Self::LiteralAmpersand(offset) => write!(f, "literal entity-shaped '&' at byte offset {offset}"),
             Self::Cdata { offset } => write!(f, "CDATA section at byte offset {offset}"),
             Self::UnknownCustomElement { name, offset } => {
                 write!(f, "unknown custom element <{name}> at byte offset {offset}")

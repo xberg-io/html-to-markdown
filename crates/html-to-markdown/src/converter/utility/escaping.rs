@@ -38,15 +38,18 @@ pub fn escape_link_label(text: &str) -> Cow<'_, str> {
 
 /// Escape raw image-alt text before placing it inside a Markdown image label. ~keep
 pub fn escape_image_alt(text: &str) -> Cow<'_, str> {
+    // ~keep Escape the text before encoding a blank line as `&#10;`: the reference is markup
+    // ~keep this converter writes on purpose, so the literal-entity escape must not touch it.
+    let escaped = crate::text::escape(text, false, false, false, false);
     if !contains_blank_line(text) {
-        return match crate::text::escape(text, false, false, false, false) {
+        return match escaped {
             Cow::Borrowed(escaped) => escape_link_label(escaped),
             Cow::Owned(escaped) => Cow::Owned(escape_link_label(&escaped).into_owned()),
         };
     }
 
-    let mut normalized = String::with_capacity(text.len() + 8);
-    let mut lines = text.split_inclusive('\n').peekable();
+    let mut normalized = String::with_capacity(escaped.len() + 8);
+    let mut lines = escaped.split_inclusive('\n').peekable();
     while let Some(line) = lines.next() {
         if lines.peek().is_some_and(|next| is_blank_line(next)) {
             normalized.push_str(line.strip_suffix('\n').unwrap_or(line));
@@ -56,8 +59,7 @@ pub fn escape_image_alt(text: &str) -> Cow<'_, str> {
         }
     }
 
-    let escaped = crate::text::escape(&normalized, false, false, false, false);
-    Cow::Owned(escape_link_label(&escaped).into_owned())
+    Cow::Owned(escape_link_label(&normalized).into_owned())
 }
 
 fn contains_blank_line(text: &str) -> bool {

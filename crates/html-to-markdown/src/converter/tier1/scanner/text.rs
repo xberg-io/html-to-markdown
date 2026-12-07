@@ -456,6 +456,27 @@ fn spells_raw_html_tag(raw: &str, has_entities: bool) -> Option<usize> {
         .find_map(|(index, byte)| (*byte == b'<' && crate::text::opens_raw_html_tag(bytes, index)).then_some(index))
 }
 
+/// The offset within `raw` of an `&` that starts an entity-shaped reference, or `None`.
+///
+/// A decoded text node spells the reference as literal text (`&amp;amp;` decodes to
+/// `&amp;`), which Tier-2 escapes so a reader does not decode it again (issue #1006).
+fn spells_character_reference(raw: &str, has_entities: bool) -> Option<usize> {
+    if !has_entities && !raw.contains('&') {
+        return None;
+    }
+    // ~keep `raw` is already decoded when this text run carried no entities; decoding again
+    // ~keep would turn the literal `&amp;` back into `&` and hide it.
+    let decoded = if has_entities {
+        crate::text::decode_html_entities_cow(raw)
+    } else {
+        std::borrow::Cow::Borrowed(raw)
+    };
+    let bytes = decoded.as_bytes();
+    bytes.iter().enumerate().find_map(|(index, byte)| {
+        (*byte == b'&' && crate::text::opens_character_reference(bytes, index)).then_some(index)
+    })
+}
+
 struct TextEmission<'a> {
     raw: &'a str,
     has_entities: bool,
@@ -474,6 +495,10 @@ fn emit_normal_text(state: &mut Tier1State, emission: TextEmission<'_>) -> Resul
         return Err(BailReason::LiteralLt {
             offset: emission.base_offset + offset,
         });
+    }
+    // ~keep An entity-shaped `&` is the same hazard: only Tier-2 escapes it (issue #1006).
+    if let Some(offset) = spells_character_reference(emission.raw, emission.has_entities) {
+        return Err(BailReason::LiteralAmpersand(emission.base_offset + offset));
     }
     let in_cell = state.in_table_cell();
     let escape_asterisks = in_cell
