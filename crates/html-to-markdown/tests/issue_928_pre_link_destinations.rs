@@ -3,7 +3,9 @@
 use html_to_markdown_rs::{ConversionOptions, TierStrategy, convert};
 
 #[test]
-fn should_preserve_link_destinations_inside_preformatted_blocks() {
+fn should_write_the_text_of_a_link_inside_a_preformatted_block() {
+    // ~keep Issue #1009 supersedes #928: Markdown cannot hold a link inside a code block, so
+    // ~keep only the text of the link is code.
     let html = "<pre><a href=\"https://example.com/action\">Open</a></pre>";
     for tier_strategy in [TierStrategy::Auto, TierStrategy::Tier2] {
         let actual = convert(
@@ -16,7 +18,7 @@ fn should_preserve_link_destinations_inside_preformatted_blocks() {
         .expect("preformatted conversion should succeed")
         .content
         .unwrap_or_default();
-        assert_eq!(actual, "```\n[Open](https://example.com/action)\n```\n");
+        assert_eq!(actual, "```\nOpen\n```\n");
     }
 }
 

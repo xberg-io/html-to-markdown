@@ -439,7 +439,7 @@ fn a_thematic_break_in_a_link_in_a_heading_is_a_word_of_its_own() {
         ("<h2>one<a><hr>y</a>two</h2>", "## one --- ytwo\n"),
         (
             "<pre>one<a href=\"/y\"><hr>y</a>two</pre>",
-            "```\none[\n\n\\---\ny](/y)two\n```\n",
+            "```\none\n\n---\nytwo\n```\n",
         ),
     ]);
     assert_on_both(&[(

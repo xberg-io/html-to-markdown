@@ -272,24 +272,19 @@ fn white_space_at_an_end_of_a_link_label_is_not_moved_in_a_code_span() {
 }
 
 /// In `<pre>`, `<code>`, `<kbd>` and `<samp>` no rule of running text runs. Each row pins the
-/// output of the full converter before those rules, not the output of a browser: a link in
-/// such an element preserves its destination and the white space of its label. The fast
-/// converter gives a link in such an element to the full one; a block in it both write alike.
+/// output of the full converter before those rules, not the output of a browser: a link in a
+/// code block writes only its text (issue #1009), and a link in an inline code element keeps its
+/// destination. The fast converter gives a link in such an element to the full one; a block in
+/// it both write alike.
 #[test]
 fn the_rules_of_running_text_do_not_run_in_code() {
     assert_on_full(&[
-        (
-            "<pre>Press<a href=\"/p\">Go </a>now</pre>",
-            "```\nPress[Go ](/p)now\n```\n",
-        ),
-        (
-            "<pre>Press<a href=\"/p\"> Go </a>now</pre>",
-            "```\nPress[ Go ](/p)now\n```\n",
-        ),
+        ("<pre>Press<a href=\"/p\">Go </a>now</pre>", "```\nPressGo now\n```\n"),
+        ("<pre>Press<a href=\"/p\"> Go </a>now</pre>", "```\nPress Go now\n```\n"),
         ("<pre>Press<q> Go </q>now</pre>", "```\nPress\"Go\"now\n```\n"),
         (
             "<pre>one\n<a href=\"/y\">t<div>y</div></a></pre>",
-            "```\none\n[t\ny\n](/y)\n```\n",
+            "```\none\nt\ny\n```\n",
         ),
         ("<p><kbd>Press<a name=\"n\">Go </a> now</kbd></p>", "`PressGo now`\n"),
     ]);

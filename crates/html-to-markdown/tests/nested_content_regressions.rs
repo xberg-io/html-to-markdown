@@ -61,7 +61,7 @@ fn wrapper_preserves_content_after_nested_table() {
 }
 
 #[test]
-fn preformatted_nested_anchors_preserve_both_destinations() {
+fn preformatted_links_write_their_text_only() {
     let html = r#"<pre><a href="/outer">Outer <a href="/inner">Inner</a></a></pre>"#;
     for tier_strategy in [TierStrategy::Auto, TierStrategy::Tier2] {
         let options = ConversionOptions {
@@ -70,7 +70,7 @@ fn preformatted_nested_anchors_preserve_both_destinations() {
         };
         assert_eq!(
             convert(html, Some(options)).unwrap().content.unwrap(),
-            "```\n[Outer \\[Inner\\](/inner)](/outer)\n```\n"
+            "```\nOuter Inner\n```\n"
         );
     }
 }

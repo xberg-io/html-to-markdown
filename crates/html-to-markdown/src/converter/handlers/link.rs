@@ -82,7 +82,7 @@ pub fn open_link(
             }),
         }
     } else if handler.context.in_code {
-        // ~keep A preformatted link preserves its destination (#928); the code walk keeps its label's whitespace.
+        // ~keep A link in a code block writes its text, never link syntax (#1009); the code walk keeps its label's whitespace.
         handler.context.inline_data_replaced.set(false);
         LinkFlow::Code(CodeText::open(&data, handler, children))
     } else {
@@ -830,7 +830,7 @@ fn write_link(
     if data.href_addr_dropped
         || data.href.is_empty()
         || (context.in_code && !context.in_code_block)
-        || (context.in_code_block && normalize_link_label(label).is_empty())
+        || context.in_code_block
     {
         output.push_str(label);
         return;
