@@ -158,9 +158,13 @@ pub fn write_option_list(output: &mut String, options: &str, in_code: bool) -> b
 }
 
 /// The siblings of node `id` that follow it in the source.
-fn siblings_after(id: u32, dom_ctx: &DomContext) -> &[crate::dom::NodeHandle] {
+fn siblings_after<'a>(
+    id: u32,
+    parser: &'a crate::dom::Parser<'_>,
+    dom_ctx: &'a DomContext,
+) -> &'a [crate::dom::NodeHandle] {
     let siblings = match dom_ctx.parent_of(id) {
-        Some(parent_id) => dom_ctx.children_of(parent_id),
+        Some(parent_id) => dom_ctx.children_of(parent_id, parser),
         None => Some(&dom_ctx.root_children),
     };
     siblings
@@ -171,7 +175,7 @@ fn siblings_after(id: u32, dom_ctx: &DomContext) -> &[crate::dom::NodeHandle] {
 
 /// Whether the source has white space right after node `id`. A comment is not in the way.
 pub fn white_space_follows(id: u32, parser: &crate::dom::Parser, dom_ctx: &DomContext) -> bool {
-    siblings_after(id, dom_ctx)
+    siblings_after(id, parser, dom_ctx)
         .iter()
         .filter_map(|next| next.get(parser))
         .find(|next| !matches!(next, crate::dom::Node::Comment(_)))
@@ -184,7 +188,7 @@ pub fn white_space_follows(id: u32, parser: &crate::dom::Parser, dom_ctx: &DomCo
 fn word_follows(mut id: u32, parser: &crate::dom::Parser, dom_ctx: &DomContext) -> bool {
     let mut budget = MAX_LOOKAHEAD_NODES;
     loop {
-        for sibling in siblings_after(id, dom_ctx) {
+        for sibling in siblings_after(id, parser, dom_ctx) {
             if let Some(starts_with_word) = leading_word(*sibling, parser, dom_ctx, &mut budget) {
                 return starts_with_word;
             }

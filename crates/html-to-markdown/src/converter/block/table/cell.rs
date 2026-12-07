@@ -283,7 +283,7 @@ pub fn nested_table_width_text(
                 cell_gap |= ["td", "th"]
                     .iter()
                     .any(|name| super::utils::is_tag_name(&handle, parser, dom_ctx, name));
-                if let Some(children) = dom_ctx.children_of(handle.get_inner()) {
+                if let Some(children) = dom_ctx.children_of(handle.get_inner(), parser) {
                     stack.extend(children.iter().rev().copied());
                 } else {
                     let first = stack.len();

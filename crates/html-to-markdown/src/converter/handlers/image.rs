@@ -97,7 +97,7 @@ fn collapse_empty_image_boundary(handler: &mut HandlerContext<'_>) {
     let siblings = handler
         .dom_context
         .parent_of(id)
-        .and_then(|parent| handler.dom_context.children_of(parent));
+        .and_then(|parent| handler.dom_context.children_of(parent, handler.parser));
     // ~keep The text that follows is the next node that is not a comment, read decoded: `&#32;`
     // ~keep is a space. Only ASCII white space folds: a no-break space is content.
     let index = handler.dom_context.get_sibling_index(id);

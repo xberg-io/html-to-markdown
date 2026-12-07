@@ -274,7 +274,7 @@ fn followed_by_break(handler: &HandlerContext<'_>) -> bool {
     let next = handler
         .dom_context
         .parent_of(id)
-        .and_then(|parent| handler.dom_context.children_of(parent))
+        .and_then(|parent| handler.dom_context.children_of(parent, handler.parser))
         .and_then(|siblings| {
             handler
                 .dom_context

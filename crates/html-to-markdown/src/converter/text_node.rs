@@ -632,7 +632,7 @@ impl TextProcessor<'_, '_, '_> {
                     if matches!(name, "img" | "svg" | "math" | "iframe" | "audio" | "video") {
                         return true;
                     }
-                    if let Some(children) = dom_ctx.children_of(handle.get_inner()) {
+                    if let Some(children) = dom_ctx.children_of(handle.get_inner(), self.parser) {
                         stack.extend(children.iter().map(|child| (*child, depth + 1)));
                     }
                 }

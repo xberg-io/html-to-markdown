@@ -68,9 +68,8 @@ pub struct DomContext {
     pub(crate) parent_map: Vec<Option<u32>>,
     pub(crate) literal_pre_map: Vec<bool>,
     pub(crate) line_end_owner_map: Vec<Option<LineEndOwner>>,
-    pub(crate) children_map: Vec<Option<Vec<crate::dom::NodeHandle>>>,
     pub(crate) sibling_index_map: Vec<Option<usize>>,
-    pub(crate) root_children: Vec<crate::dom::NodeHandle>,
+    pub(crate) root_children: crate::dom::RawChildren,
     pub(crate) tag_info_map: Vec<OnceCell<Option<TagInfo>>>,
     pub(crate) next_inline_like_map: Vec<OnceCell<bool>>,
     pub(crate) prev_tag_map: Vec<OnceCell<Option<u32>>>,
@@ -131,7 +130,6 @@ impl DomContext {
             self.parent_map.resize(new_len, None);
             self.literal_pre_map.resize(new_len, false);
             self.line_end_owner_map.resize(new_len, None);
-            self.children_map.resize_with(new_len, || None);
             self.sibling_index_map.resize_with(new_len, || None);
             self.tag_info_map.resize_with(new_len, OnceCell::new);
             self.next_inline_like_map.resize_with(new_len, OnceCell::new);
@@ -153,10 +151,15 @@ impl DomContext {
             .map(|_| crate::dom::NodeHandle::new(id))
     }
 
-    pub(crate) fn children_of(&self, id: u32) -> Option<&Vec<crate::dom::NodeHandle>> {
-        self.children_map
-            .get(id as usize)
-            .and_then(|children| children.as_ref())
+    pub(crate) fn children_of<'p>(
+        &self,
+        id: u32,
+        parser: &'p crate::dom::Parser<'_>,
+    ) -> Option<&'p crate::dom::RawChildren> {
+        match parser.resolve_node_id(id)? {
+            crate::dom::Node::Tag(tag) => Some(tag.children().top()),
+            _ => None,
+        }
     }
 
     pub(crate) fn sibling_index(&self, id: u32) -> Option<usize> {
@@ -198,7 +201,7 @@ impl DomContext {
             *cell.get_or_init(|| {
                 let parent = self.parent_of(id);
                 let siblings = if let Some(parent_id) = parent {
-                    if let Some(children) = self.children_of(parent_id) {
+                    if let Some(children) = self.children_of(parent_id, parser) {
                         children
                     } else {
                         return false;
@@ -241,7 +244,7 @@ impl DomContext {
             *cell.get_or_init(|| {
                 let parent = self.parent_of(id);
                 let siblings = if let Some(parent_id) = parent {
-                    if let Some(children) = self.children_of(parent_id) {
+                    if let Some(children) = self.children_of(parent_id, parser) {
                         children
                     } else {
                         return false;
@@ -279,7 +282,7 @@ impl DomContext {
                 cell.get_or_init(|| {
                     let parent = self.parent_of(id);
                     let siblings = if let Some(parent_id) = parent {
-                        self.children_of(parent_id)?
+                        self.children_of(parent_id, parser)?
                     } else {
                         &self.root_children
                     };
@@ -353,7 +356,7 @@ impl DomContext {
                     text.push_str(decoded.as_ref());
                 }
                 crate::dom::Node::Tag(tag) => {
-                    if let Some(children) = self.children_of(handle.get_inner()) {
+                    if let Some(children) = self.children_of(handle.get_inner(), parser) {
                         for child_handle in children.iter().rev() {
                             stack.push(*child_handle);
                         }
@@ -577,7 +580,7 @@ impl DomContext {
         let mut open = vec![(id, 0_usize)];
         while let Some((element, position)) = open.last_mut() {
             let child = self
-                .children_of(*element)
+                 .children_of(*element, parser)
                 .and_then(|children| children.get(*position))
                 .copied();
             *position += 1;

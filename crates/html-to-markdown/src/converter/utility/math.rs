@@ -61,10 +61,7 @@ fn push_children(
     let Some(Node::Tag(tag)) = handle.get(parser) else {
         return;
     };
-    let children = dom_ctx
-        .children_of(handle.get_inner())
-        .cloned()
-        .unwrap_or_else(|| tag.children().top().to_vec());
+    let children: Vec<NodeHandle> = tag.children().top().iter().copied().collect();
     let name = tag.name().as_utf8_str();
     if in_math && matches!(name.as_ref(), "mfrac" | "msup") && !has_raw_operand_text(&children, parser) {
         let operands: Vec<_> = children

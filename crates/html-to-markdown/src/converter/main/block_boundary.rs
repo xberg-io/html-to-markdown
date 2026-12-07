@@ -171,7 +171,7 @@ fn starts_with_block(
         if is_closed {
             return false;
         }
-        let first_content = dom_ctx.children_of(handle.get_inner()).and_then(|children| {
+        let first_content = dom_ctx.children_of(handle.get_inner(), parser).and_then(|children| {
             children.iter().find(|child| match child.get(parser) {
                 Some(crate::dom::Node::Raw(raw)) => !raw.as_utf8_str().trim().is_empty(),
                 Some(crate::dom::Node::Tag(_)) => true,

@@ -31,7 +31,7 @@ pub fn get_previous_sibling_tag<'a>(
     let parent = dom_ctx.parent_of(id);
 
     let siblings = if let Some(parent_id) = parent {
-        dom_ctx.children_of(parent_id)?
+        dom_ctx.children_of(parent_id, parser)?
     } else {
         &dom_ctx.root_children
     };
@@ -137,7 +137,7 @@ pub fn text_place(
     let id = node_handle.get_inner();
     let siblings = dom_ctx
         .parent_of(id)
-        .map_or(Some(&dom_ctx.root_children), |parent| dom_ctx.children_of(parent));
+        .map_or(Some(&dom_ctx.root_children), |parent| dom_ctx.children_of(parent, parser));
     let before = siblings
         .and_then(|siblings| {
             let position = dom_ctx
@@ -227,7 +227,7 @@ fn ends_with_line_end(node: Option<&crate::dom::NodeHandle>, parser: &crate::dom
 fn ends_with_text_space(mut element: u32, parser: &crate::dom::Parser, dom_ctx: &DomContext) -> bool {
     use crate::converter::utility::white_space::{is_collapsible, writes_in_text_flow};
     loop {
-        let last = dom_ctx.children_of(element).and_then(|children| {
+        let last = dom_ctx.children_of(element, parser).and_then(|children| {
             children
                 .iter()
                 .rev()
@@ -280,7 +280,7 @@ pub fn previous_content_block_through<'a>(
     PREVIOUS_CONTENT_BLOCK_CALLS.with(|calls| calls.set(calls.get() + 1));
     let id = node_handle.get_inner();
     let siblings = match dom_ctx.parent_of(id) {
-        Some(parent_id) => dom_ctx.children_of(parent_id)?.as_slice(),
+        Some(parent_id) => dom_ctx.children_of(parent_id, parser)?.as_slice(),
         None => dom_ctx.root_children.as_slice(),
     };
     let position = dom_ctx
@@ -299,7 +299,7 @@ pub fn previous_content_block_through<'a>(
                 if !looks_into(&info.name) {
                     return None;
                 }
-                nodes = dom_ctx.children_of(sibling.get_inner())?.as_slice();
+                nodes = dom_ctx.children_of(sibling.get_inner(), parser)?.as_slice();
                 continue 'outer;
             }
             if let Some(crate::dom::Node::Raw(raw)) = sibling.get(parser) {
@@ -407,7 +407,7 @@ pub fn zero_width_space_follows(
     // ~keep turn moves forward in the document, so the walk ends.
     loop {
         let mut node = loop {
-            if let Some(next) = next_sibling(current, dom_ctx) {
+            if let Some(next) = next_sibling(current, parser, dom_ctx) {
                 break next;
             }
             match dom_ctx.parent_of(current) {
@@ -431,7 +431,7 @@ pub fn zero_width_space_follows(
                         return false;
                     }
                     match dom_ctx
-                        .children_of(node.get_inner())
+                        .children_of(node.get_inner(), parser)
                         .and_then(|children| children.first())
                     {
                         Some(first) => node = *first,
@@ -510,7 +510,7 @@ pub fn content_starts_with_block(id: u32, parser: &crate::dom::Parser, dom_ctx: 
             return false;
         }
         inside_marks |= wrapper.name != "span";
-        let first_content = dom_ctx.children_of(current).and_then(|children| {
+        let first_content = dom_ctx.children_of(current, parser).and_then(|children| {
             children.iter().find(|child| match child.get(parser) {
                 Some(crate::dom::Node::Raw(raw)) => !raw.as_bytes().iter().all(u8::is_ascii_whitespace),
                 Some(crate::dom::Node::Comment(_)) => false,
@@ -529,9 +529,9 @@ pub fn content_starts_with_block(id: u32, parser: &crate::dom::Parser, dom_ctx: 
 }
 
 /// The node after `id` among the children of its parent.
-fn next_sibling(id: u32, dom_ctx: &DomContext) -> Option<crate::dom::NodeHandle> {
+fn next_sibling(id: u32, parser: &crate::dom::Parser, dom_ctx: &DomContext) -> Option<crate::dom::NodeHandle> {
     let siblings = match dom_ctx.parent_of(id) {
-        Some(parent_id) => dom_ctx.children_of(parent_id)?,
+        Some(parent_id) => dom_ctx.children_of(parent_id, parser)?,
         None => &dom_ctx.root_children,
     };
     siblings.get(dom_ctx.sibling_index(id)? + 1).copied()

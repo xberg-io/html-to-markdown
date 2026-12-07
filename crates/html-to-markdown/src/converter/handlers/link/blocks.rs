@@ -67,7 +67,7 @@ fn subtree_has_table(handle: &crate::dom::NodeHandle, parser: &crate::dom::Parse
             return true;
         }
         let descendants_start = pending.len();
-        if let Some(children) = dom_ctx.children_of(handle.get_inner()) {
+        if let Some(children) = dom_ctx.children_of(handle.get_inner(), parser) {
             pending.extend(children.iter().copied());
         } else {
             pending.extend(tag.children().top().iter().copied());

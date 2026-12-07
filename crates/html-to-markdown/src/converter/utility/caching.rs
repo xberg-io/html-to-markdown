@@ -94,9 +94,8 @@ pub fn build_dom_context(dom: &crate::dom::VDom, parser: &crate::dom::Parser, _i
         parent_map: Vec::new(),
         literal_pre_map: Vec::new(),
         line_end_owner_map: Vec::new(),
-        children_map: Vec::new(),
         sibling_index_map: Vec::new(),
-        root_children: dom.children().to_vec(),
+        root_children: dom.children().iter().copied().collect(),
         tag_info_map: Vec::new(),
         next_inline_like_map: Vec::new(),
         prev_tag_map: Vec::new(),
@@ -166,10 +165,6 @@ pub fn record_node_hierarchy(
             }
 
             let tag_children = tag.children();
-            // ~keep `RawChildren::iter` reports no size hint, so collecting through it regrows the
-            // ~keep Vec from empty (and over-allocates to the growth step). Copying the slice sizes
-            // ~keep the allocation exactly once; the Vec itself must be owned because `children_map`
-            // ~keep outlives this borrow of the parser.
             let children = tag_children.top().as_slice();
             for (index, child) in children.iter().enumerate() {
                 let child_id = child.get_inner();
@@ -178,7 +173,6 @@ pub fn record_node_hierarchy(
                 work.push((*child, Some(id)));
             }
             cache_sibling_context(children, parser, ctx);
-            ctx.children_map[id as usize] = Some(children.to_vec());
         }
     }
 }

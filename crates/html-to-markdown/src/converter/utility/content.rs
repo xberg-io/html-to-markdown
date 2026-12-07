@@ -496,13 +496,8 @@ fn push_label_children(
     tag: &crate::dom::HTMLTag<'_>,
     dom_ctx: &DomContext,
 ) {
-    if let Some(children) = dom_ctx.children_of(handle.get_inner()) {
-        stack.extend(children.iter().rev().copied());
-        return;
-    }
-    let mut children: Vec<_> = tag.children().top().iter().copied().collect();
-    children.reverse();
-    stack.extend(children);
+    let _ = (handle, dom_ctx);
+    stack.extend(tag.children().top().iter().rev().copied());
 }
 
 /// The two hard-line-break markers `block/line_break.rs` can emit for a real `<br>`:

@@ -255,7 +255,7 @@ pub(super) fn preserved(node: &crate::dom::NodeHandle, parser: &crate::dom::Pars
                 }
                 let name = tag.name().as_utf8_str();
                 let in_code = in_code || name == "pre" || super::utility::content::is_inline_code(name.as_ref());
-                if let Some(children) = handler.dom_ctx.children_of(handle.get_inner()) {
+                if let Some(children) = handler.dom_ctx.children_of(handle.get_inner(), parser) {
                     stack.extend(children.iter().rev().map(|child| (*child, in_code, depth + 1)));
                 } else {
                     let mut children: Vec<_> = tag.children().top().iter().copied().collect();

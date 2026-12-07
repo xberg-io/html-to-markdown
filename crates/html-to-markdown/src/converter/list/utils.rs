@@ -500,7 +500,7 @@ pub fn preceding_same_type_list_separator_comment(
 ) -> Option<String> {
     let id = node_handle.get_inner();
     let siblings = match dom_ctx.parent_of(id) {
-        Some(parent_id) => dom_ctx.children_of(parent_id)?,
+        Some(parent_id) => dom_ctx.children_of(parent_id, parser)?,
         None => &dom_ctx.root_children,
     };
     let position = dom_ctx

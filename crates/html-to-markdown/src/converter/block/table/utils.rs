@@ -68,7 +68,7 @@ pub(super) fn is_or_contains_table(
         let Some(crate::dom::Node::Tag(tag)) = handle.get(parser) else {
             continue;
         };
-        if let Some(children) = dom_ctx.children_of(handle.get_inner()) {
+        if let Some(children) = dom_ctx.children_of(handle.get_inner(), parser) {
             work.extend(children.iter().copied());
         } else {
             work.extend(tag.children().top().iter().copied());

@@ -117,7 +117,7 @@ fn list_paragraph_children(
     let Some(crate::dom::Node::Tag(tag)) = node_handle.get(parser) else {
         return;
     };
-    let child_handles: std::borrow::Cow<'_, [NodeHandle]> = match dom_ctx.children_of(node_handle.get_inner()) {
+    let child_handles: std::borrow::Cow<'_, [NodeHandle]> = match dom_ctx.children_of(node_handle.get_inner(), parser) {
         Some(children) => std::borrow::Cow::Borrowed(children.as_slice()),
         None => std::borrow::Cow::Owned(tag.children().top().iter().copied().collect()),
     };

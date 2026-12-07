@@ -396,10 +396,7 @@ impl LinkData {
             .resolve_link_url(&raw_href, handler.node_handle, handler.parser, handler.dom_context)
             .unwrap_or_else(|| raw_href.clone());
         let same_page_fragment = handler.context.own_page.holds(&raw_href, &href);
-        let children = handler
-            .dom_context
-            .children_of(handler.node_handle.get_inner())
-            .map_or_else(|| tag.children().top().iter().copied().collect(), ToOwned::to_owned);
+        let children: Vec<crate::dom::NodeHandle> = tag.children().top().iter().copied().collect();
         let (inline_text, _, saw_block) = collect_link_label_text(
             &children,
             handler.parser,

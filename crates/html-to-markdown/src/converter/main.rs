@@ -988,7 +988,7 @@ fn djot_rule_like_lines(
             Some(crate::dom::Node::Tag(tag)) => {
                 if dom_ctx.tag_name_for(handle, parser).as_deref() == Some("br") {
                     text.push('\n');
-                } else if let Some(children) = dom_ctx.children_of(handle.get_inner()) {
+                } else if let Some(children) = dom_ctx.children_of(handle.get_inner(), parser) {
                     stack.extend(children.iter().rev().copied());
                 } else {
                     let mut children: Vec<_> = tag.children().top().iter().copied().collect();

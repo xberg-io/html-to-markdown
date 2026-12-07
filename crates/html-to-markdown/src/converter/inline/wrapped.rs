@@ -331,7 +331,7 @@ thread_local! {
 
 fn has_leading_blank_source(site: InlineSite<'_>) -> bool {
     site.dom_ctx
-        .children_of(site.node_handle.get_inner())
+        .children_of(site.node_handle.get_inner(), site.parser)
         .and_then(|children| children.first())
         .inspect(|_| {
             #[cfg(test)]
@@ -357,7 +357,7 @@ fn keeps_hard_break(content: &str, site: InlineSite<'_>) -> bool {
         || (lone && (site.ctx.block_content_start != 0 || site.ctx.in_link)))
         && !site
             .dom_ctx
-            .children_of(site.node_handle.get_inner())
+            .children_of(site.node_handle.get_inner(), site.parser)
             .and_then(|children| children.last())
             .and_then(|child| child.get(site.parser))
             .is_some_and(|node| {

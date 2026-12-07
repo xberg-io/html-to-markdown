@@ -4,7 +4,7 @@ fn should_keep_ordinary_negative_break_memo_when_no_owner_was_omitted() {
     let dom = crate::dom::parse(source, crate::dom::ParserOptions).expect("blank nodes");
     let context = crate::converter::utility::caching::build_dom_context(&dom, dom.parser(), source.len());
     let root = dom.children()[0].get_inner();
-    let child = context.children_of(root).expect("one span")[0].get_inner();
+    let child = context.children_of(root, dom.parser()).expect("one span")[0].get_inner();
     super::HOLDS_TEXT_NODE_READS.with(|reads| reads.set(0));
     assert!(!context.holds_authored_break(root, dom.parser()));
     super::HOLDS_TEXT_NODE_READS.with(|reads| assert_eq!(reads.get(), 2));
@@ -49,7 +49,7 @@ fn should_invalidate_omitted_subtree_ancestors_and_keep_retained_siblings() {
         let parser = dom.parser();
         let context = crate::converter::utility::caching::build_dom_context(&dom, parser, source.len());
         let root = dom.children()[0].get_inner();
-        let children = context.children_of(root).expect("two subtrees");
+        let children = context.children_of(root, parser).expect("two subtrees");
         assert_eq!(children.len(), 2);
         assert!(context.holds_authored_break(root, parser));
         context.record_absent_breaks(children[order[0]].get_inner(), true);
