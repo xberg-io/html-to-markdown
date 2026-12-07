@@ -267,8 +267,31 @@ pub(super) fn append_layout_text(
         let formatted = strip_leading_bullet(trimmed, options);
         output.push(marker);
         output.push(' ');
-        output.push_str(formatted);
+        // ~keep The marker is one character and its space one column; continuation lines use
+        // ~keep that same content column, as a real list item's block does.
+        append_layout_row_lines(output, formatted, 2);
         output.push('\n');
+    }
+}
+
+/// Append the lines of a layout row after its marker, indenting continuation lines to the
+/// item's content column so a block inside the cell stays inside the item.
+///
+/// A layout cell normally flattens its blocks to one line, but a fenced code block keeps its
+/// physical lines; without the indent the fence's closing line and the text after it fall out
+/// of the list item (issue #1005). Blank lines stay bare.
+fn append_layout_row_lines(output: &mut String, formatted: &str, indent: usize) {
+    let mut lines = formatted.split('\n');
+    if let Some(first) = lines.next() {
+        output.push_str(first);
+    }
+    let padding = " ".repeat(indent);
+    for line in lines {
+        output.push('\n');
+        if !line.is_empty() {
+            output.push_str(&padding);
+            output.push_str(line);
+        }
     }
 }
 

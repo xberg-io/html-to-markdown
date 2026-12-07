@@ -644,7 +644,7 @@ fn format_code_block(
         return;
     }
 
-    if ctx.in_list_item {
+    if ctx.in_list_item && !ctx.in_layout_cell {
         format_code_block_in_list_item(content, language, output, options, ctx);
         return;
     }
@@ -669,7 +669,13 @@ pub(in crate::converter) fn render_code_block(
 }
 
 fn separate_code_block(output: &mut String, context: &Context) {
-    if context.convert_as_inline || output.is_empty() || output.ends_with("\n\n") {
+    // ~keep A layout row renders as a list item, so its cell buffer is a block buffer even
+    // ~keep though the walk visits the cell as inline content. A fenced block there must start
+    // ~keep on its own line, or GFM reads the fence as running text (issue #1005).
+    if context.convert_as_inline && !context.in_layout_cell {
+        return;
+    }
+    if output.is_empty() || output.ends_with("\n\n") {
         return;
     }
     if output.ends_with('\n') {
