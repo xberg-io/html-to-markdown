@@ -96,7 +96,9 @@ pub fn build_dom_context(dom: &crate::dom::VDom, parser: &crate::dom::Parser, _i
         line_end_owner_map: Vec::new(),
         sibling_index_map: Vec::new(),
         root_children: dom.children().iter().copied().collect(),
-        tag_info_map: Vec::new(),
+        tag_name_ids: Vec::new(),
+        tag_infos: Vec::new(),
+        tag_name_index: std::collections::HashMap::new(),
         next_inline_like_map: Vec::new(),
         prev_tag_map: Vec::new(),
         next_tag_map: Vec::new(),
@@ -163,6 +165,9 @@ pub fn record_node_hierarchy(
             {
                 ctx.line_end_owner_map[id as usize] = Some(LineEndOwner::Del);
             }
+
+            let normalized = normalized_tag_name(tag.name().as_utf8_str()).into_owned();
+            ctx.tag_name_ids[id as usize] = ctx.intern_tag_name(normalized);
 
             let tag_children = tag.children();
             let children = tag_children.top().as_slice();

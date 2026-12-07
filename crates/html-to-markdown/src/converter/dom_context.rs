@@ -3,7 +3,7 @@
 //! This module defines the `DomContext` structure which is built once during conversion
 //! and provides O(1) access to node relationships via precomputed maps.
 
-use std::cell::{OnceCell, RefCell};
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
 use crate::converter::main_helpers::is_inline_element;
@@ -75,7 +75,12 @@ pub struct DomContext {
     /// The index of each node among its siblings, or [`NO_NODE`].
     pub(crate) sibling_index_map: Vec<u32>,
     pub(crate) root_children: crate::dom::RawChildren,
-    pub(crate) tag_info_map: Vec<OnceCell<Option<TagInfo>>>,
+    /// For each node: 1 + its index in `tag_infos`, or 0 when it is not an element.
+    pub(crate) tag_name_ids: Vec<u32>,
+    /// One entry per distinct normalized tag name in the document.
+    pub(crate) tag_infos: Vec<TagInfo>,
+    /// The tag name to its entry in `tag_infos`, while the context is built.
+    pub(crate) tag_name_index: HashMap<String, u32>,
     pub(crate) next_inline_like_map: Vec<bool>,
     /// The closest tag sibling before each node, or [`NO_NODE`].
     pub(crate) prev_tag_map: Vec<u32>,
@@ -138,7 +143,7 @@ impl DomContext {
             self.literal_pre_map.resize(new_len, false);
             self.line_end_owner_map.resize(new_len, None);
             self.sibling_index_map.resize(new_len, NO_NODE);
-            self.tag_info_map.resize_with(new_len, OnceCell::new);
+            self.tag_name_ids.resize(new_len, 0);
             self.next_inline_like_map.resize(new_len, false);
             self.prev_tag_map.resize(new_len, NO_NODE);
             self.next_tag_map.resize(new_len, NO_NODE);
@@ -185,10 +190,29 @@ impl DomContext {
         (index != NO_NODE).then_some(index as usize)
     }
 
-    pub(crate) fn tag_info(&self, id: u32, parser: &crate::dom::Parser) -> Option<&TagInfo> {
-        self.tag_info_map
-            .get(id as usize)
-            .and_then(|cell| cell.get_or_init(|| self.build_tag_info(id, parser)).as_ref())
+    pub(crate) fn tag_info(&self, id: u32, _parser: &crate::dom::Parser) -> Option<&TagInfo> {
+        match *self.tag_name_ids.get(id as usize)? {
+            0 => None,
+            name_id => self.tag_infos.get((name_id - 1) as usize),
+        }
+    }
+
+    /// The entry of `name` in `tag_infos`, adding it when this document has no entry yet.
+    pub(crate) fn intern_tag_name(&mut self, name: String) -> u32 {
+        if let Some(&name_id) = self.tag_name_index.get(&name) {
+            return name_id;
+        }
+        let is_inline = is_inline_element(&name);
+        let is_inline_like = is_inline || matches!(name.as_str(), "script" | "style");
+        let is_block = is_block_level_name(&name, is_inline);
+        self.tag_infos.push(TagInfo {
+            name: name.clone(),
+            is_inline_like,
+            is_block,
+        });
+        let name_id = self.tag_infos.len() as u32;
+        self.tag_name_index.insert(name, name_id);
+        name_id
     }
 
     pub(crate) fn tag_name_for<'a>(
@@ -239,24 +263,6 @@ impl DomContext {
     pub(crate) fn next_tag_id(&self, id: u32, _parser: &crate::dom::Parser) -> Option<u32> {
         let next = *self.next_tag_map.get(id as usize)?;
         (next != NO_NODE).then_some(next)
-    }
-
-    pub(crate) fn build_tag_info(&self, id: u32, parser: &crate::dom::Parser) -> Option<TagInfo> {
-        let node_handle = crate::dom::NodeHandle::new(id);
-        match node_handle.get(parser) {
-            Some(crate::dom::Node::Tag(tag)) => {
-                let name = normalized_tag_name(tag.name().as_utf8_str()).into_owned();
-                let is_inline = is_inline_element(&name);
-                let is_inline_like = is_inline || matches!(name.as_str(), "script" | "style");
-                let is_block = is_block_level_name(&name, is_inline);
-                Some(TagInfo {
-                    name,
-                    is_inline_like,
-                    is_block,
-                })
-            }
-            _ => None,
-        }
     }
 
     /// ~keep Deliberately uncached. An LRU keyed by node id used to live here; it was removed

@@ -943,6 +943,11 @@ mod tests {
             .map(|(index, _)| u32::try_from(index).expect("small input"))
             .expect("tail node");
         assert_eq!(context.prev_tag_id(tail), Some(span));
-        assert!(context.tag_info_map.iter().all(|cell| cell.get().is_none()));
+        // Tag names are interned once when the context is built, so a text node has no entry.
+        assert!(context.tag_info(tail, dom.parser()).is_none());
+        assert_eq!(
+            context.tag_info(span, dom.parser()).map(|info| info.name.as_str()),
+            Some("span")
+        );
     }
 }
