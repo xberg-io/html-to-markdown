@@ -822,16 +822,18 @@ fn the_text_of_a_line_feed_reference_before_a_zero_width_space_is_kept() {
             "one\\&#10;\u{200b}two\n",
         ),
         ("<p>one&amp;#10;<span></span>&#8203;two</p>", "one\\&#10;\u{200b}two\n"),
+    ]);
+    // ~keep A name no entity defines is left as written by a reader, so it needs no escape and
+    // ~keep the fast converter handles it (issues #554, #1006).
+    assert_on_both(&[
         (
             "<p>one&NewLines;<span></span>&#8203;two</p>",
-            "one\\&NewLines;\u{200b}two\n",
+            "one&NewLines;\u{200b}two\n",
         ),
         (
             "<p>one&NEWLINE;<span></span>&#8203;two</p>",
-            "one\\&NEWLINE;\u{200b}two\n",
+            "one&NEWLINE;\u{200b}two\n",
         ),
-    ]);
-    assert_on_both(&[
         ("<p>one<!-- &#10; --><span></span>&#8203;two</p>", "one\u{200b}two\n"),
         ("<p>one&#32;<span></span>&#8203;two</p>", "one \u{200b}two\n"),
         ("<p>one&nbsp;\n<span></span>&#8203;two</p>", "one \u{200b}two\n"),

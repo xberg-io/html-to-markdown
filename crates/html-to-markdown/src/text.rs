@@ -140,26 +140,61 @@ const fn is_tag_boundary(byte: Option<&u8>) -> bool {
 /// The longest entity name `CommonMark` reads, matching the link destination scanner.
 const MAX_ENTITY_NAME_LEN: usize = 32;
 
-/// Whether `bytes[i]` starts an entity-shaped character reference: `&name;` or `&#name;`,
-/// with an alphanumeric name of one to [`MAX_ENTITY_NAME_LEN`] bytes.
+/// Whether `bytes[i]` starts a character reference a reader would actually decode: a known
+/// named reference (`&amp;`) or a numeric reference with at least one digit (`&#39;`,
+/// `&#x27;`).
 ///
-/// Text that spells a reference must not reach the parser as a live one. Like
-/// [`opens_raw_html_tag`] this matches the shape only, not the entity table: a name that no
-/// entity defines is still safest escaped, and the escape is harmless (issue #1006).
+/// Text that spells a reference must not reach the parser as a live one. The name is checked
+/// against the entity table because a reader leaves an unknown name (`&bogusname;`) and a
+/// digitless numeric form (`&#x;`) as written, so escaping them would only add noise (issue
+/// #1006, #553, #554).
 pub fn opens_character_reference(bytes: &[u8], index: usize) -> bool {
     if bytes.get(index) != Some(&b'&') {
         return false;
     }
-    let mut name_start = index + 1;
+    let name_start = index + 1;
     if bytes.get(name_start) == Some(&b'#') {
-        name_start += 1;
+        return opens_numeric_character_reference(bytes, name_start + 1);
     }
     let name_len = bytes[name_start..]
         .iter()
         .take_while(|byte| byte.is_ascii_alphanumeric())
         .take(MAX_ENTITY_NAME_LEN + 1)
         .count();
-    name_len > 0 && name_len <= MAX_ENTITY_NAME_LEN && bytes.get(name_start + name_len) == Some(&b';')
+    let name_end = name_start + name_len;
+    if name_len == 0 || name_len > MAX_ENTITY_NAME_LEN || bytes.get(name_end) != Some(&b';') {
+        return false;
+    }
+    let reference = &bytes[name_start..=name_end];
+    // ~keep The table keys a name without its `&`; a proper prefix maps to code point 0, while
+    // ~keep a real reference never does.
+    std::str::from_utf8(reference)
+        .ok()
+        .and_then(|name| html5ever::data::NAMED_ENTITIES.get(name))
+        .is_some_and(|&(first, _)| first != 0)
+}
+
+/// Whether the bytes after `&#` form a numeric reference with at least one digit and a
+/// closing `;`: `[0-9]+;` or `[xX][0-9a-fA-F]+;`.
+fn opens_numeric_character_reference(bytes: &[u8], start: usize) -> bool {
+    let digits_start = match bytes.get(start) {
+        Some(b'x' | b'X') => start + 1,
+        _ => start,
+    };
+    let digits = bytes[digits_start..]
+        .iter()
+        .take_while(|byte| byte.is_ascii_hexdigit())
+        .count();
+    if digits == 0 {
+        return false;
+    }
+    let end = digits_start + digits;
+    // ~keep `is_ascii_hexdigit` also accepts `a`..`f` in the decimal form; a decimal reference
+    // ~keep must hold decimal digits only.
+    if digits_start == start && !bytes[start..end].iter().all(u8::is_ascii_digit) {
+        return false;
+    }
+    bytes.get(end) == Some(&b';')
 }
 
 /// Append the escaped form of `text` to `dest` in a single pass.
@@ -819,7 +854,12 @@ mod tests {
             escape("&amp; &nbsp; &#39; &#x27;", false, false, false, false),
             r"\&amp; \&nbsp; \&#39; \&#x27;"
         );
-        assert_eq!(escape("&name;", false, false, false, false), r"\&name;");
+        // ~keep A reader leaves an unknown name and a digitless numeric form as written, so
+        // ~keep escaping them would only add noise (issue #554, #553).
+        assert_eq!(
+            escape("&bogusname; &#x; &#;", false, false, false, false),
+            "&bogusname; &#x; &#;"
+        );
     }
 
     #[test]
