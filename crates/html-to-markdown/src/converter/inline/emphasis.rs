@@ -317,7 +317,10 @@ fn maybe_emit_caret(output: &mut String, content: &str, tag: &crate::dom::HTMLTa
         .get("class")
         .and_then(|v| v.as_ref().map(|val| val.as_utf8_str()))
     {
-        if class_value.contains("caret") && !output.ends_with(' ') {
+        // ~keep The Bootstrap caret is its own class token: icon fonts also name classes
+        // ~keep like `fa-caret-down`, which is an icon, not a dropdown marker (issue #1008).
+        let is_caret = class_value.split_ascii_whitespace().any(|token| token == "caret");
+        if is_caret && !output.ends_with(' ') {
             output.push_str(" > ");
         }
     }
