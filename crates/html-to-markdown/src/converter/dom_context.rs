@@ -55,7 +55,7 @@ impl TableContentSummary {
 }
 
 /// The sentinel of an id or index field that names no node.
-pub(crate) const NO_NODE: u32 = u32::MAX;
+pub const NO_NODE: u32 = u32::MAX;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum LineEndOwner {

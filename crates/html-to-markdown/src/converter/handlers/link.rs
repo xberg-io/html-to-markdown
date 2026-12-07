@@ -824,11 +824,7 @@ fn write_link(
     options: &ConversionOptions,
     context: &Context,
 ) {
-    if data.href_addr_dropped
-        || data.href.is_empty()
-        || (context.in_code && !context.in_code_block)
-        || context.in_code_block
-    {
+    if data.href_addr_dropped || data.href.is_empty() || context.in_code || context.in_code_block {
         output.push_str(label);
         return;
     }

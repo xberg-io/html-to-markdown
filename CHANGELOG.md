@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Text below `max_depth` is flattened instead of dropped: past the limit the converter emits the descendants' text, block-separated, while keeping the `DepthLimitExceeded` warning (now worded as flattened, not skipped) (#1011).
+- A link that wraps a task-list checkbox keeps its destination instead of being flattened into the checkbox item (#1004).
+- A link label holding only white space is trimmed, so the link stays one paragraph instead of breaking into `[` and `](/url)` (#1007).
+- A link inside a code block contributes only its text; Markdown link syntax is no longer written inside the fence (#1009).
+- An opening code fence in a layout table cell starts on its own indented line instead of ending the list-item line, so the following content is no longer swallowed as code (#1005).
+- Text that spells an HTML entity escapes the `&`, so `&amp;` in the source renders as the literal text instead of `&` (#1006).
+- The caret icon matches the `caret` class token only; `fa-caret-up`/`fa-caret-down` no longer produce a ` > ` marker that starts a block quote (#1008).
+- Tier-2 conversion uses about 40% less peak memory: the identity node map, copied children map and per-node tag strings are gone, node indices are `u32`, and attributes are boxed only when present (#1012).
 - `build_document_structure` linearizes inline `<math>` the way `convert()` does, so a paragraph's `text` and its formula annotation are the same on both structure paths: `<p>a <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math> b</p>` reports `a 1/2 b` in the standalone builder too (#996).
 
 ### Removed

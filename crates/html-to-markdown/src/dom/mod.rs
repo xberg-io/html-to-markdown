@@ -747,7 +747,7 @@ fn estimate_node_count(input: &str) -> usize {
         let next = bytes.get(start + 1).copied();
         let end_tag = next == Some(b'/');
         let tag = match next {
-            Some(b'/') | Some(b'!') | Some(b'?') => true,
+            Some(b'/' | b'!' | b'?') => true,
             Some(byte) if byte.is_ascii_alphabetic() => true,
             _ => false,
         };

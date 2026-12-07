@@ -99,6 +99,7 @@ const fn bail_variant_name(reason: &BailReason) -> &'static str {
         BailReason::DepthMismatch { .. } => "DepthMismatch",
         BailReason::EofWithOpenBlock { .. } => "EofWithOpenBlock",
         BailReason::LiteralLt { .. } => "LiteralLt",
+        BailReason::LiteralAmpersand(_) => "LiteralAmpersand",
         BailReason::Cdata { .. } => "Cdata",
         BailReason::UnknownCustomElement { .. } => "UnknownCustomElement",
         BailReason::AdjacentRawTextTags { .. } => "AdjacentRawTextTags",
