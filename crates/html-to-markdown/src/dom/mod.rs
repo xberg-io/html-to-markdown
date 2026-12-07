@@ -185,12 +185,15 @@ impl<'a> Attributes<'a> {
     }
     /// Returns the number of attributes.
     #[must_use]
-    pub fn len(&self) -> usize {
-        self.slice().len()
+    pub const fn len(&self) -> usize {
+        match &self.raw {
+            Some(list) => list.entries.len(),
+            None => 0,
+        }
     }
     /// Returns `true` if the element has no attributes.
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.raw.is_none()
     }
     /// Returns the value of the first attribute with this name. The inner `None` is an attribute with no value.
