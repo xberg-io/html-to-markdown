@@ -160,26 +160,43 @@ impl NodeHandle {
 pub type RawChildren = smallvec::SmallVec<[NodeHandle; 4]>;
 
 /// The attributes of an element, in source order.
-#[derive(Debug, Clone, Default)]
+///
+/// Stored only when the element has attributes: most elements have none, and an always-present
+/// `Vec` costs 24 bytes on every node of the document.
+#[derive(Debug, Clone)]
 pub struct Attributes<'a> {
-    raw: Vec<(Bytes<'a>, Option<Bytes<'a>>)>,
+    raw: Option<Box<AttributeList<'a>>>,
+}
+
+#[derive(Debug, Clone)]
+struct AttributeList<'a> {
+    entries: Vec<(Bytes<'a>, Option<Bytes<'a>>)>,
+}
+
+impl Default for Attributes<'_> {
+    fn default() -> Self {
+        Self { raw: None }
+    }
 }
 
 impl<'a> Attributes<'a> {
+    fn slice(&self) -> &[(Bytes<'a>, Option<Bytes<'a>>)] {
+        self.raw.as_deref().map_or(&[], |list| list.entries.as_slice())
+    }
     /// Returns the number of attributes.
     #[must_use]
-    pub const fn len(&self) -> usize {
-        self.raw.len()
+    pub fn len(&self) -> usize {
+        self.slice().len()
     }
     /// Returns `true` if the element has no attributes.
     #[must_use]
-    pub const fn is_empty(&self) -> bool {
-        self.raw.is_empty()
+    pub fn is_empty(&self) -> bool {
+        self.raw.is_none()
     }
     /// Returns the value of the first attribute with this name. The inner `None` is an attribute with no value.
     pub fn get<B: Into<Bytes<'a>>>(&self, key: B) -> Option<Option<&Bytes<'a>>> {
         let key = key.into();
-        self.raw
+        self.slice()
             .iter()
             .find(|(name, _)| *name == key)
             .map(|(_, value)| value.as_ref())
@@ -191,12 +208,18 @@ impl<'a> Attributes<'a> {
     /// Removes the first attribute with this name and returns its value.
     pub fn remove<B: Into<Bytes<'a>>>(&mut self, key: B) -> Option<Option<Bytes<'a>>> {
         let key = key.into();
-        let index = self.raw.iter().position(|(name, _)| *name == key)?;
-        Some(self.raw.remove(index).1)
+        let mut raw = self.raw.take()?;
+        let Some(index) = raw.entries.iter().position(|(name, _)| *name == key) else {
+            self.raw = Some(raw);
+            return None;
+        };
+        let removed = raw.entries.remove(index).1;
+        self.raw = (!raw.entries.is_empty()).then_some(raw);
+        Some(removed)
     }
     /// Returns each attribute as a name and an optional value, in source order.
     pub fn iter(&self) -> impl Iterator<Item = (Cow<'_, str>, Option<Cow<'_, str>>)> + '_ {
-        self.raw
+        self.slice()
             .iter()
             .map(|(name, value)| (name.as_utf8_str(), value.as_ref().map(Bytes::as_utf8_str)))
     }
@@ -562,7 +585,7 @@ fn element_name<'a>(parser: &Parser<'a>, scopes: &Scopes, name: Cow<'a, str>) ->
 }
 
 fn attributes_of(list: Vec<astral_html::Attribute<'_>>) -> Attributes<'_> {
-    let raw = list
+    let raw: Vec<_> = list
         .into_iter()
         .map(|attribute| {
             let key = match attribute.name {
@@ -572,7 +595,9 @@ fn attributes_of(list: Vec<astral_html::Attribute<'_>>) -> Attributes<'_> {
             (key, attribute.raw_value.map(Bytes::from))
         })
         .collect();
-    Attributes { raw }
+    Attributes {
+        raw: (!raw.is_empty()).then(|| Box::new(AttributeList { entries: raw })),
+    }
 }
 
 fn start_tag<'a>(parser: &mut Parser<'a>, scopes: &mut Scopes, tag: astral_html::Tag<'a>, start: usize, end: usize) {
@@ -727,8 +752,7 @@ fn estimate_node_count(input: &str) -> usize {
             if !end_tag {
                 nodes += 1;
             }
-            after_last_tag = memchr::memchr(b'>', &bytes[start..])
-                .map_or(bytes.len(), |offset| start + offset + 1);
+            after_last_tag = memchr::memchr(b'>', &bytes[start..]).map_or(bytes.len(), |offset| start + offset + 1);
         } else {
             after_last_tag = start + 1;
         }
