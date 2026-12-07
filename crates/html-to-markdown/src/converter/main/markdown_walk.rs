@@ -444,13 +444,17 @@ fn enter_node<'a>(
     }
     if ctx.task_checkbox_ancestors.contains(&node_handle.get_inner()) {
         if let crate::dom::Node::Tag(tag) = node {
-            children.extend(tag.children().top().iter().copied());
-            return Entered::Children {
-                scope: None,
-                child_scope: None,
-                output_start: output.len(),
-                end: None,
-            };
+            // ~keep A link that holds the checkbox is the content of the item, so its wrapper
+            // ~keep stays; the walk skips the checkbox itself (issue #1004).
+            if normalized_node_tag_name(node_handle, tag, parser, dom_ctx).as_ref() != "a" {
+                children.extend(tag.children().top().iter().copied());
+                return Entered::Children {
+                    scope: None,
+                    child_scope: None,
+                    output_start: output.len(),
+                    end: None,
+                };
+            }
         }
     }
     separate_from_block(node, node_handle, parser, output, handler);
