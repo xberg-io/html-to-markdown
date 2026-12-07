@@ -40,6 +40,8 @@ fn normalize_newlines(input: &str) -> String {
 // ~keep markdown back to HTML and reconverting it, which produced exactly this fully-loose
 // ~keep form instead of reproducing the old fixture (see the `commonmark_spec_fixpoint`
 // ~keep oracle this mirrors).
+// ~keep The breadcrumb separators are icon-font markers (`anticon-caret-right`), not the
+// ~keep Bootstrap `caret` class token, so they render as the empty icons they are (issue #1008).
 #[test]
 fn converts_spa_menu_fixture() {
     let html = fs::read_to_string(fixture_path("gh-121-spa-app.html")).expect("read spa html");
