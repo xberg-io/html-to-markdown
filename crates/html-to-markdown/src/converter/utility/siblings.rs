@@ -23,9 +23,10 @@ pub fn get_previous_sibling_tag<'a>(
     dom_ctx: &'a DomContext,
 ) -> Option<&'a str> {
     let id = node_handle.get_inner();
-    if let Some(previous) = dom_ctx.prev_tag_map.get(id as usize).and_then(std::cell::OnceCell::get) {
-        return previous
-            .and_then(|id| dom_ctx.tag_info(id, parser))
+    if dom_ctx.prev_tag_map.get(id as usize).is_some() {
+        return dom_ctx
+            .prev_tag_id(id)
+            .and_then(|previous| dom_ctx.tag_info(previous, parser))
             .map(|info| info.name.as_str());
     }
     let parent = dom_ctx.parent_of(id);
@@ -135,9 +136,9 @@ pub fn text_place(
         };
     }
     let id = node_handle.get_inner();
-    let siblings = dom_ctx
-        .parent_of(id)
-        .map_or(Some(&dom_ctx.root_children), |parent| dom_ctx.children_of(parent, parser));
+    let siblings = dom_ctx.parent_of(id).map_or(Some(&dom_ctx.root_children), |parent| {
+        dom_ctx.children_of(parent, parser)
+    });
     let before = siblings
         .and_then(|siblings| {
             let position = dom_ctx

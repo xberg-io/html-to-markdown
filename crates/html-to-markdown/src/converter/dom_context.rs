@@ -54,6 +54,9 @@ impl TableContentSummary {
     }
 }
 
+/// The sentinel of an id or index field that names no node.
+pub(crate) const NO_NODE: u32 = u32::MAX;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum LineEndOwner {
     Code,
@@ -65,17 +68,21 @@ pub enum LineEndOwner {
 /// This context is built once during conversion and provides O(1) access to node relationships
 /// via precomputed maps.
 pub struct DomContext {
-    pub(crate) parent_map: Vec<Option<u32>>,
+    /// The parent id of each node, or [`NO_NODE`].
+    pub(crate) parent_map: Vec<u32>,
     pub(crate) literal_pre_map: Vec<bool>,
     pub(crate) line_end_owner_map: Vec<Option<LineEndOwner>>,
-    pub(crate) sibling_index_map: Vec<Option<usize>>,
+    /// The index of each node among its siblings, or [`NO_NODE`].
+    pub(crate) sibling_index_map: Vec<u32>,
     pub(crate) root_children: crate::dom::RawChildren,
     pub(crate) tag_info_map: Vec<OnceCell<Option<TagInfo>>>,
-    pub(crate) next_inline_like_map: Vec<OnceCell<bool>>,
-    pub(crate) prev_tag_map: Vec<OnceCell<Option<u32>>>,
-    pub(crate) next_tag_map: Vec<OnceCell<Option<u32>>>,
+    pub(crate) next_inline_like_map: Vec<bool>,
+    /// The closest tag sibling before each node, or [`NO_NODE`].
+    pub(crate) prev_tag_map: Vec<u32>,
+    /// The closest tag sibling after each node, or [`NO_NODE`].
+    pub(crate) next_tag_map: Vec<u32>,
     pub(crate) following_content_map: Vec<crate::converter::utility::siblings::FollowingContent>,
-    pub(crate) next_whitespace_map: Vec<OnceCell<bool>>,
+    pub(crate) next_whitespace_map: Vec<bool>,
     pub(crate) table_content_summary_cache: RefCell<HashMap<u32, TableContentSummary>>,
     pub(crate) datalist_content_cache: RefCell<HashMap<u32, bool>>,
     /// For each element that [`DomContext::holds_text`] read: whether it holds text.
@@ -127,22 +134,33 @@ impl DomContext {
         let idx = id as usize;
         if self.parent_map.len() <= idx {
             let new_len = idx + 1;
-            self.parent_map.resize(new_len, None);
+            self.parent_map.resize(new_len, NO_NODE);
             self.literal_pre_map.resize(new_len, false);
             self.line_end_owner_map.resize(new_len, None);
-            self.sibling_index_map.resize_with(new_len, || None);
+            self.sibling_index_map.resize(new_len, NO_NODE);
             self.tag_info_map.resize_with(new_len, OnceCell::new);
-            self.next_inline_like_map.resize_with(new_len, OnceCell::new);
-            self.prev_tag_map.resize_with(new_len, OnceCell::new);
-            self.next_tag_map.resize_with(new_len, OnceCell::new);
-            self.next_whitespace_map.resize_with(new_len, OnceCell::new);
+            self.next_inline_like_map.resize(new_len, false);
+            self.prev_tag_map.resize(new_len, NO_NODE);
+            self.next_tag_map.resize(new_len, NO_NODE);
+            self.next_whitespace_map.resize(new_len, false);
             self.following_content_map
                 .resize(new_len, crate::converter::utility::siblings::FollowingContent::Absent);
         }
     }
 
     pub(crate) fn parent_of(&self, id: u32) -> Option<u32> {
-        self.parent_map.get(id as usize).copied().flatten()
+        self.parent_map
+            .get(id as usize)
+            .copied()
+            .filter(|parent| *parent != NO_NODE)
+    }
+
+    /// The closest tag sibling before `id`, if the context recorded one.
+    pub(crate) fn prev_tag_id(&self, id: u32) -> Option<u32> {
+        self.prev_tag_map
+            .get(id as usize)
+            .copied()
+            .filter(|previous| *previous != NO_NODE)
     }
 
     pub(crate) fn node_handle(&self, id: u32) -> Option<crate::dom::NodeHandle> {
@@ -163,7 +181,8 @@ impl DomContext {
     }
 
     pub(crate) fn sibling_index(&self, id: u32) -> Option<usize> {
-        self.sibling_index_map.get(id as usize).copied().flatten()
+        let index = *self.sibling_index_map.get(id as usize)?;
+        (index != NO_NODE).then_some(index as usize)
     }
 
     pub(crate) fn tag_info(&self, id: u32, parser: &crate::dom::Parser) -> Option<&TagInfo> {
@@ -195,118 +214,31 @@ impl DomContext {
         self.tag_info(next_id, parser).map(|info| info.name.as_str())
     }
 
-    pub(crate) fn next_inline_like(&self, node_handle: crate::dom::NodeHandle, parser: &crate::dom::Parser) -> bool {
-        let id = node_handle.get_inner();
-        self.next_inline_like_map.get(id as usize).is_some_and(|cell| {
-            *cell.get_or_init(|| {
-                let parent = self.parent_of(id);
-                let siblings = if let Some(parent_id) = parent {
-                    if let Some(children) = self.children_of(parent_id, parser) {
-                        children
-                    } else {
-                        return false;
-                    }
-                } else {
-                    &self.root_children
-                };
-
-                let Some(position) = self
-                    .sibling_index(id)
-                    .or_else(|| siblings.iter().position(|handle| handle.get_inner() == id))
-                else {
-                    return false;
-                };
-
-                for sibling in siblings.iter().skip(position + 1) {
-                    if let Some(info) = self.tag_info(sibling.get_inner(), parser) {
-                        return info.is_inline_like;
-                    }
-                    if let Some(crate::dom::Node::Raw(raw)) = sibling.get(parser) {
-                        if raw.as_utf8_str().trim().is_empty() {
-                            continue;
-                        }
-                        return false;
-                    }
-                }
-
-                false
-            })
-        })
+    /// Whether the next meaningful sibling is an inline-like element. Recorded for every node
+    /// by [`crate::converter::utility::caching::build_dom_context`].
+    pub(crate) fn next_inline_like(&self, node_handle: crate::dom::NodeHandle, _parser: &crate::dom::Parser) -> bool {
+        self.next_inline_like_map
+            .get(node_handle.get_inner() as usize)
+            .copied()
+            .unwrap_or(false)
     }
 
+    /// Whether the next node that is not a comment is white-space-only text.
     pub(crate) fn next_whitespace_text(
         &self,
         node_handle: crate::dom::NodeHandle,
-        parser: &crate::dom::Parser,
+        _parser: &crate::dom::Parser,
     ) -> bool {
-        let id = node_handle.get_inner();
-        self.next_whitespace_map.get(id as usize).is_some_and(|cell| {
-            *cell.get_or_init(|| {
-                let parent = self.parent_of(id);
-                let siblings = if let Some(parent_id) = parent {
-                    if let Some(children) = self.children_of(parent_id, parser) {
-                        children
-                    } else {
-                        return false;
-                    }
-                } else {
-                    &self.root_children
-                };
-
-                let Some(position) = self
-                    .sibling_index(id)
-                    .or_else(|| siblings.iter().position(|handle| handle.get_inner() == id))
-                else {
-                    return false;
-                };
-
-                for sibling in siblings.iter().skip(position + 1) {
-                    if let Some(node) = sibling.get(parser) {
-                        match node {
-                            crate::dom::Node::Raw(raw) => return raw.as_utf8_str().trim().is_empty(),
-                            crate::dom::Node::Tag(_) => return false,
-                            crate::dom::Node::Comment(_) => {}
-                        }
-                    }
-                }
-
-                false
-            })
-        })
+        self.next_whitespace_map
+            .get(node_handle.get_inner() as usize)
+            .copied()
+            .unwrap_or(false)
     }
 
-    pub(crate) fn next_tag_id(&self, id: u32, parser: &crate::dom::Parser) -> Option<u32> {
-        self.next_tag_map
-            .get(id as usize)
-            .and_then(|cell| {
-                cell.get_or_init(|| {
-                    let parent = self.parent_of(id);
-                    let siblings = if let Some(parent_id) = parent {
-                        self.children_of(parent_id, parser)?
-                    } else {
-                        &self.root_children
-                    };
-
-                    let position = self
-                        .sibling_index(id)
-                        .or_else(|| siblings.iter().position(|handle| handle.get_inner() == id))?;
-
-                    for sibling in siblings.iter().skip(position + 1) {
-                        if self.tag_info(sibling.get_inner(), parser).is_some() {
-                            let sibling_id = sibling.get_inner();
-                            return Some(sibling_id);
-                        }
-                        if let Some(crate::dom::Node::Raw(raw)) = sibling.get(parser) {
-                            if !raw.as_utf8_str().trim().is_empty() {
-                                return None;
-                            }
-                        }
-                    }
-                    None
-                })
-                .as_ref()
-            })
-            .copied()
+    /// The next tag sibling of `id`, if no text with content stands before it.
+    pub(crate) fn next_tag_id(&self, id: u32, _parser: &crate::dom::Parser) -> Option<u32> {
+        let next = *self.next_tag_map.get(id as usize)?;
+        (next != NO_NODE).then_some(next)
     }
 
     pub(crate) fn build_tag_info(&self, id: u32, parser: &crate::dom::Parser) -> Option<TagInfo> {
@@ -580,7 +512,7 @@ impl DomContext {
         let mut open = vec![(id, 0_usize)];
         while let Some((element, position)) = open.last_mut() {
             let child = self
-                 .children_of(*element, parser)
+                .children_of(*element, parser)
                 .and_then(|children| children.get(*position))
                 .copied();
             *position += 1;

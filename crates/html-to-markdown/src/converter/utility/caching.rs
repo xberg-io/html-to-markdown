@@ -4,7 +4,7 @@
 //! DOM context building.
 
 use crate::converter::DomContext;
-use crate::converter::dom_context::LineEndOwner;
+use crate::converter::dom_context::{LineEndOwner, NO_NODE};
 use crate::converter::main_helpers::is_inline_element;
 use crate::converter::utility::content::normalized_tag_name;
 
@@ -30,7 +30,7 @@ fn cache_sibling_context(siblings: &[crate::dom::NodeHandle], parser: &crate::do
     for sibling in siblings {
         let id = sibling.get_inner();
         ctx.ensure_capacity(id);
-        let _ = ctx.prev_tag_map[id as usize].set(previous_tag);
+        ctx.prev_tag_map[id as usize] = previous_tag.unwrap_or(NO_NODE);
         match sibling.get(parser) {
             Some(crate::dom::Node::Tag(_)) => previous_tag = Some(id),
             Some(crate::dom::Node::Raw(raw)) if !raw.as_utf8_str().trim().is_empty() => previous_tag = None,
@@ -45,9 +45,9 @@ fn cache_sibling_context(siblings: &[crate::dom::NodeHandle], parser: &crate::do
     for sibling in siblings.iter().rev() {
         let id = sibling.get_inner();
         ctx.ensure_capacity(id);
-        let _ = ctx.next_inline_like_map[id as usize].set(next_inline_like);
-        let _ = ctx.next_tag_map[id as usize].set(next_tag);
-        let _ = ctx.next_whitespace_map[id as usize].set(next_whitespace);
+        ctx.next_inline_like_map[id as usize] = next_inline_like;
+        ctx.next_tag_map[id as usize] = next_tag.unwrap_or(NO_NODE);
+        ctx.next_whitespace_map[id as usize] = next_whitespace;
         // ~keep Blank text and comments inherit the same following-content answer. Recording
         // ~keep it during this reverse walk avoids a suffix scan for every form-feed text (#791).
         crate::converter::utility::siblings::count_following_content_read();
@@ -120,7 +120,7 @@ pub fn build_dom_context(dom: &crate::dom::VDom, parser: &crate::dom::Parser, _i
     for (index, child_handle) in dom.children().iter().enumerate() {
         let id = child_handle.get_inner();
         ctx.ensure_capacity(id);
-        ctx.sibling_index_map[id as usize] = Some(index);
+        ctx.sibling_index_map[id as usize] = index as u32;
         record_node_hierarchy(*child_handle, None, parser, &mut ctx);
     }
     cache_sibling_context(dom.children(), parser, &mut ctx);
@@ -141,7 +141,7 @@ pub fn record_node_hierarchy(
     while let Some((node_handle, parent)) = work.pop() {
         let id = node_handle.get_inner();
         ctx.ensure_capacity(id);
-        ctx.parent_map[id as usize] = parent;
+        ctx.parent_map[id as usize] = parent.unwrap_or(NO_NODE);
         // ~keep Preserve literal pre ownership at every depth without rescanning ancestors (#868).
         ctx.literal_pre_map[id as usize] = parent
             .and_then(|parent| ctx.literal_pre_map.get(parent as usize))
@@ -169,7 +169,7 @@ pub fn record_node_hierarchy(
             for (index, child) in children.iter().enumerate() {
                 let child_id = child.get_inner();
                 ctx.ensure_capacity(child_id);
-                ctx.sibling_index_map[child_id as usize] = Some(index);
+                ctx.sibling_index_map[child_id as usize] = index as u32;
                 work.push((*child, Some(id)));
             }
             cache_sibling_context(children, parser, ctx);

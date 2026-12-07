@@ -460,12 +460,7 @@ impl TextProcessor<'_, '_, '_> {
             return false;
         }
         let dom_ctx = self.handler.dom_ctx;
-        let previous = dom_ctx
-            .prev_tag_map
-            .get(self.node_handle.get_inner() as usize)
-            .and_then(std::cell::OnceCell::get)
-            .copied()
-            .flatten();
+        let previous = dom_ctx.prev_tag_id(self.node_handle.get_inner());
         previous.is_some_and(|previous| {
             dom_ctx
                 .tag_info(previous, self.parser)
@@ -947,7 +942,7 @@ mod tests {
             .find(|(_, node)| matches!(node, crate::dom::Node::Raw(raw) if raw.as_utf8_str().ends_with('b')))
             .map(|(index, _)| u32::try_from(index).expect("small input"))
             .expect("tail node");
-        assert_eq!(context.prev_tag_map[tail as usize].get().copied().flatten(), Some(span));
+        assert_eq!(context.prev_tag_id(tail), Some(span));
         assert!(context.tag_info_map.iter().all(|cell| cell.get().is_none()));
     }
 }
