@@ -274,25 +274,36 @@ pub(super) fn append_layout_text(
     }
 }
 
-/// Append the lines of a layout row after its marker, indenting continuation lines to the
-/// item's content column so a block inside the cell stays inside the item.
+/// Append the lines of a layout row after its marker, indenting the continuation lines of a
+/// fenced code block to the item's content column so the block stays inside the item.
 ///
-/// A layout cell normally flattens its blocks to one line, but a fenced code block keeps its
-/// physical lines; without the indent the fence's closing line and the text after it fall out
-/// of the list item (issue #1005). Blank lines stay bare.
+/// A layout cell normally flattens its blocks to one line. A nested layout table does render
+/// as further list rows, but those are separate items and stay at the outer level, as they did
+/// before (issue #503). Only a fenced block keeps physical lines that would otherwise fall out
+/// of the item, so the indent starts at its opening fence and runs to the end of the cell
+/// (issue #1005). Blank lines stay bare.
 fn append_layout_row_lines(output: &mut String, formatted: &str, indent: usize) {
     let mut lines = formatted.split('\n');
-    if let Some(first) = lines.next() {
-        output.push_str(first);
-    }
+    let Some(first) = lines.next() else {
+        return;
+    };
+    output.push_str(first);
     let padding = " ".repeat(indent);
+    let mut in_fenced_block = false;
     for line in lines {
         output.push('\n');
-        if !line.is_empty() {
+        in_fenced_block = in_fenced_block || starts_fenced_block(line);
+        if in_fenced_block && !line.is_empty() {
             output.push_str(&padding);
-            output.push_str(line);
         }
+        output.push_str(line);
     }
+}
+
+/// Whether the layout row line opens a fenced code block.
+fn starts_fenced_block(line: &str) -> bool {
+    let line = line.trim_start_matches([' ', '\t']);
+    line.starts_with("```") || line.starts_with("~~~")
 }
 
 /// The list marker a layout row renders with.
