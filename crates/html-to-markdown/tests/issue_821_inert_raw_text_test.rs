@@ -97,9 +97,11 @@ fn should_drop_title_when_metadata_is_disabled_without_losing_body() {
 
 #[test]
 fn should_preserve_xmp_literal_markup_and_entities() {
+    // ~keep An `xmp` body is literal text, so its `&amp;` spelling survives only when the
+    // ~keep ampersand is escaped (issue #1006).
     assert_routes(
         "<p>before</p><xmp><p> &amp;</xmp><p>visible</p>",
-        "before\n\n\\<p> &amp;\n\nvisible\n",
+        "before\n\n\\<p> \\&amp;\n\nvisible\n",
         false,
     );
 }

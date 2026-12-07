@@ -281,10 +281,34 @@ fn should_keep_structured_data_and_literal_opaque_text_outside_the_removed_form(
         assert_eq!(result.metadata.structured_data.len(), 1);
         assert_eq!(result.metadata.structured_data[0].raw_json, json);
     }
-    assert_output(
-        "<form>a<span>b</form><xmp>&lt; &amp; 雪</xmp><p>tail</p>",
-        "&lt; &amp; 雪\n\ntail\n",
-    );
+    // ~keep Plain output is not Markdown, so it keeps the literal entity spelling untouched;
+    // ~keep Markdown and Djot escape the ampersand so a reader does not decode it (issue #1006).
+    let html = "<form>a<span>b</form><xmp>&lt; &amp; 雪</xmp><p>tail</p>";
+    for (output_format, expected) in [
+        (OutputFormat::Markdown, "\\&lt; \\&amp; 雪\n\ntail\n"),
+        (OutputFormat::Djot, "\\&lt; \\&amp; 雪\n\ntail\n"),
+        (OutputFormat::Plain, "&lt; &amp; 雪\n\ntail\n"),
+    ] {
+        for tier_strategy in ROUTES {
+            for extract_metadata in [false, true] {
+                let result = convert(
+                    html,
+                    ConversionOptions {
+                        output_format,
+                        tier_strategy,
+                        extract_metadata,
+                        ..Default::default()
+                    },
+                )
+                .expect("form and opaque text");
+                assert_eq!(
+                    result.content.as_deref(),
+                    Some(expected),
+                    "{html:?}, {output_format:?}/{tier_strategy:?}/metadata={extract_metadata}"
+                );
+            }
+        }
+    }
 }
 
 #[test]
