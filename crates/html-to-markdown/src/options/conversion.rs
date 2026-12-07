@@ -213,10 +213,10 @@ pub struct ConversionOptions {
     pub infer_dimensions: bool,
     /// Maximum conversion traversal depth (default: 1024).
     ///
-    /// `None` uses 1024; explicit values are clamped to that same ceiling. Nodes at
-    /// or beyond the limit, including their text and descendants, are skipped and
-    /// a `DepthLimitExceeded` warning is returned. Structural elements such as
-    /// `html` and `body` count toward the depth.
+    /// `None` uses 1024; explicit values are clamped to that same ceiling. An element at
+    /// or beyond the limit is not converted structurally: the text of its descendants is
+    /// written in its place, and a `DepthLimitExceeded` warning is returned. Structural
+    /// elements such as `html` and `body` count toward the depth.
     ///
     /// Raw HTML preservation and SVG serialization use separate 64-level guards.
     pub max_depth: Option<usize>,

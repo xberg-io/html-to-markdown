@@ -16,7 +16,9 @@ fn assert_depth_warning(result: &ConversionResult, max_depth: usize) {
     assert_eq!(warning.kind, WarningKind::DepthLimitExceeded);
     assert_eq!(
         warning.message,
-        format!("DOM traversal reached the effective depth limit of {max_depth}; deeper nodes were skipped.")
+        format!(
+            "DOM traversal reached the effective depth limit of {max_depth}; the structure below it was flattened."
+        )
     );
 }
 
@@ -52,9 +54,9 @@ fn test_max_depth_none_converts_reasonably_nested_content() {
     assert!(result.warnings.is_empty());
 }
 
-/// Content at the configured limit is truncated and reported.
+/// Content at the configured limit is flattened to its text and reported.
 #[test]
-fn test_max_depth_truncates_at_limit() {
+fn test_max_depth_flattens_at_limit() {
     let html = "<div><p>shallow</p><div><p>deep</p></div></div>";
 
     let options = ConversionOptions {
@@ -70,8 +72,8 @@ fn test_max_depth_truncates_at_limit() {
         "Content at depth < max_depth should be present. Got:\n{content}"
     );
     assert!(
-        !content.contains("deep"),
-        "Content at depth >= max_depth should be absent. Got:\n{content}"
+        content.contains("deep"),
+        "Content at depth >= max_depth should be flattened into the output. Got:\n{content}"
     );
     assert_depth_warning(&result, 3);
 }
@@ -101,10 +103,10 @@ fn test_max_depth_can_be_raised_above_native_default_issue_434() {
     );
 }
 
-/// Issue #434: when the depth limit truncates content, a `DepthLimitExceeded`
+/// Issue #434: when the depth limit flattens content, a `DepthLimitExceeded`
 /// warning is surfaced (previously the subtree was dropped silently).
 #[test]
-fn test_depth_truncation_emits_warning_issue_434() {
+fn test_depth_flattening_emits_warning_issue_434() {
     let html = nested_divs(90, "<p>deep-content</p>");
 
     let options = ConversionOptions {
@@ -115,15 +117,15 @@ fn test_depth_truncation_emits_warning_issue_434() {
 
     let result = convert_with_options(&html, options);
     assert!(
-        !result.content.as_deref().unwrap_or_default().contains("deep-content"),
-        "Content nested beyond the explicit depth budget should be truncated."
+        result.content.as_deref().unwrap_or_default().contains("deep-content"),
+        "Content nested beyond the explicit depth budget should be flattened into the output."
     );
     assert_depth_warning(&result, 64);
 }
 
-/// Multiple truncated subtrees still produce one conversion-level warning.
+/// Multiple flattened subtrees still produce one conversion-level warning.
 #[test]
-fn test_max_depth_warns_once_for_multiple_truncated_subtrees() {
+fn test_max_depth_warns_once_for_multiple_flattened_subtrees() {
     let html = "<div><div><p>first</p></div><div><p>second</p></div></div>";
     let options = ConversionOptions {
         extract_metadata: false,
@@ -133,12 +135,12 @@ fn test_max_depth_warns_once_for_multiple_truncated_subtrees() {
 
     let result = convert_with_options(html, options);
     let content = result.content.as_deref().unwrap_or_default();
-    assert!(!content.contains("first"));
-    assert!(!content.contains("second"));
+    assert!(content.contains("first"));
+    assert!(content.contains("second"));
     assert_depth_warning(&result, 2);
 }
 
-/// With `max_depth: Some(0)`, no nodes are processed and truncation is reported.
+/// With `max_depth: Some(0)`, no nodes are processed and the limit is reported.
 #[test]
 fn test_max_depth_zero_produces_empty() {
     let html = "<p>hello</p>";
@@ -160,7 +162,7 @@ fn test_max_depth_zero_produces_empty() {
 
 /// Tier-2 applies its bounded traversal default when no explicit limit is configured.
 #[test]
-fn test_tier2_default_limit_truncates_and_warns() {
+fn test_tier2_default_limit_flattens_and_warns() {
     let html = format!("{}leaf{}", "<div>".repeat(1025), "</div>".repeat(1025));
     let options = ConversionOptions {
         extract_metadata: false,
@@ -171,7 +173,7 @@ fn test_tier2_default_limit_truncates_and_warns() {
 
     let result = convert_with_options(&html, options);
     let content = result.content.as_deref().unwrap_or_default();
-    assert!(!content.contains("leaf"));
+    assert!(content.contains("leaf"));
     assert_depth_warning(&result, 1024);
 }
 
@@ -191,9 +193,9 @@ fn test_tier2_default_limit_boundary_does_not_warn() {
     assert!(result.warnings.is_empty());
 }
 
-/// Plain-text output reports the same default Tier-2 truncation as Markdown output.
+/// Plain-text output flattens the default Tier-2 depth limit too.
 #[test]
-fn test_plain_text_default_limit_truncates_and_warns() {
+fn test_plain_text_default_limit_flattens_and_warns() {
     let html = format!("{}leaf{}", "<div>".repeat(1025), "</div>".repeat(1025));
     let options = ConversionOptions {
         extract_metadata: false,
@@ -203,7 +205,7 @@ fn test_plain_text_default_limit_truncates_and_warns() {
     };
 
     let result = convert_with_options(&html, options);
-    assert!(!result.content.as_deref().unwrap_or_default().contains("leaf"));
+    assert!(result.content.as_deref().unwrap_or_default().contains("leaf"));
     assert_depth_warning(&result, 1024);
 }
 

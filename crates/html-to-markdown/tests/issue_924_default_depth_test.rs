@@ -67,7 +67,7 @@ fn should_keep_a_thousand_divs_on_a_two_mib_stack_in_each_conversion_mode() {
 }
 
 #[test]
-fn should_honor_an_explicit_low_depth_and_report_the_skipped_content() {
+fn should_honor_an_explicit_low_depth_and_flatten_the_deep_content() {
     let html = format!("<p>Before</p>{}<p>After</p>", nested_paragraph(12));
     let result = convert_on_small_stack(
         html,
@@ -76,12 +76,15 @@ fn should_honor_an_explicit_low_depth_and_report_the_skipped_content() {
             ..Default::default()
         }),
     );
-    assert_eq!(result.content.as_deref(), Some("Before\n\nAfter\n"));
+    assert_eq!(
+        result.content.as_deref(),
+        Some("Before\n\nThe paragraph survives.\n\nAfter\n")
+    );
     assert_eq!(result.warnings.len(), 1);
     assert_eq!(result.warnings[0].kind, WarningKind::DepthLimitExceeded);
     assert_eq!(
         result.warnings[0].message,
-        "DOM traversal reached the effective depth limit of 8; deeper nodes were skipped."
+        "DOM traversal reached the effective depth limit of 8; the structure below it was flattened."
     );
 }
 
@@ -96,12 +99,15 @@ fn should_bound_default_and_explicit_depths_at_the_same_absolute_ceiling() {
                 ..Default::default()
             }),
         );
-        assert_eq!(result.content.as_deref(), Some("Before\n\nAfter\n"));
+        assert_eq!(
+            result.content.as_deref(),
+            Some("Before\n\nThe paragraph survives.\n\nAfter\n")
+        );
         assert_eq!(result.warnings.len(), 1);
         assert_eq!(result.warnings[0].kind, WarningKind::DepthLimitExceeded);
         assert_eq!(
             result.warnings[0].message,
-            "DOM traversal reached the effective depth limit of 1024; deeper nodes were skipped."
+            "DOM traversal reached the effective depth limit of 1024; the structure below it was flattened."
         );
     }
 }

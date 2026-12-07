@@ -436,7 +436,16 @@ fn enter_node<'a>(
 
     if depth >= effective_max_depth(options) {
         ctx.depth_limit_reached.set(true);
-        return Entered::Complete;
+        if let crate::dom::Node::Tag(_) = node {
+            let output_start = output.len();
+            if effective_max_depth(options) > 0 {
+                flatten_below_limit(node_handle, parser, output, handler);
+            }
+            end_fresh_block_start(ctx, output, output_start);
+            return Entered::Complete;
+        }
+        // ~keep A text node at the limit has no structure below it to flatten: the normal path
+        // ~keep writes its text.
     }
 
     if ctx.task_checkbox == Some(*node_handle) {
@@ -487,6 +496,112 @@ fn enter_node<'a>(
     }
     end_fresh_block_start(ctx, output, output_start);
     Entered::Complete
+}
+
+/// The tags whose text the flattening below the depth limit does not write.
+const FLATTEN_DROP_TAGS: [&str; 5] = ["script", "style", "head", "template", "noscript"];
+
+/// One step of the flattening of a subtree below the depth limit.
+enum FlattenStep {
+    /// Visit the node at the given depth.
+    Node(crate::dom::NodeHandle, usize),
+    /// The block of an element ended: separate the content that follows from its text.
+    EndBlock,
+}
+
+/// Write the text below `node_handle`, which sits at the effective depth limit.
+///
+/// The elements below the limit are not converted: their text is written in reading order, a
+/// block at a time, and an inline element writes no markers. The descendants are visited on an
+/// explicit stack, so the depth of the tree below the limit costs heap and no native stack.
+fn flatten_below_limit(
+    node_handle: &crate::dom::NodeHandle,
+    parser: &crate::dom::Parser<'_>,
+    output: &mut String,
+    handler: HandlerContext<'_>,
+) {
+    let Some(crate::dom::Node::Tag(tag)) = node_handle.get(parser) else {
+        return;
+    };
+    let mut pending: Vec<FlattenStep> = Vec::new();
+    push_flatten_children(tag, handler.depth + 1, &mut pending);
+    while let Some(step) = pending.pop() {
+        match step {
+            FlattenStep::EndBlock => separate_flattened_block(output, handler.options, handler.ctx),
+            FlattenStep::Node(child, depth) => {
+                let Some(node) = child.get(parser) else {
+                    continue;
+                };
+                match node {
+                    crate::dom::Node::Raw(bytes) => {
+                        let raw = bytes.as_utf8_str();
+                        let start = output.len();
+                        crate::converter::text_node::process_text_node(
+                            raw.as_ref(),
+                            &child,
+                            parser,
+                            output,
+                            HandlerContext::new(handler.options, handler.ctx, depth, handler.dom_ctx),
+                        );
+                        end_fresh_block_start(handler.ctx, output, start);
+                    }
+                    crate::dom::Node::Tag(tag) => {
+                        let tag_name = normalized_node_tag_name(&child, tag, parser, handler.dom_ctx);
+                        if FLATTEN_DROP_TAGS
+                            .iter()
+                            .any(|drop| tag_name.as_ref().eq_ignore_ascii_case(drop))
+                            || super::should_skip_tag(tag_name.as_ref(), &child, tag, parser, handler)
+                        {
+                            continue;
+                        }
+                        if crate::converter::utility::content::is_block_level_element(tag_name.as_ref()) {
+                            separate_flattened_block(output, handler.options, handler.ctx);
+                            pending.push(FlattenStep::EndBlock);
+                        }
+                        push_flatten_children(tag, depth + 1, &mut pending);
+                    }
+                    crate::dom::Node::Comment(_) => {}
+                }
+            }
+        }
+    }
+}
+
+/// Add the children of `tag` to the steps, so the first one is the next popped.
+fn push_flatten_children(tag: &crate::dom::HTMLTag<'_>, depth: usize, pending: &mut Vec<FlattenStep>) {
+    let start = pending.len();
+    pending.extend(
+        tag.children()
+            .top()
+            .iter()
+            .copied()
+            .map(|child| FlattenStep::Node(child, depth)),
+    );
+    pending[start..].reverse();
+}
+
+/// Separate a block of the flattening from the content before it.
+///
+/// The separator follows the rules of the walk: inline content, a paragraph and code continue
+/// their line, a block of a table cell becomes the cell's break, and every other block starts
+/// after a blank line.
+fn separate_flattened_block(output: &mut String, options: &crate::options::ConversionOptions, ctx: &Context) {
+    if ctx.convert_as_inline || ctx.in_paragraph || ctx.in_code {
+        return;
+    }
+    if ctx.in_table_cell {
+        crate::converter::main_helpers::separate_block_in_cell(output, options.br_in_tables);
+        return;
+    }
+    if output.is_empty() || output.ends_with("\n\n") {
+        return;
+    }
+    crate::converter::main_helpers::trim_trailing_whitespace(output);
+    if output.ends_with('\n') {
+        output.push('\n');
+    } else {
+        output.push_str("\n\n");
+    }
 }
 
 /// ~keep Whatever wrote content ends the start of the document: text, and also an image, a

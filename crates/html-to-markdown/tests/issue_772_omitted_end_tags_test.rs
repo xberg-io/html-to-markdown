@@ -369,7 +369,7 @@ fn a_heading_start_tag_ends_an_open_heading() {
 }
 
 #[test]
-fn a_page_that_nests_past_the_limit_is_still_cut_and_reports_it() {
+fn a_page_that_nests_past_the_limit_flattens_its_text_and_reports_it() {
     let html = format!(
         "<!doctype html>{}<p>Deep text.</p>{}<p>Shallow text.</p>",
         "<div>".repeat(70),
@@ -389,7 +389,7 @@ fn a_page_that_nests_past_the_limit_is_still_cut_and_reports_it() {
         convert_with_depth(&html, TierStrategy::Tier1, Some(64)),
     ];
     for result in routes {
-        assert_eq!(result.content.as_deref(), Some("Shallow text.\n"));
+        assert_eq!(result.content.as_deref(), Some("Deep text.\n\nShallow text.\n"));
         assert_eq!(result.warnings.len(), 1, "warnings: {:?}", result.warnings);
         assert!(matches!(result.warnings[0].kind, WarningKind::DepthLimitExceeded));
     }
@@ -431,16 +431,17 @@ fn the_deepest_fragment_that_converts_still_converts_with_an_omitted_end_tag() {
         assert_eq!(depth_warnings, 0);
     }
     for (content, depth_warnings) in content_and_depth_warnings_at_depth(&nested(63), Some(64)) {
-        assert_eq!(content.as_deref(), Some(""));
+        // ~keep The text below the limit is flattened into the output.
+        assert_eq!(content.as_deref(), Some("x\n"));
         assert_eq!(depth_warnings, 1);
     }
 }
 
 #[test]
-fn a_list_that_nests_past_the_limit_keeps_every_bullet_above_the_limit() {
+fn a_list_that_nests_past_the_limit_keeps_its_bullets_and_flattens_the_text() {
     // ~keep The output of 3.17.2 with a 64-level budget: one empty bullet for each of 32 lists.
     let bullets: Vec<&str> = ["-", "*", "+"].into_iter().cycle().take(32).collect();
-    let expected = format!("{}\n", bullets.join(" "));
+    let expected = format!("{}\n\nx\n", bullets.join(" "));
     let html = format!("{}x", "<ul><li>".repeat(100));
     for (content, depth_warnings) in content_and_depth_warnings_at_depth(&html, Some(64)) {
         assert_eq!(content.as_deref(), Some(expected.as_str()));
@@ -484,19 +485,19 @@ fn a_deep_page_that_took_the_second_parse_before_keeps_its_text_and_its_warning(
     // ~keep #772, and the first parse hides such a cell. They still take the second parse, and
     // ~keep the tree builder stops at its depth limit (issue #808): the page keeps the words in
     // ~keep front of the deep tables and behind them. The `x` is 800 levels deep, past the depth
-    // ~keep of the walk: the walk skips it and records its own limit. The warning of the walk
-    // ~keep names skipped content, so it is the one warning of the conversion.
+    // ~keep of the walk: the walk flattens its text and records its own limit. The warning of
+    // ~keep the walk names the flattened content, so it is the one warning of the conversion.
     let open = "<table><td>".repeat(400);
     let close = "</td></table>".repeat(400);
     let pages = [
-        (format!("<table><td>one<table><td>two{open}x"), "one\n\ntwo\n"),
+        (format!("<table><td>one<table><td>two{open}x"), "one\n\ntwo\n\nx\n"),
         (
             format!("<table><td>one{open}x{close}</td></table><p>tail</p>"),
-            "one\n\ntail\n",
+            "one\n\nx\n\ntail\n",
         ),
         (
             format!("<x-note>note</x-note>{open}x{close}<p>tail</p>"),
-            "note\n\ntail\n",
+            "note\n\nx\n\ntail\n",
         ),
         (format!("<x-note><p>one</x-note>{open}x"), "one\n"),
     ];

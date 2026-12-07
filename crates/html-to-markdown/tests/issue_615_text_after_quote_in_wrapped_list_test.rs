@@ -438,9 +438,9 @@ fn should_start_the_first_block_of_a_task_item_on_the_next_line_inside_a_wrapper
     }
 }
 
-/// Checkbox content that nests past `max_depth`: the converter writes nothing past the limit, so
-/// an empty container there does not hide a later quote, and a quote past the limit leaves the
-/// text after it on the checkbox line. Neither drops the item or panics.
+/// Checkbox content that nests past `max_depth`: the text below the limit is flattened, so an
+/// empty container there does not hide a later quote, and a text after the flattened content
+/// stays on the checkbox item. Neither drops the item or panics.
 #[test]
 fn should_keep_the_task_item_when_its_content_passes_the_depth_limit() {
     let options = ConversionOptions {
@@ -457,7 +457,7 @@ fn should_keep_the_task_item_when_its_content_passes_the_depth_limit() {
         ),
         (
             format!(r#"<ul><li><input type="checkbox">{open}<blockquote>q</blockquote>{close}t</li></ul>"#),
-            "- [ ] t\n",
+            "- [ ] q\n\n  t\n",
         ),
     ] {
         assert_eq!(

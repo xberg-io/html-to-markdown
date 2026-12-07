@@ -44,7 +44,7 @@ fn should_walk_flat_table_caption_children_at_their_original_depth() {
     .expect("conversion succeeds");
     assert_eq!(
         result.content.as_deref(),
-        Some("| before payload after | side |\n| --- | --- |\n")
+        Some("| before x payload after | side |\n| --- | --- |\n")
     );
     assert_eq!(result.warnings.len(), 1);
     assert_eq!(result.warnings[0].kind, WarningKind::DepthLimitExceeded);

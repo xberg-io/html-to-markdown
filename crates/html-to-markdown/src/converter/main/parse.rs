@@ -579,7 +579,8 @@ mod tests {
         )
         .expect("convert unrepaired HTML");
 
-        assert_eq!(result.content.as_deref(), Some("kept\n"));
+        // ~keep The walk flattens the text below its limit, so the word is kept.
+        assert_eq!(result.content.as_deref(), Some("kept\n\ndeep\n"));
         assert_eq!(PARSE_CALLS.with(std::cell::Cell::get), 1);
     }
 

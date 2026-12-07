@@ -218,7 +218,7 @@ fn should_consider_only_preserved_content_inside_the_adjacent_data_list() {
 }
 
 #[test]
-fn should_use_the_conversion_depth_limit_for_data_list_whitespace() {
+fn should_flatten_the_text_of_a_data_list_at_the_depth_limit() {
     let result = convert(
         "k\n<datalist><span>x</span></datalist>d",
         ConversionOptions {
@@ -227,7 +227,7 @@ fn should_use_the_conversion_depth_limit_for_data_list_whitespace() {
         },
     )
     .expect("depth-limited data list converts");
-    assert_eq!(result.content.as_deref(), Some("k\nd\n"));
+    assert_eq!(result.content.as_deref(), Some("k\nx d\n"));
     assert!(
         result
             .warnings

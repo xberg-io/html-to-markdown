@@ -221,12 +221,12 @@ fn depth_warning(ctx: &Context, options: &ConversionOptions) -> Option<crate::ty
         tracing::warn!(
             target: "html_to_markdown::convert",
             max_depth,
-            "DOM traversal reached the effective depth limit; deeper nodes were skipped"
+            "DOM traversal reached the effective depth limit; the structure below it was flattened"
         );
         crate::types::ProcessingWarning {
             kind: crate::types::WarningKind::DepthLimitExceeded,
             message: format!(
-                "DOM traversal reached the effective depth limit of {max_depth}; deeper nodes were skipped."
+                "DOM traversal reached the effective depth limit of {max_depth}; the structure below it was flattened."
             ),
         }
     })

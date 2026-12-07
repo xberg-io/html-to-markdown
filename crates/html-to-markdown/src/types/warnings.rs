@@ -43,6 +43,6 @@ pub enum WarningKind {
     MalformedHtml,
     /// Sanitization was applied to remove potentially unsafe content.
     SanitizationApplied,
-    /// DOM traversal was truncated because `max_depth` was exceeded.
+    /// DOM traversal reached `max_depth`; the structure below it was flattened to text.
     DepthLimitExceeded,
 }

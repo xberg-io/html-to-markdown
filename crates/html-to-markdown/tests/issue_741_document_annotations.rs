@@ -246,7 +246,7 @@ fn should_not_collect_text_or_annotations_from_excluded_descendants() {
 }
 
 #[test]
-fn should_not_collect_text_or_annotations_beyond_max_depth() {
+fn should_flatten_text_without_annotations_beyond_max_depth() {
     let paragraph = converted_paragraph(
         r#"<p>kept <span><span><a href="secret"><strong>hidden</strong></a></span></span></p>"#,
         ConversionOptions {
@@ -260,7 +260,7 @@ fn should_not_collect_text_or_annotations_beyond_max_depth() {
     assert_eq!(
         paragraph.content,
         NodeContent::Paragraph {
-            text: "kept".to_string()
+            text: "kept hidden".to_string()
         }
     );
     assert_eq!(paragraph.annotations, Vec::new());

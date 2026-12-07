@@ -109,10 +109,11 @@ pub enum BailReason {
     ///
     /// The scanner's `state.stack` is an explicit `Vec`, not native recursion, so
     /// it has no stack-overflow risk of its own — but Tier-2's recursive
-    /// `walk_node` silently truncates (skips deeper nodes and their content)
-    /// once `depth >= effective_max_depth`. Continuing the scan past that same
-    /// depth would produce the *untruncated* output, diverging from Tier-2's
-    /// authoritative truncated output. Bail so Tier-2 (which truncates) wins.
+    /// `walk_node` flattens the subtree below `depth >= effective_max_depth` to its
+    /// text, while this scanner would continue and write the subtree's structure.
+    /// Continuing the scan past that same depth would produce output that diverges
+    /// from Tier-2's authoritative flattened output. Bail so Tier-2 (which
+    /// flattens) wins.
     DepthLimitExceeded {
         /// Nesting depth (open-tag count) at which the limit was reached.
         depth: usize,

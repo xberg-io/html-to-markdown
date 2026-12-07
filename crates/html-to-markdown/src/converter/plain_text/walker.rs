@@ -66,6 +66,44 @@ enum Frame<'a> {
     },
 }
 
+/// One step of the flattening of a subtree below the depth limit.
+enum FlattenStep {
+    /// Visit the node at the given depth.
+    Node(crate::dom::NodeHandle, usize),
+    /// The block of an element ended: separate the content that follows from its text.
+    EndBlock,
+}
+
+/// Whether an element is no text of the page: dropped by preprocessing, skipped, or excluded.
+fn tag_is_dropped(
+    name: &str,
+    handle: &crate::dom::NodeHandle,
+    tag: &crate::dom::HTMLTag<'_>,
+    scope: Scope<'_>,
+) -> bool {
+    scope.state.excludes(handle)
+        || SKIP_TAGS.contains(&name)
+        || should_drop_for_preprocessing(
+            name,
+            tag,
+            scope.state.options,
+            name == "header" && scope.state.in_document_body && !scope.state.in_content_header_scope,
+        )
+}
+
+/// Add the children of `tag` to the steps, so the first one is the next popped.
+fn push_flatten_children(tag: &crate::dom::HTMLTag<'_>, depth: usize, pending: &mut Vec<FlattenStep>) {
+    let start = pending.len();
+    pending.extend(
+        tag.children()
+            .top()
+            .iter()
+            .copied()
+            .map(|child| FlattenStep::Node(child, depth)),
+    );
+    pending[start..].reverse();
+}
+
 struct Walker<'a> {
     frames: Vec<Frame<'a>>,
     outputs: Vec<PlainOutput>,
@@ -163,6 +201,13 @@ impl<'a> Walker<'a> {
 
     fn node(&mut self, handle: crate::dom::NodeHandle, scope: Scope<'a>, after: bool, parser: &crate::dom::Parser) {
         if scope.state.depth >= effective_max_depth(scope.state.options) {
+            match handle.get(parser) {
+                Some(crate::dom::Node::Raw(bytes)) => {
+                    super::emit_raw_text(bytes, &mut self.outputs[scope.output], &scope.state, after);
+                }
+                Some(crate::dom::Node::Tag(tag)) => self.flatten(&handle, tag, scope, parser),
+                _ => {}
+            }
             return;
         }
         match handle.get(parser) {
@@ -171,6 +216,54 @@ impl<'a> Walker<'a> {
             }
             Some(crate::dom::Node::Tag(tag)) if !scope.state.excludes(&handle) => self.tag(handle, tag, scope, parser),
             _ => {}
+        }
+    }
+
+    /// Write the text below an element that sits at the effective depth limit.
+    ///
+    /// The elements below the limit write no structure: their text is written in reading
+    /// order, a block at a time. The descendants are visited on an explicit stack, so the depth
+    /// of the tree below the limit costs heap and no native stack.
+    fn flatten(
+        &mut self,
+        handle: &crate::dom::NodeHandle,
+        tag: &crate::dom::HTMLTag<'_>,
+        scope: Scope<'a>,
+        parser: &crate::dom::Parser,
+    ) {
+        let name = tag.name().as_utf8_str().to_ascii_lowercase();
+        if tag_is_dropped(&name, handle, tag, scope) {
+            return;
+        }
+        let mut pending: Vec<FlattenStep> = Vec::new();
+        push_flatten_children(tag, scope.state.depth + 1, &mut pending);
+        while let Some(step) = pending.pop() {
+            match step {
+                FlattenStep::EndBlock => self.outputs[scope.output].end_block(),
+                FlattenStep::Node(handle, depth) => {
+                    let Some(node) = handle.get(parser) else {
+                        continue;
+                    };
+                    match node {
+                        crate::dom::Node::Raw(bytes) => {
+                            let state = WalkState { depth, ..scope.state };
+                            super::emit_raw_text(bytes, &mut self.outputs[scope.output], &state, false);
+                        }
+                        crate::dom::Node::Tag(tag) => {
+                            let name = tag.name().as_utf8_str().to_ascii_lowercase();
+                            if tag_is_dropped(&name, &handle, tag, scope) {
+                                continue;
+                            }
+                            if super::BLOCK_TAGS.contains(&name.as_str()) {
+                                self.outputs[scope.output].end_block();
+                                pending.push(FlattenStep::EndBlock);
+                            }
+                            push_flatten_children(tag, depth + 1, &mut pending);
+                        }
+                        crate::dom::Node::Comment(_) => {}
+                    }
+                }
+            }
         }
     }
 

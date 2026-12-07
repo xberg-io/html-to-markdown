@@ -866,21 +866,21 @@ fn should_stop_the_search_for_the_task_checkbox_at_the_depth_limit() {
     );
 }
 
-/// The text of a control is one level below the control for the depth limit.
+/// The text of a control is one level below the control, and it is flattened at the limit.
 #[test]
-fn should_count_a_control_as_one_level_for_the_depth_limit() {
+fn should_keep_the_text_of_a_control_at_the_depth_limit() {
     for (html, text_level) in [
         ("<p><button>One</button></p>", 2),
         ("<p><output>One</output></p>", 2),
         ("<p><select><option>One</option></select></p>", 3),
         ("<p><datalist><option>One</option></datalist></p>", 3),
     ] {
-        for (max_depth, expected) in [(text_level, ""), (text_level + 1, "One\n")] {
+        for max_depth in [text_level, text_level + 1] {
             let limited = ConversionOptions {
                 max_depth: Some(max_depth),
                 ..options(TierStrategy::Tier2)
             };
-            assert_eq!(markdown(html, limited), expected, "max_depth {max_depth}: {html}");
+            assert_eq!(markdown(html, limited), "One\n", "max_depth {max_depth}: {html}");
         }
     }
 }
