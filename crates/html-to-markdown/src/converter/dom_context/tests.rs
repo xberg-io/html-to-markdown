@@ -1,4 +1,27 @@
 #[test]
+fn should_share_one_tag_info_per_tag_name() {
+    let source = "<p><span>x</span></p><p>y</p>";
+    let dom = crate::dom::parse(source, crate::dom::ParserOptions).expect("two paragraphs");
+    let parser = dom.parser();
+    let context = crate::converter::utility::caching::build_dom_context(&dom, parser, source.len());
+    let paragraphs: Vec<u32> = dom.children().iter().map(crate::dom::NodeHandle::get_inner).collect();
+    assert_eq!(paragraphs.len(), 2);
+    let span = context.children_of(paragraphs[0], parser).expect("span")[0].get_inner();
+
+    let first = context.tag_info(paragraphs[0], parser).expect("first paragraph");
+    let second = context.tag_info(paragraphs[1], parser).expect("second paragraph");
+    assert_eq!(first.name, "p");
+    assert!(first.is_block);
+    assert!(std::ptr::eq(first, second));
+    assert_eq!(context.tag_info(span, parser).expect("span").name, "span");
+    assert_eq!(context.tag_infos.len(), 2, "one entry per distinct name");
+    assert_eq!(
+        context.tag_info(dom.children()[0].get_inner(), parser).unwrap().name,
+        "p"
+    );
+}
+
+#[test]
 fn should_keep_ordinary_negative_break_memo_when_no_owner_was_omitted() {
     let source = "<b><span> </span></b>";
     let dom = crate::dom::parse(source, crate::dom::ParserOptions).expect("blank nodes");
