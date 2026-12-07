@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An empty `<i>`/`<em>` emits the ` > ` caret separator only for the `caret` class or a `*-caret-right` icon class, and never at the start of a line. Icons such as `fa-caret-down` no longer turn the following text into a block quote (#1008).
 - `build_document_structure` linearizes inline `<math>` the way `convert()` does, so a paragraph's `text` and its formula annotation are the same on both structure paths: `<p>a <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math> b</p>` reports `a 1/2 b` in the standalone builder too (#996).
 
 ### Removed

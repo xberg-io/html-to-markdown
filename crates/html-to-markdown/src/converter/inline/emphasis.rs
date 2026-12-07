@@ -6,7 +6,7 @@
 //! - Nested emphasis context tracking
 //! - Code context handling (suppress formatting in <code>)
 //! - Visitor callbacks for custom emphasis processing
-//! - Bootstrap caret detection (.caret class)
+//! - Caret separator detection (`.caret` and `*-caret-right` classes)
 
 use crate::converter::inline::HandlerContext;
 use crate::converter::walk::{CaptureEnd, Close, Open};
@@ -303,8 +303,11 @@ fn visit_emphasis(tag: &crate::dom::HTMLTag<'_>, kind: EmphasisKind, handler: &H
     }
 }
 
-/// Detect a Bootstrap `.caret` marker (`<i class="caret"></i>` and similar) on a genuinely
-/// empty (not merely whitespace-only) `<em>`/`<i>` body and render it as `" > "`.
+/// Detect a Bootstrap `.caret` marker (`<i class="caret"></i>`) or a right-pointing icon-font
+/// caret (`anticon-caret-right`, `fa-caret-right`) on a genuinely empty (not merely
+/// whitespace-only) `<em>`/`<i>` body and render it as a `" > "` separator.
+///
+/// Nothing is emitted at the start of a line, where `>` would open a block quote.
 ///
 /// Only reachable when `content` is empty: [`emit_wrapped_inline`] already handles the
 /// non-empty and whitespace-only-but-non-empty cases and leaves `output` untouched otherwise.
@@ -317,7 +320,10 @@ fn maybe_emit_caret(output: &mut String, content: &str, tag: &crate::dom::HTMLTa
         .get("class")
         .and_then(|v| v.as_ref().map(|val| val.as_utf8_str()))
     {
-        if class_value.contains("caret") && !output.ends_with(' ') {
+        let is_separator = class_value
+            .split_ascii_whitespace()
+            .any(|class| class == "caret" || class.ends_with("-caret-right"));
+        if is_separator && !output.is_empty() && !output.ends_with([' ', '\n']) {
             output.push_str(" > ");
         }
     }
