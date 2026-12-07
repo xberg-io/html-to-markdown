@@ -700,13 +700,54 @@ fn read_region<'a>(parser: &mut Parser<'a>, scopes: &mut Scopes, tokens: &mut im
     flush_text(parser, scopes, &mut text);
 }
 
+/// An estimate of the node count of `input`, from a scan of its markup.
+///
+/// Each element is one node and each run of text between tags is one more. The scan only reads
+/// `<` and `>` bytes, so it costs a fraction of the parse, and it never counts a `<` that no tag
+/// name follows, so adversarial input cannot inflate the reservation.
+fn estimate_node_count(input: &str) -> usize {
+    let bytes = input.as_bytes();
+    let mut nodes = 0_usize;
+    let mut after_last_tag = 0_usize;
+    for start in memchr::memchr_iter(b'<', bytes) {
+        if start < after_last_tag {
+            continue;
+        }
+        if start > after_last_tag {
+            nodes += 1;
+        }
+        let next = bytes.get(start + 1).copied();
+        let end_tag = next == Some(b'/');
+        let tag = match next {
+            Some(b'/') | Some(b'!') | Some(b'?') => true,
+            Some(byte) if byte.is_ascii_alphabetic() => true,
+            _ => false,
+        };
+        if tag {
+            if !end_tag {
+                nodes += 1;
+            }
+            after_last_tag = memchr::memchr(b'>', &bytes[start..])
+                .map_or(bytes.len(), |offset| start + offset + 1);
+        } else {
+            after_last_tag = start + 1;
+        }
+    }
+    if after_last_tag < bytes.len() {
+        nodes += 1;
+    }
+    // An element needs at least three bytes and any second node at least one more, so a
+    // denser count than one node per two bytes is a misread of the markup.
+    nodes.min(input.len() / 2 + 2).max(4)
+}
+
 /// Parses an HTML document into a tree.
 pub fn parse(input: &str, _options: ParserOptions) -> Result<VDom<'_>, ParseError> {
     let Ok(_) = u32::try_from(input.len()) else {
         return Err(ParseError::InvalidLength);
     };
     let mut parser = Parser {
-        tags: Vec::new(),
+        tags: Vec::with_capacity(estimate_node_count(input)),
         ast: Vec::new(),
         source: input,
     };
@@ -763,6 +804,31 @@ fn apply_data_as<S: AsRef<str>>(parser: &mut Parser<'_>, elements: &[S]) {
         };
         if let Some(element) = data_as_element(&value.as_utf8_str()) {
             tag.name = Bytes::from(element);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ParserOptions, estimate_node_count, parse};
+
+    #[test]
+    fn should_reserve_for_every_node_a_page_produces() {
+        for input in [
+            "<html><body><p>x</p><p>y</p></body></html>",
+            "<br><br><br>",
+            "plain text",
+            "<p>a &amp; b</p>",
+            "<b>x",
+            "<p>x</p><p>y</p><br>",
+        ] {
+            let dom = parse(input, ParserOptions).expect("parse");
+            let reserved = estimate_node_count(input);
+            assert!(
+                reserved >= dom.nodes().len(),
+                "{input:?}: reserved {reserved} for {} nodes",
+                dom.nodes().len()
+            );
         }
     }
 }
