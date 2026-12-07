@@ -810,21 +810,28 @@ fn a_line_end_as_a_character_reference_before_a_zero_width_space_is_no_space() {
 /// `&#10;`. No name that only looks like the reference to a line feed is a line end.
 #[test]
 fn the_text_of_a_line_feed_reference_before_a_zero_width_space_is_kept() {
-    assert_on_both(&[
-        ("<p>one&amp;#10;<span></span>&#8203;two</p>", "one&#10;\u{200b}two\n"),
+    // A decoded entity-shaped `&` in the text is escaped by the full converter, so the fast
+    // converter bails for those inputs (#1006). ~keep
+    assert_on_full(&[
         (
             "<p>one&amp;NewLine;<span></span>&#8203;two</p>",
-            "one&NewLine;\u{200b}two\n",
+            "one\\&NewLine;\u{200b}two\n",
         ),
-        ("<p>one&amp;#10;\n<span></span>&#8203;two</p>", "one&#10;\u{200b}two\n"),
+        (
+            "<p>one&amp;#10;\n<span></span>&#8203;two</p>",
+            "one\\&#10;\u{200b}two\n",
+        ),
+        ("<p>one&amp;#10;<span></span>&#8203;two</p>", "one\\&#10;\u{200b}two\n"),
         (
             "<p>one&NewLines;<span></span>&#8203;two</p>",
-            "one&NewLines;\u{200b}two\n",
+            "one\\&NewLines;\u{200b}two\n",
         ),
         (
             "<p>one&NEWLINE;<span></span>&#8203;two</p>",
-            "one&NEWLINE;\u{200b}two\n",
+            "one\\&NEWLINE;\u{200b}two\n",
         ),
+    ]);
+    assert_on_both(&[
         ("<p>one<!-- &#10; --><span></span>&#8203;two</p>", "one\u{200b}two\n"),
         ("<p>one&#32;<span></span>&#8203;two</p>", "one \u{200b}two\n"),
         ("<p>one&nbsp;\n<span></span>&#8203;two</p>", "one \u{200b}two\n"),
