@@ -127,6 +127,9 @@ pub fn build_dom_context(dom: &crate::dom::VDom, parser: &crate::dom::Parser, _i
     }
     cache_sibling_context(dom.children(), parser, &mut ctx);
 
+    // ~keep The name index only serves the build; the interned entries keep their own names.
+    ctx.tag_name_index = std::collections::HashMap::new();
+
     ctx
 }
 
