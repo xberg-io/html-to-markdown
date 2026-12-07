@@ -71,7 +71,6 @@ pub struct DomContext {
     pub(crate) children_map: Vec<Option<Vec<crate::dom::NodeHandle>>>,
     pub(crate) sibling_index_map: Vec<Option<usize>>,
     pub(crate) root_children: Vec<crate::dom::NodeHandle>,
-    pub(crate) node_map: Vec<Option<crate::dom::NodeHandle>>,
     pub(crate) tag_info_map: Vec<OnceCell<Option<TagInfo>>>,
     pub(crate) next_inline_like_map: Vec<OnceCell<bool>>,
     pub(crate) prev_tag_map: Vec<OnceCell<Option<u32>>>,
@@ -134,7 +133,6 @@ impl DomContext {
             self.line_end_owner_map.resize(new_len, None);
             self.children_map.resize_with(new_len, || None);
             self.sibling_index_map.resize_with(new_len, || None);
-            self.node_map.resize(new_len, None);
             self.tag_info_map.resize_with(new_len, OnceCell::new);
             self.next_inline_like_map.resize_with(new_len, OnceCell::new);
             self.prev_tag_map.resize_with(new_len, OnceCell::new);
@@ -149,8 +147,10 @@ impl DomContext {
         self.parent_map.get(id as usize).copied().flatten()
     }
 
-    pub(crate) fn node_handle(&self, id: u32) -> Option<&crate::dom::NodeHandle> {
-        self.node_map.get(id as usize).and_then(|node| node.as_ref())
+    pub(crate) fn node_handle(&self, id: u32) -> Option<crate::dom::NodeHandle> {
+        self.parent_map
+            .get(id as usize)
+            .map(|_| crate::dom::NodeHandle::new(id))
     }
 
     pub(crate) fn children_of(&self, id: u32) -> Option<&Vec<crate::dom::NodeHandle>> {
@@ -307,7 +307,7 @@ impl DomContext {
     }
 
     pub(crate) fn build_tag_info(&self, id: u32, parser: &crate::dom::Parser) -> Option<TagInfo> {
-        let node_handle = self.node_handle(id)?;
+        let node_handle = crate::dom::NodeHandle::new(id);
         match node_handle.get(parser) {
             Some(crate::dom::Node::Tag(tag)) => {
                 let name = normalized_tag_name(tag.name().as_utf8_str()).into_owned();

@@ -528,7 +528,7 @@ fn visit_regular_item(
             render
                 .list
                 .dom_ctx
-                .tag_name_for(render.list.dom_ctx.node_handle(parent_id).copied()?, parser)
+                .tag_name_for(render.list.dom_ctx.node_handle(parent_id)?, parser)
         })
         .map(std::borrow::Cow::into_owned);
     let index = render.list.dom_ctx.sibling_index(node_handle.get_inner()).unwrap_or(0);

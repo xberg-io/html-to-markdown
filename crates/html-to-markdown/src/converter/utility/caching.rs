@@ -97,7 +97,6 @@ pub fn build_dom_context(dom: &crate::dom::VDom, parser: &crate::dom::Parser, _i
         children_map: Vec::new(),
         sibling_index_map: Vec::new(),
         root_children: dom.children().to_vec(),
-        node_map: Vec::new(),
         tag_info_map: Vec::new(),
         next_inline_like_map: Vec::new(),
         prev_tag_map: Vec::new(),
@@ -153,7 +152,6 @@ pub fn record_node_hierarchy(
             .and_then(|parent| ctx.line_end_owner_map.get(parent as usize))
             .copied()
             .flatten();
-        ctx.node_map[id as usize] = Some(node_handle);
 
         if let Some(crate::dom::Node::Tag(tag)) = node_handle.get(parser) {
             ctx.literal_pre_map[id as usize] |= tag.name().as_utf8_str().eq_ignore_ascii_case("pre");
