@@ -533,6 +533,11 @@ const HARD_BREAK_MARKERS: [&str; 2] = ["  \n", "\\\n"];
 /// ~keep offsets (via `str::find`) is always on a char boundary -- no placeholder needed.
 #[allow(clippy::trivially_copy_pass_by_ref)]
 pub fn normalize_link_label(label: &str) -> String {
+    // ~keep A label that holds only white space gives no text, also when the indentation
+    // ~keep before a source line break reads as a hard-break marker (issue #1007).
+    if label.chars().all(char::is_whitespace) {
+        return String::new();
+    }
     let mut segments: Vec<String> = Vec::new();
     let mut markers: Vec<&'static str> = Vec::new();
     let mut rest = label;
