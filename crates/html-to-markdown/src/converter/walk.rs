@@ -177,17 +177,29 @@ impl Close {
 enum Step<N> {
     Enter(N),
     Leave,
-    /// A child of a frame that hooks its children, with its index among them.
-    Child(N, usize),
+    /// Visit the next child of the open element whose children are on top of the cursor stack.
+    NextChild,
     /// The end of the child with this index of a frame that hooks its children.
     After(usize),
+}
+
+/// The children of one open element, with how many of them the walk has entered.
+struct ChildCursor<N> {
+    children: Vec<N>,
+    next: usize,
+    /// Whether the frame hooks its children, so the walk calls `before_child`/`after_child`.
+    hooked: bool,
 }
 
 /// The vectors of one walk. A walk leaves them empty, so the next walk can use their memory.
 pub struct Scratch<N, F> {
     work: Vec<Step<N>>,
     frames: Vec<F>,
-    children: Vec<N>,
+    /// The children of each open element. An element with a million children holds a million
+    /// entries once, in the list the walker filled, not a second copy as work-list steps.
+    cursors: Vec<ChildCursor<N>>,
+    /// The child lists of the elements that are complete, for the next element to reuse.
+    spare_children: Vec<Vec<N>>,
 }
 
 impl<N, F> Default for Scratch<N, F> {
@@ -195,7 +207,8 @@ impl<N, F> Default for Scratch<N, F> {
         Self {
             work: Vec::new(),
             frames: Vec::new(),
-            children: Vec::new(),
+            cursors: Vec::new(),
+            spare_children: Vec::new(),
         }
     }
 }
@@ -205,10 +218,12 @@ impl<N, F> Scratch<N, F> {
     /// no frame changes its type. `F` and `G` differ in a lifetime only, so the memory stays.
     pub fn with_frames<G>(self) -> Scratch<N, G> {
         debug_assert!(self.frames.is_empty(), "a walk leaves no frame");
+        debug_assert!(self.cursors.is_empty(), "a walk closes every element");
         Scratch {
             work: self.work,
             frames: self.frames.into_iter().filter_map(|_| None).collect(),
-            children: self.children,
+            cursors: Vec::new(),
+            spare_children: self.spare_children,
         }
     }
 }
@@ -218,48 +233,76 @@ fn enter_node<W: Walker>(
     node: W::Node,
     work: &mut Vec<Step<W::Node>>,
     frames: &mut Vec<W::Frame>,
-    children: &mut Vec<W::Node>,
+    cursors: &mut Vec<ChildCursor<W::Node>>,
+    spare_children: &mut Vec<Vec<W::Node>>,
 ) {
-    if let Some(frame) = walker.enter(node, frames.last(), children) {
-        let hooked = walker.hooks_children(&frame);
-        frames.push(frame);
-        work.push(Step::Leave);
-        let first_child = work.len();
-        if hooked {
-            work.extend(
-                children
-                    .iter()
-                    .enumerate()
-                    .map(|(index, &child)| Step::Child(child, index)),
-            );
-        } else {
-            work.extend(children.iter().copied().map(Step::Enter));
+    let mut list = spare_children.pop().unwrap_or_default();
+    list.clear();
+    let Some(frame) = walker.enter(node, frames.last(), &mut list) else {
+        debug_assert!(list.is_empty(), "a complete node gives no children");
+        spare_children.push(list);
+        return;
+    };
+    let hooked = walker.hooks_children(&frame);
+    frames.push(frame);
+    cursors.push(ChildCursor {
+        children: list,
+        next: 0,
+        hooked,
+    });
+    work.push(Step::Leave);
+    work.push(Step::NextChild);
+}
+
+/// The next child of the open element on top of the cursor stack, or `None` when it has none
+/// left or when its hook does not visit the child.
+fn next_child<W: Walker>(
+    walker: &mut W,
+    work: &mut Vec<Step<W::Node>>,
+    frames: &mut Vec<W::Frame>,
+    cursors: &mut [ChildCursor<W::Node>],
+) -> Option<Step<W::Node>> {
+    let cursor = cursors.last_mut()?;
+    let &child = cursor.children.get(cursor.next)?;
+    let index = cursor.next;
+    let hooked = cursor.hooked;
+    cursor.next += 1;
+    work.push(Step::NextChild);
+    if hooked {
+        let visit = frames.last_mut().is_some_and(|frame| walker.before_child(frame, index));
+        if !visit {
+            return None;
         }
-        work[first_child..].reverse();
-        children.clear();
+        work.push(Step::After(index));
     }
-    debug_assert!(children.is_empty(), "a complete node gives no children");
+    Some(Step::Enter(child))
 }
 
 /// Walk each tree of `roots` in order.
 pub fn drive<W: Walker>(walker: &mut W, roots: &[W::Node], scratch: &mut Scratch<W::Node, W::Frame>) {
-    let Scratch { work, frames, children } = scratch;
+    let Scratch {
+        work,
+        frames,
+        cursors,
+        spare_children,
+    } = scratch;
     for &root in roots {
         // ~keep The root is entered with no push, so a walk of one complete node allocates nothing.
         let mut next = Some(Step::Enter(root));
-        while let Some(step) = next {
+        while let Some(step) = next.take().or_else(|| work.pop()) {
             match step {
-                Step::Enter(node) => enter_node(walker, node, work, frames, children),
+                Step::Enter(node) => enter_node(walker, node, work, frames, cursors, spare_children),
                 Step::Leave => {
+                    if let Some(cursor) = cursors.pop() {
+                        spare_children.push(cursor.children);
+                    }
                     if let Some(frame) = frames.pop() {
                         walker.leave(frame);
                     }
                 }
-                Step::Child(node, index) => {
-                    if frames.last_mut().is_some_and(|frame| walker.before_child(frame, index)) {
-                        work.push(Step::After(index));
-                        next = Some(Step::Enter(node));
-                        continue;
+                Step::NextChild => {
+                    if let Some(step) = next_child(walker, work, frames, cursors) {
+                        next = Some(step);
                     }
                 }
                 Step::After(index) => {
@@ -268,7 +311,6 @@ pub fn drive<W: Walker>(walker: &mut W, roots: &[W::Node], scratch: &mut Scratch
                     }
                 }
             }
-            next = work.pop();
         }
     }
 }
