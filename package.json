@@ -1,6 +1,6 @@
 {
   "name": "html-to-markdown-monorepo",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "private": true,
   "description": "HTML to Markdown converter - monorepo root",
   "scripts": {

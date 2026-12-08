@@ -11,4 +11,4 @@
 # Do not hand-edit; it is rewritten by `alef generate`/`alef all` on every successful run.
 
 [crates]
-html-to-markdown-rs = "3a77f7e45594d49b64bd6e5e7b24bc05a10640a6f48646a74c0fe357a11db990"
+html-to-markdown-rs = "1ec22f429edab074db3ad4f4ecb92188810c7513ba5234dec7087196efb285c9"

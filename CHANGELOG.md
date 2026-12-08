@@ -5,6 +5,12 @@ All notable changes to html-to-markdown will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.1] - 2026-12-09
+
+### Changed
+
+- Tier-2 conversion uses another ~30% less peak memory on block-heavy pages: an element keeps its name, children and source span behind one box, so text and comment nodes no longer pay the element size; five per-node context answers share one flag byte; the sibling and tag-id maps use 16-bit distances with a sparse fallback; and the walk keeps a frame's children instead of pushing one step per child. The 1M-paragraph repro drops from ~299 MB to ~210 MB peak RSS (about 105 bytes per node), with byte-identical output and no public API change (#1012).
+
 ## [4.0.0] - 2026-12-08
 
 ### Changed

@@ -10,7 +10,7 @@
     }
   ],
   "name": "@xberg-io/html-to-markdown-win32-x64-msvc",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "license": "MIT",
   "repository": {
     "type": "git",
