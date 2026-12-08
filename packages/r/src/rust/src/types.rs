@@ -183,6 +183,9 @@ pub fn conversion_result_to_robj(result: ConversionResult) -> Robj {
                 WarningKind::MalformedHtml => "malformed_html",
                 WarningKind::SanitizationApplied => "sanitization_applied",
                 WarningKind::DepthLimitExceeded => "depth_limit_exceeded",
+                // ~keep `WarningKind` is `#[non_exhaustive]`; a future variant must not
+                // break this hand-written match until it gets a wire name.
+                _ => "unknown",
             };
             list!(message = w.message, kind = kind).into()
         })
