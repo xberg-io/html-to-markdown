@@ -9,7 +9,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'lib.freezed.dart';
 
-// These functions are ignored because they are not marked as `pub`: `try_convert_annotation_kind_from_core`, `try_convert_image_type_from_core`, `try_convert_link_type_from_core`, `try_convert_node_content_from_core`, `try_convert_node_type_from_core`, `try_convert_structured_data_type_from_core`, `try_convert_text_direction_from_core`, `try_convert_tier_strategy_from_core`, `try_convert_visit_result_from_core`, `try_convert_warning_kind_from_core`
+// These functions are ignored because they are not marked as `pub`: `alef_dart_runtime`, `try_convert_annotation_kind_from_core`, `try_convert_image_type_from_core`, `try_convert_link_type_from_core`, `try_convert_node_content_from_core`, `try_convert_node_type_from_core`, `try_convert_structured_data_type_from_core`, `try_convert_text_direction_from_core`, `try_convert_tier_strategy_from_core`, `try_convert_visit_result_from_core`, `try_convert_warning_kind_from_core`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `HtmlVisitorDartImpl`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `try_from`, `visit_audio`, `visit_blockquote`, `visit_button`, `visit_code_block`, `visit_code_inline`, `visit_custom_element`, `visit_definition_description`, `visit_definition_list_end`, `visit_definition_list_start`, `visit_definition_term`, `visit_details`, `visit_element_end`, `visit_element_start`, `visit_emphasis`, `visit_figcaption`, `visit_figure_end`, `visit_figure_start`, `visit_form`, `visit_heading`, `visit_horizontal_rule`, `visit_iframe`, `visit_image`, `visit_input`, `visit_line_break`, `visit_link`, `visit_list_end`, `visit_list_item`, `visit_list_start`, `visit_mark`, `visit_strikethrough`, `visit_strong`, `visit_subscript`, `visit_summary`, `visit_superscript`, `visit_table_end`, `visit_table_row`, `visit_table_start`, `visit_text`, `visit_underline`, `visit_video`
 
@@ -607,10 +607,10 @@ class ConversionOptions {
 
   /// Maximum conversion traversal depth (default: 1024).
   ///
-  /// `None` uses 1024; explicit values are clamped to that same ceiling. Nodes at
-  /// or beyond the limit, including their text and descendants, are skipped and
-  /// a `DepthLimitExceeded` warning is returned. Structural elements such as
-  /// `html` and `body` count toward the depth.
+  /// `None` uses 1024; explicit values are clamped to that same ceiling. An element at
+  /// or beyond the limit is not converted structurally: the text of its descendants is
+  /// written in its place, and a `DepthLimitExceeded` warning is returned. Structural
+  /// elements such as `html` and `body` count toward the depth.
   ///
   /// Raw HTML preservation and SVG serialization use separate 64-level guards.
   final PlatformInt64? maxDepth;
@@ -2917,7 +2917,7 @@ enum WarningKind {
   /// Sanitization was applied to remove potentially unsafe content.
   sanitizationApplied,
 
-  /// DOM traversal was truncated because `max_depth` was exceeded.
+  /// DOM traversal reached `max_depth`; the structure below it was flattened to text.
   depthLimitExceeded,
 }
 

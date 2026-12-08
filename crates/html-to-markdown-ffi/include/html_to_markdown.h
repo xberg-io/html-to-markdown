@@ -1278,15 +1278,6 @@ char *htm_conversion_options_sub_symbol(HTMAlefHandle handle);
 char *htm_conversion_options_sup_symbol(HTMAlefHandle handle);
 
 /**
- * Get the `underline_symbol` field from a `ConversionOptions`.
- * A non-null returned pointer is owned by the caller.
- * It must be freed with `htm_free_string`.
- * # Safety
- * Pointer must be a valid handle returned by this library.
- */
-char *htm_conversion_options_underline_symbol(HTMAlefHandle handle);
-
-/**
  * Get the `newline_style` field from a `ConversionOptions`.
  * A non-null returned handle is owned by the caller.
  * It must be freed with `htm_newline_style_free`.
@@ -1518,6 +1509,15 @@ HTMAlefHandle htm_conversion_options_tier_strategy(HTMAlefHandle handle);
  * Pointer must be a valid handle returned by this library.
  */
 char *htm_conversion_options_base_url(HTMAlefHandle handle);
+
+/**
+ * Get the `underline_symbol` field from a `ConversionOptions`.
+ * A non-null returned pointer is owned by the caller.
+ * It must be freed with `htm_free_string`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+char *htm_conversion_options_underline_symbol(HTMAlefHandle handle);
 
 /**
  * Get the `visitor` field from a `ConversionOptions`.
@@ -1951,15 +1951,6 @@ char *htm_conversion_options_update_sub_symbol(HTMAlefHandle handle);
 char *htm_conversion_options_update_sup_symbol(HTMAlefHandle handle);
 
 /**
- * Get the `underline_symbol` field from a `ConversionOptionsUpdate`.
- * A non-null returned pointer is owned by the caller.
- * It must be freed with `htm_free_string`.
- * # Safety
- * Pointer must be a valid handle returned by this library.
- */
-char *htm_conversion_options_update_underline_symbol(HTMAlefHandle handle);
-
-/**
  * Get the `newline_style` field from a `ConversionOptionsUpdate`.
  * A non-null returned handle is owned by the caller.
  * It must be freed with `htm_newline_style_free`.
@@ -2284,6 +2275,15 @@ HTMAlefHandle htm_conversion_options_update_tier_strategy(HTMAlefHandle handle);
 char *htm_conversion_options_update_base_url(HTMAlefHandle handle);
 
 /**
+ * Get the `underline_symbol` field from a `ConversionOptionsUpdate`.
+ * A non-null returned pointer is owned by the caller.
+ * It must be freed with `htm_free_string`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+char *htm_conversion_options_update_underline_symbol(HTMAlefHandle handle);
+
+/**
  * Create a `ConversionResult` from a JSON string. Returns null on failure.
  * # Safety
  * JSON string must be valid UTF-8 and null-terminated.
@@ -2343,6 +2343,17 @@ HTMAlefHandle htm_conversion_result_metadata(HTMAlefHandle handle);
 char *htm_conversion_result_tables(HTMAlefHandle handle);
 
 /**
+ * Get one element of the `tables` list as an owned `TableData` handle.
+ *
+ * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
+ * freed with `htm_table_data_free`.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+HTMAlefHandle htm_conversion_result_tables_get(HTMAlefHandle handle,
+                                               uintptr_t index);
+
+/**
  * Get the `warnings` field from a `ConversionResult`.
  * A non-null returned pointer is owned by the caller.
  * It must be freed with `htm_free_string`.
@@ -2350,6 +2361,17 @@ char *htm_conversion_result_tables(HTMAlefHandle handle);
  * Pointer must be a valid handle returned by this library.
  */
 char *htm_conversion_result_warnings(HTMAlefHandle handle);
+
+/**
+ * Get one element of the `warnings` list as an owned `ProcessingWarning` handle.
+ *
+ * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
+ * freed with `htm_processing_warning_free`.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+HTMAlefHandle htm_conversion_result_warnings_get(HTMAlefHandle handle,
+                                                 uintptr_t index);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -2581,6 +2603,17 @@ char *htm_document_node_children(HTMAlefHandle handle);
 char *htm_document_node_annotations(HTMAlefHandle handle);
 
 /**
+ * Get one element of the `annotations` list as an owned `TextAnnotation` handle.
+ *
+ * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
+ * freed with `htm_text_annotation_free`.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+HTMAlefHandle htm_document_node_annotations_get(HTMAlefHandle handle,
+                                                uintptr_t index);
+
+/**
  * Get the `attributes` field from a `DocumentNode`.
  * A non-null returned pointer is owned by the caller.
  * It must be freed with `htm_free_string`.
@@ -2620,6 +2653,17 @@ void htm_document_structure_free(HTMAlefHandle handle);
  * Pointer must be a valid handle returned by this library.
  */
 char *htm_document_structure_nodes(HTMAlefHandle handle);
+
+/**
+ * Get one element of the `nodes` list as an owned `DocumentNode` handle.
+ *
+ * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
+ * freed with `htm_document_node_free`.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+HTMAlefHandle htm_document_structure_nodes_get(HTMAlefHandle handle,
+                                               uintptr_t index);
 
 /**
  * Get the `source_format` field from a `DocumentStructure`.
@@ -2663,24 +2707,6 @@ void htm_grid_cell_free(HTMAlefHandle handle);
 char *htm_grid_cell_content(HTMAlefHandle handle);
 
 /**
- * Get the `text` field from a `GridCell`.
- * A non-null returned pointer is owned by the caller.
- * It must be freed with `htm_free_string`.
- * # Safety
- * Pointer must be a valid handle returned by this library.
- */
-char *htm_grid_cell_text(HTMAlefHandle handle);
-
-/**
- * Get the `annotations` field from a `GridCell`.
- * A non-null returned pointer is owned by the caller.
- * It must be freed with `htm_free_string`.
- * # Safety
- * Pointer must be a valid handle returned by this library.
- */
-char *htm_grid_cell_annotations(HTMAlefHandle handle);
-
-/**
  * Get the `row` field from a `GridCell`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
@@ -2721,6 +2747,35 @@ int32_t htm_grid_cell_is_header(HTMAlefHandle handle);
  * Pointer must be a valid handle returned by this library.
  */
 int32_t htm_grid_cell_inferred_header(HTMAlefHandle handle);
+
+/**
+ * Get the `text` field from a `GridCell`.
+ * A non-null returned pointer is owned by the caller.
+ * It must be freed with `htm_free_string`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+char *htm_grid_cell_text(HTMAlefHandle handle);
+
+/**
+ * Get the `annotations` field from a `GridCell`.
+ * A non-null returned pointer is owned by the caller.
+ * It must be freed with `htm_free_string`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+char *htm_grid_cell_annotations(HTMAlefHandle handle);
+
+/**
+ * Get one element of the `annotations` list as an owned `TextAnnotation` handle.
+ *
+ * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
+ * freed with `htm_text_annotation_free`.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+HTMAlefHandle htm_grid_cell_annotations_get(HTMAlefHandle handle,
+                                            uintptr_t index);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -2880,6 +2935,17 @@ HTMAlefHandle htm_html_metadata_document(HTMAlefHandle handle);
 char *htm_html_metadata_headers(HTMAlefHandle handle);
 #endif
 
+/**
+ * Get one element of the `headers` list as an owned `HeaderMetadata` handle.
+ *
+ * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
+ * freed with `htm_header_metadata_free`.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+HTMAlefHandle htm_html_metadata_headers_get(HTMAlefHandle handle,
+                                            uintptr_t index);
+
 #if defined(HTM_FEATURE_METADATA)
 /**
  * Get the `links` field from a `HtmlMetadata`.
@@ -2890,6 +2956,17 @@ char *htm_html_metadata_headers(HTMAlefHandle handle);
  */
 char *htm_html_metadata_links(HTMAlefHandle handle);
 #endif
+
+/**
+ * Get one element of the `links` list as an owned `LinkMetadata` handle.
+ *
+ * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
+ * freed with `htm_link_metadata_free`.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+HTMAlefHandle htm_html_metadata_links_get(HTMAlefHandle handle,
+                                          uintptr_t index);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -2902,6 +2979,17 @@ char *htm_html_metadata_links(HTMAlefHandle handle);
 char *htm_html_metadata_images(HTMAlefHandle handle);
 #endif
 
+/**
+ * Get one element of the `images` list as an owned `ImageMetadata` handle.
+ *
+ * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
+ * freed with `htm_image_metadata_free`.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+HTMAlefHandle htm_html_metadata_images_get(HTMAlefHandle handle,
+                                           uintptr_t index);
+
 #if defined(HTM_FEATURE_METADATA)
 /**
  * Get the `structured_data` field from a `HtmlMetadata`.
@@ -2912,6 +3000,17 @@ char *htm_html_metadata_images(HTMAlefHandle handle);
  */
 char *htm_html_metadata_structured_data(HTMAlefHandle handle);
 #endif
+
+/**
+ * Get one element of the `structured_data` list as an owned `StructuredData` handle.
+ *
+ * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
+ * freed with `htm_structured_data_free`.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+HTMAlefHandle htm_html_metadata_structured_data_get(HTMAlefHandle handle,
+                                                    uintptr_t index);
 
 /**
  * Create a `ImageDimensions` from a JSON string. Returns null on failure.
@@ -3634,6 +3733,26 @@ uint32_t htm_table_grid_rows(HTMAlefHandle handle);
 uint32_t htm_table_grid_cols(HTMAlefHandle handle);
 
 /**
+ * Get the `cells` field from a `TableGrid`.
+ * A non-null returned pointer is owned by the caller.
+ * It must be freed with `htm_free_string`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+char *htm_table_grid_cells(HTMAlefHandle handle);
+
+/**
+ * Get one element of the `cells` list as an owned `GridCell` handle.
+ *
+ * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
+ * freed with `htm_grid_cell_free`.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+HTMAlefHandle htm_table_grid_cells_get(HTMAlefHandle handle,
+                                       uintptr_t index);
+
+/**
  * Get the `caption` field from a `TableGrid`.
  * A non-null returned pointer is owned by the caller.
  * It must be freed with `htm_free_string`.
@@ -3652,13 +3771,15 @@ char *htm_table_grid_caption(HTMAlefHandle handle);
 char *htm_table_grid_caption_annotations(HTMAlefHandle handle);
 
 /**
- * Get the `cells` field from a `TableGrid`.
- * A non-null returned pointer is owned by the caller.
- * It must be freed with `htm_free_string`.
+ * Get one element of the `caption_annotations` list as an owned `TextAnnotation` handle.
+ *
+ * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
+ * freed with `htm_text_annotation_free`.
  * # Safety
- * Pointer must be a valid handle returned by this library.
+ * `handle` must be a valid handle returned by this library.
  */
-char *htm_table_grid_cells(HTMAlefHandle handle);
+HTMAlefHandle htm_table_grid_caption_annotations_get(HTMAlefHandle handle,
+                                                     uintptr_t index);
 
 /**
  * Create a `TextAnnotation` from a JSON string. Returns null on failure.

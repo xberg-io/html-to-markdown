@@ -365,6 +365,9 @@ exclude = [
   "**/*_bridge_generated/**",
   "crates/html-to-markdown-node/index.js",
   "test_apps/wasm/tests/**",
+  # Alef-generated FFI surface, now over the 500 KiB file-safety limit. It is generated
+  # from the core crate like the C#/Java bindings below and is not hand-maintained. ~keep
+  "crates/html-to-markdown-ffi/src/lib.rs",
   # cbindgen-generated FFI headers: keep byte-identical to cbindgen output; poly's
   # C doc-comment reflow would diverge from the canonical generated form. ~keep
   "crates/html-to-markdown-ffi/include/html_to_markdown.h",
