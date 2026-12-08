@@ -76,7 +76,7 @@ const FOLLOWING_MASK: u8 = 0b11 << FOLLOWING_SHIFT;
 /// ~keep The distances that the links of a document hold sum to at most the node count, so fewer
 /// ~keep than `nodes / 65535` links do not fit a `u16`; those keep their absolute id in `far`.
 #[derive(Default)]
-pub(crate) struct TagSiblingLinks {
+pub struct TagSiblingLinks {
     near: Vec<u16>,
     far: HashMap<u32, u32>,
 }
@@ -133,7 +133,7 @@ impl TagSiblingLinks {
 ///
 /// ~keep A document names a few dozen elements at most, so the id fits a `u16` and the map costs
 /// ~keep half of a `u32` per node. A document that interns 65534 names takes the wide map.
-pub(crate) enum TagNameIds {
+pub enum TagNameIds {
     Narrow(Vec<u16>),
     Wide(Vec<u32>),
 }

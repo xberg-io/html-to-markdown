@@ -259,7 +259,7 @@ fn enter_node<W: Walker>(
 fn next_child<W: Walker>(
     walker: &mut W,
     work: &mut Vec<Step<W::Node>>,
-    frames: &mut Vec<W::Frame>,
+    frames: &mut [W::Frame],
     cursors: &mut [ChildCursor<W::Node>],
 ) -> Option<Step<W::Node>> {
     let cursor = cursors.last_mut()?;
