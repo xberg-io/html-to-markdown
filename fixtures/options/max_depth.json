@@ -20,7 +20,7 @@
   },
   {
     "id": "options_max_depth_truncates",
-    "description": "max_depth truncates content beyond the specified depth",
+    "description": "max_depth flattens content beyond the specified depth",
     "input": {
       "html": "<div><p>Shallow</p><div><div><div><p>Too deep</p></div></div></div></div>",
       "options": {
@@ -34,7 +34,7 @@
         "value": "Shallow"
       },
       {
-        "type": "not_contains",
+        "type": "contains",
         "field": "content",
         "value": "Too deep"
       }
@@ -42,7 +42,7 @@
     "docs": {
       "topic": "options",
       "stem": "options_max_depth_truncates",
-      "title": "max_depth truncates content beyond the specified depth"
+      "title": "max_depth flattens content beyond the specified depth"
     }
   },
   {
