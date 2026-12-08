@@ -40,7 +40,7 @@ serde_json = "1"
 toml = "1.2"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-walkdir = "2"
+walkdir = "3"
 
 [dev-dependencies]
 # Optional comparison vs upstream mdream (run examples/mdream_compare.rs).
