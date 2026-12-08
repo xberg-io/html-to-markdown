@@ -11,7 +11,7 @@
   {% elif language == 'php' %}
 - **Packagist:** [packagist.org/packages/xberg-io/html-to-markdown](https://packagist.org/packages/xberg-io/html-to-markdown)
   {% elif language == 'go' %}
-- **Go Packages:** [pkg.go.dev/github.com/xberg-io/html-to-markdown/packages/go/v3](https://pkg.go.dev/github.com/xberg-io/html-to-markdown/packages/go/v3)
+- **Go Packages:** [pkg.go.dev/github.com/xberg-io/html-to-markdown/packages/go/v4](https://pkg.go.dev/github.com/xberg-io/html-to-markdown/packages/go/v4)
   {% elif language == 'java' %}
 - **Maven Central:** [central.sonatype.com/artifact/io.xberg/html-to-markdown](https://central.sonatype.com/artifact/io.xberg/html-to-markdown)
   {% elif language == 'csharp' %}

@@ -6,14 +6,14 @@ Brief reference for Go, Ruby, PHP, Java, C#, Elixir, R, WASM, and C FFI.
 
 ## Go
 
-**Module:** `github.com/xberg-io/html-to-markdown/packages/go/v3`
+**Module:** `github.com/xberg-io/html-to-markdown/packages/go/v4`
 **Package:** `htmltomarkdown`
-**Install:** `go get github.com/xberg-io/html-to-markdown/packages/go/v3`
+**Install:** `go get github.com/xberg-io/html-to-markdown/packages/go/v4`
 
 Uses cgo with the C FFI layer. Options are passed as JSON strings internally.
 
 ```go
-import htmltomarkdown "github.com/xberg-io/html-to-markdown/packages/go/v3"
+import htmltomarkdown "github.com/xberg-io/html-to-markdown/packages/go/v4"
 
 // Primary function — func Convert(html string, options *ConversionOptions) (*ConversionResult, error)
 // Pass nil for defaults.

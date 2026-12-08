@@ -12,13 +12,13 @@ def consumer_files(tmp_path: Path) -> dict[str, str]:
     (tmp_path / "Cargo.toml").write_text('[workspace.package]\nversion = "3.12.3"\n')
     files = {
         "e2e/go/go.mod": (
-            "module github.com/xberg-io/html-to-markdown/packages/go/v3/e2e\n\n"
+            "module github.com/xberg-io/html-to-markdown/packages/go/v4/e2e\n\n"
             "go 1.25.0\n\n"
             "require (\n"
-            "\tgithub.com/xberg-io/html-to-markdown/packages/go/v3 v3.12.2\n"
+            "\tgithub.com/xberg-io/html-to-markdown/packages/go/v4 v3.12.2\n"
             "\tgithub.com/stretchr/testify v1.12.1\n"
             ")\n\n"
-            "replace github.com/xberg-io/html-to-markdown/packages/go/v3 => ../../packages/go\n"
+            "replace github.com/xberg-io/html-to-markdown/packages/go/v4 => ../../packages/go\n"
         ),
         "test_apps/dart/pubspec.yaml": "dependencies:\n  h2m: ^3.12.2\n  ffi: ^2.2.0\n",
         "test_apps/elixir/mix.exs": '{:html_to_markdown, "~> 3.12.2"}, {:rustler, "~> 0.38"}\n',
@@ -76,7 +76,7 @@ def test_duplicate_go_release_pins_fail_before_any_manifest_is_written(
     """Reject ambiguous Go release pins instead of synchronizing multiple dependencies."""
     path = tmp_path / "e2e/go/go.mod"
     path.write_text(
-        consumer_files["e2e/go/go.mod"] + "require github.com/xberg-io/html-to-markdown/packages/go/v3 v3.12.2\n"
+        consumer_files["e2e/go/go.mod"] + "require github.com/xberg-io/html-to-markdown/packages/go/v4 v3.12.2\n"
     )
     with pytest.raises(ValueError, match="expected 1 release pins, found 2"):
         synchronize(tmp_path)

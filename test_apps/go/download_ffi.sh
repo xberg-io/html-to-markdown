@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Populates the cgo FFI library inside the module cache for the
-# xberg-io/html-to-markdown/packages/go/v3 binding, downloading the
+# xberg-io/html-to-markdown/packages/go/v4 binding, downloading the
 # matching pre-built artifact from the GitHub release.
 #
 # The binding's binding.go declares `#cgo LDFLAGS: -L${SRCDIR}/.lib/<platform>/`
@@ -62,11 +62,11 @@ Linux)
 esac
 
 GOMODCACHE="$(go env GOMODCACHE)"
-BINDING_DIR="$GOMODCACHE/github.com/xberg-io/html-to-markdown/packages/go/v3@v${MODULE_VERSION}"
+BINDING_DIR="$GOMODCACHE/github.com/xberg-io/html-to-markdown/packages/go/v4@v${MODULE_VERSION}"
 
 if [ ! -d "$BINDING_DIR" ]; then
   cd "$SCRIPT_DIR"
-  go mod download github.com/xberg-io/html-to-markdown/packages/go/v3
+  go mod download github.com/xberg-io/html-to-markdown/packages/go/v4
 fi
 
 if [ ! -d "$BINDING_DIR" ]; then

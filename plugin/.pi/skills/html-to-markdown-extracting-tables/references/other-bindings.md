@@ -1,7 +1,7 @@
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:fd7e8540db96f237b5f0f4389adff46985c6b1a152a96fb18777f75c5cc7d0e8
-Source-Hash: blake3:a456749f98efc341fb2c7e8015cc89a52d7e993dd02f6db07d906229a7faba37
+Content-Hash: blake3:30fcd68f63964c394e45654fe46392c70e831602112bef6eb0f36e157c38c500
+Source-Hash: blake3:6cad0b678fe874e5279b909911f2eabc60538734d22fd2495d204b283972684a
 Schema-Version: v1
 -->
 
@@ -13,14 +13,14 @@ Brief reference for Go, Ruby, PHP, Java, C#, Elixir, R, WASM, and C FFI.
 
 ## Go
 
-**Module:** `github.com/xberg-io/html-to-markdown/packages/go/v3`
+**Module:** `github.com/xberg-io/html-to-markdown/packages/go/v4`
 **Package:** `htmltomarkdown`
-**Install:** `go get github.com/xberg-io/html-to-markdown/packages/go/v3`
+**Install:** `go get github.com/xberg-io/html-to-markdown/packages/go/v4`
 
 Uses cgo with the C FFI layer. Options are passed as JSON strings internally.
 
 ```go
-import htmltomarkdown "github.com/xberg-io/html-to-markdown/packages/go/v3"
+import htmltomarkdown "github.com/xberg-io/html-to-markdown/packages/go/v4"
 
 // Primary function — func Convert(html string, options *ConversionOptions) (*ConversionResult, error)
 // Pass nil for defaults.

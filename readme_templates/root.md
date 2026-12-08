@@ -85,7 +85,7 @@ See [Node.js README](https://github.com/xberg-io/html-to-markdown/tree/main/crat
 <summary><strong>Go</strong></summary>
 
 ```sh
-go get github.com/xberg-io/html-to-markdown/packages/go/v3
+go get github.com/xberg-io/html-to-markdown/packages/go/v4
 ```
 
 See [Go README](https://github.com/xberg-io/html-to-markdown/tree/main/packages/go) for full documentation.

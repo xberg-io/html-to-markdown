@@ -1,6 +1,6 @@
 # AI-RULEZ :: GENERATED FILE — DO NOT EDIT
 # Content-Hash: blake3:55d156f6d21a76dfb56c6d51b9dce5258a219d82c013452456cd1ad22f4ba2b8
-# Source-Hash: blake3:a456749f98efc341fb2c7e8015cc89a52d7e993dd02f6db07d906229a7faba37
+# Source-Hash: blake3:6cad0b678fe874e5279b909911f2eabc60538734d22fd2495d204b283972684a
 # Schema-Version: v1
 
 """Register product skills and a local MCP tool bridge with Hermes."""

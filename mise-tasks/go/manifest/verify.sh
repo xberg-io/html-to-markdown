@@ -10,7 +10,7 @@ import pathlib
 import subprocess
 import tomllib
 
-module = "github.com/xberg-io/html-to-markdown/packages/go/v3"
+module = "github.com/xberg-io/html-to-markdown/packages/go/v4"
 version = tomllib.loads(pathlib.Path("../../Cargo.toml").read_text())["workspace"]["package"]["version"]
 manifest = json.loads(subprocess.check_output(["go", "mod", "edit", "-json"]))
 pins = [entry["Version"] for entry in manifest["Require"] if entry["Path"] == module]

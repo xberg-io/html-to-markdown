@@ -301,8 +301,8 @@ replace = 'gem "html-to-markdown", "~> {ruby_version}"'
 
 [[workspace.sync.text_replacements]]
 path = "test_apps/go/go.mod"
-search = 'github\.com/xberg-io/html-to-markdown/packages/go/v3 v[0-9][^\s]*'
-replace = "github.com/xberg-io/html-to-markdown/packages/go/v3 v{version}"
+search = 'github\.com/xberg-io/html-to-markdown/packages/go/v4 v[0-9][^\s]*'
+replace = "github.com/xberg-io/html-to-markdown/packages/go/v4 v{version}"
 
 [[workspace.sync.text_replacements]]
 path = "test_apps/r/DESCRIPTION"
@@ -802,7 +802,7 @@ lib_name = "html_to_markdown_ffi"
 visitor_callbacks = true
 
 [crates.go]
-module = "github.com/xberg-io/html-to-markdown/packages/go/v3"
+module = "github.com/xberg-io/html-to-markdown/packages/go/v4"
 package_name = "htmltomarkdown"
 
 [crates.java]
@@ -1115,7 +1115,7 @@ outputFormat = "OutputFormat"
 urlEscapeStyle = "UrlEscapeStyle"
 
 [crates.e2e.call.overrides.go]
-module = "github.com/xberg-io/html-to-markdown/packages/go/v3"
+module = "github.com/xberg-io/html-to-markdown/packages/go/v4"
 function = "Convert"
 alias = "htmd"
 options_type = "ConversionOptions"
@@ -1337,7 +1337,7 @@ outputFormat = "OutputFormat"
 urlEscapeStyle = "UrlEscapeStyle"
 
 [crates.e2e.calls.accessible_names.overrides.go]
-module = "github.com/xberg-io/html-to-markdown/packages/go/v3"
+module = "github.com/xberg-io/html-to-markdown/packages/go/v4"
 function = "ConvertWithAccessibleNames"
 alias = "htmd"
 options_type = "ConversionOptions"
@@ -1514,77 +1514,77 @@ categories = ["smoke", "conversion"]
 
 [crates.e2e.registry.packages.python]
 name = "html-to-markdown"
-version = ">=3.24.0"
+version = ">=4.0.0"
 
 [crates.e2e.registry.packages.node]
 name = "@xberg-io/html-to-markdown"
-version = "^3.24.0"
+version = "^4.0.0"
 
 [crates.e2e.registry.packages.rust]
 name = "html-to-markdown-rs"
-version = "3.24.0"
+version = "4.0.0"
 
 [crates.e2e.registry.packages.go]
-module = "github.com/xberg-io/html-to-markdown/packages/go/v3"
-version = "v3.24.0"
+module = "github.com/xberg-io/html-to-markdown/packages/go/v4"
+version = "v4.0.0"
 
 [crates.e2e.registry.packages.java]
 name = "io.xberg:html-to-markdown"
-version = "3.24.0"
+version = "4.0.0"
 
 [crates.e2e.registry.packages.csharp]
 name = "XbergIo.HtmlToMarkdown"
-version = "3.24.0"
+version = "4.0.0"
 
 [crates.e2e.registry.packages.php]
 name = "xberg-io/html-to-markdown"
-version = ">=3.24.0"
+version = ">=4.0.0"
 
 [crates.e2e.registry.packages.ruby]
 name = "html-to-markdown"
-version = "~> 3.24.0"
+version = "~> 4.0.0"
 
 [crates.e2e.registry.packages.elixir]
 name = "html_to_markdown"
-version = "~> 3.24.0"
+version = "~> 4.0.0"
 
 [crates.e2e.registry.packages.wasm]
 name = "@xberg-io/html-to-markdown-wasm"
-version = "^3.24.0"
+version = "^4.0.0"
 
 [crates.e2e.registry.packages.r]
 name = "htmltomarkdown"
-version = "3.24.0"
+version = "4.0.0"
 
 [crates.e2e.registry.packages.c]
 name = "html-to-markdown-rs-ffi"
-version = "3.24.0"
+version = "4.0.0"
 
 [crates.e2e.registry.packages.kotlin_android]
 name = "io.xberg:html-to-markdown-android"
-version = "3.24.0"
+version = "4.0.0"
 
 [crates.e2e.registry.packages.swift]
 name = "HtmlToMarkdown"
-version = "3.24.0"
+version = "4.0.0"
 
 [crates.e2e.registry.packages.dart]
 name = "h2m"
-version = "^3.24.0"
+version = "^4.0.0"
 
 [crates.e2e.registry.packages.zig]
 name = "html_to_markdown"
-version = "3.24.0"
+version = "4.0.0"
 
 [crates.e2e.registry.packages.php_ext]
 name = "xberg-io/html-to-markdown"
-version = "3.24.0"
+version = "4.0.0"
 
 [crates.e2e.registry.packages.homebrew]
 tap = "xberg-io/tap"
 cli_formula = "html-to-markdown"
 ffi_formula = "libhtml-to-markdown"
-version = "3.24.0"
+version = "4.0.0"
 
 [crates.e2e.packages.rust]
 path = "../../crates/html-to-markdown"
@@ -1598,9 +1598,9 @@ name = "@xberg-io/html-to-markdown"
 path = "../../crates/html-to-markdown-node"
 
 [crates.e2e.packages.go]
-module = "github.com/xberg-io/html-to-markdown/packages/go/v3"
+module = "github.com/xberg-io/html-to-markdown/packages/go/v4"
 path = "../../packages/go"
-version = "v3.24.0"
+version = "v4.0.0"
 
 [crates.e2e.packages.php]
 name = "xberg-io/html-to-markdown"
@@ -1928,10 +1928,10 @@ table_extraction = "table-extraction/basic_extraction.md"
 [crates.readme.languages.go]
 name = "Go"
 template = "language_package.md"
-output_path = "packages/go/v3/README.md"
+output_path = "packages/go/v4/README.md"
 package_manager = ["go"]
-package_name = "github.com/xberg-io/html-to-markdown/packages/go/v3"
-install_command = "go get github.com/xberg-io/html-to-markdown/packages/go/v3"
+package_name = "github.com/xberg-io/html-to-markdown/packages/go/v4"
+install_command = "go get github.com/xberg-io/html-to-markdown/packages/go/v4"
 description = """
 High-performance HTML to Markdown converter with Go bindings to the Rust core library.
 Supports automatic downloading of prebuilt FFI libraries for Linux, macOS, and Windows with customizable caching.

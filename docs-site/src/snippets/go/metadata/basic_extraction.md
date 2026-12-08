@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	htmltomarkdown "github.com/xberg-io/html-to-markdown/packages/go/v3"
+	htmltomarkdown "github.com/xberg-io/html-to-markdown/packages/go/v4"
 )
 
 func main() {

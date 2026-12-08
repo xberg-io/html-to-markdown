@@ -5,7 +5,7 @@ All notable changes to html-to-markdown will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [4.0.0] - 2026-12-08
 
 ### Changed
 
@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- **Breaking:** the Go module moved from `github.com/xberg-io/html-to-markdown/packages/go/v3` to
+  `github.com/xberg-io/html-to-markdown/packages/go/v4`; Go consumers must update the import path.
 - **Breaking:** Intel macOS (`x86_64-apple-darwin`) is no longer built or published. Apple Silicon (arm64) stays. The
   native libraries on Intel macOS were pinned to the last x86_64 macOS ONNX Runtime (1.23.2), which the org is moving
   past. The CLI, Python wheels, npm `darwin-x64` package, Ruby `x86_64-darwin` gem, Go/C FFI archives, Java, C#

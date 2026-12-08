@@ -91,7 +91,7 @@ import (
     "fmt"
     "log"
 
-    "github.com/xberg-io/html-to-markdown/packages/go/v3"
+    "github.com/xberg-io/html-to-markdown/packages/go/v4"
 )
 
 func main() {

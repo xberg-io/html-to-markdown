@@ -1409,7 +1409,7 @@ owned_paths = [
   "packages/elixir/README.md",
   "packages/go/.lib/.gitkeep",
   "packages/go/LICENSE",
-  "packages/go/v3/README.md",
+  "packages/go/v4/README.md",
   "packages/java/LICENSE",
   "packages/java/README.md",
   "packages/java/checkstyle.properties",

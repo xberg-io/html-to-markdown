@@ -10,8 +10,8 @@ name: html-to-markdown
 
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:5abd004690ce3046e7a1c602d30fe8a23b961e3b6767988ebf6cc144c55d4a45
-Source-Hash: blake3:a456749f98efc341fb2c7e8015cc89a52d7e993dd02f6db07d906229a7faba37
+Content-Hash: blake3:84ad61d5e8b571be17bd27f6e3f8b6bc36ed932b6666cb94323c6900ed95fc38
+Source-Hash: blake3:6cad0b678fe874e5279b909911f2eabc60538734d22fd2495d204b283972684a
 Schema-Version: v1
 -->
 
@@ -64,7 +64,7 @@ pnpm add @xberg-io/html-to-markdown                      # TypeScript / Node.js
 cargo add html-to-markdown-rs                                # Rust (features: metadata default; full = all)
 gem install html-to-markdown                                 # Ruby
 composer require xberg-io/html-to-markdown              # PHP
-go get github.com/xberg-io/html-to-markdown/packages/go/v3   # Go
+go get github.com/xberg-io/html-to-markdown/packages/go/v4   # Go
 dotnet add package XbergIo.HtmlToMarkdown               # C#
 pnpm add @xberg-io/html-to-markdown-wasm                 # WASM
 ```

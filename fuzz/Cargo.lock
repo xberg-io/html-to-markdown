@@ -180,7 +180,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-rs"
-version = "3.24.0"
+version = "4.0.0"
 dependencies = [
  "ahash",
  "astral-html",

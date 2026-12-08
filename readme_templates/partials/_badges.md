@@ -18,8 +18,8 @@
   <a href="https://central.sonatype.com/artifact/io.xberg/html-to-markdown">
     <img src="https://img.shields.io/maven-central/v/io.xberg/html-to-markdown?label=Java&color=007ec6" alt="Java">
   </a>
-  <a href="https://pkg.go.dev/github.com/xberg-io/html-to-markdown/packages/go/v3">
-    <img src="https://img.shields.io/github/v/tag/xberg-io/html-to-markdown?label=Go&color=007ec6&filter=v3*" alt="Go">
+  <a href="https://pkg.go.dev/github.com/xberg-io/html-to-markdown/packages/go/v4">
+    <img src="https://img.shields.io/github/v/tag/xberg-io/html-to-markdown?label=Go&color=007ec6&filter=v4*" alt="Go">
   </a>
   <a href="https://www.nuget.org/packages/XbergIo.HtmlToMarkdown/">
     <img src="https://img.shields.io/nuget/v/XbergIo.HtmlToMarkdown?label=C%23&color=007ec6" alt="C#">

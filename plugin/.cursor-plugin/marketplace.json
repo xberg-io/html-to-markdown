@@ -12,7 +12,7 @@
     {
       "name": "html-to-markdown",
       "description": "Fast, lossless HTML→Markdown conversion with structured metadata, tables, and document-structure extraction.",
-      "version": "3.24.0",
+      "version": "4.0.0",
       "source": ".",
       "category": "developer-tools",
       "license": "MIT",

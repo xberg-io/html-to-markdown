@@ -3476,7 +3476,7 @@ jobs:
         with:
           tag: ${{ needs.prepare.outputs.tag }}
           is-prerelease: ${{ needs.prepare.outputs.is_prerelease == 'true' && 'true' || 'false' }}
-          go-module-path: packages/go/v3
+          go-module-path: packages/go/v4
           token: ${{ steps.app-token.outputs.token }}
 
   announce-discord:

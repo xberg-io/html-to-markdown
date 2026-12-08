@@ -63,7 +63,7 @@ pnpm add @xberg-io/html-to-markdown                      # TypeScript / Node.js
 cargo add html-to-markdown-rs                                # Rust (features: metadata default; full = all)
 gem install html-to-markdown                                 # Ruby
 composer require xberg-io/html-to-markdown              # PHP
-go get github.com/xberg-io/html-to-markdown/packages/go/v3   # Go
+go get github.com/xberg-io/html-to-markdown/packages/go/v4   # Go
 dotnet add package XbergIo.HtmlToMarkdown               # C#
 pnpm add @xberg-io/html-to-markdown-wasm                 # WASM
 ```
