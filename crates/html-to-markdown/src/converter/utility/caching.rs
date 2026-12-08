@@ -30,7 +30,7 @@ fn cache_sibling_context(siblings: &[crate::dom::NodeHandle], parser: &crate::do
     for sibling in siblings {
         let id = sibling.get_inner();
         ctx.ensure_capacity(id);
-        ctx.prev_tag_map[id as usize] = previous_tag.unwrap_or(NO_NODE);
+        ctx.set_prev_tag(id, previous_tag);
         match sibling.get(parser) {
             Some(crate::dom::Node::Tag(_)) => previous_tag = Some(id),
             Some(crate::dom::Node::Raw(raw)) if !raw.as_utf8_str().trim().is_empty() => previous_tag = None,
@@ -45,14 +45,13 @@ fn cache_sibling_context(siblings: &[crate::dom::NodeHandle], parser: &crate::do
     for sibling in siblings.iter().rev() {
         let id = sibling.get_inner();
         ctx.ensure_capacity(id);
-        ctx.next_inline_like_map[id as usize] = next_inline_like;
-        ctx.next_tag_map[id as usize] = next_tag.unwrap_or(NO_NODE);
-        ctx.next_whitespace_map[id as usize] = next_whitespace;
+        ctx.set_next_inline_like(id, next_inline_like);
+        ctx.set_next_tag(id, next_tag);
+        ctx.set_next_whitespace(id, next_whitespace);
         // ~keep Blank text and comments inherit the same following-content answer. Recording
         // ~keep it during this reverse walk avoids a suffix scan for every form-feed text (#791).
         crate::converter::utility::siblings::count_following_content_read();
-        ctx.following_content_map[id as usize] = following_content;
-
+        ctx.set_following_content(id, following_content);
         match sibling.get(parser) {
             Some(crate::dom::Node::Tag(_)) => {
                 next_inline_like = inline_like_value(*sibling, parser).unwrap_or(false);
@@ -92,18 +91,14 @@ pub fn build_dom_context(dom: &crate::dom::VDom, parser: &crate::dom::Parser, _i
     DOM_CONTEXT_BUILDS.with(|builds| builds.set(builds.get() + 1));
     let mut ctx = DomContext {
         parent_map: Vec::new(),
-        literal_pre_map: Vec::new(),
-        line_end_owner_map: Vec::new(),
+        node_flags: Vec::new(),
         sibling_index_map: Vec::new(),
         root_children: dom.children().iter().copied().collect(),
-        tag_name_ids: Vec::new(),
+        tag_name_ids: crate::converter::dom_context::TagNameIds::default(),
         tag_infos: Vec::new(),
         tag_name_index: std::collections::HashMap::new(),
-        next_inline_like_map: Vec::new(),
-        prev_tag_map: Vec::new(),
-        next_tag_map: Vec::new(),
-        next_whitespace_map: Vec::new(),
-        following_content_map: Vec::new(),
+        prev_tag_links: crate::converter::dom_context::TagSiblingLinks::default(),
+        next_tag_links: crate::converter::dom_context::TagSiblingLinks::default(),
         table_content_summary_cache: std::cell::RefCell::new(std::collections::HashMap::new()),
         datalist_content_cache: std::cell::RefCell::new(std::collections::HashMap::new()),
         holds_text_cache: std::cell::RefCell::new(std::collections::HashMap::new()),
@@ -142,35 +137,35 @@ pub fn record_node_hierarchy(
     parser: &crate::dom::Parser,
     ctx: &mut DomContext,
 ) {
-    let mut work = vec![(node_handle, parent)];
-    while let Some((node_handle, parent)) = work.pop() {
+    // ~keep Each open element keeps its children as the slice that the DOM already holds, and
+    // ~keep the index of the next child to read. A work list of every child made the build cost
+    // ~keep sixteen bytes per node of the page, on top of the context it was building.
+    let mut open: Vec<(&[crate::dom::NodeHandle], usize, u32)> = Vec::new();
+    let mut next = Some((node_handle, parent));
+    while let Some((node_handle, parent)) = next.take() {
         let id = node_handle.get_inner();
         ctx.ensure_capacity(id);
         ctx.parent_map[id as usize] = parent.unwrap_or(NO_NODE);
         // ~keep Preserve literal pre ownership at every depth without rescanning ancestors (#868).
-        ctx.literal_pre_map[id as usize] = parent
-            .and_then(|parent| ctx.literal_pre_map.get(parent as usize))
-            .copied()
-            .unwrap_or(false);
-        ctx.line_end_owner_map[id as usize] = parent
-            .and_then(|parent| ctx.line_end_owner_map.get(parent as usize))
-            .copied()
-            .flatten();
+        let literal_pre = parent.is_some_and(|parent| ctx.literal_pre(parent));
+        ctx.set_literal_pre(id, literal_pre);
+        let line_end_owner = parent.and_then(|parent| ctx.line_end_owner(parent));
+        ctx.set_line_end_owner(id, line_end_owner);
 
         if let Some(crate::dom::Node::Tag(tag)) = node_handle.get(parser) {
-            ctx.literal_pre_map[id as usize] |= tag.name().as_utf8_str().eq_ignore_ascii_case("pre");
+            let literal_pre = ctx.literal_pre(id) || tag.name().as_utf8_str().eq_ignore_ascii_case("pre");
+            ctx.set_literal_pre(id, literal_pre);
             let name = tag.name().as_utf8_str();
             // ~keep Code renders its entire subtree literally, including a nested del (#868).
             if name.eq_ignore_ascii_case("code") {
-                ctx.line_end_owner_map[id as usize] = Some(LineEndOwner::Code);
-            } else if name.eq_ignore_ascii_case("del")
-                && ctx.line_end_owner_map[id as usize] != Some(LineEndOwner::Code)
-            {
-                ctx.line_end_owner_map[id as usize] = Some(LineEndOwner::Del);
+                ctx.set_line_end_owner(id, Some(LineEndOwner::Code));
+            } else if name.eq_ignore_ascii_case("del") && ctx.line_end_owner(id) != Some(LineEndOwner::Code) {
+                ctx.set_line_end_owner(id, Some(LineEndOwner::Del));
             }
 
             let normalized = normalized_tag_name(tag.name().as_utf8_str()).into_owned();
-            ctx.tag_name_ids[id as usize] = ctx.intern_tag_name(normalized);
+            let name_id = ctx.intern_tag_name(normalized);
+            ctx.set_tag_name_id(id, name_id);
 
             let tag_children = tag.children();
             let children = tag_children.top().as_slice();
@@ -178,9 +173,26 @@ pub fn record_node_hierarchy(
                 let child_id = child.get_inner();
                 ctx.ensure_capacity(child_id);
                 ctx.sibling_index_map[child_id as usize] = index as u32;
-                work.push((*child, Some(id)));
             }
             cache_sibling_context(children, parser, ctx);
+            // ~keep The children are read from the last one, as the work list read them.
+            if !children.is_empty() {
+                open.push((children, children.len(), id));
+            }
+        }
+
+        loop {
+            match open.last_mut() {
+                Some((children, position, parent)) if *position > 0 => {
+                    *position -= 1;
+                    next = Some((children[*position], Some(*parent)));
+                    break;
+                }
+                Some(_) => {
+                    open.pop();
+                }
+                None => break,
+            }
         }
     }
 }

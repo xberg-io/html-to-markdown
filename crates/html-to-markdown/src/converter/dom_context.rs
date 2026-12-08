@@ -57,10 +57,144 @@ impl TableContentSummary {
 /// The sentinel of an id or index field that names no node.
 pub const NO_NODE: u32 = u32::MAX;
 
+/// The bit of [`DomContext::node_flags`] that says a node is inside a literal `<pre>`.
+const LITERAL_PRE_BIT: u8 = 1 << 0;
+/// The bit of [`DomContext::node_flags`] that says the next meaningful sibling is inline-like.
+const NEXT_INLINE_LIKE_BIT: u8 = 1 << 1;
+/// The bit of [`DomContext::node_flags`] that says the next node that is not a comment is blank text.
+const NEXT_WHITESPACE_BIT: u8 = 1 << 2;
+/// The two bits of [`DomContext::node_flags`] that hold the code/del line-end owner.
+const LINE_END_OWNER_SHIFT: u32 = 3;
+const LINE_END_OWNER_MASK: u8 = 0b11 << LINE_END_OWNER_SHIFT;
+/// The two bits of [`DomContext::node_flags`] that hold what follows a node.
+const FOLLOWING_SHIFT: u32 = 5;
+const FOLLOWING_MASK: u8 = 0b11 << FOLLOWING_SHIFT;
+
+/// A link from each node to the closest tag sibling on one side, stored as a distance in node
+/// ids instead of an absolute id.
+///
+/// ~keep The distances that the links of a document hold sum to at most the node count, so fewer
+/// ~keep than `nodes / 65535` links do not fit a `u16`; those keep their absolute id in `far`.
+#[derive(Default)]
+pub(crate) struct TagSiblingLinks {
+    near: Vec<u16>,
+    far: HashMap<u32, u32>,
+}
+
+impl TagSiblingLinks {
+    fn ensure_capacity(&mut self, len: usize) {
+        if self.near.len() < len {
+            self.near.resize(len, 0);
+        }
+    }
+
+    fn set(&mut self, id: u32, target: Option<u32>) {
+        self.ensure_capacity(id as usize + 1);
+        let Some(target) = target else {
+            self.near[id as usize] = 0;
+            self.far.remove(&id);
+            return;
+        };
+        let distance = target.abs_diff(id);
+        if distance < u32::from(u16::MAX) {
+            self.near[id as usize] = distance as u16;
+            self.far.remove(&id);
+        } else {
+            self.near[id as usize] = u16::MAX;
+            self.far.insert(id, target);
+        }
+    }
+
+    /// Whether the context recorded an answer for `id`.
+    pub(crate) fn recorded(&self, id: u32) -> bool {
+        self.near.get(id as usize).is_some()
+    }
+
+    /// The distance from `id` to its link, or `None` when the link is absent.
+    fn distance(&self, id: u32) -> Option<u32> {
+        let near = *self.near.get(id as usize)?;
+        match near {
+            0 => None,
+            u16::MAX => self.far.get(&id).map(|target| target.abs_diff(id)),
+            distance => Some(u32::from(distance)),
+        }
+    }
+
+    fn back(&self, id: u32) -> Option<u32> {
+        self.distance(id).map(|distance| id - distance)
+    }
+
+    fn forward(&self, id: u32) -> Option<u32> {
+        self.distance(id).map(|distance| id + distance)
+    }
+}
+
+/// The interned tag-name id of each node, narrow while the document has few distinct names.
+///
+/// ~keep A document names a few dozen elements at most, so the id fits a `u16` and the map costs
+/// ~keep half of a `u32` per node. A document that interns 65534 names takes the wide map.
+pub(crate) enum TagNameIds {
+    Narrow(Vec<u16>),
+    Wide(Vec<u32>),
+}
+
+impl Default for TagNameIds {
+    fn default() -> Self {
+        Self::Narrow(Vec::new())
+    }
+}
+
+impl TagNameIds {
+    fn ensure_capacity(&mut self, len: usize) {
+        match self {
+            Self::Narrow(ids) if ids.len() < len => ids.resize(len, 0),
+            Self::Wide(ids) if ids.len() < len => ids.resize(len, 0),
+            _ => {}
+        }
+    }
+
+    fn get(&self, id: u32) -> u32 {
+        match self {
+            Self::Narrow(ids) => ids.get(id as usize).copied().unwrap_or(0).into(),
+            Self::Wide(ids) => ids.get(id as usize).copied().unwrap_or(0),
+        }
+    }
+
+    fn set(&mut self, id: u32, value: u32) {
+        if let Self::Narrow(ids) = self
+            && value >= u32::from(u16::MAX)
+        {
+            let wide: Vec<u32> = ids.iter().map(|id| u32::from(*id)).collect();
+            *self = Self::Wide(wide);
+        }
+        match self {
+            Self::Narrow(ids) => ids[id as usize] = value as u16,
+            Self::Wide(ids) => ids[id as usize] = value,
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum LineEndOwner {
     Code,
     Del,
+}
+
+impl LineEndOwner {
+    const fn encoded(self) -> u8 {
+        match self {
+            Self::Code => 1,
+            Self::Del => 2,
+        }
+    }
+
+    const fn decode(bits: u8) -> Option<Self> {
+        match bits {
+            1 => Some(Self::Code),
+            2 => Some(Self::Del),
+            _ => None,
+        }
+    }
 }
 
 /// DOM context that provides efficient access to parent/child relationships and text content.
@@ -70,24 +204,22 @@ pub enum LineEndOwner {
 pub struct DomContext {
     /// The parent id of each node, or [`NO_NODE`].
     pub(crate) parent_map: Vec<u32>,
-    pub(crate) literal_pre_map: Vec<bool>,
-    pub(crate) line_end_owner_map: Vec<Option<LineEndOwner>>,
+    /// The flags of each node: the literal-pre, next-inline, next-blank and line-end-owner
+    /// answers, packed into one byte so five per-node maps cost one byte and not five.
+    pub(crate) node_flags: Vec<u8>,
     /// The index of each node among its siblings, or [`NO_NODE`].
     pub(crate) sibling_index_map: Vec<u32>,
     pub(crate) root_children: crate::dom::RawChildren,
     /// For each node: 1 + its index in `tag_infos`, or 0 when it is not an element.
-    pub(crate) tag_name_ids: Vec<u32>,
+    pub(crate) tag_name_ids: TagNameIds,
     /// One entry per distinct normalized tag name in the document.
     pub(crate) tag_infos: Vec<TagInfo>,
     /// The tag name to its entry in `tag_infos`, while the context is built.
     pub(crate) tag_name_index: HashMap<String, u32>,
-    pub(crate) next_inline_like_map: Vec<bool>,
-    /// The closest tag sibling before each node, or [`NO_NODE`].
-    pub(crate) prev_tag_map: Vec<u32>,
-    /// The closest tag sibling after each node, or [`NO_NODE`].
-    pub(crate) next_tag_map: Vec<u32>,
-    pub(crate) following_content_map: Vec<crate::converter::utility::siblings::FollowingContent>,
-    pub(crate) next_whitespace_map: Vec<bool>,
+    /// The closest tag sibling before each node.
+    pub(crate) prev_tag_links: TagSiblingLinks,
+    /// The closest tag sibling after each node.
+    pub(crate) next_tag_links: TagSiblingLinks,
     pub(crate) table_content_summary_cache: RefCell<HashMap<u32, TableContentSummary>>,
     pub(crate) datalist_content_cache: RefCell<HashMap<u32, bool>>,
     /// For each element that [`DomContext::holds_text`] read: whether it holds text.
@@ -140,17 +272,100 @@ impl DomContext {
         if self.parent_map.len() <= idx {
             let new_len = idx + 1;
             self.parent_map.resize(new_len, NO_NODE);
-            self.literal_pre_map.resize(new_len, false);
-            self.line_end_owner_map.resize(new_len, None);
+            self.node_flags.resize(new_len, 0);
             self.sibling_index_map.resize(new_len, NO_NODE);
-            self.tag_name_ids.resize(new_len, 0);
-            self.next_inline_like_map.resize(new_len, false);
-            self.prev_tag_map.resize(new_len, NO_NODE);
-            self.next_tag_map.resize(new_len, NO_NODE);
-            self.next_whitespace_map.resize(new_len, false);
-            self.following_content_map
-                .resize(new_len, crate::converter::utility::siblings::FollowingContent::Absent);
+            self.tag_name_ids.ensure_capacity(new_len);
+            self.prev_tag_links.ensure_capacity(new_len);
+            self.next_tag_links.ensure_capacity(new_len);
         }
+    }
+
+    pub(crate) fn set_prev_tag(&mut self, id: u32, previous: Option<u32>) {
+        self.prev_tag_links.set(id, previous);
+    }
+
+    pub(crate) fn set_next_tag(&mut self, id: u32, next: Option<u32>) {
+        self.next_tag_links.set(id, next);
+    }
+
+    pub(crate) fn set_tag_name_id(&mut self, id: u32, name_id: u32) {
+        self.tag_name_ids.ensure_capacity(id as usize + 1);
+        self.tag_name_ids.set(id, name_id);
+    }
+
+    fn flags(&self, id: u32) -> u8 {
+        self.node_flags.get(id as usize).copied().unwrap_or(0)
+    }
+
+    fn set_flag(&mut self, id: u32, bit: u8, value: bool) {
+        let idx = id as usize;
+        self.ensure_capacity(id);
+        let flags = &mut self.node_flags[idx];
+        if value {
+            *flags |= bit;
+        } else {
+            *flags &= !bit;
+        }
+    }
+
+    pub(crate) fn literal_pre(&self, id: u32) -> bool {
+        self.flags(id) & LITERAL_PRE_BIT != 0
+    }
+
+    pub(crate) fn set_literal_pre(&mut self, id: u32, value: bool) {
+        self.set_flag(id, LITERAL_PRE_BIT, value);
+    }
+
+    pub(crate) fn line_end_owner(&self, id: u32) -> Option<LineEndOwner> {
+        LineEndOwner::decode((self.flags(id) & LINE_END_OWNER_MASK) >> LINE_END_OWNER_SHIFT)
+    }
+
+    pub(crate) fn set_line_end_owner(&mut self, id: u32, owner: Option<LineEndOwner>) {
+        let bits = owner.map_or(0, LineEndOwner::encoded) << LINE_END_OWNER_SHIFT;
+        let idx = id as usize;
+        self.ensure_capacity(id);
+        self.node_flags[idx] = (self.node_flags[idx] & !LINE_END_OWNER_MASK) | bits;
+    }
+
+    pub(crate) fn next_inline_like_flag(&self, id: u32) -> bool {
+        self.flags(id) & NEXT_INLINE_LIKE_BIT != 0
+    }
+
+    pub(crate) fn set_next_inline_like(&mut self, id: u32, value: bool) {
+        self.set_flag(id, NEXT_INLINE_LIKE_BIT, value);
+    }
+
+    pub(crate) fn next_whitespace_flag(&self, id: u32) -> bool {
+        self.flags(id) & NEXT_WHITESPACE_BIT != 0
+    }
+
+    pub(crate) fn set_next_whitespace(&mut self, id: u32, value: bool) {
+        self.set_flag(id, NEXT_WHITESPACE_BIT, value);
+    }
+
+    pub(crate) fn following_content(&self, id: u32) -> crate::converter::utility::siblings::FollowingContent {
+        use crate::converter::utility::siblings::FollowingContent;
+        match (self.flags(id) & FOLLOWING_MASK) >> FOLLOWING_SHIFT {
+            1 => FollowingContent::Inline,
+            2 => FollowingContent::NotInline,
+            _ => FollowingContent::Absent,
+        }
+    }
+
+    pub(crate) fn set_following_content(
+        &mut self,
+        id: u32,
+        content: crate::converter::utility::siblings::FollowingContent,
+    ) {
+        use crate::converter::utility::siblings::FollowingContent;
+        let bits = match content {
+            FollowingContent::Absent => 0,
+            FollowingContent::Inline => 1,
+            FollowingContent::NotInline => 2,
+        } << FOLLOWING_SHIFT;
+        let idx = id as usize;
+        self.ensure_capacity(id);
+        self.node_flags[idx] = (self.node_flags[idx] & !FOLLOWING_MASK) | bits;
     }
 
     pub(crate) fn parent_of(&self, id: u32) -> Option<u32> {
@@ -162,10 +377,7 @@ impl DomContext {
 
     /// The closest tag sibling before `id`, if the context recorded one.
     pub(crate) fn prev_tag_id(&self, id: u32) -> Option<u32> {
-        self.prev_tag_map
-            .get(id as usize)
-            .copied()
-            .filter(|previous| *previous != NO_NODE)
+        self.prev_tag_links.back(id)
     }
 
     pub(crate) fn node_handle(&self, id: u32) -> Option<crate::dom::NodeHandle> {
@@ -191,7 +403,7 @@ impl DomContext {
     }
 
     pub(crate) fn tag_info(&self, id: u32, _parser: &crate::dom::Parser) -> Option<&TagInfo> {
-        match *self.tag_name_ids.get(id as usize)? {
+        match self.tag_name_ids.get(id) {
             0 => None,
             name_id => self.tag_infos.get((name_id - 1) as usize),
         }
@@ -241,10 +453,7 @@ impl DomContext {
     /// Whether the next meaningful sibling is an inline-like element. Recorded for every node
     /// by [`crate::converter::utility::caching::build_dom_context`].
     pub(crate) fn next_inline_like(&self, node_handle: crate::dom::NodeHandle, _parser: &crate::dom::Parser) -> bool {
-        self.next_inline_like_map
-            .get(node_handle.get_inner() as usize)
-            .copied()
-            .unwrap_or(false)
+        self.next_inline_like_flag(node_handle.get_inner())
     }
 
     /// Whether the next node that is not a comment is white-space-only text.
@@ -253,16 +462,12 @@ impl DomContext {
         node_handle: crate::dom::NodeHandle,
         _parser: &crate::dom::Parser,
     ) -> bool {
-        self.next_whitespace_map
-            .get(node_handle.get_inner() as usize)
-            .copied()
-            .unwrap_or(false)
+        self.next_whitespace_flag(node_handle.get_inner())
     }
 
     /// The next tag sibling of `id`, if no text with content stands before it.
     pub(crate) fn next_tag_id(&self, id: u32, _parser: &crate::dom::Parser) -> Option<u32> {
-        let next = *self.next_tag_map.get(id as usize)?;
-        (next != NO_NODE).then_some(next)
+        self.next_tag_links.forward(id)
     }
 
     /// ~keep Deliberately uncached. An LRU keyed by node id used to live here; it was removed
@@ -358,7 +563,7 @@ impl DomContext {
                 let raw = raw.as_utf8_str();
                 let decoded = text::decode_html_entities_cow(raw.as_ref());
                 let parent = self.parent_tag_name(child, parser);
-                let owner = self.line_end_owner_map.get(child as usize).copied().flatten();
+                let owner = self.line_end_owner(child);
                 let line_ends_only = match owner {
                     Some(LineEndOwner::Code) => decoded.trim_matches('\n').is_empty(),
                     // ~keep Nested CR-only spans retain their existing boundary; only authored line ends collapse (#868).
@@ -368,7 +573,7 @@ impl DomContext {
                     }
                     None => false,
                 };
-                if line_ends_only && !self.literal_pre_map.get(child as usize).copied().unwrap_or(false) {
+                if line_ends_only && !self.literal_pre(child) {
                     Held::No
                 } else {
                     Held::Yes

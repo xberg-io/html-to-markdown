@@ -248,14 +248,24 @@ impl<'a> Attributes<'a> {
 }
 
 /// An element with its name, attributes, children and source bytes.
+///
+/// ~keep The name, the children and the source bytes live behind one box. The node list holds a
+/// ~keep `Node` per text and comment too, and an element that kept these three fields inline
+/// ~keep sized every text node of the document like an element.
 #[derive(Debug, Clone)]
 pub struct HTMLTag<'a> {
-    name: Bytes<'a>,
+    payload: Box<TagPayload<'a>>,
     attributes: Attributes<'a>,
-    children: RawChildren,
-    raw: Bytes<'a>,
     id: u32,
     subtree_end: u32,
+}
+
+/// The fields of an element that the parser and the accessors of [`HTMLTag`] read.
+#[derive(Debug, Clone)]
+struct TagPayload<'a> {
+    name: Bytes<'a>,
+    children: RawChildren,
+    raw: Bytes<'a>,
 }
 
 impl<'a> HTMLTag<'a> {
@@ -272,7 +282,7 @@ impl<'a> HTMLTag<'a> {
     /// Returns the tag name as written in the source.
     #[must_use]
     pub const fn name(&self) -> &Bytes<'a> {
-        &self.name
+        &self.payload.name
     }
     /// Returns the attributes of the element.
     #[must_use]
@@ -286,13 +296,13 @@ impl<'a> HTMLTag<'a> {
     /// Returns the source bytes of the element, from its start tag to its end tag.
     #[must_use]
     pub const fn raw(&self) -> &Bytes<'a> {
-        &self.raw
+        &self.payload.raw
     }
     /// Returns the first and the last byte offset of the element in the source.
     #[must_use]
     pub fn boundaries(&self, parser: &Parser<'a>) -> (usize, usize) {
-        let offset = self.raw.as_ptr() as usize - parser.source.as_ptr() as usize;
-        (offset, offset + self.raw.as_bytes().len() - 1)
+        let offset = self.payload.raw.as_ptr() as usize - parser.source.as_ptr() as usize;
+        (offset, offset + self.payload.raw.as_bytes().len() - 1)
     }
     /// Returns the text of every descendant text node, joined.
     #[must_use]
@@ -314,7 +324,7 @@ impl<'a, 'b> Children<'a, 'b> {
     /// Returns the direct children.
     #[must_use]
     pub const fn top(&self) -> &'b RawChildren {
-        &self.0.children
+        &self.0.payload.children
     }
     /// Returns every descendant node, in document order.
     #[must_use]
@@ -331,7 +341,7 @@ pub(crate) struct ChildrenMut<'a, 'b>(&'b mut HTMLTag<'a>);
 impl ChildrenMut<'_, '_> {
     /// Returns the direct children, for an edit.
     pub(crate) const fn top_mut(&mut self) -> &mut RawChildren {
-        &mut self.0.children
+        &mut self.0.payload.children
     }
 }
 
@@ -430,7 +440,7 @@ impl<'a> Parser<'a> {
         let id = self.tags.len() as u32;
         self.tags.push(node);
         match parent {
-            Some(parent) => self.tag_mut(parent).children.push(NodeHandle(id)),
+            Some(parent) => self.tag_mut(parent).payload.children.push(NodeHandle(id)),
             None => self.ast.push(NodeHandle(id)),
         }
         id
@@ -510,7 +520,7 @@ impl Scopes {
 
     fn top_is(&self, parser: &Parser<'_>, name: &[u8]) -> bool {
         let top = self.open.last().and_then(|id| parser.tags[*id as usize].as_tag());
-        top.is_some_and(|tag| tag.name.as_bytes().eq_ignore_ascii_case(name))
+        top.is_some_and(|tag| tag.payload.name.as_bytes().eq_ignore_ascii_case(name))
     }
 
     /// True when the nearest open `svg` is not under an element that holds HTML again.
@@ -521,7 +531,7 @@ impl Scopes {
             .rev()
             .filter_map(|id| parser.tags[*id as usize].as_tag());
         for tag in names {
-            match tag.name.as_bytes() {
+            match tag.payload.name.as_bytes() {
                 b"svg" => return true,
                 b"foreignObject" | b"desc" | b"title" => return false,
                 _ => {}
@@ -606,10 +616,12 @@ fn attributes_of(list: Vec<astral_html::Attribute<'_>>) -> Attributes<'_> {
 fn start_tag<'a>(parser: &mut Parser<'a>, scopes: &mut Scopes, tag: astral_html::Tag<'a>, start: usize, end: usize) {
     let closed = tag.self_closing || VOID.contains(&tag.name.as_ref());
     let node = HTMLTag {
-        name: element_name(parser, scopes, tag.name),
+        payload: Box::new(TagPayload {
+            name: element_name(parser, scopes, tag.name),
+            children: RawChildren::new(),
+            raw: parser.slice(start, end),
+        }),
         attributes: attributes_of(tag.attributes),
-        children: RawChildren::new(),
-        raw: parser.slice(start, end),
         id: parser.tags.len() as u32,
         subtree_end: parser.tags.len() as u32 + 1,
     };
@@ -623,7 +635,7 @@ fn start_tag<'a>(parser: &mut Parser<'a>, scopes: &mut Scopes, tag: astral_html:
 /// An end tag closes the element on top when it names that element in any letter case, as HTML reads it.
 fn end_tag(parser: &mut Parser<'_>, scopes: &mut Scopes, name: &str, end: usize) {
     let closes = scopes.open.last().is_some_and(|id| match &parser.tags[*id as usize] {
-        Node::Tag(tag) => tag.name.as_bytes().eq_ignore_ascii_case(name.as_bytes()),
+        Node::Tag(tag) => tag.payload.name.as_bytes().eq_ignore_ascii_case(name.as_bytes()),
         _ => false,
     });
     if !closes {
@@ -631,9 +643,9 @@ fn end_tag(parser: &mut Parser<'_>, scopes: &mut Scopes, name: &str, end: usize)
     }
     let subtree_end = parser.tags.len() as u32;
     if let Some(id) = scopes.close_top(subtree_end, parser) {
-        let start = parser.tag_mut(id).raw.as_ptr() as usize - parser.source.as_ptr() as usize;
+        let start = parser.tag_mut(id).payload.raw.as_ptr() as usize - parser.source.as_ptr() as usize;
         let raw = parser.slice(start, end);
-        parser.tag_mut(id).raw = raw;
+        parser.tag_mut(id).payload.raw = raw;
     }
 }
 
@@ -819,7 +831,7 @@ fn apply_data_as<S: AsRef<str>>(parser: &mut Parser<'_>, elements: &[S]) {
     }
     for node in &mut parser.tags {
         let Node::Tag(tag) = node else { continue };
-        let name = tag.name.as_bytes();
+        let name = tag.payload.name.as_bytes();
         if !elements
             .iter()
             .any(|element| name.eq_ignore_ascii_case(element.as_ref().as_bytes()))
@@ -830,7 +842,7 @@ fn apply_data_as<S: AsRef<str>>(parser: &mut Parser<'_>, elements: &[S]) {
             continue;
         };
         if let Some(element) = data_as_element(&value.as_utf8_str()) {
-            tag.name = Bytes::from(element);
+            tag.payload.name = Bytes::from(element);
         }
     }
 }

@@ -23,7 +23,7 @@ pub fn get_previous_sibling_tag<'a>(
     dom_ctx: &'a DomContext,
 ) -> Option<&'a str> {
     let id = node_handle.get_inner();
-    if dom_ctx.prev_tag_map.get(id as usize).is_some() {
+    if dom_ctx.prev_tag_links.recorded(id) {
         return dom_ctx
             .prev_tag_id(id)
             .and_then(|previous| dom_ctx.tag_info(previous, parser))
@@ -359,11 +359,7 @@ pub enum FollowingContent {
 /// the outer wrapper can see `Beta` (issue #505). ~keep
 pub fn following_sibling_content(id: u32, _parser: &crate::dom::Parser, dom_ctx: &DomContext) -> FollowingContent {
     count_following_content_read();
-    dom_ctx
-        .following_content_map
-        .get(id as usize)
-        .copied()
-        .unwrap_or(FollowingContent::Absent)
+    dom_ctx.following_content(id)
 }
 
 /// Whether a `<br>` follows the elements that `id` is the last content of:
