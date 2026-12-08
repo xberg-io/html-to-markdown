@@ -28,9 +28,17 @@ fn should_start_the_opening_fence_on_its_own_indented_line() {
 #[test]
 fn should_keep_the_following_paragraph_outside_the_code_block() {
     let out = content(REPORTED_HTML);
-    assert!(
-        out.contains("Next paragraph with a [link](/n).\n"),
-        "the paragraph after the table is missing or still fenced: {out:?}"
-    );
     assert_eq!(out.matches("```").count(), 2, "one fence pair expected: {out:?}");
+    for line in out.lines().filter(|line| line.contains("```")) {
+        assert_eq!(
+            line.trim(),
+            "```",
+            "a fence after text does not open one and the next fence starts code: {out:?}"
+        );
+    }
+    let after_fence = out.rsplit("```").next().unwrap_or_default();
+    assert!(
+        after_fence.contains("Next paragraph with a [link](/n).\n"),
+        "the paragraph after the table is inside the code block: {out:?}"
+    );
 }
