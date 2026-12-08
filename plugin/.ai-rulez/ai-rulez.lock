@@ -2,10 +2,10 @@
 # Refresh it with `ai-rulez lock`; `ai-rulez generate --locked` fails when it is stale.
 
 version = 1
-ai_rulez_version = '5.15.0'
+ai_rulez_version = '5.18.0'
 scope = 'all'
 outputs_pinned = true
-tree = 'sha256:d61f8d469d89d58bfd5fd68bd78e65bc0e16190d735c728edaa543e6fc5a0cc8'
+tree = 'sha256:8e385016be66f0954ca568b7f8c62bb9bcce0e2b54be5538656ee5b5cb5a7e90'
 
 [[item]]
 kind = 'command'
@@ -23,7 +23,7 @@ digest = 'sha256:9472176e420dc00c83e0f3598003108cf9ba1223a2ad7b62882ed943611493c
 kind = 'skill'
 id = 'html-to-markdown'
 path = 'skills/html-to-markdown'
-digest = 'sha256:4c8f7354eb414b05900cb4b729d84e195db8e1a9efbb268007554d759d5a935a'
+digest = 'sha256:4eb7a18ca46d0345ea7b9d059b5f586f6ca3a1b761512ffec51470aa103401cd'
 
 [[item]]
 kind = 'skill'
