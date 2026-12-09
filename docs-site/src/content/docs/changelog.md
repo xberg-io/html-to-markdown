@@ -7,7 +7,40 @@ All notable changes to html-to-markdown will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [4.0.1] - 2026-12-09
+
+### Changed
+
+- Tier-2 conversion uses another ~30% less peak memory on block-heavy pages: an element keeps its name, children and source span behind one box, so text and comment nodes no longer pay the element size; five per-node context answers share one flag byte; the sibling and tag-id maps use 16-bit distances with a sparse fallback; and the walk keeps a frame's children instead of pushing one step per child. The 1M-paragraph repro drops from ~299 MB to ~210 MB peak RSS (about 105 bytes per node), with byte-identical output and no public API change (#1012).
+
+## [4.0.0] - 2026-12-08
+
+### Changed
+
+- **Breaking:** the public output and option enums are `#[non_exhaustive]`: `NodeContent`, `AnnotationKind`, `WarningKind`, `ConversionError`, and the option enums (`HeadingStyle`, `ListIndentType`, `WhitespaceMode`, `NewlineStyle`, `CodeBlockStyle`, `HighlightStyle`, `LinkStyle`, `UrlEscapeStyle`, `InlineDataMedia`, `HiddenContent`, `OutputFormat`, `PreprocessingPreset`, `TierStrategy`). A downstream exhaustive `match` needs a `_` arm from now on; after that, adding a variant is a minor change instead of a compile break for every dependent crate (#999).
+- CI runs `cargo-semver-checks` on every release tag, so a minor release that adds a variant to an enum that is still exhaustive fails before publishing.
+
+### Fixed
+
+- Text below `max_depth` is flattened instead of dropped: past the limit the converter emits the descendants' text, block-separated, while keeping the `DepthLimitExceeded` warning (now worded as flattened, not skipped) (#1011).
+- A link that wraps a task-list checkbox keeps its destination instead of being flattened into the checkbox item (#1004).
+- A link label holding only white space is trimmed, so the link stays one paragraph instead of breaking into `[` and `](/url)` (#1007).
+- A link inside a code block contributes only its text; Markdown link syntax is no longer written inside the fence (#1009).
+- An opening code fence in a layout table cell starts on its own indented line instead of ending the list-item line, so the following content is no longer swallowed as code (#1005).
+- Text that spells an HTML entity escapes the `&`, so `&amp;` in the source renders as the literal text instead of `&` (#1006).
+- The caret icon matches the `caret` class token only; `fa-caret-up`/`fa-caret-down` no longer produce a ` > ` marker that starts a block quote (#1008).
+- Tier-2 conversion uses about 40% less peak memory: the identity node map, copied children map and per-node tag strings are gone, node indices are `u32`, and attributes are boxed only when present (#1012).
+- `build_document_structure` linearizes inline `<math>` the way `convert()` does, so a paragraph's `text` and its formula annotation are the same on both structure paths: `<p>a <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math> b</p>` reports `a 1/2 b` in the standalone builder too (#996).
+
+### Removed
+
+- **Breaking:** the Go module moved from `github.com/xberg-io/html-to-markdown/packages/go/v3` to
+  `github.com/xberg-io/html-to-markdown/packages/go/v4`; Go consumers must update the import path.
+- **Breaking:** Intel macOS (`x86_64-apple-darwin`) is no longer built or published. Apple Silicon (arm64) stays. The
+  native libraries on Intel macOS were pinned to the last x86_64 macOS ONNX Runtime (1.23.2), which the org is moving
+  past. The CLI, Python wheels, npm `darwin-x64` package, Ruby `x86_64-darwin` gem, Go/C FFI archives, Java, C#
+  (`osx-x64`), Elixir NIF and Dart natives are dropped. The npm and PyPI CLI proxies and the Go/C# staging scripts
+  now fail with a clear error on an Intel Mac instead of requesting a missing asset.
 
 ## [3.24.0] - 2026-11-30
 
