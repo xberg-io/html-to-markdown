@@ -102,7 +102,9 @@ mod table_part_visitors {
     #[test]
     fn should_stop_table_part_callbacks_at_the_authored_depth_limit() {
         let (output, events) = convert_with_events("<div><td>a<td>b<td>c</td></td></td></div>", 3);
-        assert_eq!(output, "a\n");
+        // Past the limit the text is flattened rather than dropped (#1011): the third cell's
+        // text is no longer visited, but its `b`-sibling text still renders.
+        assert_eq!(output, "ab\n");
         assert_eq!(events, [(true, 1), (true, 2), (false, 2), (false, 1)]);
     }
 }
