@@ -151,7 +151,7 @@ packages:
       path: "../../packages/dart"
       relative: true
     source: path
-    version: "4.0.1"
+    version: "4.0.2"
   http:
     dependency: "direct dev"
     description:

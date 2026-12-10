@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/stretchr/testify v1.12.1
-	github.com/xberg-io/html-to-markdown/packages/go/v4 v4.0.1
+	github.com/xberg-io/html-to-markdown/packages/go/v4 v4.0.2
 )
 
 require (
