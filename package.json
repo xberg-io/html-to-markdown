@@ -38,7 +38,7 @@
     "node": ">=22.12",
     "pnpm": ">=11"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.28.0",
   "pi": {
     "prompts": [
       "./plugin/.pi/prompts/html-to-markdown-convert.md",

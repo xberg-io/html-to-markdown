@@ -1159,11 +1159,11 @@ extension ConversionResultRef {
         HtmlMetadata(ptr: __swift_bridge__$ConversionResult$metadata(ptr))
     }
 
-    public func __alef_owned_vec_tables() -> RustVec<RustString> {
+    public func __alef_owned_vec_tables() -> RustVec<TableData> {
         RustVec(ptr: __swift_bridge__$ConversionResult$tables(ptr))
     }
 
-    public func __alef_owned_vec_warnings() -> RustVec<RustString> {
+    public func __alef_owned_vec_warnings() -> RustVec<ProcessingWarning> {
         RustVec(ptr: __swift_bridge__$ConversionResult$warnings(ptr))
     }
 }
@@ -1379,7 +1379,7 @@ extension DocumentNodeRef {
         RustVec(ptr: __swift_bridge__$DocumentNode$children(ptr))
     }
 
-    public func __alef_owned_vec_annotations() -> RustVec<RustString> {
+    public func __alef_owned_vec_annotations() -> RustVec<TextAnnotation> {
         RustVec(ptr: __swift_bridge__$DocumentNode$annotations(ptr))
     }
 
@@ -1463,7 +1463,7 @@ public class DocumentStructureRef {
     }
 }
 extension DocumentStructureRef {
-    public func __alef_owned_vec_nodes() -> RustVec<RustString> {
+    public func __alef_owned_vec_nodes() -> RustVec<DocumentNode> {
         RustVec(ptr: __swift_bridge__$DocumentStructure$nodes(ptr))
     }
 
@@ -1579,7 +1579,7 @@ extension GridCellRef {
         RustString(ptr: __swift_bridge__$GridCell$text(ptr))
     }
 
-    public func __alef_owned_vec_annotations() -> RustVec<RustString> {
+    public func __alef_owned_vec_annotations() -> RustVec<TextAnnotation> {
         RustVec(ptr: __swift_bridge__$GridCell$annotations(ptr))
     }
 }
@@ -1764,19 +1764,19 @@ extension HtmlMetadataRef {
         DocumentMetadata(ptr: __swift_bridge__$HtmlMetadata$document(ptr))
     }
 
-    public func __alef_owned_vec_headers() -> RustVec<RustString> {
+    public func __alef_owned_vec_headers() -> RustVec<HeaderMetadata> {
         RustVec(ptr: __swift_bridge__$HtmlMetadata$headers(ptr))
     }
 
-    public func __alef_owned_vec_links() -> RustVec<RustString> {
+    public func __alef_owned_vec_links() -> RustVec<LinkMetadata> {
         RustVec(ptr: __swift_bridge__$HtmlMetadata$links(ptr))
     }
 
-    public func __alef_owned_vec_images() -> RustVec<RustString> {
+    public func __alef_owned_vec_images() -> RustVec<ImageMetadata> {
         RustVec(ptr: __swift_bridge__$HtmlMetadata$images(ptr))
     }
 
-    public func __alef_owned_vec_structured_data() -> RustVec<RustString> {
+    public func __alef_owned_vec_structured_data() -> RustVec<StructuredData> {
         RustVec(ptr: __swift_bridge__$HtmlMetadata$structured_data(ptr))
     }
 }
@@ -2796,7 +2796,7 @@ extension TableGridRef {
         __swift_bridge__$TableGrid$cols(ptr)
     }
 
-    public func __alef_owned_vec_cells() -> RustVec<RustString> {
+    public func __alef_owned_vec_cells() -> RustVec<GridCell> {
         RustVec(ptr: __swift_bridge__$TableGrid$cells(ptr))
     }
 
@@ -2804,7 +2804,7 @@ extension TableGridRef {
         { let val = __swift_bridge__$TableGrid$caption(ptr); if val != nil { return RustString(ptr: val!) } else { return nil } }()
     }
 
-    public func __alef_owned_vec_caption_annotations() -> RustVec<RustString> {
+    public func __alef_owned_vec_caption_annotations() -> RustVec<TextAnnotation> {
         RustVec(ptr: __swift_bridge__$TableGrid$caption_annotations(ptr))
     }
 }

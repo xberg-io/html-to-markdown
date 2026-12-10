@@ -2343,10 +2343,17 @@ HTMAlefHandle htm_conversion_result_metadata(HTMAlefHandle handle);
 char *htm_conversion_result_tables(HTMAlefHandle handle);
 
 /**
+ * Number of elements in the `tables` list. Returns 0 for `None` or an invalid handle.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+uintptr_t htm_conversion_result_tables_len(HTMAlefHandle handle);
+
+/**
  * Get one element of the `tables` list as an owned `TableData` handle.
  *
- * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
- * freed with `htm_table_data_free`.
+ * Returns 0 when `index` is out of range, the list is `None`, or `handle` is invalid. The
+ * returned handle must be freed with `htm_table_data_free`.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
@@ -2363,10 +2370,17 @@ HTMAlefHandle htm_conversion_result_tables_get(HTMAlefHandle handle,
 char *htm_conversion_result_warnings(HTMAlefHandle handle);
 
 /**
+ * Number of elements in the `warnings` list. Returns 0 for `None` or an invalid handle.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+uintptr_t htm_conversion_result_warnings_len(HTMAlefHandle handle);
+
+/**
  * Get one element of the `warnings` list as an owned `ProcessingWarning` handle.
  *
- * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
- * freed with `htm_processing_warning_free`.
+ * Returns 0 when `index` is out of range, the list is `None`, or `handle` is invalid. The
+ * returned handle must be freed with `htm_processing_warning_free`.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
@@ -2603,10 +2617,17 @@ char *htm_document_node_children(HTMAlefHandle handle);
 char *htm_document_node_annotations(HTMAlefHandle handle);
 
 /**
+ * Number of elements in the `annotations` list. Returns 0 for `None` or an invalid handle.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+uintptr_t htm_document_node_annotations_len(HTMAlefHandle handle);
+
+/**
  * Get one element of the `annotations` list as an owned `TextAnnotation` handle.
  *
- * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
- * freed with `htm_text_annotation_free`.
+ * Returns 0 when `index` is out of range, the list is `None`, or `handle` is invalid. The
+ * returned handle must be freed with `htm_text_annotation_free`.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
@@ -2655,10 +2676,17 @@ void htm_document_structure_free(HTMAlefHandle handle);
 char *htm_document_structure_nodes(HTMAlefHandle handle);
 
 /**
+ * Number of elements in the `nodes` list. Returns 0 for `None` or an invalid handle.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+uintptr_t htm_document_structure_nodes_len(HTMAlefHandle handle);
+
+/**
  * Get one element of the `nodes` list as an owned `DocumentNode` handle.
  *
- * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
- * freed with `htm_document_node_free`.
+ * Returns 0 when `index` is out of range, the list is `None`, or `handle` is invalid. The
+ * returned handle must be freed with `htm_document_node_free`.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
@@ -2767,10 +2795,17 @@ char *htm_grid_cell_text(HTMAlefHandle handle);
 char *htm_grid_cell_annotations(HTMAlefHandle handle);
 
 /**
+ * Number of elements in the `annotations` list. Returns 0 for `None` or an invalid handle.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+uintptr_t htm_grid_cell_annotations_len(HTMAlefHandle handle);
+
+/**
  * Get one element of the `annotations` list as an owned `TextAnnotation` handle.
  *
- * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
- * freed with `htm_text_annotation_free`.
+ * Returns 0 when `index` is out of range, the list is `None`, or `handle` is invalid. The
+ * returned handle must be freed with `htm_text_annotation_free`.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
@@ -2936,10 +2971,17 @@ char *htm_html_metadata_headers(HTMAlefHandle handle);
 #endif
 
 /**
+ * Number of elements in the `headers` list. Returns 0 for `None` or an invalid handle.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+uintptr_t htm_html_metadata_headers_len(HTMAlefHandle handle);
+
+/**
  * Get one element of the `headers` list as an owned `HeaderMetadata` handle.
  *
- * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
- * freed with `htm_header_metadata_free`.
+ * Returns 0 when `index` is out of range, the list is `None`, or `handle` is invalid. The
+ * returned handle must be freed with `htm_header_metadata_free`.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
@@ -2958,10 +3000,17 @@ char *htm_html_metadata_links(HTMAlefHandle handle);
 #endif
 
 /**
+ * Number of elements in the `links` list. Returns 0 for `None` or an invalid handle.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+uintptr_t htm_html_metadata_links_len(HTMAlefHandle handle);
+
+/**
  * Get one element of the `links` list as an owned `LinkMetadata` handle.
  *
- * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
- * freed with `htm_link_metadata_free`.
+ * Returns 0 when `index` is out of range, the list is `None`, or `handle` is invalid. The
+ * returned handle must be freed with `htm_link_metadata_free`.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
@@ -2980,10 +3029,17 @@ char *htm_html_metadata_images(HTMAlefHandle handle);
 #endif
 
 /**
+ * Number of elements in the `images` list. Returns 0 for `None` or an invalid handle.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+uintptr_t htm_html_metadata_images_len(HTMAlefHandle handle);
+
+/**
  * Get one element of the `images` list as an owned `ImageMetadata` handle.
  *
- * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
- * freed with `htm_image_metadata_free`.
+ * Returns 0 when `index` is out of range, the list is `None`, or `handle` is invalid. The
+ * returned handle must be freed with `htm_image_metadata_free`.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
@@ -3002,10 +3058,17 @@ char *htm_html_metadata_structured_data(HTMAlefHandle handle);
 #endif
 
 /**
+ * Number of elements in the `structured_data` list. Returns 0 for `None` or an invalid handle.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+uintptr_t htm_html_metadata_structured_data_len(HTMAlefHandle handle);
+
+/**
  * Get one element of the `structured_data` list as an owned `StructuredData` handle.
  *
- * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
- * freed with `htm_structured_data_free`.
+ * Returns 0 when `index` is out of range, the list is `None`, or `handle` is invalid. The
+ * returned handle must be freed with `htm_structured_data_free`.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
@@ -3742,10 +3805,17 @@ uint32_t htm_table_grid_cols(HTMAlefHandle handle);
 char *htm_table_grid_cells(HTMAlefHandle handle);
 
 /**
+ * Number of elements in the `cells` list. Returns 0 for `None` or an invalid handle.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+uintptr_t htm_table_grid_cells_len(HTMAlefHandle handle);
+
+/**
  * Get one element of the `cells` list as an owned `GridCell` handle.
  *
- * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
- * freed with `htm_grid_cell_free`.
+ * Returns 0 when `index` is out of range, the list is `None`, or `handle` is invalid. The
+ * returned handle must be freed with `htm_grid_cell_free`.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
@@ -3771,10 +3841,17 @@ char *htm_table_grid_caption(HTMAlefHandle handle);
 char *htm_table_grid_caption_annotations(HTMAlefHandle handle);
 
 /**
+ * Number of elements in the `caption_annotations` list. Returns 0 for `None` or an invalid handle.
+ * # Safety
+ * `handle` must be a valid handle returned by this library.
+ */
+uintptr_t htm_table_grid_caption_annotations_len(HTMAlefHandle handle);
+
+/**
  * Get one element of the `caption_annotations` list as an owned `TextAnnotation` handle.
  *
- * Returns 0 when `index` is out of range or `handle` is invalid. The returned handle must be
- * freed with `htm_text_annotation_free`.
+ * Returns 0 when `index` is out of range, the list is `None`, or `handle` is invalid. The
+ * returned handle must be freed with `htm_text_annotation_free`.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
