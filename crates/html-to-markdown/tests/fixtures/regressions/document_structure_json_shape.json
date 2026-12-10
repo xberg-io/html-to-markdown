@@ -1,0 +1,263 @@
+{
+  "nodes": [
+    {
+      "id": "group-7a82c47d947d284f",
+      "content": {
+        "node_type": "group",
+        "label": "Intro & overview",
+        "heading_level": 1,
+        "heading_text": "Intro & overview"
+      },
+      "children": [
+        1,
+        2,
+        3,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "id": "heading-47d3bad4863d92cc",
+      "content": {
+        "node_type": "heading",
+        "level": 1,
+        "text": "Intro & overview"
+      },
+      "parent": 0,
+      "attributes": {
+        "id": "intro"
+      }
+    },
+    {
+      "id": "paragraph-11336f14b50953d2",
+      "content": {
+        "node_type": "paragraph",
+        "text": "Text with bold, italic, inline code and a link."
+      },
+      "parent": 0,
+      "annotations": [
+        {
+          "start": 10,
+          "end": 14,
+          "kind": {
+            "annotation_type": "bold"
+          }
+        },
+        {
+          "start": 16,
+          "end": 22,
+          "kind": {
+            "annotation_type": "italic"
+          }
+        },
+        {
+          "start": 24,
+          "end": 35,
+          "kind": {
+            "annotation_type": "code"
+          }
+        },
+        {
+          "start": 42,
+          "end": 46,
+          "kind": {
+            "annotation_type": "link",
+            "url": "/docs",
+            "title": "Docs"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-1673e2ad96d43f02",
+      "content": {
+        "node_type": "list",
+        "ordered": false
+      },
+      "parent": 0,
+      "children": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "list_item-20fb0a4dd650f37c",
+      "content": {
+        "node_type": "list_item",
+        "text": "First item"
+      },
+      "parent": 3
+    },
+    {
+      "id": "list_item-76433aec9ae5a264",
+      "content": {
+        "node_type": "list_item",
+        "text": "Second item"
+      },
+      "parent": 3,
+      "annotations": [
+        {
+          "start": 7,
+          "end": 11,
+          "kind": {
+            "annotation_type": "bold"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-59b6a95571696d17",
+      "content": {
+        "node_type": "list",
+        "ordered": true
+      },
+      "parent": 0,
+      "children": [
+        7
+      ]
+    },
+    {
+      "id": "list_item-a163905efb3e5f00",
+      "content": {
+        "node_type": "list_item",
+        "text": "One"
+      },
+      "parent": 6
+    },
+    {
+      "id": "paragraph-a1a4cffeb0be6cb0",
+      "content": {
+        "node_type": "paragraph",
+        "text": "Quoted."
+      },
+      "parent": 0
+    },
+    {
+      "id": "code-dd73892459bc967c",
+      "content": {
+        "node_type": "code",
+        "text": "fn main() {}",
+        "language": "rust"
+      },
+      "parent": 0
+    },
+    {
+      "id": "image-ef580fd96bbb1f20",
+      "content": {
+        "node_type": "image",
+        "description": "A picture",
+        "src": "/img.png"
+      },
+      "parent": 0
+    },
+    {
+      "id": "table-1d7a27410b045766",
+      "content": {
+        "node_type": "table",
+        "grid": {
+          "rows": 2,
+          "cols": 2,
+          "cells": [
+            {
+              "content": "Name",
+              "row": 0,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "is_header": true,
+              "inferred_header": false,
+              "text": "Name"
+            },
+            {
+              "content": "Value",
+              "row": 0,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "is_header": true,
+              "inferred_header": false,
+              "text": "Value"
+            },
+            {
+              "content": "a",
+              "row": 1,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "is_header": false,
+              "inferred_header": false,
+              "text": "a"
+            },
+            {
+              "content": "1",
+              "row": 1,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "is_header": false,
+              "inferred_header": false,
+              "text": "1"
+            }
+          ],
+          "caption": "Counts"
+        }
+      },
+      "parent": 0
+    },
+    {
+      "id": "paragraph-34940ff0fedc6c80",
+      "content": {
+        "node_type": "paragraph",
+        "text": "Formula 1/2 end."
+      },
+      "parent": 0,
+      "annotations": [
+        {
+          "start": 8,
+          "end": 11,
+          "kind": {
+            "annotation_type": "formula",
+            "mathml": "<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>"
+          }
+        }
+      ]
+    },
+    {
+      "id": "group-84acbfed2c71e643",
+      "content": {
+        "node_type": "group",
+        "label": "Second",
+        "heading_level": 2,
+        "heading_text": "Second"
+      },
+      "parent": 0,
+      "children": [
+        14,
+        15
+      ]
+    },
+    {
+      "id": "heading-e02422b3bd2ead14",
+      "content": {
+        "node_type": "heading",
+        "level": 2,
+        "text": "Second"
+      },
+      "parent": 13
+    },
+    {
+      "id": "paragraph-2798ec30becfed7d",
+      "content": {
+        "node_type": "paragraph",
+        "text": "Tail."
+      },
+      "parent": 13
+    }
+  ],
+  "source_format": "html"
+}

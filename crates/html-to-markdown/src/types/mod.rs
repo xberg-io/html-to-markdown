@@ -6,6 +6,7 @@ mod document;
 mod result;
 pub mod structure_builder;
 pub mod structure_collector;
+pub(crate) mod structure_pending;
 pub(crate) mod structure_text;
 pub(crate) mod table_grid;
 mod tables;

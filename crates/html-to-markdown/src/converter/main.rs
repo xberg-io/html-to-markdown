@@ -144,6 +144,12 @@ pub fn convert_html_impl(
 
     append_references(&mut output, reference_collector);
     let output = finalize_output(&dom, parser, options, output, &frontmatter, accessible_names);
+    // ~keep The walk records the document tree compactly and materializes it in `finish`. Release
+    // ~keep the DOM, its context and the preprocessed page first, so the materialized nodes never
+    // ~keep share the peak with them.
+    drop(dom_ctx);
+    drop(dom);
+    drop(preprocessed);
     let (document, tables) = finish_structure_collector(structure_collector);
     trace_render_complete(&output, &tables);
     Ok((output, document, tables, depth_warning))

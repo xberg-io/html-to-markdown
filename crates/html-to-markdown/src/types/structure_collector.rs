@@ -16,7 +16,8 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use super::document::{AnnotationKind, DocumentNode, DocumentStructure, NodeContent, TextAnnotation};
+use super::document::{AnnotationKind, DocumentStructure, TextAnnotation};
+use super::structure_pending::{PendingContent, PendingNode, PendingPayloads, TableIdSeed, compact_annotations};
 use super::tables::{TableData, TableGrid};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -77,8 +78,10 @@ pub type StructureCollectorHandle = Rc<RefCell<StructureCollector>>;
 
 /// Incremental builder for [`DocumentStructure`] during a single DOM walk.
 pub struct StructureCollector {
-    /// Accumulated nodes in document order.
-    nodes: Vec<DocumentNode>,
+    /// Accumulated nodes in document order, kept compact until [`Self::finish`].
+    nodes: Vec<PendingNode>,
+    /// The payloads the pending nodes refer to by index.
+    sides: PendingPayloads,
     /// Open heading-group stack: `(heading_level, node_index)`.
     /// Mirrors the `group_stack` in `structure_builder`.
     section_stack: Vec<(u8, u32)>,
@@ -134,6 +137,7 @@ impl StructureCollector {
     pub const fn new() -> Self {
         Self {
             nodes: Vec::new(),
+            sides: PendingPayloads::new(),
             section_stack: Vec::new(),
             container_stack: Vec::new(),
             list_stack: Vec::new(),
@@ -359,8 +363,9 @@ impl StructureCollector {
 
     /// Record a heading element.
     ///
-    /// Creates a [`NodeContent::Group`] (which owns all subsequent sibling content until a
-    /// heading of equal or higher rank closes it) followed by a [`NodeContent::Heading`] child.
+    /// Creates a [`NodeContent::Group`](super::document::NodeContent::Group) (which owns all
+    /// subsequent sibling content until a heading of equal or higher rank closes it) followed by a
+    /// [`NodeContent::Heading`](super::document::NodeContent::Heading) child.
     ///
     /// Returns the index of the **heading** node (the group node is one before it).
     pub fn push_heading(&mut self, level: u8, text: &str, id: Option<&str>) -> u32 {
@@ -384,17 +389,13 @@ impl StructureCollector {
 
         let group_parent = self.current_structural_parent();
 
-        let group_id = Self::generate_id("group", text, self.nodes.len() as u32);
-        let group_idx = self.raw_push(DocumentNode {
-            id: group_id,
-            content: NodeContent::Group {
-                label: Some(text.to_string()),
-                heading_level: Some(level),
-                heading_text: Some(text.to_string()),
+        let group_idx = self.raw_push(PendingNode {
+            content: PendingContent::Group {
+                level,
+                text: text.to_string(),
             },
             parent: group_parent,
-            children: Vec::new(),
-            annotations: Vec::new(),
+            annotations: None,
             attributes: None,
         });
         if let Some(gp) = group_parent {
@@ -402,21 +403,19 @@ impl StructureCollector {
         }
         self.section_stack.push((level, group_idx));
 
-        let heading_id = Self::generate_id("heading", text, self.nodes.len() as u32);
-        let heading_idx = self.raw_push(DocumentNode {
-            id: heading_id,
-            content: NodeContent::Heading {
+        let attributes = id.map(|value| {
+            let mut attributes = HashMap::new();
+            attributes.insert("id".to_string(), value.to_string());
+            self.sides.push_attributes(attributes)
+        });
+        let heading_idx = self.raw_push(PendingNode {
+            content: PendingContent::Heading {
                 level,
                 text: text.to_string(),
             },
             parent: Some(group_idx),
-            children: Vec::new(),
-            annotations,
-            attributes: id.map(|v| {
-                let mut m = std::collections::HashMap::new();
-                m.insert("id".to_string(), v.to_string());
-                m
-            }),
+            annotations: compact_annotations(annotations),
+            attributes,
         });
         self.add_child(group_idx, heading_idx);
         heading_idx
@@ -434,13 +433,10 @@ impl StructureCollector {
             return u32::MAX;
         }
         let parent = self.current_structural_parent();
-        let id = Self::generate_id("paragraph", text, self.nodes.len() as u32);
-        let idx = self.raw_push(DocumentNode {
-            id,
-            content: NodeContent::Paragraph { text: text.to_string() },
+        let idx = self.raw_push(PendingNode {
+            content: PendingContent::Paragraph { text: text.to_string() },
             parent,
-            children: Vec::new(),
-            annotations,
+            annotations: compact_annotations(annotations),
             attributes: None,
         });
         if let Some(p) = parent {
@@ -454,14 +450,10 @@ impl StructureCollector {
     /// Returns the node index; call [`Self::push_list_end`] to close it.
     pub fn push_list_start(&mut self, ordered: bool) -> u32 {
         let parent = self.current_structural_parent();
-        let label = if ordered { "ordered" } else { "unordered" };
-        let id = Self::generate_id("list", label, self.nodes.len() as u32);
-        let idx = self.raw_push(DocumentNode {
-            id,
-            content: NodeContent::List { ordered },
+        let idx = self.raw_push(PendingNode {
+            content: PendingContent::List { ordered },
             parent,
-            children: Vec::new(),
-            annotations: Vec::new(),
+            annotations: None,
             attributes: None,
         });
         if let Some(p) = parent {
@@ -490,13 +482,10 @@ impl StructureCollector {
             .last()
             .copied()
             .or_else(|| self.current_structural_parent());
-        let id = Self::generate_id("list_item", text, self.nodes.len() as u32);
-        let idx = self.raw_push(DocumentNode {
-            id,
-            content: NodeContent::ListItem { text: text.to_string() },
+        let idx = self.raw_push(PendingNode {
+            content: PendingContent::ListItem { text: text.to_string() },
             parent,
-            children: Vec::new(),
-            annotations,
+            annotations: compact_annotations(annotations),
             attributes: None,
         });
         if let Some(p) = parent {
@@ -530,15 +519,14 @@ impl StructureCollector {
             .rev()
             .find_map(|entry| *entry)
             .or_else(|| self.current_structural_parent());
-        let id = Self::generate_id("table", "", self.nodes.len() as u32);
-        let idx = self.raw_push(DocumentNode {
-            id,
-            content: NodeContent::Table {
-                grid: TableGrid::default(),
+        let grid = self.sides.push_default_grid();
+        let idx = self.raw_push(PendingNode {
+            content: PendingContent::Table {
+                grid,
+                seed: TableIdSeed::Empty,
             },
             parent,
-            children: Vec::new(),
-            annotations: Vec::new(),
+            annotations: None,
             attributes: None,
         });
         if let Some(p) = parent {
@@ -563,8 +551,12 @@ impl StructureCollector {
         let Some(idx) = reported else {
             return;
         };
-        if let Some(node) = self.nodes.get_mut(idx as usize) {
-            node.content = NodeContent::Table { grid: grid.clone() };
+        let grid_index = match self.nodes.get(idx as usize).map(|node| &node.content) {
+            Some(PendingContent::Table { grid, .. }) => Some(*grid),
+            _ => None,
+        };
+        if let Some(grid_index) = grid_index {
+            self.sides.set_grid(grid_index, grid.clone());
         }
         self.tables.insert(start, TableData { grid, markdown });
     }
@@ -574,17 +566,15 @@ impl StructureCollector {
     /// Returns the node index.
     pub(crate) fn push_formula(&mut self, mathml: &str, text: &str, display: bool) -> u32 {
         let parent = self.current_structural_parent();
-        let id = Self::generate_id("formula", text, self.nodes.len() as u32);
-        let idx = self.raw_push(DocumentNode {
-            id,
-            content: NodeContent::Formula {
-                mathml: mathml.to_string(),
+        let mathml = self.sides.push_string(mathml);
+        let idx = self.raw_push(PendingNode {
+            content: PendingContent::Formula {
+                mathml,
                 text: text.to_string(),
                 display,
             },
             parent,
-            children: Vec::new(),
-            annotations: Vec::new(),
+            annotations: None,
             attributes: None,
         });
         if let Some(p) = parent {
@@ -595,21 +585,21 @@ impl StructureCollector {
 
     /// Record a table with both structured grid data and its markdown rendering.
     ///
-    /// Adds the table to the document tree as a [`NodeContent::Table`] node and also
-    /// appends a [`TableData`] entry (grid + markdown) to the flat tables list that is
-    /// exposed via [`crate::ConversionResult::tables`].
+    /// Adds the table to the document tree as a [`NodeContent::Table`](super::document::NodeContent::Table)
+    /// node and also appends a [`TableData`] entry (grid + markdown) to the flat tables list that
+    /// is exposed via [`crate::ConversionResult::tables`].
     ///
     /// Returns the node index.
     pub fn push_table_data(&mut self, grid: TableGrid, markdown: String) -> u32 {
         let parent = self.current_structural_parent();
-        let label = grid.rows.to_string();
-        let id = Self::generate_id("table", &label, self.nodes.len() as u32);
-        let idx = self.raw_push(DocumentNode {
-            id,
-            content: NodeContent::Table { grid: grid.clone() },
+        let grid_index = self.sides.push_grid(grid.clone());
+        let idx = self.raw_push(PendingNode {
+            content: PendingContent::Table {
+                grid: grid_index,
+                seed: TableIdSeed::Rows,
+            },
             parent,
-            children: Vec::new(),
-            annotations: Vec::new(),
+            annotations: None,
             attributes: None,
         });
         if let Some(p) = parent {
@@ -627,14 +617,14 @@ impl StructureCollector {
     /// Returns the node index.
     pub fn push_table(&mut self, grid: TableGrid) -> u32 {
         let parent = self.current_structural_parent();
-        let label = grid.rows.to_string();
-        let id = Self::generate_id("table", &label, self.nodes.len() as u32);
-        let idx = self.raw_push(DocumentNode {
-            id,
-            content: NodeContent::Table { grid },
+        let grid_index = self.sides.push_grid(grid);
+        let idx = self.raw_push(PendingNode {
+            content: PendingContent::Table {
+                grid: grid_index,
+                seed: TableIdSeed::Rows,
+            },
             parent,
-            children: Vec::new(),
-            annotations: Vec::new(),
+            annotations: None,
             attributes: None,
         });
         if let Some(p) = parent {
@@ -656,18 +646,18 @@ impl StructureCollector {
     /// Returns the node index.
     pub fn push_image_with_index(&mut self, src: Option<&str>, alt: Option<&str>, image_index: Option<u32>) -> u32 {
         let parent = self.current_structural_parent();
-        let label = src.unwrap_or("img");
-        let id = Self::generate_id("image", label, self.nodes.len() as u32);
-        let idx = self.raw_push(DocumentNode {
-            id,
-            content: NodeContent::Image {
-                description: alt.filter(|s| !s.is_empty()).map(str::to_string),
-                src: src.map(str::to_string),
+        let description = alt
+            .filter(|value| !value.is_empty())
+            .map(|value| self.sides.push_string(value));
+        let src = src.map(|value| self.sides.push_string(value));
+        let idx = self.raw_push(PendingNode {
+            content: PendingContent::Image {
+                description,
+                src,
                 image_index,
             },
             parent,
-            children: Vec::new(),
-            annotations: Vec::new(),
+            annotations: None,
             attributes: None,
         });
         if let Some(p) = parent {
@@ -681,16 +671,14 @@ impl StructureCollector {
     /// Returns the node index.
     pub fn push_code(&mut self, text: &str, language: Option<&str>) -> u32 {
         let parent = self.current_structural_parent();
-        let id = Self::generate_id("code", text, self.nodes.len() as u32);
-        let idx = self.raw_push(DocumentNode {
-            id,
-            content: NodeContent::Code {
+        let language = language.map(|value| self.sides.push_string(value));
+        let idx = self.raw_push(PendingNode {
+            content: PendingContent::Code {
                 text: text.to_string(),
-                language: language.map(str::to_string),
+                language,
             },
             parent,
-            children: Vec::new(),
-            annotations: Vec::new(),
+            annotations: None,
             attributes: None,
         });
         if let Some(p) = parent {
@@ -704,13 +692,10 @@ impl StructureCollector {
     /// Returns the node index; call [`Self::push_quote_end`] to close it.
     pub fn push_quote_start(&mut self) -> u32 {
         let parent = self.current_structural_parent();
-        let id = Self::generate_id("quote", "blockquote", self.nodes.len() as u32);
-        let idx = self.raw_push(DocumentNode {
-            id,
-            content: NodeContent::Quote,
+        let idx = self.raw_push(PendingNode {
+            content: PendingContent::Quote,
             parent,
-            children: Vec::new(),
-            annotations: Vec::new(),
+            annotations: None,
             attributes: None,
         });
         if let Some(p) = parent {
@@ -730,16 +715,12 @@ impl StructureCollector {
     /// Returns the node index.
     pub fn push_raw_block(&mut self, format: &str, content: &str) -> u32 {
         let parent = self.current_structural_parent();
-        let id = Self::generate_id("raw_block", format, self.nodes.len() as u32);
-        let idx = self.raw_push(DocumentNode {
-            id,
-            content: NodeContent::RawBlock {
-                format: format.to_string(),
-                content: content.to_string(),
-            },
+        let format = self.sides.push_string(format);
+        let content = self.sides.push_string(content);
+        let idx = self.raw_push(PendingNode {
+            content: PendingContent::RawBlock { format, content },
             parent,
-            children: Vec::new(),
-            annotations: Vec::new(),
+            annotations: None,
             attributes: None,
         });
         if let Some(p) = parent {
@@ -756,8 +737,9 @@ impl StructureCollector {
     #[must_use]
     pub fn finish(mut self) -> (DocumentStructure, Vec<TableData>) {
         self.finish_loose_paragraph();
+        let nodes = std::mem::take(&mut self.sides).materialize(std::mem::take(&mut self.nodes));
         let doc = DocumentStructure {
-            nodes: self.nodes,
+            nodes,
             source_format: Some("html".to_string()),
         };
         (doc, self.tables)
@@ -862,10 +844,9 @@ impl StructureCollector {
     }
 
     fn restore_structure(&mut self, element: &ElementCapture) {
+        // ~keep Children are derived from the parent links when the tree is materialized, so
+        // ~keep dropping the nodes is enough: a child past the truncation point no longer exists.
         self.nodes.truncate(element.nodes_len);
-        for node in &mut self.nodes {
-            node.children.retain(|child| (*child as usize) < element.nodes_len);
-        }
         self.section_stack.clone_from(&element.section_stack);
         self.container_stack.clone_from(&element.container_stack);
         self.list_stack.clone_from(&element.list_stack);
@@ -885,33 +866,22 @@ impl StructureCollector {
     }
 
     /// Append a node to the flat list and return its index.
-    fn raw_push(&mut self, node: DocumentNode) -> u32 {
+    fn raw_push(&mut self, node: PendingNode) -> u32 {
         let idx = self.nodes.len() as u32;
         self.nodes.push(node);
         idx
     }
 
-    /// Record `child_idx` as a child of `parent_idx`.
-    fn add_child(&mut self, parent_idx: u32, child_idx: u32) {
-        if let Some(parent) = self.nodes.get_mut(parent_idx as usize) {
-            parent.children.push(child_idx);
-        }
-    }
-
-    /// Generate a deterministic node ID: `"{node_type}-{hash:016x}"`.
+    /// Assert that `child_idx` records `parent_idx` as its parent.
     ///
-    /// Hashes `(node_type, text[..64], index)` with `DefaultHasher`.
-    fn generate_id(node_type: &str, text: &str, index: u32) -> String {
-        use std::collections::hash_map::DefaultHasher;
-        use std::hash::{Hash, Hasher};
-
-        let mut hasher = DefaultHasher::new();
-        node_type.hash(&mut hasher);
-        let end = crate::converter::utility::content::floor_char_boundary(text, text.len().min(64));
-        text[..end].hash(&mut hasher);
-        index.hash(&mut hasher);
-        let digest = hasher.finish();
-        format!("{node_type}-{digest:016x}")
+    /// [`Self::finish`] derives the parent's child list from the child's own parent link, so a
+    /// node must record the parent that its index is added to.
+    fn add_child(&self, parent_idx: u32, child_idx: u32) {
+        debug_assert_eq!(
+            self.nodes.get(child_idx as usize).and_then(|node| node.parent),
+            Some(parent_idx),
+            "a child must record the parent its index is added to"
+        );
     }
 }
 
@@ -924,6 +894,7 @@ impl Default for StructureCollector {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::types::document::NodeContent;
 
     #[test]
     fn test_heading_creates_group_and_heading() {
@@ -931,8 +902,9 @@ mod tests {
         let heading_idx = c.push_heading(1, "Title", None);
         assert_eq!(heading_idx, 1);
         assert_eq!(c.nodes.len(), 2);
+        let (doc, _) = c.finish();
 
-        let group = &c.nodes[0];
+        let group = &doc.nodes[0];
         matches!(
             &group.content,
             NodeContent::Group {
@@ -942,7 +914,7 @@ mod tests {
         );
         assert!(group.children.contains(&1));
 
-        let heading = &c.nodes[1];
+        let heading = &doc.nodes[1];
         assert!(matches!(&heading.content, NodeContent::Heading { level: 1, .. }));
         assert_eq!(heading.parent, Some(0));
     }
@@ -963,7 +935,8 @@ mod tests {
         let mut c = StructureCollector::new();
         c.push_heading(1, "Title", None);
         let p_idx = c.push_paragraph("Some text");
-        let para = &c.nodes[p_idx as usize];
+        let (doc, _) = c.finish();
+        let para = &doc.nodes[p_idx as usize];
         assert_eq!(para.parent, Some(0));
     }
 
@@ -973,8 +946,9 @@ mod tests {
         let list_idx = c.push_list_start(false);
         let item_idx = c.push_list_item("Item 1");
         c.push_list_end();
-        assert_eq!(c.nodes[item_idx as usize].parent, Some(list_idx));
-        let list = &c.nodes[list_idx as usize];
+        let (doc, _) = c.finish();
+        assert_eq!(doc.nodes[item_idx as usize].parent, Some(list_idx));
+        let list = &doc.nodes[list_idx as usize];
         assert!(list.children.contains(&item_idx));
     }
 
@@ -984,7 +958,8 @@ mod tests {
         let q_idx = c.push_quote_start();
         let p_idx = c.push_paragraph("Quoted text");
         c.push_quote_end();
-        assert_eq!(c.nodes[p_idx as usize].parent, Some(q_idx));
+        let (doc, _) = c.finish();
+        assert_eq!(doc.nodes[p_idx as usize].parent, Some(q_idx));
     }
 
     #[test]
