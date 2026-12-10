@@ -7,13 +7,13 @@
     "url": "https://github.com/xberg-io/html-to-markdown",
     "source": "github"
   },
-  "version": "4.0.2",
+  "version": "4.0.3",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@xberg-io/html-to-markdown-cli",
-      "version": "4.0.2",
+      "version": "4.0.3",
       "transport": {
         "type": "stdio"
       },

@@ -5,6 +5,15 @@ All notable changes to html-to-markdown will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.3] - 2026-12-10
+
+### Changed
+
+- Build the `include_document_structure` tree compactly during the walk and materialize the public nodes once,
+  after the DOM and the preprocessed page are released. Peak RSS on the 1M-paragraph document-structure
+  benchmark drops from 1,013 MB to 930 MB (-8.2%) and the allocator peak from 1,129 MB to 951 MB (-15.8%);
+  the returned tree and the serialized JSON are byte-identical to 4.0.2 (#1013).
+
 ## [4.0.2] - 2026-12-10
 
 ### Changed

@@ -5,7 +5,7 @@
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .html_to_markdown = .{
-            .url = "https://github.com/xberg-io/html-to-markdown/releases/download/v4.0.2/html-to-markdown-rs-zig-v4.0.2.tar.gz",
+            .url = "https://github.com/xberg-io/html-to-markdown/releases/download/v4.0.3/html-to-markdown-rs-zig-v4.0.3.tar.gz",
         },
     },
     .paths = .{
