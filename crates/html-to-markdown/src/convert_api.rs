@@ -9,7 +9,9 @@ use crate::ConversionError;
 use crate::error::Result;
 use crate::options::{ConversionOptions, WhitespaceMode};
 use crate::text;
-use crate::types::ConversionResult;
+use crate::types::{
+    CollectedDocument, CompactConversion, CompactDocumentStructure, ConversionResult, DocumentStructure,
+};
 use crate::validation::{Utf16Encoding, detect_utf16_encoding, validate_input};
 
 #[cfg(feature = "metadata")]
@@ -60,6 +62,52 @@ pub fn convert(html: &str, options: impl Into<Option<ConversionOptions>>) -> Res
     convert_with_accessible_names(html, true, options)
 }
 
+/// Convert HTML to Markdown and return the document tree in its compact arena form.
+///
+/// This is the opt-in counterpart of [`convert`] for callers that request
+/// [`ConversionOptions::include_document_structure`]. [`CompactConversion`] carries the same
+/// fields as [`ConversionResult`], with [`CompactConversion::document`] holding a
+/// [`CompactDocumentStructure`] whose nodes stay compact until
+/// [`CompactDocumentStructure::into_document_structure`] is called or the tree is serialized.
+///
+/// # Example
+///
+/// ```
+/// use html_to_markdown_rs::{ConversionOptions, convert_compact};
+///
+/// let options = ConversionOptions {
+///     include_document_structure: true,
+///     ..ConversionOptions::default()
+/// };
+/// let result = convert_compact("<h1>Hello World</h1>", Some(options)).unwrap();
+/// assert!(result.document.is_some());
+/// ```
+///
+/// # Errors
+///
+/// Returns the same input validation and conversion errors as [`convert`].
+pub fn convert_compact(html: &str, options: impl Into<Option<ConversionOptions>>) -> Result<CompactConversion> {
+    convert_compact_inner(html, options.into().unwrap_or_default())
+}
+
+#[tracing::instrument(
+    level = "info",
+    name = "html_to_markdown::convert",
+    skip_all,
+    fields(
+        input_len = html.len(),
+        output_format = tracing::field::Empty,
+        wrap = tracing::field::Empty,
+        extract_metadata = tracing::field::Empty,
+        extract_images = tracing::field::Empty,
+        tier_strategy = tracing::field::Empty,
+    )
+)]
+fn convert_compact_inner(html: &str, options: ConversionOptions) -> Result<CompactConversion> {
+    record_convert_span(&options);
+    convert_inner::<CompactOutput>(html, options, AccessibleNamePolicy(true))
+}
+
 /// Convert HTML with an explicit accessible-name policy for this call.
 ///
 /// When `use_accessible_names` is false, SVG labels, titles and descriptions and
@@ -88,18 +136,21 @@ pub fn convert_with_accessible_names(
     options: impl Into<Option<ConversionOptions>>,
 ) -> Result<ConversionResult> {
     let options = options.into().unwrap_or_default();
+    record_convert_span(&options);
 
+    // ~keep Thin generic wrapper. Delegates to the non-generic `convert_inner` so the
+    // ~keep large body monomorphises once per output form instead of once per `Into` impl
+    // ~keep the caller picks. See xberg-io/html-to-markdown#398.
+    convert_inner::<FullOutput>(html, options, AccessibleNamePolicy(use_accessible_names))
+}
+
+fn record_convert_span(options: &ConversionOptions) {
     let span = tracing::Span::current();
     span.record("output_format", tracing::field::debug(options.output_format));
     span.record("wrap", options.wrap);
     span.record("extract_metadata", options.extract_metadata);
     span.record("extract_images", options.extract_images);
     span.record("tier_strategy", tracing::field::debug(options.tier_strategy));
-
-    // ~keep Thin generic wrapper. Delegates to the non-generic `convert_inner` so the
-    // ~keep large body monomorphises exactly once instead of once per `Into` impl
-    // ~keep the caller picks. See xberg-io/html-to-markdown#398.
-    convert_inner(html, options, AccessibleNamePolicy(use_accessible_names))
 }
 
 /// ~keep Internal default contexts retain accessible names without adding a public options field.
@@ -134,26 +185,108 @@ struct Tier2Collectors {
 
 type ConvertOutput = (
     String,
-    Option<crate::types::DocumentStructure>,
+    CollectedDocument,
     Vec<crate::types::TableData>,
     Option<crate::types::ProcessingWarning>,
 );
 
-fn convert_inner(html: &str, options: ConversionOptions, policy: AccessibleNamePolicy) -> Result<ConversionResult> {
+/// How the conversion turns its collected document tree into the public result.
+trait OutputForm {
+    type Document;
+    type Output;
+    const COMPACT: bool;
+
+    fn from_markdown(markdown: String) -> Self::Output;
+    fn into_document(collected: CollectedDocument) -> Option<Self::Document>;
+    fn finish(
+        markdown: String,
+        document: Option<Self::Document>,
+        tables: Vec<crate::types::TableData>,
+        depth_warning: Option<crate::types::ProcessingWarning>,
+        collectors: Tier2Collectors,
+    ) -> Result<Self::Output>;
+}
+
+struct FullOutput;
+
+impl OutputForm for FullOutput {
+    type Document = DocumentStructure;
+    type Output = ConversionResult;
+    const COMPACT: bool = false;
+
+    fn from_markdown(markdown: String) -> Self::Output {
+        ConversionResult {
+            content: Some(markdown),
+            ..ConversionResult::default()
+        }
+    }
+
+    fn into_document(collected: CollectedDocument) -> Option<Self::Document> {
+        match collected {
+            CollectedDocument::Full(document) => document,
+            CollectedDocument::Compact(_) => unreachable!("a full conversion never collects a compact document"),
+        }
+    }
+
+    fn finish(
+        markdown: String,
+        document: Option<Self::Document>,
+        tables: Vec<crate::types::TableData>,
+        depth_warning: Option<crate::types::ProcessingWarning>,
+        collectors: Tier2Collectors,
+    ) -> Result<Self::Output> {
+        finish_conversion(markdown, document, tables, depth_warning, collectors)
+    }
+}
+
+struct CompactOutput;
+
+impl OutputForm for CompactOutput {
+    type Document = CompactDocumentStructure;
+    type Output = CompactConversion;
+    const COMPACT: bool = true;
+
+    fn from_markdown(markdown: String) -> Self::Output {
+        CompactConversion {
+            content: Some(markdown),
+            ..CompactConversion::default()
+        }
+    }
+
+    fn into_document(collected: CollectedDocument) -> Option<Self::Document> {
+        match collected {
+            CollectedDocument::Compact(document) => document,
+            CollectedDocument::Full(_) => unreachable!("a compact conversion never collects a full document"),
+        }
+    }
+
+    fn finish(
+        markdown: String,
+        document: Option<Self::Document>,
+        tables: Vec<crate::types::TableData>,
+        depth_warning: Option<crate::types::ProcessingWarning>,
+        collectors: Tier2Collectors,
+    ) -> Result<Self::Output> {
+        finish_compact_conversion(markdown, document, tables, depth_warning, collectors)
+    }
+}
+
+fn convert_inner<F: OutputForm>(
+    html: &str,
+    options: ConversionOptions,
+    policy: AccessibleNamePolicy,
+) -> Result<F::Output> {
     validate_input_size(html, options.max_input_size)?;
     let prepared = prepare_conversion(html, &options)?;
-    if let Some(result) = try_tier1(&prepared, &options, policy) {
+    if let Some(result) = try_tier1::<F>(&prepared, &options, policy) {
         return Ok(result);
     }
     if !options.wrap
         && let Some(markdown) = fast_text_only(prepared.html.as_ref(), &options)
     {
-        return Ok(ConversionResult {
-            content: Some(markdown),
-            ..ConversionResult::default()
-        });
+        return Ok(F::from_markdown(markdown));
     }
-    run_tier2(prepared, options, policy)
+    run_tier2::<F>(prepared, options, policy)
 }
 
 fn validate_input_size(html: &str, max_size: Option<u64>) -> Result<()> {
@@ -357,11 +490,11 @@ fn repair_head(html: &str, hidden_content: crate::options::HiddenContent) -> Hea
     crate::converter::repair_head_content_outside_head(html, hidden_content)
 }
 
-fn try_tier1(
+fn try_tier1<F: OutputForm>(
     prepared: &PreparedConversion<'_>,
     options: &ConversionOptions,
     policy: AccessibleNamePolicy,
-) -> Option<ConversionResult> {
+) -> Option<F::Output> {
     if !options.preserve_tags.is_empty() || !prepared.inert_bodies.is_empty() {
         return None;
     }
@@ -380,14 +513,14 @@ fn try_tier1(
         crate::options::TierStrategy::Auto => {
             let decision = crate::converter::tier1::router::classify(&report, options);
             if decision == crate::converter::tier1::RouterDecision::Tier1 {
-                run_tier1(prepared, options, &report, policy)
+                run_tier1(prepared, options, &report, policy).map(F::from_markdown)
             } else {
                 tracing::debug!(target: "html_to_markdown::convert", "router selected tier-2 conversion path directly");
                 None
             }
         }
         #[cfg(any(test, feature = "testkit"))]
-        crate::options::TierStrategy::Tier1 => run_tier1(prepared, options, &report, policy),
+        crate::options::TierStrategy::Tier1 => run_tier1(prepared, options, &report, policy).map(F::from_markdown),
     }
 }
 
@@ -402,7 +535,7 @@ fn run_tier1(
     options: &ConversionOptions,
     report: &crate::converter::prescan::PrescanReport,
     policy: AccessibleNamePolicy,
-) -> Option<ConversionResult> {
+) -> Option<String> {
     match crate::converter::tier1::run_with_policy(
         prepared.html.as_ref(),
         report,
@@ -413,16 +546,7 @@ fn run_tier1(
     ) {
         Ok(markdown) => {
             tracing::debug!(target: "html_to_markdown::convert", output_len = markdown.len(), "tier-1 fast-path conversion completed");
-            Some(ConversionResult {
-                content: Some(markdown),
-                document: None,
-                tables: Vec::new(),
-                warnings: Vec::new(),
-                #[cfg(feature = "metadata")]
-                metadata: crate::metadata::HtmlMetadata::default(),
-                #[cfg(feature = "inline-images")]
-                images: Vec::new(),
-            })
+            Some(markdown)
         }
         Err(bail) => {
             tracing::warn!(target: "html_to_markdown::convert", reason = %bail, "tier-1 conversion bailed; falling back to tier-2");
@@ -431,14 +555,14 @@ fn run_tier1(
     }
 }
 
-fn run_tier2(
+fn run_tier2<F: OutputForm>(
     prepared: PreparedConversion<'_>,
     options: ConversionOptions,
     policy: AccessibleNamePolicy,
-) -> Result<ConversionResult> {
+) -> Result<F::Output> {
     let collectors = create_collectors(&options)?;
-    let outcome = invoke_converter(&prepared, &options, &collectors, policy);
-    let (markdown, document, tables, depth_warning) = match outcome {
+    let outcome = invoke_converter::<F>(&prepared, &options, &collectors, policy);
+    let (markdown, collected, tables, depth_warning) = match outcome {
         Ok(result) => result?,
         Err(panic_payload) => {
             #[cfg(feature = "visitor")]
@@ -448,7 +572,7 @@ fn run_tier2(
             return Err(crate::error::ConversionError::Panic(panic_message(&*panic_payload)));
         }
     };
-    finish_conversion(markdown, document, tables, depth_warning, collectors)
+    F::finish(markdown, F::into_document(collected), tables, depth_warning, collectors)
 }
 
 #[cfg(any(feature = "metadata", feature = "inline-images"))]
@@ -483,18 +607,18 @@ const fn create_collectors(_: &ConversionOptions) -> Result<Tier2Collectors> {
     Ok(Tier2Collectors {})
 }
 
-fn invoke_converter(
+fn invoke_converter<F: OutputForm>(
     prepared: &PreparedConversion<'_>,
     options: &ConversionOptions,
     collectors: &Tier2Collectors,
     policy: AccessibleNamePolicy,
 ) -> std::thread::Result<Result<ConvertOutput>> {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        call_converter(prepared, options, collectors, policy)
+        call_converter::<F>(prepared, options, collectors, policy)
     }))
 }
 
-fn call_converter(
+fn call_converter<F: OutputForm>(
     prepared: &PreparedConversion<'_>,
     options: &ConversionOptions,
     collectors: &Tier2Collectors,
@@ -517,6 +641,7 @@ fn call_converter(
             #[cfg(feature = "visitor")]
             visitor,
             structure_collector: structure,
+            compact_structure: F::COMPACT,
             base_url: prepared.effective_base.clone(),
             document_base_href: prepared.metadata_base_href.as_deref(),
             head_repair_limit: prepared.head_repair_limit,
@@ -539,13 +664,18 @@ fn metadata_collector(collectors: &Tier2Collectors) -> Option<MetadataCollectorH
     collectors.metadata.as_ref().map(std::rc::Rc::clone)
 }
 
-fn finish_conversion(
-    markdown: String,
-    document: Option<crate::types::DocumentStructure>,
-    tables: Vec<crate::types::TableData>,
+struct FinishedCollectors {
+    #[cfg(feature = "metadata")]
+    metadata: HtmlMetadata,
+    #[cfg(feature = "inline-images")]
+    images: Vec<crate::inline_images::InlineImage>,
+    warnings: Vec<crate::types::ProcessingWarning>,
+}
+
+fn finish_collectors(
     depth_warning: Option<crate::types::ProcessingWarning>,
     collectors: Tier2Collectors,
-) -> Result<ConversionResult> {
+) -> Result<FinishedCollectors> {
     let _ = &collectors;
     #[cfg(feature = "metadata")]
     let metadata = finish_metadata(collectors.metadata)?;
@@ -556,15 +686,52 @@ fn finish_conversion(
     if let Some(warning) = depth_warning {
         warnings.push(warning);
     }
+    Ok(FinishedCollectors {
+        #[cfg(feature = "metadata")]
+        metadata,
+        #[cfg(feature = "inline-images")]
+        images,
+        warnings,
+    })
+}
+
+fn finish_conversion(
+    markdown: String,
+    document: Option<DocumentStructure>,
+    tables: Vec<crate::types::TableData>,
+    depth_warning: Option<crate::types::ProcessingWarning>,
+    collectors: Tier2Collectors,
+) -> Result<ConversionResult> {
+    let collected = finish_collectors(depth_warning, collectors)?;
     Ok(ConversionResult {
         content: Some(markdown),
         document,
         #[cfg(feature = "metadata")]
-        metadata,
+        metadata: collected.metadata,
         tables,
         #[cfg(feature = "inline-images")]
-        images,
-        warnings,
+        images: collected.images,
+        warnings: collected.warnings,
+    })
+}
+
+fn finish_compact_conversion(
+    markdown: String,
+    document: Option<CompactDocumentStructure>,
+    tables: Vec<crate::types::TableData>,
+    depth_warning: Option<crate::types::ProcessingWarning>,
+    collectors: Tier2Collectors,
+) -> Result<CompactConversion> {
+    let collected = finish_collectors(depth_warning, collectors)?;
+    Ok(CompactConversion {
+        content: Some(markdown),
+        document,
+        #[cfg(feature = "metadata")]
+        metadata: collected.metadata,
+        tables,
+        #[cfg(feature = "inline-images")]
+        images: collected.images,
+        warnings: collected.warnings,
     })
 }
 

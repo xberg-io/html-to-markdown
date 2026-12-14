@@ -136,13 +136,14 @@ pub(crate) mod wrapper;
 
 pub use exports::*;
 pub use types::{
-    AnnotationKind, ConversionResult, DocumentNode, DocumentStructure, GridCell, ImageDimensions, MetadataEntry,
-    NodeContent, ProcessingWarning, TableData, TableGrid, TextAnnotation, WarningKind,
+    AnnotationKind, CompactConversion, CompactDocumentStructure, CompactNode, ConversionResult, DocumentNode,
+    DocumentStructure, GridCell, ImageDimensions, MetadataEntry, NodeContent, ProcessingWarning, TableData, TableGrid,
+    TextAnnotation, WarningKind,
 };
 #[cfg(feature = "visitor")]
 pub use visitor::{NodeContext, NodeType, VisitResult, VisitorHandle};
 
-pub use convert_api::{convert, convert_with_accessible_names};
+pub use convert_api::{convert, convert_compact, convert_with_accessible_names};
 
 #[cfg(feature = "mcp")]
 pub mod mcp;

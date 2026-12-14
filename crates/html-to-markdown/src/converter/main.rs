@@ -39,6 +39,7 @@ mod exclusions;
 mod markdown_walk;
 mod parse;
 mod prepare;
+mod structure_output;
 mod table_parts;
 use self::block_boundary::{separate_in_list_item, separate_words_at_block_boundary};
 use self::context_setup::create_conversion_context;
@@ -52,7 +53,7 @@ use self::prepare::prepare_html;
 
 type ConversionOutput = (
     String,
-    Option<crate::types::DocumentStructure>,
+    crate::types::CollectedDocument,
     Vec<crate::types::TableData>,
     Option<crate::types::ProcessingWarning>,
 );
@@ -66,6 +67,8 @@ pub struct ConversionParameters<'a> {
     #[cfg(feature = "visitor")]
     pub visitor: Option<crate::visitor::VisitorHandle>,
     pub structure_collector: Option<StructureCollectorHandle>,
+    /// Return the document tree in compact form instead of materializing it.
+    pub compact_structure: bool,
     pub base_url: Option<std::rc::Rc<url::Url>>,
     pub document_base_href: Option<&'a str>,
     /// The limit that the head repair reached before this conversion, if it reached one.
@@ -85,9 +88,9 @@ pub fn convert_html_impl(
     parameters: ConversionParameters<'_>,
 ) -> Result<ConversionOutput> {
     let accessible_names = parameters.accessible_names;
+    let compact_structure = parameters.compact_structure;
     let inert_bodies = parameters.inert_bodies;
     let structure_collector = parameters.structure_collector.as_ref().map(std::rc::Rc::clone);
-    let document_base_href = parameters.document_base_href;
     let (preprocessed, prepare_limit, as_written, kept_scripts) = prepare_html(html, options)?;
     let repaired_page = std::cell::OnceCell::new();
     let ParsedPage {
@@ -106,7 +109,7 @@ pub fn convert_html_impl(
         parser,
         parsed_source,
         options,
-        document_base_href,
+        parameters.document_base_href,
         #[cfg(feature = "metadata")]
         parameters.metadata_collector.as_ref(),
     );
@@ -150,7 +153,7 @@ pub fn convert_html_impl(
     drop(dom_ctx);
     drop(dom);
     drop(preprocessed);
-    let (document, tables) = finish_structure_collector(structure_collector);
+    let (document, tables) = structure_output::finish_structure_collector(structure_collector, compact_structure);
     trace_render_complete(&output, &tables);
     Ok((output, document, tables, depth_warning))
 }
@@ -394,20 +397,6 @@ fn wrap_after_frontmatter(output: &str, frontmatter: &str, options: &ConversionO
     let mut wrapped = output[..body_start].to_owned();
     wrapped.push_str(&crate::wrapper::wrap_markdown(&output[body_start..], options));
     wrapped
-}
-
-/// Consume the structure collector and return the [`DocumentStructure`] and extracted
-/// [`TableData`] entries.  Returns `(None, vec![])` when no collector was provided.
-fn finish_structure_collector(
-    sc: Option<StructureCollectorHandle>,
-) -> (Option<crate::types::DocumentStructure>, Vec<crate::types::TableData>) {
-    match sc.and_then(|rc| std::rc::Rc::try_unwrap(rc).ok()) {
-        Some(cell) => {
-            let (doc, tables) = cell.into_inner().finish();
-            (Some(doc), tables)
-        }
-        None => (None, Vec::new()),
-    }
 }
 
 /// Separate `node` from a block that ends right before it, so it does not continue that block's

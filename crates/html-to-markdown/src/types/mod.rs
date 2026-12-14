@@ -2,6 +2,7 @@
 //!
 //! These types are aligned with Xberg's `DocumentStructure` model for seamless integration.
 
+mod compact;
 mod document;
 mod result;
 pub mod structure_builder;
@@ -12,6 +13,8 @@ pub(crate) mod table_grid;
 mod tables;
 mod warnings;
 
+pub(crate) use compact::CollectedDocument;
+pub use compact::{CompactConversion, CompactDocumentStructure, CompactNode};
 pub use document::{
     AnnotationKind, DocumentNode, DocumentStructure, ImageDimensions, MetadataEntry, NodeContent, TextAnnotation,
 };

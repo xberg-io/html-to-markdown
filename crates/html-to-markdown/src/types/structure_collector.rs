@@ -16,8 +16,9 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use super::compact::CompactDocumentStructure;
 use super::document::{AnnotationKind, DocumentStructure, TextAnnotation};
-use super::structure_pending::{PendingContent, PendingNode, PendingPayloads, TableIdSeed, compact_annotations};
+use super::structure_pending::{CompactNode, PendingContent, PendingPayloads, TableIdSeed, compact_annotations};
 use super::tables::{TableData, TableGrid};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -79,7 +80,7 @@ pub type StructureCollectorHandle = Rc<RefCell<StructureCollector>>;
 /// Incremental builder for [`DocumentStructure`] during a single DOM walk.
 pub struct StructureCollector {
     /// Accumulated nodes in document order, kept compact until [`Self::finish`].
-    nodes: Vec<PendingNode>,
+    nodes: Vec<CompactNode>,
     /// The payloads the pending nodes refer to by index.
     sides: PendingPayloads,
     /// Open heading-group stack: `(heading_level, node_index)`.
@@ -389,7 +390,7 @@ impl StructureCollector {
 
         let group_parent = self.current_structural_parent();
 
-        let group_idx = self.raw_push(PendingNode {
+        let group_idx = self.raw_push(CompactNode {
             content: PendingContent::Group {
                 level,
                 text: text.to_string(),
@@ -408,7 +409,7 @@ impl StructureCollector {
             attributes.insert("id".to_string(), value.to_string());
             self.sides.push_attributes(attributes)
         });
-        let heading_idx = self.raw_push(PendingNode {
+        let heading_idx = self.raw_push(CompactNode {
             content: PendingContent::Heading {
                 level,
                 text: text.to_string(),
@@ -433,7 +434,7 @@ impl StructureCollector {
             return u32::MAX;
         }
         let parent = self.current_structural_parent();
-        let idx = self.raw_push(PendingNode {
+        let idx = self.raw_push(CompactNode {
             content: PendingContent::Paragraph { text: text.to_string() },
             parent,
             annotations: compact_annotations(annotations),
@@ -450,7 +451,7 @@ impl StructureCollector {
     /// Returns the node index; call [`Self::push_list_end`] to close it.
     pub fn push_list_start(&mut self, ordered: bool) -> u32 {
         let parent = self.current_structural_parent();
-        let idx = self.raw_push(PendingNode {
+        let idx = self.raw_push(CompactNode {
             content: PendingContent::List { ordered },
             parent,
             annotations: None,
@@ -482,7 +483,7 @@ impl StructureCollector {
             .last()
             .copied()
             .or_else(|| self.current_structural_parent());
-        let idx = self.raw_push(PendingNode {
+        let idx = self.raw_push(CompactNode {
             content: PendingContent::ListItem { text: text.to_string() },
             parent,
             annotations: compact_annotations(annotations),
@@ -520,7 +521,7 @@ impl StructureCollector {
             .find_map(|entry| *entry)
             .or_else(|| self.current_structural_parent());
         let grid = self.sides.push_default_grid();
-        let idx = self.raw_push(PendingNode {
+        let idx = self.raw_push(CompactNode {
             content: PendingContent::Table {
                 grid,
                 seed: TableIdSeed::Empty,
@@ -567,7 +568,7 @@ impl StructureCollector {
     pub(crate) fn push_formula(&mut self, mathml: &str, text: &str, display: bool) -> u32 {
         let parent = self.current_structural_parent();
         let mathml = self.sides.push_string(mathml);
-        let idx = self.raw_push(PendingNode {
+        let idx = self.raw_push(CompactNode {
             content: PendingContent::Formula {
                 mathml,
                 text: text.to_string(),
@@ -593,7 +594,7 @@ impl StructureCollector {
     pub fn push_table_data(&mut self, grid: TableGrid, markdown: String) -> u32 {
         let parent = self.current_structural_parent();
         let grid_index = self.sides.push_grid(grid.clone());
-        let idx = self.raw_push(PendingNode {
+        let idx = self.raw_push(CompactNode {
             content: PendingContent::Table {
                 grid: grid_index,
                 seed: TableIdSeed::Rows,
@@ -618,7 +619,7 @@ impl StructureCollector {
     pub fn push_table(&mut self, grid: TableGrid) -> u32 {
         let parent = self.current_structural_parent();
         let grid_index = self.sides.push_grid(grid);
-        let idx = self.raw_push(PendingNode {
+        let idx = self.raw_push(CompactNode {
             content: PendingContent::Table {
                 grid: grid_index,
                 seed: TableIdSeed::Rows,
@@ -650,7 +651,7 @@ impl StructureCollector {
             .filter(|value| !value.is_empty())
             .map(|value| self.sides.push_string(value));
         let src = src.map(|value| self.sides.push_string(value));
-        let idx = self.raw_push(PendingNode {
+        let idx = self.raw_push(CompactNode {
             content: PendingContent::Image {
                 description,
                 src,
@@ -672,7 +673,7 @@ impl StructureCollector {
     pub fn push_code(&mut self, text: &str, language: Option<&str>) -> u32 {
         let parent = self.current_structural_parent();
         let language = language.map(|value| self.sides.push_string(value));
-        let idx = self.raw_push(PendingNode {
+        let idx = self.raw_push(CompactNode {
             content: PendingContent::Code {
                 text: text.to_string(),
                 language,
@@ -692,7 +693,7 @@ impl StructureCollector {
     /// Returns the node index; call [`Self::push_quote_end`] to close it.
     pub fn push_quote_start(&mut self) -> u32 {
         let parent = self.current_structural_parent();
-        let idx = self.raw_push(PendingNode {
+        let idx = self.raw_push(CompactNode {
             content: PendingContent::Quote,
             parent,
             annotations: None,
@@ -717,7 +718,7 @@ impl StructureCollector {
         let parent = self.current_structural_parent();
         let format = self.sides.push_string(format);
         let content = self.sides.push_string(content);
-        let idx = self.raw_push(PendingNode {
+        let idx = self.raw_push(CompactNode {
             content: PendingContent::RawBlock { format, content },
             parent,
             annotations: None,
@@ -743,6 +744,19 @@ impl StructureCollector {
             source_format: Some("html".to_string()),
         };
         (doc, self.tables)
+    }
+
+    /// Consume the collector and return the completed [`CompactDocumentStructure`] and extracted
+    /// [`TableData`] entries.
+    ///
+    /// The pending nodes stay in their arena form instead of being materialized into public
+    /// [`DocumentNode`](super::document::DocumentNode) values.
+    #[must_use]
+    pub fn finish_compact(mut self) -> (CompactDocumentStructure, Vec<TableData>) {
+        self.finish_loose_paragraph();
+        let nodes = std::mem::take(&mut self.nodes);
+        let sides = std::mem::take(&mut self.sides);
+        (sides.into_compact(nodes), self.tables)
     }
 
     fn begin_annotation(&mut self, kind: AnnotationKind) -> u64 {
@@ -866,7 +880,7 @@ impl StructureCollector {
     }
 
     /// Append a node to the flat list and return its index.
-    fn raw_push(&mut self, node: PendingNode) -> u32 {
+    fn raw_push(&mut self, node: CompactNode) -> u32 {
         let idx = self.nodes.len() as u32;
         self.nodes.push(node);
         idx

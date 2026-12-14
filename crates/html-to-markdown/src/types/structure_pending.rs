@@ -13,8 +13,12 @@ use std::collections::HashMap;
 use super::document::{DocumentNode, NodeContent, TextAnnotation};
 use super::tables::TableGrid;
 
-/// One node while the walk builds it.
-pub(super) struct PendingNode {
+/// A single node in a [`CompactDocumentStructure`](super::compact::CompactDocumentStructure).
+///
+/// The walk keeps this layout: content, the parent link, compacted annotations and an index
+/// into the structure's attribute table. The node id and child list are derived on demand.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CompactNode {
     pub(super) content: PendingContent,
     pub(super) parent: Option<u32>,
     pub(super) annotations: Option<Box<[TextAnnotation]>>,
@@ -25,6 +29,7 @@ pub(super) struct PendingNode {
 /// A node's content, with the payloads that only a few nodes hold moved to the collector's side
 /// tables: a language, a MathML source, a raw block or an image address costs a string on every
 /// node when it lives inline, and a table's grid is large enough to decide the enum's size.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum PendingContent {
     Group {
         level: u8,
@@ -75,7 +80,7 @@ pub(super) enum PendingContent {
 ///
 /// [`begin_table`]: super::structure_collector::StructureCollector::begin_table
 /// [`push_table_data`]: super::structure_collector::StructureCollector::push_table_data
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum TableIdSeed {
     Empty,
     Rows,
@@ -85,6 +90,7 @@ pub(super) enum TableIdSeed {
 ///
 /// Only a few nodes hold a language, a MathML source, a raw block, an image address, a table grid
 /// or an attribute map; a side table keeps those bytes off every other node.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct PendingPayloads {
     strings: Vec<String>,
     grids: Vec<TableGrid>,
@@ -119,6 +125,23 @@ impl PendingPayloads {
         self.grids[index as usize] = grid;
     }
 
+    /// The string at `index`.
+    #[cfg(feature = "serde")]
+    pub(super) fn string(&self, index: u32) -> &str {
+        &self.strings[index as usize]
+    }
+
+    /// The grid at `index`.
+    #[cfg(feature = "serde")]
+    pub(super) fn grid(&self, index: u32) -> &TableGrid {
+        &self.grids[index as usize]
+    }
+
+    /// The attribute map at `index`, when present.
+    pub(super) fn attribute_map(&self, index: u32) -> Option<&HashMap<String, String>> {
+        self.attributes.get(index as usize)
+    }
+
     /// Store an owned string and return its index.
     pub(super) fn push_string(&mut self, value: &str) -> u32 {
         let index = self.strings.len() as u32;
@@ -140,16 +163,38 @@ impl PendingPayloads {
         index
     }
 
+    /// Keep the pending nodes in the compact form the walk built, with each node's id hash
+    /// resolved once.
+    pub(super) fn into_compact(self, pending: Vec<CompactNode>) -> super::compact::CompactDocumentStructure {
+        let id_hashes = pending
+            .iter()
+            .enumerate()
+            .map(|(index, node)| node.content.id_digest(index as u32, &self.strings, &self.grids))
+            .collect();
+        super::compact::CompactDocumentStructure::from_parts(pending, self, id_hashes)
+    }
+
     /// Turn the pending nodes into the public [`DocumentNode`] list.
     ///
     /// The id, the child list and the public layout exist only here: each node's id is hashed
     /// from its content and its index, and a node is a child of the parent it records. The walk
     /// appends a node only after its parent and appends every child in index order, so one pass
     /// over the list reproduces the order the old per-node child vectors held.
-    pub(super) fn materialize(mut self, pending: Vec<PendingNode>) -> Vec<DocumentNode> {
+    pub(super) fn materialize(self, pending: Vec<CompactNode>) -> Vec<DocumentNode> {
+        let id_hashes = pending
+            .iter()
+            .enumerate()
+            .map(|(index, node)| node.content.id_digest(index as u32, &self.strings, &self.grids))
+            .collect();
+        self.materialize_hashed(pending, id_hashes)
+    }
+
+    /// Turn the pending nodes into the public [`DocumentNode`] list using precomputed id hashes.
+    pub(super) fn materialize_hashed(mut self, pending: Vec<CompactNode>, id_hashes: Vec<u64>) -> Vec<DocumentNode> {
+        debug_assert_eq!(pending.len(), id_hashes.len());
         let mut nodes = Vec::with_capacity(pending.len());
         for (index, node) in pending.into_iter().enumerate() {
-            let id = node.content.id(index as u32, &self.strings, &self.grids);
+            let id = format_id(node.content.id_type(), id_hashes[index]);
             let parent = node.parent;
             nodes.push(DocumentNode {
                 id,
@@ -174,10 +219,13 @@ pub(super) fn compact_annotations(annotations: Vec<TextAnnotation>) -> Option<Bo
     (!annotations.is_empty()).then(|| annotations.into_boxed_slice())
 }
 
-/// Generate a deterministic node ID: `"{node_type}-{hash:016x}"`.
-///
-/// Hashes `(node_type, text[..64], index)` with `DefaultHasher`.
-fn generate_id(node_type: &str, text: &str, index: u32) -> String {
+/// Render a deterministic node ID: `"{node_type}-{hash:016x}"`.
+pub(super) fn format_id(node_type: &str, digest: u64) -> String {
+    format!("{node_type}-{digest:016x}")
+}
+
+/// Hash `(node_type, text[..64], index)` with `DefaultHasher`.
+fn hash_id(node_type: &str, text: &str, index: u32) -> u64 {
     use std::collections::hash_map::DefaultHasher;
     use std::hash::{Hash, Hasher};
 
@@ -186,20 +234,36 @@ fn generate_id(node_type: &str, text: &str, index: u32) -> String {
     let end = crate::converter::utility::content::floor_char_boundary(text, text.len().min(64));
     text[..end].hash(&mut hasher);
     index.hash(&mut hasher);
-    let digest = hasher.finish();
-    format!("{node_type}-{digest:016x}")
+    hasher.finish()
 }
 
 impl PendingContent {
-    /// The id the materialized node carries: the type, the text the per-node path hashed, and
-    /// the node's index.
-    fn id(&self, index: u32, strings: &[String], grids: &[TableGrid]) -> String {
+    /// The type segment of the node id.
+    pub(super) const fn id_type(&self) -> &'static str {
         match self {
-            Self::Group { text, .. } => generate_id("group", text, index),
-            Self::Heading { text, .. } => generate_id("heading", text, index),
-            Self::Paragraph { text } => generate_id("paragraph", text, index),
-            Self::List { ordered } => generate_id("list", if *ordered { "ordered" } else { "unordered" }, index),
-            Self::ListItem { text } => generate_id("list_item", text, index),
+            Self::Group { .. } => "group",
+            Self::Heading { .. } => "heading",
+            Self::Paragraph { .. } => "paragraph",
+            Self::List { .. } => "list",
+            Self::ListItem { .. } => "list_item",
+            Self::Table { .. } => "table",
+            Self::Image { .. } => "image",
+            Self::Code { .. } => "code",
+            Self::Quote => "quote",
+            Self::Formula { .. } => "formula",
+            Self::RawBlock { .. } => "raw_block",
+        }
+    }
+
+    /// The digest the node id carries: the type, the text the per-node path hashed, and the
+    /// node's index.
+    pub(super) fn id_digest(&self, index: u32, strings: &[String], grids: &[TableGrid]) -> u64 {
+        match self {
+            Self::Group { text, .. } => hash_id("group", text, index),
+            Self::Heading { text, .. } => hash_id("heading", text, index),
+            Self::Paragraph { text } => hash_id("paragraph", text, index),
+            Self::List { ordered } => hash_id("list", if *ordered { "ordered" } else { "unordered" }, index),
+            Self::ListItem { text } => hash_id("list_item", text, index),
             Self::Table { grid, seed } => {
                 let rows;
                 let text = match seed {
@@ -209,15 +273,13 @@ impl PendingContent {
                         rows.as_str()
                     }
                 };
-                generate_id("table", text, index)
+                hash_id("table", text, index)
             }
-            Self::Image { src, .. } => {
-                generate_id("image", src.map_or("img", |src| strings[src as usize].as_str()), index)
-            }
-            Self::Code { text, .. } => generate_id("code", text, index),
-            Self::Quote => generate_id("quote", "blockquote", index),
-            Self::Formula { text, .. } => generate_id("formula", text, index),
-            Self::RawBlock { format, .. } => generate_id("raw_block", strings[*format as usize].as_str(), index),
+            Self::Image { src, .. } => hash_id("image", src.map_or("img", |src| strings[src as usize].as_str()), index),
+            Self::Code { text, .. } => hash_id("code", text, index),
+            Self::Quote => hash_id("quote", "blockquote", index),
+            Self::Formula { text, .. } => hash_id("formula", text, index),
+            Self::RawBlock { format, .. } => hash_id("raw_block", strings[*format as usize].as_str(), index),
         }
     }
 
