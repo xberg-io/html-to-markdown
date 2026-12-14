@@ -1,6 +1,6 @@
 # php-ext test_app
 
-Exercises the configured PHP native extension (`xberg-io/html-to-markdown` v`4.0.3`)
+Exercises the configured PHP native extension (`xberg-io/html-to-markdown` v`4.1.0`)
 installed via [PIE](https://github.com/php/pie).
 
 ## Running

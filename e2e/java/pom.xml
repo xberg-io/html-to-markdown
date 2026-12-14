@@ -31,9 +31,9 @@
         <dependency>
             <groupId>io.xberg</groupId>
             <artifactId>html-to-markdown</artifactId>
-            <version>4.0.3</version>
+            <version>4.1.0</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/../../packages/java/target/html-to-markdown-4.0.3.jar</systemPath>
+            <systemPath>${project.basedir}/../../packages/java/target/html-to-markdown-4.1.0.jar</systemPath>
         </dependency>
 
         <dependency>

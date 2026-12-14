@@ -5,6 +5,16 @@ All notable changes to html-to-markdown will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-12-14
+
+### Added
+
+- `convert_compact(html, options) -> CompactConversion`: the opt-in counterpart to `convert` for callers that
+  request `include_document_structure`. The tree comes back in the collector's compact arena form
+  (`CompactDocumentStructure` / `CompactNode`: no per-node id string, child vector or attribute map), its
+  serialized JSON is byte-identical to `DocumentStructure`, and `into_document_structure()` materializes the public
+  tree. `ConversionResult` and `convert` are unchanged, so this is additive for a 4.1.0 minor (#1015).
+
 ## [4.0.3] - 2026-12-10
 
 ### Changed
