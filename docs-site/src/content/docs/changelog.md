@@ -7,6 +7,35 @@ All notable changes to html-to-markdown will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-12-14
+
+### Added
+
+- `convert_compact(html, options) -> CompactConversion`: the opt-in counterpart to `convert` for callers that
+  request `include_document_structure`. The tree comes back in the collector's compact arena form
+  (`CompactDocumentStructure` / `CompactNode`: no per-node id string, child vector or attribute map), its
+  serialized JSON is byte-identical to `DocumentStructure`, and `into_document_structure()` materializes the public
+  tree. `ConversionResult` and `convert` are unchanged, so this is additive for a 4.1.0 minor (#1015).
+
+## [4.0.3] - 2026-12-10
+
+### Changed
+
+- Build the `include_document_structure` tree compactly during the walk and materialize the public nodes once,
+  after the DOM and the preprocessed page are released. Peak RSS on the 1M-paragraph document-structure
+  benchmark drops from 1,013 MB to 930 MB (-8.2%) and the allocator peak from 1,129 MB to 951 MB (-15.8%);
+  the returned tree and the serialized JSON are byte-identical to 4.0.2 (#1013).
+
+## [4.0.2] - 2026-12-10
+
+### Changed
+
+- Regenerate every binding on alef 0.135.13 and follow the toolchains v1.27.3 baseline: eleven tool pins, the
+  shared task file and the package manifests' pnpm version move, and the generated bindings, stubs, docs, e2e
+  suites and registry-mode test apps are re-emitted at that version. The PHP binding picks up the
+  structural-newtype constructor fix (alef#1082), `test_apps/python/uv.lock` is re-resolved against 4.0.1, and
+  the toolchains.toml override that deferred the alef pin is gone.
+
 ## [4.0.1] - 2026-12-09
 
 ### Changed
