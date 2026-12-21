@@ -298,8 +298,7 @@ impl ServerHandler for HtmlToMarkdownMcp {
 /// ```
 #[cfg_attr(alef, alef(skip))]
 pub async fn start_mcp_server() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let service = HtmlToMarkdownMcp::new().serve(stdio()).await?;
-    service.waiting().await?;
+    HtmlToMarkdownMcp::new().serve(stdio()).await?.waiting().await?;
     Ok(())
 }
 
