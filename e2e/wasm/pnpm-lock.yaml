@@ -167,8 +167,8 @@ importers:
   .:
     devDependencies:
       '@xberg-io/html-to-markdown-wasm':
-        specifier: file:../../crates/html-to-markdown-wasm
-        version: file:../../crates/html-to-markdown-wasm
+        specifier: link:../../crates/html-to-markdown-wasm
+        version: link:../../crates/html-to-markdown-wasm
       rollup:
         specifier: ^4.67.2
         version: 4.67.4
@@ -465,10 +465,6 @@ packages:
 
   '@vitest/spy@5.1.0':
     resolution: {integrity: sha512-2DPO5OMHWKrBngC+fCmTQqemNF0gidRhp3lxbBmRhW+M1XJrfgPpqNqWVevXtn2f2ufD5ZaR1B6B641aAlcX5A==}
-
-  '@xberg-io/html-to-markdown-wasm@file:../../crates/html-to-markdown-wasm':
-    resolution: {directory: ../../crates/html-to-markdown-wasm, type: directory}
-    engines: {node: '>= 22'}
 
   assertion-error@2.0.1:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
@@ -883,8 +879,6 @@ snapshots:
       vite: 8.3.4
 
   '@vitest/spy@5.1.0': {}
-
-  '@xberg-io/html-to-markdown-wasm@file:../../crates/html-to-markdown-wasm': {}
 
   assertion-error@2.0.1: {}
 
