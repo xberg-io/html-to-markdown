@@ -4,7 +4,7 @@
 version = 1
 ai_rulez_version = '5.18.0'
 scope = 'all'
-tree = 'sha256:dc825ac66580b2e398463608071004b2cab77362d298c8c71eb16b1baf5245dd'
+tree = 'sha256:8e8b5b37a38700481e8f178e51346ff4a8b2f6667058938de18f32fc913edfec'
 
 [[include]]
 name = 'xberg-bindings'
@@ -87,7 +87,7 @@ digest = 'sha256:eb41348cdeb82cef385f3230b33bb436011ef32813fd0876ea80c5e7c0449dc
 name = 'api'
 source = '.agents/skills/api'
 commit = ''
-digest = 'sha256:e32d926b6f0a4abb615fc50032f3c754cd6e6269a86fb72f97a6fc32eb3bfea8'
+digest = 'sha256:c43ee95ed871149a4eb9de91a6fe6164bcf0ccd6700ad7ea3a5ae2c475a853f9'
 
 [[served]]
 name = 'basemind-tools'
@@ -111,7 +111,7 @@ digest = 'sha256:ab529dd0b7133c43697f12c9285b314f7098ec1f9f9db4c8ef1d9c86b272955
 name = 'claude.skills.api'
 source = '.claude/skills/api'
 commit = ''
-digest = 'sha256:e8ed5346f55fe17b5c043742712cb5256242553a3cca85202ddb21b4032a82bc'
+digest = 'sha256:405171b0faa3076280960f2ee86304e70b2af2f9318cdef310950736fa89bca1'
 
 [[served]]
 name = 'claude.skills.cli'

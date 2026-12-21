@@ -307,7 +307,7 @@ importers:
   e2e/wasm:
     devDependencies:
       '@xberg-io/html-to-markdown-wasm':
-        specifier: file:../../crates/html-to-markdown-wasm
+        specifier: link:../../crates/html-to-markdown-wasm
         version: link:../../crates/html-to-markdown-wasm
       rollup:
         specifier: ^4.67.2
