@@ -274,9 +274,10 @@ fn collect_grid_cell(
     {
         cell_ctx.inline_collector = None;
     }
-    // ~keep The replay measures the cell; the visitor already saw its nodes in the render pass.
+    // ~keep The replay measures the cell; with a document tree the visitor has always
+    // ~keep observed that count, while the tables-only pass keeps the render pass's callbacks.
     #[cfg(feature = "visitor")]
-    {
+    if handler.ctx.structure_collector.is_none() {
         cell_ctx.visitor = None;
     }
     cell_ctx.structure_collector = Some(std::rc::Rc::clone(&scratch));

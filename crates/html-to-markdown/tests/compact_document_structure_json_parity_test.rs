@@ -28,7 +28,8 @@ fn compact_document_structure_json_matches_document_structure_and_fixture() {
     let full_json = serde_json::to_string_pretty(&full_document).expect("the full structure serializes");
     let compact_json = serde_json::to_string_pretty(&compact_document).expect("the compact structure serializes");
 
-    let expected = EXPECTED.trim_end();
+    let expected = EXPECTED.replace("\r\n", "\n");
+    let expected = expected.trim_end();
     assert_eq!(full_json.trim_end(), expected);
     assert_eq!(compact_json.trim_end(), expected);
     assert_eq!(compact_json, full_json);
