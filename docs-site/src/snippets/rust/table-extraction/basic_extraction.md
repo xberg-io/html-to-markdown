@@ -1,5 +1,5 @@
 ```rust
-use html_to_markdown_rs::{ConversionOptions, convert};
+use html_to_markdown_rs::convert;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let html = r#"
@@ -10,9 +10,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 </table>
 "#;
 
-    // `tables` is collected alongside the document tree, so it must be enabled.
-    let options = ConversionOptions::builder().include_document_structure(true).build();
-    let result = convert(html, Some(options))?;
+    // Tables are extracted on every conversion; include_document_structure is not required.
+    let result = convert(html, None)?;
 
     for table in &result.tables {
         for cell in &table.grid.cells {

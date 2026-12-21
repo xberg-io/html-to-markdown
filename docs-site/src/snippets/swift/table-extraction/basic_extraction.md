@@ -1,9 +1,7 @@
 ```swift
 import HtmlToMarkdown
 
-let options = try conversionOptionsFromJson(
-    "{\"include_document_structure\":true}"
-)
+let options = try conversionOptionsFromJson("{}")
 
 let html = """
 <table>

@@ -39,6 +39,7 @@ fn collect(config: MetadataConfig) -> [usize; 5] {
         #[cfg(feature = "visitor")]
         visitor: None,
         structure_collector: None,
+        table_collector: None,
         compact_structure: false,
         base_url: None,
         document_base_href: None,

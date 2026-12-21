@@ -8,7 +8,7 @@ var html = @"
     <tr><td>Bob</td><td>25</td></tr>
 </table>";
 
-var options = new ConversionOptions { IncludeDocumentStructure = true };
+var options = new ConversionOptions();
 var result = HtmlToMarkdownConverter.Convert(html, options);
 
 foreach (var table in result.Tables)

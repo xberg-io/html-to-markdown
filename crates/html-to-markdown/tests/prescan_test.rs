@@ -177,6 +177,13 @@ fn doctype_removed() {
 }
 
 #[test]
+fn has_table_flag() {
+    assert!(report("<table><tr><td>a</td></tr></table>").has_table);
+    assert!(report("<TABLE><tr><td>a</td></tr></TABLE>").has_table);
+    assert!(!report("<div><p>table</p></div>").has_table);
+}
+
+#[test]
 fn cow_borrowed_when_no_change() {
     let html = "<p>hello world</p>";
     let (cow, _) = prescan::run(html);

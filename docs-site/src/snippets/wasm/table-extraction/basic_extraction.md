@@ -14,7 +14,6 @@ const html = `
 `;
 
 const options = WasmConversionOptions.default();
-options.includeDocumentStructure = true;
 
 const result = convert(html, options);
 

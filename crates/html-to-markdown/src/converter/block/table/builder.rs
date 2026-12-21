@@ -359,6 +359,7 @@ pub(super) fn column_widths(
             prepass_ctx.header_capture = None;
         }
         prepass_ctx.structure_collector = None;
+        prepass_ctx.table_collector = None;
         #[cfg(feature = "inline-images")]
         {
             prepass_ctx.inline_collector = None;
@@ -490,6 +491,7 @@ fn render_caption(tag: &crate::dom::HTMLTag<'_>, output: &mut String, env: DataE
         text_in_markers: true,
         escapes_hyphens: true,
         structure_collector: None,
+        table_collector: None,
         ..env.handler.ctx.clone()
     };
     let mut text = String::new();

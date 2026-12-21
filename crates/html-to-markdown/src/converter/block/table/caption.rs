@@ -29,6 +29,7 @@ pub fn handle_caption(
         // ~keep not collect it again: a formula would become both an annotation and a node.
         let mut render_ctx = handler.ctx.clone();
         render_ctx.structure_collector = None;
+        render_ctx.table_collector = None;
         let mut text = String::new();
         let children = tag.children();
         {

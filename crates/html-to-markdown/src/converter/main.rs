@@ -31,6 +31,7 @@ use crate::error::Result;
 use crate::options::ConversionOptions;
 
 use crate::converter::context::{Context, InlineCollectorHandle};
+use crate::types::TableCollectorHandle;
 use crate::types::structure_collector::StructureCollectorHandle;
 
 mod block_boundary;
@@ -67,6 +68,8 @@ pub struct ConversionParameters<'a> {
     #[cfg(feature = "visitor")]
     pub visitor: Option<crate::visitor::VisitorHandle>,
     pub structure_collector: Option<StructureCollectorHandle>,
+    /// Collects extracted tables when the document tree is not requested.
+    pub table_collector: Option<TableCollectorHandle>,
     /// Return the document tree in compact form instead of materializing it.
     pub compact_structure: bool,
     pub base_url: Option<std::rc::Rc<url::Url>>,
@@ -91,6 +94,7 @@ pub fn convert_html_impl(
     let compact_structure = parameters.compact_structure;
     let inert_bodies = parameters.inert_bodies;
     let structure_collector = parameters.structure_collector.as_ref().map(std::rc::Rc::clone);
+    let table_collector = parameters.table_collector.as_ref().map(std::rc::Rc::clone);
     let (preprocessed, prepare_limit, as_written, kept_scripts) = prepare_html(html, options)?;
     let repaired_page = std::cell::OnceCell::new();
     let ParsedPage {
@@ -153,7 +157,9 @@ pub fn convert_html_impl(
     drop(dom_ctx);
     drop(dom);
     drop(preprocessed);
-    let (document, tables) = structure_output::finish_structure_collector(structure_collector, compact_structure);
+    let (document, structure_tables) =
+        structure_output::finish_structure_collector(structure_collector, compact_structure);
+    let tables = structure_output::finish_table_collector(table_collector, structure_tables);
     trace_render_complete(&output, &tables);
     Ok((output, document, tables, depth_warning))
 }

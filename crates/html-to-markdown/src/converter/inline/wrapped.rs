@@ -665,6 +665,7 @@ mod tests {
                 #[cfg(feature = "visitor")]
                 visitor: None,
                 structure_collector: None,
+                table_collector: None,
                 reference_collector: None,
                 base_url: None,
                 own_page: OwnPage::UnknownWithoutBase,

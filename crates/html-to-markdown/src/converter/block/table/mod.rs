@@ -96,12 +96,16 @@ pub fn handle_table_with_context(
 /// Open the table's structure node before its cells render, so a nested table can parent to it
 /// and the table appears at its own place in document order.
 fn begin_table_output(node_handle: &crate::dom::NodeHandle, parser: &crate::dom::Parser, handler: HandlerContext<'_>) {
-    let Some(ref sc) = handler.ctx.structure_collector else {
+    let structure_collector = handler.ctx.structure_collector.as_ref();
+    let table_collector = handler.ctx.table_collector.as_ref();
+    if structure_collector.is_none() && table_collector.is_none() {
         return;
-    };
+    }
     // ~keep The enclosing cell's text capture stops at every table it holds, whether or not this
     // ~keep table collects a grid of its own.
-    if handler.ctx.capture_cell_text {
+    if handler.ctx.capture_cell_text
+        && let Some(sc) = structure_collector
+    {
         sc.borrow_mut().enter_nested_table_text();
     }
     if handler.ctx.in_table_grid_replay {
@@ -112,7 +116,11 @@ fn begin_table_output(node_handle: &crate::dom::NodeHandle, parser: &crate::dom:
         Some(crate::dom::Node::Tag(tag))
             if crate::types::table_grid::reports_table(tag, parser, Some(&handler.ctx.excluded_node_ids))
     );
-    sc.borrow_mut().begin_table(report);
+    if let Some(sc) = structure_collector {
+        sc.borrow_mut().begin_table(report);
+    } else if let Some(tc) = table_collector {
+        tc.borrow_mut().begin_table(report);
+    }
 }
 
 fn append_table_output(
@@ -122,13 +130,22 @@ fn append_table_output(
     handler: HandlerContext<'_>,
     table_output: &str,
 ) {
-    if let Some(ref sc) = handler.ctx.structure_collector {
-        if handler.ctx.capture_cell_text {
+    let structure_collector = handler.ctx.structure_collector.as_ref();
+    let table_collector = handler.ctx.table_collector.as_ref();
+    if structure_collector.is_some() || table_collector.is_some() {
+        if handler.ctx.capture_cell_text
+            && let Some(sc) = structure_collector
+        {
             sc.borrow_mut().exit_nested_table_text();
         }
         if !handler.ctx.in_table_grid_replay {
             let grid = collect_table_grid(node_handle, parser, handler).unwrap_or_default();
-            sc.borrow_mut().finish_table(grid, table_output.trim().to_string());
+            let markdown = table_output.trim().to_string();
+            if let Some(sc) = structure_collector {
+                sc.borrow_mut().finish_table(grid, markdown);
+            } else if let Some(tc) = table_collector {
+                tc.borrow_mut().finish_table(grid, markdown);
+            }
         }
     }
 
@@ -257,7 +274,13 @@ fn collect_grid_cell(
     {
         cell_ctx.inline_collector = None;
     }
+    // ~keep The replay measures the cell; the visitor already saw its nodes in the render pass.
+    #[cfg(feature = "visitor")]
+    {
+        cell_ctx.visitor = None;
+    }
     cell_ctx.structure_collector = Some(std::rc::Rc::clone(&scratch));
+    cell_ctx.table_collector = None;
 
     let mut text = String::new();
     if let Some(crate::dom::Node::Tag(cell_tag)) = cell_handle.get(parser) {
@@ -323,6 +346,7 @@ fn collect_grid_caption(
         caption_ctx.visitor = None;
     }
     caption_ctx.structure_collector = Some(std::rc::Rc::clone(&scratch));
+    caption_ctx.table_collector = None;
 
     let mut sink = String::new();
     for child_handle in caption_tag.children().top() {

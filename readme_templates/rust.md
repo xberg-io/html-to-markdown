@@ -202,11 +202,11 @@ for img in &result.images {
 
 ## Table Extraction
 
-Structured table data is exposed on `ConversionResult.tables`. It is collected alongside the
-document tree, so it requires `include_document_structure(true)`:
+Structured table data is exposed on `ConversionResult.tables` on every conversion. The
+document tree remains opt-in via `include_document_structure(true)`:
 
 ```rust
-use html_to_markdown_rs::{convert, ConversionOptions};
+use html_to_markdown_rs::convert;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let html = r#"
@@ -217,8 +217,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     </table>
     "#;
 
-    let options = ConversionOptions::builder().include_document_structure(true).build();
-    let result = convert(html, Some(options))?;
+    let result = convert(html, None)?;
 
     println!("{}", result.content.clone().unwrap_or_default());
     for table in &result.tables {

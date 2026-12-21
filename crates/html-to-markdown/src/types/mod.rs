@@ -22,6 +22,7 @@ pub use result::ConversionResult;
 pub use structure_builder::build_document_structure;
 pub use structure_collector::{StructureCollector, StructureCollectorHandle};
 pub use tables::{GridCell, TableData, TableGrid};
+pub(crate) use tables::{TableCollector, TableCollectorHandle};
 pub use warnings::{ProcessingWarning, WarningKind};
 
 /// Whether `annotations` holds a formula at a zero-length range.

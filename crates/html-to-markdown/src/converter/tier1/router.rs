@@ -224,6 +224,8 @@ pub fn classify(report: &PrescanReport, options: &ConversionOptions) -> RouterDe
 fn input_or_mode_requires_tier2(report: &PrescanReport, options: &ConversionOptions) -> bool {
     report.had_cdata
         || report.had_unescaped_lt
+        // ~keep Table extraction runs on every conversion; Tier-1 has no table grid collector.
+        || report.has_table
         || options.wrap
         || options.convert_as_inline
         || options.preprocessing.preset != PreprocessingPreset::Standard

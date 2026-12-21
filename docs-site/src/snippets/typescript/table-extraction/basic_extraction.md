@@ -13,7 +13,7 @@ const html = `
 </table>
 `;
 
-const result = convert(html, { includeDocumentStructure: true });
+const result = convert(html);
 
 for (const table of result.tables ?? []) {
   for (const cell of table.grid.cells ?? []) {

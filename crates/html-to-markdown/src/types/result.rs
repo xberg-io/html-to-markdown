@@ -48,10 +48,9 @@ pub struct ConversionResult {
 
     /// Extracted tables with structured cell data and markdown representation.
     ///
-    /// Table data is collected by the same pass that builds [`Self::document`], so it is
-    /// populated only when `ConversionOptions::include_document_structure` is `true`. With the
-    /// default options this is an empty vec even for input that contains tables — the tables
-    /// still appear in [`Self::content`] as rendered Markdown.
+    /// Populated on every conversion, independent of
+    /// [`ConversionOptions::include_document_structure`]: the same pass collects the grid and
+    /// the rendered table Markdown, while the document tree is built only when requested.
     pub tables: Vec<TableData>,
 
     /// Extracted inline images from data URIs and SVGs.

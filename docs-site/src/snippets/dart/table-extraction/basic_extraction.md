@@ -14,9 +14,7 @@ Future<void> main() async {
 </table>
 ''';
 
-  final options = await createConversionOptionsFromJson(
-    json: '{"include_document_structure":true}',
-  );
+  final options = await createConversionOptionsFromJson(json: '{}');
   final result = await H2mBridge.convert(html, options: options);
 
   for (final table in result.tables) {

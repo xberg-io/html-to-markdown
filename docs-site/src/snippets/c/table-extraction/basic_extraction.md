@@ -10,10 +10,8 @@ int main(void) {
         "<tr><td>Bob</td><td>25</td></tr>"
         "</table>";
 
-    /* include_document_structure must be enabled to populate result.tables;
-     * with the default options the "tables" array in the JSON is empty. */
-    HTMAlefHandle options =
-        htm_conversion_options_from_json("{\"include_document_structure\":true}");
+    /* Tables are extracted on every conversion; include_document_structure is not required. */
+    HTMAlefHandle options = htm_conversion_options_from_json("{}");
     if (options == 0) {
         fprintf(stderr, "options failed: %s\n", htm_last_error_context());
         return 1;

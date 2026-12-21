@@ -15,6 +15,7 @@ use crate::inline_images::InlineImageCollector;
 
 use crate::converter::reference_collector::ReferenceCollectorHandle;
 use crate::options::InlineDataMedia;
+use crate::types::TableCollectorHandle;
 use crate::types::structure_collector::StructureCollectorHandle;
 
 #[cfg(test)]
@@ -51,6 +52,7 @@ pub struct ContextParameters {
     #[cfg(feature = "visitor")]
     pub visitor: Option<crate::visitor::VisitorHandle>,
     pub structure_collector: Option<StructureCollectorHandle>,
+    pub table_collector: Option<TableCollectorHandle>,
     pub reference_collector: Option<ReferenceCollectorHandle>,
     pub base_url: Option<Rc<url::Url>>,
     pub own_page: crate::converter::url_resolve::OwnPage,
@@ -413,6 +415,8 @@ pub struct Context {
     ///
     /// Populated when `options.include_document_structure == true`.
     pub(crate) structure_collector: Option<StructureCollectorHandle>,
+    /// Collects [`crate::types::TableData`] when the document tree is not requested.
+    pub(crate) table_collector: Option<TableCollectorHandle>,
     #[cfg(feature = "metadata")]
     pub(crate) header_capture: Option<Rc<RefCell<super::heading_metadata::HeaderCapture>>>,
     /// Optional reference collector for reference-style links.
@@ -549,6 +553,7 @@ impl Context {
             #[cfg(feature = "visitor")]
             visitor: parameters.visitor,
             structure_collector: parameters.structure_collector,
+            table_collector: parameters.table_collector,
             reference_collector: parameters.reference_collector,
             base_url: parameters.base_url,
             own_page: Rc::new(parameters.own_page),
@@ -731,6 +736,7 @@ impl Context {
             visitor_error: Rc::new(RefCell::new(None)),
             is_unobserved: true,
             structure_collector: None,
+            table_collector: None,
             reference_collector: None,
             ..self.clone()
         }
@@ -823,6 +829,7 @@ mod inline_buffer_tests {
                 #[cfg(feature = "visitor")]
                 visitor: None,
                 structure_collector: None,
+                table_collector: None,
                 reference_collector: None,
                 base_url: None,
                 own_page: crate::converter::url_resolve::OwnPage::UnknownWithoutBase,

@@ -14,9 +14,7 @@ html := `
 </table>
 `
 
-result, err := htmltomarkdown.Convert(html, &htmltomarkdown.ConversionOptions{
-    IncludeDocumentStructure: true,
-})
+result, err := htmltomarkdown.Convert(html, &htmltomarkdown.ConversionOptions{})
 if err != nil {
     log.Fatal(err)
 }

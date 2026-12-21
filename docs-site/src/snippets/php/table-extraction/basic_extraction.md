@@ -10,8 +10,8 @@ $html = <<<HTML
 </table>
 HTML;
 
-// tables are populated only when includeDocumentStructure is enabled.
-$options = ConversionOptions::from_json(json_encode(['includeDocumentStructure' => true]));
+// Tables are extracted on every conversion; includeDocumentStructure is not required.
+$options = ConversionOptions::from_json(json_encode([]));
 $result = HtmlToMarkdownApi::convert($html, $options);
 
 foreach ($result->getTables() as $table) {

@@ -11,10 +11,8 @@ fun main() {
         </table>
     """.trimIndent()
 
-    // Table extraction requires `includeDocumentStructure = true` — without it,
-    // `result.tables` is always empty even for table-heavy HTML.
-    val options = ConversionOptions(includeDocumentStructure = true)
-    val result = HtmlToMarkdown.convert(html, options)
+    // Tables are extracted on every conversion; includeDocumentStructure is not required.
+    val result = HtmlToMarkdown.convert(html, ConversionOptions())
 
     for (table in result.tables) {
         println(table.markdown)

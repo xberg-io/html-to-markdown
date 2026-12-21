@@ -90,10 +90,15 @@ fn should_expose_the_caption_beside_the_markdown_table_data() {
 }
 
 #[test]
-fn should_leave_the_caption_empty_when_the_table_has_none() {
+fn should_report_the_table_without_a_caption_on_a_plain_conversion() {
     let result = convert("<table><tr><td>1</td></tr></table>", None).expect("conversion should succeed");
 
-    assert!(result.tables.is_empty(), "the default options do not extract tables");
+    assert_eq!(result.tables.len(), 1, "tables are extracted on every conversion");
+    assert_eq!(
+        result.tables[0].grid.caption, None,
+        "a table with no caption reports none"
+    );
+    assert!(result.document.is_none(), "the document tree stays opt-in");
 }
 
 #[test]

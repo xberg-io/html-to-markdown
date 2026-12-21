@@ -32,7 +32,7 @@ import { convert, ConversionOptions } from "@xberg-io/html-to-markdown";
 const result = convert(html);
 const markdown = result.content; // Converted Markdown string
 const metadata = result.metadata; // Metadata (when extractMetadata: true)
-const tables = result.tables; // Structured table data (needs includeDocumentStructure: true)
+const tables = result.tables; // Structured table data
 const document = result.document; // Document-level info (needs includeDocumentStructure: true)
 const warnings = result.warnings; // Any conversion warnings
 ```
@@ -48,7 +48,7 @@ require 'html_to_markdown'
 result = HtmlToMarkdown.convert(html)
 markdown = result.content       # Converted Markdown string
 metadata = result.metadata      # Metadata (when extract_metadata: true)
-tables   = result.tables        # Structured table data (when include_document_structure: true)
+tables   = result.tables        # Structured table data
 document = result.document      # Document-level info
 warnings = result.warnings      # Any conversion warnings
 ```
@@ -65,7 +65,7 @@ use HtmlToMarkdown\HtmlToMarkdownApi;
 $result   = HtmlToMarkdownApi::convert($html);
 $markdown = $result->content;           // Converted Markdown string
 $metadata = $result->getMetadata();     // Metadata
-$tables   = $result->getTables();       // Structured table data (needs includeDocumentStructure: true)
+$tables   = $result->getTables();       // Structured table data
 $document = $result->getDocument();     // Document-level info (needs includeDocumentStructure: true)
 $warnings = $result->getWarnings();     // Any conversion warnings
 ```
@@ -104,7 +104,7 @@ Converts HTML to Markdown. Returns a `ConversionResult` record with all results 
 var result   = {{ csharp_wrapper_class }}.Convert(html, null);
 var markdown = result.Content;    // Converted Markdown string
 var metadata = result.Metadata;
-var tables   = result.Tables;      // Populated when ConversionOptions.IncludeDocumentStructure is true
+var tables   = result.Tables;      // Structured table data
 ```
 
 {% elif language == 'elixir' %}
@@ -117,7 +117,7 @@ Converts HTML to Markdown. Returns `{:ok, result}` where result is a struct with
 result.content          # Converted Markdown string
 result.metadata         # HtmlMetadata struct (always present; extract_metadata defaults to true)
 result.metadata.images  # Extracted images
-result.tables           # Table data list (empty unless include_document_structure: true)
+result.tables           # Table data list
 result.document         # Document-level structure (nil unless include_document_structure: true)
 result.warnings         # Any conversion warnings
 ```

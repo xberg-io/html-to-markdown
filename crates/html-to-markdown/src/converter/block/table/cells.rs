@@ -639,6 +639,7 @@ fn visitor_cell_contents(visit: RowVisit<'_>) -> Vec<String> {
         collect_ctx.header_capture = None;
     }
     collect_ctx.structure_collector = None;
+    collect_ctx.table_collector = None;
     #[cfg(feature = "inline-images")]
     {
         collect_ctx.inline_collector = None;

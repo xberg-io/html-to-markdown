@@ -512,7 +512,7 @@ fn try_tier1<F: OutputForm>(
         crate::options::TierStrategy::Tier2 => None,
         crate::options::TierStrategy::Auto => {
             let decision = crate::converter::tier1::router::classify(&report, options);
-            if decision == crate::converter::tier1::RouterDecision::Tier1 {
+            if decision == crate::converter::tier1::RouterDecision::Tier1 && !mentions_table(prepared.html.as_ref()) {
                 run_tier1(prepared, options, &report, policy).map(F::from_markdown)
             } else {
                 tracing::debug!(target: "html_to_markdown::convert", "router selected tier-2 conversion path directly");
@@ -522,6 +522,21 @@ fn try_tier1<F: OutputForm>(
         #[cfg(any(test, feature = "testkit"))]
         crate::options::TierStrategy::Tier1 => run_tier1(prepared, options, &report, policy).map(F::from_markdown),
     }
+}
+
+fn mentions_table(html: &str) -> bool {
+    let bytes = html.as_bytes();
+    let mut index = 0;
+    while index + 6 <= bytes.len() {
+        if bytes[index..index + 6].eq_ignore_ascii_case(b"<table") {
+            let next = bytes.get(index + 6).copied();
+            if matches!(next, Some(b'>' | b'/' | b' ' | b'\t' | b'\n' | b'\r') | None) {
+                return true;
+            }
+        }
+        index += 1;
+    }
+    false
 }
 
 fn mentions_data_as(html: &str) -> bool {
@@ -629,6 +644,8 @@ fn call_converter<F: OutputForm>(
     let structure = options
         .include_document_structure
         .then(|| std::rc::Rc::new(std::cell::RefCell::new(crate::types::StructureCollector::new())));
+    let table_collector = (!options.include_document_structure)
+        .then(|| std::rc::Rc::new(std::cell::RefCell::new(crate::types::TableCollector::new())));
     crate::converter::convert_html_impl(
         prepared.html.as_ref(),
         options,
@@ -641,6 +658,7 @@ fn call_converter<F: OutputForm>(
             #[cfg(feature = "visitor")]
             visitor,
             structure_collector: structure,
+            table_collector,
             compact_structure: F::COMPACT,
             base_url: prepared.effective_base.clone(),
             document_base_href: prepared.metadata_base_href.as_deref(),

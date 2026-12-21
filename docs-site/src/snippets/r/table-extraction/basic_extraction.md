@@ -9,9 +9,8 @@ html <- "
 </table>
 "
 
-# `tables` is collected alongside the document tree, so it must be enabled.
-opts <- conversion_options(include_document_structure = TRUE)
-result <- convert(html, opts)
+# Tables are extracted on every conversion; include_document_structure is not required.
+result <- convert(html, conversion_options())
 
 for (table in result$tables) {
   for (cell in table$grid$cells) {

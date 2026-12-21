@@ -14,9 +14,7 @@ public class TableExample {
             </table>
             """;
 
-        ConversionOptions options = ConversionOptions.builder()
-            .withIncludeDocumentStructure(true)
-            .build();
+        ConversionOptions options = ConversionOptions.builder().build();
         ConversionResult result = HtmlToMarkdown.convert(html, options);
 
         for (var table : result.tables()) {

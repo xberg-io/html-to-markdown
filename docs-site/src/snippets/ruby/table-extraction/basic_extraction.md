@@ -9,8 +9,8 @@ html = <<~HTML
   </table>
 HTML
 
-# Tables are only populated when `include_document_structure` is enabled.
-result = HtmlToMarkdown.convert(html, include_document_structure: true)
+# Tables are extracted on every conversion; include_document_structure is not required.
+result = HtmlToMarkdown.convert(html)
 
 result.tables.each do |table|
   table.grid.cells.group_by(&:row).each do |_row, cells|

@@ -21,6 +21,8 @@ pub struct PrescanReport {
     pub has_script_or_style: bool,
     /// SVG depth ever exceeded zero.
     pub has_svg: bool,
+    /// Saw a `<table>` tag outside SVG.
+    pub has_table: bool,
 }
 
 // ~keep Tags that are stripped of their content by the prescan.
@@ -237,7 +239,11 @@ impl<'a> Prescanner<'a> {
         {
             name_end += 1;
         }
-        self.report.had_custom_elements |= self.bytes[tag_start..name_end].contains(&b'-');
+        let name = &self.bytes[tag_start..name_end];
+        if name.eq_ignore_ascii_case(b"table") {
+            self.report.has_table = true;
+        }
+        self.report.had_custom_elements |= name.contains(&b'-');
     }
 
     fn escape_less_than(&mut self) {

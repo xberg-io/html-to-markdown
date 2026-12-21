@@ -15,9 +15,8 @@ pub fn main() !void {
         \\</table>
     ;
 
-    // Tables are only populated in `result.tables` when
-    // `include_document_structure` is enabled.
-    const result_json = try html_to_markdown.convert(html, "{\"include_document_structure\":true}");
+    // Tables are extracted on every conversion; include_document_structure is not required.
+    const result_json = try html_to_markdown.convert(html, "{}");
     defer std.heap.c_allocator.free(result_json);
 
     var parsed = try std.json.parseFromSlice(std.json.Value, allocator, result_json, .{});

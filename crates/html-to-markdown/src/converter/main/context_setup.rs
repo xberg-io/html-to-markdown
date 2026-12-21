@@ -22,6 +22,7 @@ pub(super) fn create_conversion_context(
             #[cfg(feature = "visitor")]
             visitor: parameters.visitor,
             structure_collector: parameters.structure_collector,
+            table_collector: parameters.table_collector,
             reference_collector: reference_collector.map(std::rc::Rc::clone),
             base_url: parameters.base_url,
             own_page: crate::converter::url_resolve::OwnPage::of(html, options.base_url.as_deref()),

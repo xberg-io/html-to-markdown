@@ -1,5 +1,6 @@
 //! Finishing the structure collector into the document tree the caller requested.
 
+use crate::types::TableCollectorHandle;
 use crate::types::structure_collector::StructureCollectorHandle;
 
 /// Consume the structure collector and return the collected document tree and extracted
@@ -24,4 +25,15 @@ pub(super) fn finish_structure_collector(
         let (doc, tables) = collector.finish();
         (crate::types::CollectedDocument::Full(Some(doc)), tables)
     }
+}
+
+/// Consume the tables-only collector when no structure collector collected tables.
+pub(super) fn finish_table_collector(
+    tc: Option<TableCollectorHandle>,
+    structure_tables: Vec<crate::types::TableData>,
+) -> Vec<crate::types::TableData> {
+    let Some(collector) = tc.and_then(|rc| std::rc::Rc::try_unwrap(rc).ok()) else {
+        return structure_tables;
+    };
+    collector.into_inner().finish()
 }

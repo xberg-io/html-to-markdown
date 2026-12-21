@@ -465,6 +465,7 @@ impl TableWalk {
             // ~keep The grid capture records the caption's structure from its own replay, so this
             // ~keep render walk must not record it again (a formula would be a node and an annotation).
             ctx.structure_collector = None;
+            ctx.table_collector = None;
         }
         let ctx = if matches!(spec.kind, CellKind::Caption) {
             ctx
@@ -628,6 +629,7 @@ fn detach_collectors(ctx: &mut Context) {
         ctx.header_capture = None;
     }
     ctx.structure_collector = None;
+    ctx.table_collector = None;
     #[cfg(feature = "inline-images")]
     {
         ctx.inline_collector = None;

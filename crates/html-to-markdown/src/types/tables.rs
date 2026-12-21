@@ -62,6 +62,9 @@ pub struct GridCell {
     #[cfg_attr(feature = "serde", serde(default = "default_span"))]
     pub col_span: u32,
     /// Whether this is a header cell: a `<th>`, or a cell inside `<thead>`.
+    ///
+    /// A header row made of `<td>` elements inside `<thead>` therefore still reports header
+    /// cells.
     #[cfg_attr(feature = "serde", serde(default))]
     pub is_header: bool,
     /// Whether the Markdown rendering uses this cell's row as the table's header row without an
@@ -79,6 +82,10 @@ pub struct GridCell {
     #[cfg_attr(feature = "serde", serde(default))]
     pub text: String,
     /// Inline annotations within [`Self::text`], as byte offsets into that text.
+    ///
+    /// A `<sub>` or `<sup>` inside the cell is reported as
+    /// [`AnnotationKind::Subscript`](super::document::AnnotationKind::Subscript) or
+    /// [`AnnotationKind::Superscript`](super::document::AnnotationKind::Superscript).
     #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "Vec::is_empty"))]
     pub annotations: Vec<TextAnnotation>,
 }
@@ -96,4 +103,52 @@ pub struct TableData {
     pub grid: TableGrid,
     /// The markdown rendering of this table.
     pub markdown: String,
+}
+
+/// Shared handle for collecting tables when the document structure is not requested.
+pub type TableCollectorHandle = std::rc::Rc<std::cell::RefCell<TableCollector>>;
+
+/// Collects [`TableData`] in document order without building a document tree.
+#[derive(Debug, Default)]
+pub struct TableCollector {
+    /// Extracted tables.
+    tables: Vec<TableData>,
+    /// Position reserved for each open table, so nested tables keep document order.
+    table_data_starts: Vec<usize>,
+    /// Whether each open table reports data (empty tables keep the stack balanced only).
+    reported: Vec<bool>,
+}
+
+impl TableCollector {
+    pub(crate) const fn new() -> Self {
+        Self {
+            tables: Vec::new(),
+            table_data_starts: Vec::new(),
+            reported: Vec::new(),
+        }
+    }
+
+    /// Reserve the table's place before its cells render.
+    pub(crate) fn begin_table(&mut self, report: bool) {
+        self.table_data_starts.push(self.tables.len());
+        self.reported.push(report);
+    }
+
+    /// Insert the finished table at its reserved place.
+    pub(crate) fn finish_table(&mut self, grid: TableGrid, markdown: String) {
+        let start = self
+            .table_data_starts
+            .pop()
+            .unwrap_or(self.tables.len())
+            .min(self.tables.len());
+        if !self.reported.pop().unwrap_or(false) {
+            return;
+        }
+        self.tables.insert(start, TableData { grid, markdown });
+    }
+
+    /// Return the collected tables in document order.
+    pub(crate) fn finish(self) -> Vec<TableData> {
+        self.tables
+    }
 }

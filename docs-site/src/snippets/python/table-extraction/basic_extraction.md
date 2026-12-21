@@ -1,5 +1,5 @@
 ```python
-from html_to_markdown import ConversionOptions, convert
+from html_to_markdown import convert
 
 html = """
 <table>
@@ -9,8 +9,8 @@ html = """
 </table>
 """
 
-# `tables` is collected alongside the document tree, so it must be enabled.
-result = convert(html, ConversionOptions(include_document_structure=True))
+# Tables are extracted on every conversion; include_document_structure is not required.
+result = convert(html)
 
 for table in result.tables:
     for cell in table.grid.cells:

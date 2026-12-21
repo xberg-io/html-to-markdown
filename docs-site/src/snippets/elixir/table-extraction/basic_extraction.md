@@ -7,7 +7,7 @@ html = """
 </table>
 """
 
-opts = %HtmlToMarkdown.ConversionOptions{include_document_structure: true}
+opts = %HtmlToMarkdown.ConversionOptions{}
 {:ok, result} = HtmlToMarkdown.convert(html, opts)
 
 for %HtmlToMarkdown.TableData{grid: grid} <- result.tables do
