@@ -5,7 +5,7 @@
 \alias{NodeContent}
 \title{The semantic content type of a document node}
 \format{
-An object of class \code{environment} of length 11.
+An object of class \code{environment} of length 12.
 }
 \usage{
 NodeContent

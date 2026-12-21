@@ -24,6 +24,7 @@ fn document_structure_json_shape_is_stable() {
         .document
         .expect("include_document_structure should populate the tree");
     let json = serde_json::to_string_pretty(&document).expect("the structure serializes");
+    let expected = EXPECTED.replace("\r\n", "\n");
 
-    assert_eq!(json.trim_end(), EXPECTED.trim_end());
+    assert_eq!(json.trim_end(), expected.trim_end());
 }

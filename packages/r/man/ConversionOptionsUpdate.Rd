@@ -111,9 +111,13 @@ options from language-native types. Prefer \code{\link{ConversionOptionsBuilder}
 
 \item{\code{exclude_selectors}}{Optional override for \code{\link[ConversionOptions:exclude_selectors]{ConversionOptions::exclude_selectors}}.}
 
+\item{\code{data_as_elements}}{Optional override for \code{\link[ConversionOptions:data_as_elements]{ConversionOptions::data_as_elements}}.}
+
 \item{\code{tier_strategy}}{Optional override for \code{\link[ConversionOptions:tier_strategy]{ConversionOptions::tier_strategy}}.}
 
 \item{\code{base_url}}{Optional override for \code{\link[ConversionOptions:base_url]{ConversionOptions::base_url}}.}
+
+\item{\code{underline_symbol}}{Optional override for \code{\link[ConversionOptions:underline_symbol]{ConversionOptions::underline_symbol}}.}
 
 \item{\code{visitor}}{Optional override for \code{\link[ConversionOptions:visitor]{ConversionOptions::visitor}}.}
 }}

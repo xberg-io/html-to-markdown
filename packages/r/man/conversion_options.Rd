@@ -52,8 +52,10 @@ conversion_options(
   infer_dimensions = NULL,
   max_depth = NULL,
   exclude_selectors = NULL,
+  data_as_elements = NULL,
   tier_strategy = NULL,
   base_url = NULL,
+  underline_symbol = NULL,
   visitor = NULL
 )
 }
@@ -152,9 +154,13 @@ conversion_options(
 
 \item{exclude_selectors}{CSS selectors for elements to exclude entirely (element + all content)}
 
+\item{data_as_elements}{Elements whose \code{data-as} attribute names the element they stand for}
+
 \item{tier_strategy}{Which conversion tier to use}
 
 \item{base_url}{Base URL to resolve relative \code{href}/\code{src} destinations against}
+
+\item{underline_symbol}{Markdown notation for underlined text (e.g. \code{"<u>"})}
 
 \item{visitor}{Optional visitor for custom traversal logic}
 }

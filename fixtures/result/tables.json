@@ -75,7 +75,7 @@
   },
   {
     "id": "result_tables_without_structure_flag",
-    "description": "Tables array is empty when includeDocumentStructure is false",
+    "description": "Tables array is populated when includeDocumentStructure is false",
     "input": {
       "html": "<table><tr><th>X</th></tr><tr><td>Y</td></tr></table>"
     },
@@ -87,13 +87,13 @@
       {
         "type": "count_equals",
         "field": "tables",
-        "value": 0
+        "value": 1
       }
     ],
     "docs": {
       "topic": "result",
       "stem": "result_tables_without_structure_flag",
-      "title": "Tables array is empty when includeDocumentStructure is false"
+      "title": "Tables array is populated when includeDocumentStructure is false"
     }
   }
 ]

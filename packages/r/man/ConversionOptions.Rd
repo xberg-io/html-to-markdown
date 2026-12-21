@@ -110,9 +110,13 @@ Use \code{\link[ConversionOptions:builder]{ConversionOptions::builder()}} to con
 
 \item{\code{exclude_selectors}}{CSS selectors for elements to exclude entirely (element + all content).}
 
+\item{\code{data_as_elements}}{Elements whose \code{data-as} attribute names the element they stand for.}
+
 \item{\code{tier_strategy}}{Which conversion tier to use.}
 
 \item{\code{base_url}}{Base URL to resolve relative \code{href}/\code{src} destinations against.}
+
+\item{\code{underline_symbol}}{Markdown notation for underlined text (e.g. \code{"<u>"}).}
 
 \item{\code{visitor}}{Optional visitor for custom traversal logic.}
 }}
