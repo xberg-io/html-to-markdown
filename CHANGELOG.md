@@ -5,6 +5,17 @@ All notable changes to html-to-markdown will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.1] - 2026-12-21
+
+### Changed
+
+- Tables are extracted into `result.tables` on every conversion, not only when `include_document_structure` is
+  `true`. The grid carries `GridCell::is_header` (`<th>` and cells inside `<thead>`, including a `<td>` header row),
+  `GridCell::inferred_header`, cell text, and inline annotations so `<sub>`/`<sup>` appear as `Subscript`/
+  `Superscript` without re-parsing the source. Inputs containing a `<table>` route to Tier-2, and the document tree
+  remains opt-in (#1016).
+- Regenerate every binding, stub, docs and e2e suite on alef 0.135.24.
+
 ## [4.1.0] - 2026-12-14
 
 ### Added

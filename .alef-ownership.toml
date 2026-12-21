@@ -47,6 +47,7 @@ owned_paths = [
   "crates/html-to-markdown-wasm/LICENSE",
   "crates/html-to-markdown-wasm/README.md",
   "crates/html-to-markdown-wasm/package.json",
+  "crates/html-to-markdown/README.md",
   "docs-site/src/content/docs/reference/api-c.md",
   "docs-site/src/content/docs/reference/api-csharp.md",
   "docs-site/src/content/docs/reference/api-dart.md",

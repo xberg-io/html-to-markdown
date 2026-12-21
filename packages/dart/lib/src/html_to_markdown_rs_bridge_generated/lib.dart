@@ -1229,10 +1229,9 @@ class ConversionResult {
 
   /// Extracted tables with structured cell data and markdown representation.
   ///
-  /// Table data is collected by the same pass that builds [`Self::document`], so it is
-  /// populated only when `ConversionOptions::include_document_structure` is `true`. With the
-  /// default options this is an empty vec even for input that contains tables — the tables
-  /// still appear in [`Self::content`] as rendered Markdown.
+  /// Populated on every conversion, independent of
+  /// [`ConversionOptions::include_document_structure`]: the same pass collects the grid and
+  /// the rendered table Markdown, while the document tree is built only when requested.
   final List<TableData> tables;
 
   /// Non-fatal processing warnings.
@@ -1472,6 +1471,9 @@ class GridCell {
   final PlatformInt64 colSpan;
 
   /// Whether this is a header cell: a `<th>`, or a cell inside `<thead>`.
+  ///
+  /// A header row made of `<td>` elements inside `<thead>` therefore still reports header
+  /// cells.
   final bool isHeader;
 
   /// Whether the Markdown rendering uses this cell's row as the table's header row without an
@@ -1489,6 +1491,10 @@ class GridCell {
   final String text;
 
   /// Inline annotations within [`Self::text`], as byte offsets into that text.
+  ///
+  /// A `<sub>` or `<sup>` inside the cell is reported as
+  /// [`AnnotationKind::Subscript`](super::document::AnnotationKind::Subscript) or
+  /// [`AnnotationKind::Superscript`](super::document::AnnotationKind::Superscript).
   final List<TextAnnotation> annotations;
 
   const GridCell({
