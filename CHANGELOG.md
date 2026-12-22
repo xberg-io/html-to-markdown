@@ -5,6 +5,13 @@ All notable changes to html-to-markdown will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- With `escape_misc` enabled, a literal `!` immediately before a link is now escaped (`\![text](url)`), so it no
+  longer turns the link into image syntax (#1017).
+
 ## [4.1.1] - 2026-12-21
 
 ### Changed

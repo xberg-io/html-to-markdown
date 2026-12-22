@@ -408,6 +408,18 @@ fn append_link_destination_in_context(
     }
 }
 
+/// Escape a trailing literal `!` so the `[` of the link that follows cannot turn it into an image. ~keep
+fn escape_trailing_bang(output: &mut String) {
+    let Some(before) = output.strip_suffix('!') else {
+        return;
+    };
+    // ~keep an odd run of backslashes means the `!` is already escaped (`escape_ascii`).
+    let backslashes = before.len() - before.trim_end_matches('\\').len();
+    if backslashes % 2 == 0 {
+        output.insert(output.len() - 1, '\\');
+    }
+}
+
 /// Format and append a Markdown link with awareness of an enclosing table cell. ~keep
 pub fn append_markdown_link_in_context(
     output: &mut String,
@@ -422,6 +434,10 @@ pub fn append_markdown_link_in_context(
         title,
         raw_text,
     } = *link;
+    if options.escape_misc {
+        escape_trailing_bang(output);
+    }
+
     if options.link_style == crate::options::validation::LinkStyle::Reference && !href.is_empty() {
         if let Some(collector) = reference_collector {
             let ref_num = collector.borrow_mut().get_or_insert(href, title);
