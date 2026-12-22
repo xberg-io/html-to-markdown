@@ -5,6 +5,14 @@ All notable changes to html-to-markdown will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- A literal `!` before a link no longer turns the link into an image. The `!` is now written as `\!` whenever it
+  would touch a generated `[...](...)` or `[...][n]`, with any escape option, in Markdown and Djot, so untrusted
+  HTML without an `<img>` cannot produce a remote image (#1017).
+
 ## [4.1.1] - 2026-12-21
 
 ### Changed

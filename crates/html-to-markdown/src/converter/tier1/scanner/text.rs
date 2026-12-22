@@ -533,6 +533,12 @@ fn emit_normal_text(state: &mut Tier1State, emission: TextEmission<'_>) -> Resul
         emission.inside_inline,
         emission.base_offset,
     )?;
+    // ~keep Tier-2 escapes a `!` before an element whose output opens a link (issue #1017).
+    if dest[emitted_from..].starts_with('[')
+        && crate::converter::utility::escaping::ends_with_unescaped_bang(&dest[..emitted_from])
+    {
+        return Err(BailReason::Classifier);
+    }
     indent_list_item_text_continuation_lines(dest, emitted_from, list_indent_width);
     escape_backslash_run(dest, emitted_from, in_cell);
     if escape_asterisks && dest[emitted_from..].contains('*') {

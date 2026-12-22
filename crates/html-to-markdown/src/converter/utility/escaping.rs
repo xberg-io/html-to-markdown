@@ -16,6 +16,13 @@ pub use block::{
     is_block_level_name, is_heading_underline, is_rule, leading_indent, line_opens_block, opens_block,
 };
 
+/// Whether `text` ends in a `!` that no backslash escapes: a link written after it reads as an
+/// image (issue #1017).
+pub fn ends_with_unescaped_bang(text: &str) -> bool {
+    text.strip_suffix('!')
+        .is_some_and(|before| before.bytes().rev().take_while(|&byte| byte == b'\\').count() % 2 == 0)
+}
+
 /// Escape a link label or image alt text so it cannot break out of the `[...]` / `![...]`
 /// it is about to be wrapped in.
 ///

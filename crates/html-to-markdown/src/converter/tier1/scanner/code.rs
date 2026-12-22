@@ -432,6 +432,11 @@ fn close_link(state: &mut Tier1State, frame: &OpenTag, options: &ConversionOptio
         }
     }
     if let Some(href) = href.filter(|value| !value.is_empty()) {
+        // ~keep `![` is an image. Tier-2 escapes the `!` (issue #1017).
+        let bracket = dest[..trim_start].rfind('[').unwrap_or(0);
+        if crate::converter::utility::escaping::ends_with_unescaped_bang(&dest[..bracket]) {
+            return Err(BailReason::Classifier);
+        }
         emit_markdown_link_close(dest, trim_start, &href, title.as_deref(), options);
         // ~keep A link with no text still writes `[](href)`: content, as in Tier-2's `convert_node`.
         state.end_document_start_if_written(trim_start.saturating_sub(1));
