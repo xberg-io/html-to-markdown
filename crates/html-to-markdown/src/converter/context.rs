@@ -503,6 +503,7 @@ impl Context {
     // ~keep Raw code ranges must follow edits to their buffer, never edits to the emitted Markdown.
     pub(crate) fn insert_media_space(&self, output: &mut String, at: usize) {
         let buffer = std::ptr::from_ref::<String>(output) as usize;
+        let at = crate::converter::utility::escaping::past_bang_escape(output, at);
         output.insert(at, ' ');
         if let Some(links) = self.inline_code_links.as_ref() {
             for link in links.borrow_mut().iter_mut().filter(|link| link.buffer == buffer) {

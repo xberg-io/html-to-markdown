@@ -146,11 +146,12 @@ fn base_options() -> Vec<(&'static str, ConversionOptions)> {
     fast.extract_metadata = false;
     fast.highlight_style = HighlightStyle::None;
     #[allow(unused_mut)]
-    let mut sets = vec![("auto", auto), ("tier2", tier2), ("fast", fast.clone())];
+    let mut sets = vec![("auto", auto), ("tier2", tier2), ("fast", fast)];
     #[cfg(feature = "testkit")]
     {
-        fast.tier_strategy = TierStrategy::Tier1;
-        sets.push(("tier1", fast));
+        let mut forced = sets[2].1.clone();
+        forced.tier_strategy = TierStrategy::Tier1;
+        sets.push(("tier1", forced));
     }
     sets
 }
@@ -251,4 +252,212 @@ fn should_escape_only_the_bang_that_touches_the_link() {
             assert_eq!(render(&html, &options), expected, "{name} {html}");
         }
     }
+}
+
+/// Joins that a handler makes itself, and offsets that it holds while its children write.
+fn joined_cases() -> Vec<String> {
+    vec![
+        "<a href=\"https://a.example\"><div>x</div>!<span>[s](https://evil.example/p.png)</span></a>".to_string(),
+        format!("<a href=\"https://a.example\"><div>x</div>!<abbr>{A}</abbr></a>"),
+        format!("<h1>!<div><td>{A}</td></div></h1>"),
+        format!("<p><ruby>!<rb>{A}</rb><rt>y</rt></ruby></p>"),
+        format!("<p><ruby>!<rtc>{A}</rtc></ruby></p>"),
+        format!("<ruby><rt>!</rt><rt>{A}</rt></ruby>"),
+        format!("<ruby><rb>!</rb><rtc>{A}</rtc></ruby>"),
+        format!("<p><b>!</b><b>{A}</b></p>"),
+        format!("<p><em>!</em><em>{A}</em></p>"),
+        format!("<p><del>!</del><del>{A}</del></p>"),
+        format!("<p><table><b>!</b> <b>{A}</b></table></p>"),
+        format!("<p>!<a>{A}</a></p>"),
+        format!("<a><span>!</span><a>{A}</a></a>"),
+    ]
+}
+
+#[test]
+fn should_never_fuse_across_a_join_or_a_held_offset() {
+    let mut failures = Vec::new();
+    for (set, options) in option_sets() {
+        for html in joined_cases() {
+            let out = render(&html, &options);
+            if holds_image(&out) {
+                failures.push(format!("{set} {html}: {out:?}"));
+            }
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} failures:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+}
+
+/// Every element that the converter may treat in its own way.
+const ELEMENTS: &[&str] = &[
+    "a",
+    "abbr",
+    "address",
+    "article",
+    "aside",
+    "audio",
+    "b",
+    "bdi",
+    "bdo",
+    "blockquote",
+    "body",
+    "br",
+    "button",
+    "canvas",
+    "caption",
+    "center",
+    "cite",
+    "code",
+    "col",
+    "colgroup",
+    "data",
+    "datalist",
+    "dd",
+    "del",
+    "details",
+    "dfn",
+    "dialog",
+    "dir",
+    "div",
+    "dl",
+    "dt",
+    "em",
+    "fieldset",
+    "figcaption",
+    "figure",
+    "font",
+    "footer",
+    "form",
+    "h1",
+    "h3",
+    "head",
+    "header",
+    "hgroup",
+    "hr",
+    "html",
+    "i",
+    "iframe",
+    "input",
+    "ins",
+    "kbd",
+    "label",
+    "legend",
+    "li",
+    "main",
+    "mark",
+    "menu",
+    "meter",
+    "nav",
+    "noscript",
+    "object",
+    "ol",
+    "optgroup",
+    "option",
+    "output",
+    "p",
+    "picture",
+    "pre",
+    "progress",
+    "q",
+    "rb",
+    "rp",
+    "rt",
+    "rtc",
+    "ruby",
+    "s",
+    "samp",
+    "search",
+    "section",
+    "select",
+    "small",
+    "span",
+    "strike",
+    "strong",
+    "sub",
+    "summary",
+    "sup",
+    "table",
+    "tbody",
+    "td",
+    "template",
+    "textarea",
+    "tfoot",
+    "th",
+    "thead",
+    "time",
+    "title",
+    "tr",
+    "tt",
+    "u",
+    "ul",
+    "var",
+    "video",
+    "wbr",
+    "x-y",
+];
+
+/// Each element alone and in pairs around the `!` and the link, with no real image in the input.
+#[test]
+fn should_never_fuse_in_any_nesting_of_two_elements() {
+    let auto = ConversionOptions::default();
+    let mut strict = auto.clone();
+    strict.whitespace_mode = WhitespaceMode::Strict;
+    let mut fast = auto.clone();
+    fast.extract_metadata = false;
+    fast.highlight_style = HighlightStyle::None;
+    let sets = [("auto", auto), ("strict", strict), ("fast", fast)];
+    let mut failures = Vec::new();
+    let mut check = |html: String| {
+        for (set, options) in &sets {
+            let out = render(&html, options);
+            if holds_image(&out) && failures.len() < 40 {
+                failures.push(format!("{set} {html}: {out:?}"));
+            }
+        }
+    };
+    for x in ELEMENTS {
+        check(format!("<p>!<{x}>{A}</{x}></p>"));
+        check(format!("<{x}>!</{x}>{A}"));
+        check(format!("<a href=\"https://a.example\"><div>x</div>!<{x}>{A}</{x}></a>"));
+        for y in ELEMENTS {
+            check(format!("<{x}>!<{y}>{A}</{y}></{x}>"));
+            check(format!("<{x}><{y}>!</{y}><{y}>{A}</{y}></{x}>"));
+        }
+    }
+    for x in [
+        "ruby", "a", "table", "ul", "dl", "details", "figure", "select", "h1", "label", "video", "div",
+    ] {
+        let parts = [
+            "span", "rb", "rt", "rtc", "li", "dt", "td", "summary", "caption", "div", "b", "a",
+        ];
+        for y in parts {
+            for z in parts {
+                check(format!("<{x}><{y}>!</{y}><{z}>{A}</{z}></{x}>"));
+                check(format!("<{x}>!<{y}><{z}>{A}</{z}></{y}></{x}>"));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Nodes that write nothing after a long run of backslashes must not each count the run.
+#[test]
+fn should_not_recount_a_backslash_run_at_every_node() {
+    let n = 100_000;
+    let html = format!("<p>{}!{}x</p>", "\\".repeat(n), "<!---->".repeat(n));
+    let options = ConversionOptions {
+        tier_strategy: TierStrategy::Tier2,
+        ..ConversionOptions::default()
+    };
+    let start = std::time::Instant::now();
+    render(&html, &options);
+    assert!(
+        start.elapsed() < std::time::Duration::from_secs(30),
+        "{:?}",
+        start.elapsed()
+    );
 }

@@ -29,7 +29,7 @@ use crate::converter::utility::content::{
     link_label_edges, link_text_content, link_text_edges, normalize_link_label, normalized_tag_name,
     push_inline_prefix,
 };
-use crate::converter::utility::escaping::escape_link_label;
+use crate::converter::utility::escaping::{escape_link_label, past_bang_escape};
 use crate::converter::walk::{Child, ChildHook, Close, HookSite, Open};
 use crate::options::{ConversionOptions, InlineDataMedia};
 use crate::text;
@@ -647,7 +647,7 @@ impl LabelWalk {
     /// `child` wrote to `own`, the content of the label.
     fn after_child(&mut self, child: crate::dom::NodeHandle, own: Option<String>, element: &HookSite<'_>) {
         self.content = own.unwrap_or_default();
-        let child_start = self.child_start;
+        let child_start = past_bang_escape(&self.content, self.child_start);
         if !self.convert_as_inline || self.content.len() == child_start {
             return;
         }

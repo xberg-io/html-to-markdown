@@ -68,7 +68,8 @@ impl ControlStart {
             return false;
         };
         if space_owed {
-            output.insert(self.at, ' ');
+            let at = crate::converter::utility::escaping::past_bang_escape(output, self.at);
+            output.insert(at, ' ');
         }
         true
     }

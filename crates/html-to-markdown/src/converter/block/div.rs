@@ -162,7 +162,8 @@ fn open_inline(
 /// Write what a div in an inline context writes after its children.
 pub fn close_inline(end: &InlineDivEnd, output: &mut String) {
     if end.needs_prefix && !output[end.content_start..].starts_with(char::is_whitespace) {
-        output.insert(end.content_start, ' ');
+        let at = crate::converter::utility::escaping::past_bang_escape(output, end.content_start);
+        output.insert(at, ' ');
     }
     if end.in_heading_line && !output.ends_with(char::is_whitespace) {
         output.push(' ');

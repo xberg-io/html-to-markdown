@@ -11,36 +11,23 @@ use super::{
     normalized_node_tag_name, separate_from_block,
 };
 use crate::converter::main_dispatch::{Dispatched, close_capture, close_tag, dispatch_tag};
-use crate::converter::utility::escaping::ends_with_unescaped_bang;
+use crate::converter::utility::escaping::escape_bang_before_link;
 use crate::converter::walk::{Child, Close, HookSite, Open, Scratch, Walker, drive};
 
-/// Where the output of a node starts, when the output before it ends in a `!` that is not escaped.
-fn dangling_bang(scope: &Context, output: &str) -> Option<usize> {
-    (!scope.in_code && !scope.in_code_block && ends_with_unescaped_bang(output)).then_some(output.len())
-}
-
-/// The [`dangling_bang`] of a node, and the same when the node and not its parent escapes it.
-///
-/// ~keep A node that starts where its parent started in the same buffer leaves the escape to the
-/// ~keep parent: the insert would move the start that the parent still holds.
-fn bang_before_node(scope: &Context, parent: Option<&Frame<'_>>, output: &str) -> (Option<usize>, Option<usize>) {
-    let bang = dangling_bang(scope, output);
-    let parent_bang = parent
-        .filter(|frame| !frame.captures() && !frame.child_has_buffer)
-        .and_then(|frame| frame.bang);
-    (bang, bang.filter(|_| bang != parent_bang))
-}
-
-/// Escape the `!` before `start` when the node wrote a link there: `![` is an image (issue #1017).
+/// Where the output of a node starts, when the output before it ends in a `!`.
 ///
 /// ~keep The check is on the output of each node, not in the link writers: a wrapper writes its
 /// ~keep children to a buffer of its own, so a link writer does not see the `!` before the wrapper.
-/// ~keep No node writes an image that starts with `[`.
-fn escape_bang_before_link(output: &mut String, start: Option<usize>) {
-    let Some(start) = start else { return };
-    let Some(written) = output.get(start..) else { return };
-    if written.starts_with('[') && (written.contains("](") || written.contains("][")) {
-        output.insert(start - 1, '\\');
+/// ~keep The backslashes before the `!` are counted only when the node wrote a link: a count at
+/// ~keep each node is quadratic in a long run of them.
+fn dangling_bang(scope: &Context, output: &str) -> Option<usize> {
+    (!scope.in_code && !scope.in_code_block && output.ends_with('!')).then_some(output.len())
+}
+
+/// Escape the `!` before `start` when the node wrote a link there: `![` is an image (issue #1017).
+fn escape_bang_at_node_start(output: &mut String, start: Option<usize>) {
+    if let Some(start) = start {
+        escape_bang_before_link(output, start);
     }
 }
 
@@ -127,10 +114,10 @@ fn end_unopened(
     output: &mut String,
     start: usize,
     metadata_start: Option<usize>,
-    escape_at: Option<usize>,
+    bang: Option<usize>,
 ) {
     end_media_boundary(scope, media_state, output, start, metadata_start);
-    escape_bang_before_link(output, escape_at);
+    escape_bang_at_node_start(output, bang);
 }
 
 /// Where the metadata of the node starts.
@@ -231,8 +218,6 @@ struct Frame<'a> {
     output_start: usize,
     /// See [`dangling_bang`].
     bang: Option<usize>,
-    /// `bang`, when this element and not its parent escapes it.
-    escape_at: Option<usize>,
     first_writer_start: Option<usize>,
     /// The end of the element. `None` for a tag that is dropped: nothing ends it.
     end: Option<Box<TagEnd<'a>>>,
@@ -296,7 +281,7 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
         let handler = HandlerContext::new(options, scope, depth, self.root.dom_ctx);
         let output = current_output(&mut self.captures, self.output);
         let media_start = output.len();
-        let (bang, escape_at) = bang_before_node(scope, parent, output);
+        let bang = dangling_bang(scope, output);
         let metadata_start = metadata_checkpoint(scope);
         let media_state = scope
             .media_boundary
@@ -304,7 +289,7 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
             .map(|state| state.replace(Default::default()));
         if is_table_part(&node_handle, self.parser, handler.dom_ctx) {
             walk_table_parts(&node_handle, self.parser, output, handler);
-            end_unopened(scope, media_state, output, media_start, metadata_start, escape_at);
+            end_unopened(scope, media_state, output, media_start, metadata_start, bang);
             return None;
         }
         scope.last_list.enter(output);
@@ -314,7 +299,7 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
         let mut frame = match enter_node(&node_handle, self.parser, output, handler, self.root.dom_ctx, children) {
             Entered::Complete => {
                 leave_node(node_handle, self.parser, output, scope, first_writer_start);
-                end_unopened(scope, media_state, output, media_start, metadata_start, escape_at);
+                end_unopened(scope, media_state, output, media_start, metadata_start, bang);
                 return None;
             }
             Entered::Children {
@@ -330,7 +315,6 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
                 options: parent.and_then(|frame| frame.options.clone()),
                 output_start,
                 bang,
-                escape_at,
                 first_writer_start,
                 end,
                 child_has_buffer: false,
@@ -399,7 +383,7 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
                 frame.metadata_start,
             );
         }
-        escape_bang_before_link(output, frame.escape_at);
+        escape_bang_at_node_start(output, frame.bang);
         if let Some(mut buffer) = captured {
             buffer.0.0.clear();
             self.spare_captures.push(buffer);

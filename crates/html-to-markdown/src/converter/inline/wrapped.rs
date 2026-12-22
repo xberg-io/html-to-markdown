@@ -537,10 +537,13 @@ pub fn emit_wrapped_inline(
         && merge_symbol.is_some_and(|symbol| {
             open.chars().all(|c| c == symbol) && merge_adjacent_emphasis(output, symbol, open.chars().count())
         });
-    if !merged {
+    if merged {
+        // ~keep The merge takes away the closing delimiter that stood between a `!` and the content.
+        crate::converter::utility::escaping::push_joined(output, trimmed, ctx.in_code);
+    } else {
         output.push_str(open);
+        output.push_str(trimmed);
     }
-    output.push_str(trimmed);
     output.push_str(close);
     append_inline_suffix(output, suffix, !trimmed.is_empty(), node_handle, parser, dom_ctx);
 }

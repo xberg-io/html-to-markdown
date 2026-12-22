@@ -11,6 +11,7 @@
 //! - Visitor callbacks for custom ruby processing
 //! - Whitespace normalization and trimming
 
+use crate::converter::utility::escaping::push_joined;
 use crate::converter::walk::{CaptureEnd, Child, ChildHook, Close, HookSite, Open};
 use std::rc::Rc;
 
@@ -118,7 +119,7 @@ impl ChildHook for RubyHook {
         let buffer = match self.parts[index] {
             RubyPart::Annotation => String::new(),
             RubyPart::NextBase => {
-                flush_base(&mut self.grouped.base_text, element.output);
+                flush_base(&mut self.grouped.base_text, element.output, element.context.in_code);
                 std::mem::take(&mut self.grouped.base_text)
             }
             RubyPart::Base => std::mem::take(&mut self.grouped.base_text),
@@ -135,8 +136,9 @@ impl ChildHook for RubyHook {
         let text = own.unwrap_or_default();
         match self.parts[index] {
             RubyPart::Annotation if self.interleaved => {
-                flush_base(&mut self.grouped.base_text, element.output);
-                element.output.push_str(text.trim());
+                let in_code = element.context.in_code;
+                flush_base(&mut self.grouped.base_text, element.output, in_code);
+                push_joined(element.output, text.trim(), in_code);
             }
             RubyPart::Annotation => self.grouped.annotations.push(text),
             RubyPart::NextBase | RubyPart::Base => self.grouped.base_text = text,
@@ -146,9 +148,9 @@ impl ChildHook for RubyHook {
 
     fn close(mut self: Box<Self>, element: &mut HookSite<'_>) {
         if self.interleaved {
-            flush_base(&mut self.grouped.base_text, element.output);
+            flush_base(&mut self.grouped.base_text, element.output, element.context.in_code);
         } else {
-            emit_grouped(&self.grouped, self.has_rtc, element.output);
+            emit_grouped(&self.grouped, self.has_rtc, element.output, element.context.in_code);
         }
     }
 }
@@ -181,8 +183,8 @@ pub fn open_part(
 }
 
 /// Write `text`, the text of the children of an `rb` or an `rp`, with no space around it.
-pub fn close_text(text: &str, output: &mut String) {
-    output.push_str(text.trim());
+pub fn close_text(text: &str, output: &mut String, in_code: bool) {
+    push_joined(output, text.trim(), in_code);
 }
 
 /// Write `text`, the text of the children of an `rt`, in parentheses.
@@ -211,9 +213,9 @@ fn ruby_tag_sequence(tag: &crate::dom::HTMLTag<'_>, parser: &crate::dom::Parser<
         .collect()
 }
 
-fn flush_base(current_base: &mut String, output: &mut String) {
+fn flush_base(current_base: &mut String, output: &mut String, in_code: bool) {
     if !current_base.is_empty() {
-        output.push_str(current_base.trim());
+        push_joined(output, current_base.trim(), in_code);
         current_base.clear();
     }
 }
@@ -225,19 +227,21 @@ struct GroupedRuby {
     rtc_content: String,
 }
 
-fn emit_grouped(grouped: &GroupedRuby, has_rtc: bool, output: &mut String) {
-    output.push_str(grouped.base_text.trim());
-    let annotation = grouped.annotations.iter().map(|value| value.trim()).collect::<String>();
+fn emit_grouped(grouped: &GroupedRuby, has_rtc: bool, output: &mut String, in_code: bool) {
+    push_joined(output, grouped.base_text.trim(), in_code);
+    let mut annotation = String::new();
+    for value in &grouped.annotations {
+        push_joined(&mut annotation, value.trim(), in_code);
+    }
+    let rtc = grouped.rtc_content.trim();
     if !annotation.is_empty() {
-        if has_rtc && !grouped.rtc_content.trim().is_empty() && grouped.annotations.len() > 1 {
+        if has_rtc && !rtc.is_empty() && grouped.annotations.len() > 1 {
             output.push('(');
             output.push_str(&annotation);
             output.push(')');
         } else {
-            output.push_str(&annotation);
+            push_joined(output, &annotation, in_code);
         }
     }
-    if !grouped.rtc_content.trim().is_empty() {
-        output.push_str(grouped.rtc_content.trim());
-    }
+    push_joined(output, rtc, in_code);
 }

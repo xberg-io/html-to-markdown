@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A literal `!` before a link no longer turns the link into an image. The `!` is now written as `\!` whenever it
-  would touch a generated `[...](...)` or `[...][n]`, with any escape option, in Markdown and Djot, so untrusted
-  HTML without an `<img>` cannot produce a remote image (#1017).
+  would touch a generated `[...](...)` or `[...][n]`, with any escape option, in Markdown and Djot, so a link can
+  no longer become a remote image (#1017).
 
 ## [4.1.1] - 2026-12-21
 

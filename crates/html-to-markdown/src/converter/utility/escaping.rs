@@ -20,7 +20,49 @@ pub use block::{
 /// image (issue #1017).
 pub fn ends_with_unescaped_bang(text: &str) -> bool {
     text.strip_suffix('!')
-        .is_some_and(|before| before.bytes().rev().take_while(|&byte| byte == b'\\').count() % 2 == 0)
+        .is_some_and(|before| trailing_backslashes(before).is_multiple_of(2))
+}
+
+fn trailing_backslashes(text: &str) -> usize {
+    text.bytes().rev().take_while(|&byte| byte == b'\\').count()
+}
+
+/// Whether `text` starts with what a link writes: `[label](address)` or `[label][number]`.
+fn starts_with_link(text: &str) -> bool {
+    text.starts_with('[') && (text.contains("](") || text.contains("]["))
+}
+
+/// Escape the `!` before the byte offset `at` of `output` when a link starts there.
+pub fn escape_bang_before_link(output: &mut String, at: usize) {
+    let Some((before, written)) = output.split_at_checked(at) else {
+        return;
+    };
+    if before.ends_with('!') && starts_with_link(written) && ends_with_unescaped_bang(before) {
+        output.insert(at - 1, '\\');
+    }
+}
+
+/// Write `piece`, a text that was built in a buffer of its own, at the end of `output`.
+///
+/// ~keep A handler that joins two such texts uses this: no node of the walk sees the joint.
+pub fn push_joined(output: &mut String, piece: &str, in_code: bool) {
+    let at = output.len();
+    output.push_str(piece);
+    if !in_code {
+        escape_bang_before_link(output, at);
+    }
+}
+
+/// `at`, moved past the `!` when it lies between the two bytes of an escaped `\!` before a `[`.
+///
+/// ~keep A handler holds the offset where a child started to write. The escape of the `!` before
+/// ~keep that offset moves the `!` onto it, and a space written there would free the `!` again.
+pub fn past_bang_escape(text: &str, at: usize) -> usize {
+    let split = text.get(at..).is_some_and(|after| after.starts_with("!["))
+        && text
+            .get(..at)
+            .is_some_and(|before| !trailing_backslashes(before).is_multiple_of(2));
+    if split { at + 1 } else { at }
 }
 
 /// Escape a link label or image alt text so it cannot break out of the `[...]` / `![...]`

@@ -441,7 +441,7 @@ fn close_link(state: &mut Tier1State, frame: &OpenTag, options: &ConversionOptio
         // ~keep A link with no text still writes `[](href)`: content, as in Tier-2's `convert_node`.
         state.end_document_start_if_written(trim_start.saturating_sub(1));
     } else if let Some(bracket_pos) = dest[..trim_start].rfind('[') {
-        dest.remove(bracket_pos);
+        remove_link_bracket(dest, bracket_pos)?;
     }
     // ~keep The white space of the label end goes after the link, and after the text of a link
     // ~keep with an empty address.
@@ -471,7 +471,18 @@ fn close_unaddressed_link_breaks(
     }
     let dest = state.cell_or_output_mut();
     if let Some(bracket_pos) = dest[..trim_start].rfind('[') {
-        dest.remove(bracket_pos);
+        remove_link_bracket(dest, bracket_pos)?;
+    }
+    Ok(())
+}
+
+/// Take back the `[` of an anchor that writes no link.
+///
+/// ~keep The `[` of a link inside it can then follow a `!` directly. Tier-2 escapes that `!`.
+fn remove_link_bracket(dest: &mut String, at: usize) -> Result<(), BailReason> {
+    dest.remove(at);
+    if dest[at..].starts_with('[') && crate::converter::utility::escaping::ends_with_unescaped_bang(&dest[..at]) {
+        return Err(BailReason::Classifier);
     }
     Ok(())
 }
