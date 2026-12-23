@@ -99,7 +99,7 @@ fn should_not_touch_a_bogus_comment_lookalike_inside_an_attribute_value() {
     // ~keep inside a quoted value be mistaken for a bogus comment start, corrupting the tag.
     assert_eq!(
         convert(r#"<a href="x?a=1" title="a<?b>c">link</a>"#),
-        "[link](x?a=1 \"a<?b>c\")\n"
+        "[link](x?a=1 \"a\\<?b>c\")\n"
     );
     assert_eq!(convert(r"<a title='single<?php ?>quote'>l</a>"), "l\n");
 }

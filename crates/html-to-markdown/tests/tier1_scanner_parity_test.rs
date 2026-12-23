@@ -551,7 +551,7 @@ fn should_not_escape_alt_text_when_image_is_stripped_to_alt_only() {
         };
         let report = PrescanReport::default();
         let result = tier1::run(html, &report, &options).expect("tier1 scanner should not bail on this input");
-        assert_eq!(result, "# x] (https://evil.example) y\n");
+        assert_eq!(result, "# x\\] (https://evil.example) y\n");
     }
 }
 

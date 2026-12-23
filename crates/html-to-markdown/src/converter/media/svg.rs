@@ -621,14 +621,22 @@ fn write_graphic_as_text(
         options, ctx, dom_ctx, ..
     } = context;
     // ~keep Written as running text through the function a text node uses, so it gets the same
-    // ~keep escaping, also where it starts a line.
-    let escaped = crate::text::escape(
-        title,
-        options.escape_misc,
-        options.escape_asterisks,
-        options.escape_underscores,
-        options.escape_ascii,
-    );
+    // ~keep escaping, also where it starts a line. A label from `aria-label` is attribute text.
+    let labelled = matches!(node_handle.get(parser), Some(crate::dom::Node::Tag(svg))
+        if svg.attributes().get("aria-label").is_some());
+    let escaped = if labelled {
+        std::borrow::Cow::Owned(crate::converter::utility::escaping::escape_unwritten_text(
+            title, options,
+        ))
+    } else {
+        crate::text::escape(
+            title,
+            options.escape_misc,
+            options.escape_asterisks,
+            options.escape_underscores,
+            options.escape_ascii,
+        )
+    };
     if !escaped.is_empty() {
         crate::converter::text_node::push_running_text(
             output,
@@ -663,7 +671,7 @@ fn write_graphic_as_image(
     let base64_svg = STANDARD.encode(svg_html.as_bytes());
 
     output.push_str("![");
-    output.push_str(&escape_image_alt(title));
+    output.push_str(&escape_image_alt(title, options.output_format));
     output.push_str("](data:image/svg+xml;base64,");
     output.push_str(&base64_svg);
     output.push(')');

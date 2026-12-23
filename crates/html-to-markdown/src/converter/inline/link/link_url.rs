@@ -1,5 +1,6 @@
 //! URL-encoding and destination-rendering helpers for Markdown links.
 
+use crate::converter::utility::escaping::neutralize_attribute_markup;
 use crate::options::ConversionOptions;
 use std::borrow::Cow;
 
@@ -30,7 +31,8 @@ pub fn has_uri_scheme(href: &str) -> bool {
 pub fn is_autolink_text(text: &str) -> bool {
     if text
         .bytes()
-        .any(|byte| byte <= b' ' || matches!(byte, 0x7f | b'<' | b'>'))
+        .any(|byte| byte <= b' ' || matches!(byte, 0x7f | b'<' | b'>' | b'`'))
+        || text.contains("](")
     {
         return false;
     }
@@ -278,10 +280,38 @@ pub fn escape_markdown_title(text: &str) -> std::borrow::Cow<'_, str> {
         let lines: Vec<&str> = text.split(['\n', '\r']).filter(|line| !line.is_empty()).collect();
         text = std::borrow::Cow::Owned(lines.join(" "));
     }
-    if !text.contains('\\') && !text.contains('"') {
+    if !text.contains('\\') && !text.contains('"') && !text.contains(['<', '`', '[', ']', '{']) {
         return text;
     }
-    std::borrow::Cow::Owned(text.replace('\\', "\\\\").replace('"', "\\\""))
+    let escaped = text.replace('\\', "\\\\").replace('"', "\\\"");
+    // ~keep A backtick or `<` of a title can pair with one outside the link, or stand bare where
+    // ~keep a reader rejects the link. The format is not known here, so `{` is always escaped.
+    std::borrow::Cow::Owned(neutralize_attribute_markup(&escaped, crate::options::OutputFormat::Djot).into_owned())
+}
+
+/// Percent-encode `<`, which could open raw HTML or an autolink where a destination is not read
+/// as one. In `CommonMark` brackets and backticks stay: a destination is read as one piece, so
+/// they pair with nothing, and URLs such as `?a[]=1` and `http://[::1]/` need them. Djot reads
+/// inline syntax inside a destination, so there the brackets of a destination that spells a link,
+/// and the backticks of one that spells a raw span, are encoded too.
+fn neutralize_destination(dest: &str, format: crate::options::OutputFormat) -> std::borrow::Cow<'_, str> {
+    let djot = format == crate::options::OutputFormat::Djot;
+    let links = djot && dest.contains("](");
+    let raw = djot && dest.contains("{=");
+    let encode = |c: char| c == '<' || (links && matches!(c, '[' | ']')) || (raw && c == '`');
+    if !dest.contains(encode) {
+        return std::borrow::Cow::Borrowed(dest);
+    }
+    let mut out = String::with_capacity(dest.len() + 8);
+    for c in dest.chars() {
+        if encode(c) {
+            use std::fmt::Write as _;
+            let _ = write!(out, "%{:02X}", u32::from(c));
+        } else {
+            out.push(c);
+        }
+    }
+    std::borrow::Cow::Owned(out)
 }
 
 /// Wrap `dest` in `<...>`, escaping the three bytes that would otherwise terminate the wrap
@@ -304,19 +334,24 @@ fn push_angle_wrapped_destination(output: &mut String, dest: &str) {
 }
 
 /// Whether `dest` written bare ends early or is no destination, which leaves what follows as
-/// markup: white space or a control character ends it, and a leading `<` opens the other form.
-/// A `<` anywhere is wrapped too, so it is escaped also where the parentheses defeat a reader.
+/// markup: white space or a control character ends it.
 fn needs_angle_brackets(dest: &str) -> bool {
-    dest.bytes().any(|byte| byte <= b' ' || byte == 0x7f || byte == b'<')
+    dest.bytes().any(|byte| byte <= b' ' || byte == 0x7f)
 }
 
-/// Append the URL of a reference definition: bare, or in angle brackets when a bare one would
-/// not be read as a destination.
+/// Append the URL of a reference definition: bare, or in the form a reader takes as a
+/// destination when a bare one is none.
 pub fn append_definition_destination(output: &mut String, dest: &str) {
-    if needs_angle_brackets(dest) {
-        push_angle_wrapped_destination(output, dest);
+    let dest = neutralize_destination(dest, crate::options::OutputFormat::Markdown);
+    if dest.is_empty() {
+        output.push_str("<>");
+    } else if needs_angle_brackets(&dest) {
+        push_angle_wrapped_destination(output, &dest);
+    } else if parens_are_balanced(&dest) {
+        output.push_str(&dest);
     } else {
-        output.push_str(dest);
+        let dest = dest.replace('\\', "\\\\");
+        output.push_str(&dest.replace('(', "\\(").replace(')', "\\)"));
     }
 }
 
@@ -335,6 +370,7 @@ pub fn append_url_destination(
     output: &mut String,
     dest: &str,
     url_escape_style: crate::options::validation::UrlEscapeStyle,
+    output_format: crate::options::OutputFormat,
     title_follows: bool,
 ) {
     if dest.is_empty() {
@@ -346,6 +382,9 @@ pub fn append_url_destination(
         output.push_str(&encoded);
         return;
     }
+
+    let dest = neutralize_destination(dest, output_format);
+    let dest = dest.as_ref();
 
     // ~keep Applied up front, before the space/newline and paren-balance branches below: a
     // ~keep raw non-ASCII byte is never valid URI syntax (RFC 3986), so encoding it is correct
@@ -445,14 +484,26 @@ fn append_link_destination_in_context(
 ) {
     if options.output_format == crate::options::OutputFormat::Djot && in_table_cell {
         let mut destination = String::new();
-        append_url_destination(&mut destination, href, options.url_escape_style, title_follows);
+        append_url_destination(
+            &mut destination,
+            href,
+            options.url_escape_style,
+            options.output_format,
+            title_follows,
+        );
         output.push_str(&crate::converter::utility::escaping::escape_djot_table_cell_literal(
             &destination,
             options.output_format,
             in_table_cell,
         ));
     } else {
-        append_url_destination(output, href, options.url_escape_style, title_follows);
+        append_url_destination(
+            output,
+            href,
+            options.url_escape_style,
+            options.output_format,
+            title_follows,
+        );
     }
 }
 

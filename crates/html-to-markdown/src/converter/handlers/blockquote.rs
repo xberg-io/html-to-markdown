@@ -208,7 +208,13 @@ fn push_citation(output: &mut String, url: &str, options: &crate::options::Conve
     let label = crate::converter::utility::escaping::escape_attribute_text(url, options);
     output.push_str(&crate::converter::utility::escaping::escape_link_label(&label));
     output.push_str("](");
-    crate::converter::inline::link::append_url_destination(output, url, options.url_escape_style, false);
+    crate::converter::inline::link::append_url_destination(
+        output,
+        url,
+        options.url_escape_style,
+        options.output_format,
+        false,
+    );
     output.push(')');
 }
 

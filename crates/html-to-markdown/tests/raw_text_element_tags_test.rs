@@ -656,7 +656,7 @@ fn a_raw_text_start_tag_in_an_attribute_value_starts_nothing() {
             for tier_strategy in STRATEGIES {
                 assert_eq!(
                     content(&html, tier_strategy),
-                    format!("before\n\n[link](/x \"<{name}>\")\n\nmid **bold**{shown}\n\nafter"),
+                    format!("before\n\n[link](/x \"\\<{name}>\")\n\nmid **bold**{shown}\n\nafter"),
                     "{tier_strategy:?}: {html:?}"
                 );
             }
@@ -675,7 +675,7 @@ fn a_raw_text_element_in_an_attribute_value_is_a_part_of_the_value() {
         for tier_strategy in STRATEGIES {
             assert_eq!(
                 content(&in_a_title, tier_strategy),
-                format!("[x](/x \"<{name}></{name}>\")\n\nafter **bold**"),
+                format!("[x](/x \"\\<{name}>\\</{name}>\")\n\nafter **bold**"),
                 "{tier_strategy:?}: {in_a_title:?}"
             );
             let markdown = content(&in_a_void, tier_strategy);

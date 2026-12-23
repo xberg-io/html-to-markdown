@@ -6,7 +6,8 @@ use super::inert::scan_markup_end;
 use super::markup::is_json_ld_script_open_tag;
 use super::preserved_bodies::PreservedBodies;
 use super::raw_text::{
-    MAX_CLOSING_TAG_SCAN, find_closing_tag_bytes, find_closing_tag_bytes_nested, is_self_closing_tag, opens_a_tag,
+    MAX_CLOSING_TAG_SCAN, ScriptEnds, find_closing_tag_bytes, find_closing_tag_bytes_nested, is_self_closing_tag,
+    opens_a_tag,
 };
 
 /// Recover a missing JSON-LD script end tag without consuming following markup.
@@ -109,31 +110,29 @@ fn repair_scripts<'a>(
 
 #[derive(Default)]
 struct ScriptEndSearch {
-    end: Option<usize>,
-    exhausted: bool,
-    /// The first `<!--` that the last search read.
-    first_escape: Option<usize>,
+    ends: Option<ScriptEnds>,
+    /// How often the page was read.
     #[cfg(test)]
-    searches: usize,
+    reads: usize,
 }
 
 impl ScriptEndSearch {
     fn find(&mut self, bytes: &[u8], start: usize) -> Option<usize> {
-        // ~keep A later start reads the same end only while no `<!--` lies before it: after one,
-        // ~keep the earlier search can be in another script data state there.
-        let same_state = self.first_escape.is_none_or(|escape| escape >= start);
-        if same_state && (self.exhausted || self.end.is_some_and(|end| end >= start)) {
-            return self.end;
+        // ~keep A page past the scan limit is searched from each start, as the passes search it.
+        if bytes.len() > MAX_CLOSING_TAG_SCAN {
+            return find_closing_tag_bytes(bytes, start, b"script");
+        }
+        if let Some(ends) = self.ends.as_ref().filter(|ends| ends.covers(start)) {
+            return ends.end_from(bytes.len(), start);
         }
         #[cfg(test)]
         {
-            self.searches += 1;
+            self.reads += 1;
         }
-        self.end = find_closing_tag_bytes(bytes, start, b"script");
-        self.exhausted = self.end.is_none() && bytes.len() - start <= MAX_CLOSING_TAG_SCAN;
-        let read = &bytes[start..self.end.unwrap_or(bytes.len())];
-        self.first_escape = memchr::memmem::find(read, b"<!--").map(|at| start + at);
-        self.end
+        let ends = ScriptEnds::read(bytes, start);
+        let end = ends.end_from(bytes.len(), start);
+        self.ends = Some(ends);
+        end
     }
 }
 
@@ -431,7 +430,41 @@ mod tests {
         for start in (8..input.len()).step_by(8) {
             assert_eq!(search.find(input.as_bytes(), start), None);
         }
-        assert_eq!(search.searches, 1);
+        assert_eq!(search.reads, 1);
+    }
+
+    #[test]
+    fn should_answer_every_start_from_one_read_as_a_search_from_it_does() {
+        let parts = [
+            "<!--",
+            "-->",
+            "->",
+            "<script>",
+            "</script>",
+            "</script ",
+            "<scripts>",
+            "x",
+            ">",
+            "--",
+        ];
+        for seed in 0..4_000_usize {
+            let mut state = seed;
+            let input: String = (0..12)
+                .map(|_| {
+                    state = state.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+                    parts[(state >> 16) % parts.len()]
+                })
+                .collect();
+            let bytes = input.as_bytes();
+            let ends = ScriptEnds::read(bytes, 0);
+            for start in 0..=bytes.len() {
+                assert_eq!(
+                    ends.end_from(bytes.len(), start),
+                    find_closing_tag_bytes(bytes, start, b"script"),
+                    "{input} from {start}"
+                );
+            }
+        }
     }
 
     #[test]
@@ -440,9 +473,8 @@ mod tests {
         let mut search = ScriptEndSearch::default();
         assert_eq!(search.find(input.as_bytes(), 8), Some(25));
         assert_eq!(search.find(input.as_bytes(), 16), Some(25));
-        assert_eq!(search.searches, 1);
         assert_eq!(search.find(input.as_bytes(), 33), Some(42));
-        assert_eq!(search.searches, 2);
+        assert_eq!(search.reads, 1);
     }
 
     #[test]
@@ -502,7 +534,7 @@ mod tests {
                 "<script></script>".repeat(2_000)
             )
         );
-        assert_eq!(search.searches, 1);
+        assert_eq!(search.reads, 1);
     }
     #[test]
     fn should_leave_closed_invalid_structured_script_bytes_opaque() {

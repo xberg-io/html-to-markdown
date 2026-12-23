@@ -309,7 +309,10 @@ fn emit_image(
     if keep_as_markdown {
         emit_markdown_image(dest, &src, &alt, title.as_deref(), options);
     } else {
-        dest.push_str(&crate::text::escape(&alt, false, false, false, false));
+        dest.push_str(&crate::converter::utility::escaping::escape_alt_as_text(
+            &alt,
+            options.output_format,
+        ));
     }
     state.end_document_start_if_written(written_from);
     state.last_emitted_was_img = true;
@@ -360,11 +363,17 @@ fn image_uses_lazy_source(attrs: &[(&[u8], Option<&[u8]>)], src: &[u8]) -> bool 
 }
 
 fn emit_markdown_image(dest: &mut String, src: &str, alt: &str, title: Option<&str>, options: &ConversionOptions) {
-    let escaped_alt = crate::converter::utility::escaping::escape_image_alt(alt);
+    let escaped_alt = crate::converter::utility::escaping::escape_image_alt(alt, options.output_format);
     dest.push_str("![");
     dest.push_str(&escaped_alt);
     dest.push_str("](");
-    crate::converter::inline::link::append_url_destination(dest, src, options.url_escape_style, title.is_some());
+    crate::converter::inline::link::append_url_destination(
+        dest,
+        src,
+        options.url_escape_style,
+        options.output_format,
+        title.is_some(),
+    );
     if let Some(title) = title {
         dest.push_str(" \"");
         dest.push_str(title);

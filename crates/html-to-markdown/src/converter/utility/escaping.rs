@@ -4,6 +4,8 @@
 //! functions evolve independently of the extraction helpers that remain there.
 
 use std::borrow::Cow;
+
+use crate::options::OutputFormat;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -170,31 +172,65 @@ pub fn escape_link_label(text: &str) -> Cow<'_, str> {
     }
 }
 
-/// Escape the value of an attribute that is written as running Markdown text, such as a link
-/// label taken from `aria-label`. White space runs collapse to one space, so the value stays on
-/// its line, and the text escaping applies as for a text node.
-pub fn escape_attribute_text(value: &str, options: &crate::options::ConversionOptions) -> String {
-    let line = value.split_whitespace().collect::<Vec<_>>().join(" ");
-    crate::text::escape(
-        &line,
+/// The one sanitizer for text that comes from an attribute, or from any other place no text node
+/// escaped. It puts a backslash before every `<`, backtick, `[` and `]`, and in Djot before every
+/// `{`, that has none yet, so the value can open no raw HTML, autolink, code span, link, image,
+/// raw span or attribute block, and can pair with nothing around it. Unconditional on purpose: a
+/// later step may join, trim or normalize the text, so what it spells here proves nothing.
+pub fn neutralize_attribute_markup(markdown: &str, format: OutputFormat) -> Cow<'_, str> {
+    let djot = format == OutputFormat::Djot;
+    let is_marker = |c: char| matches!(c, '<' | '`' | '[' | ']') || (djot && c == '{');
+    if !markdown.contains(is_marker) && !markdown.contains("~~~") {
+        return Cow::Borrowed(markdown);
+    }
+    let mut out = String::with_capacity(markdown.len() + 8);
+    let mut backslashes = 0usize;
+    let mut line_start = true;
+    for (index, c) in markdown.char_indices() {
+        // ~keep A tilde fence opens a raw block in Djot (`~~~ =html`), where backslashes are text.
+        let fence = line_start && c == '~' && markdown[index..].starts_with("~~~");
+        if (is_marker(c) || fence) && backslashes.is_multiple_of(2) {
+            out.push('\\');
+        }
+        backslashes = if c == '\\' { backslashes + 1 } else { 0 };
+        line_start = c == '\n' || (line_start && c.is_whitespace());
+        out.push(c);
+    }
+    Cow::Owned(out)
+}
+
+/// Escape attribute text as a text node is escaped under `options`, then neutralize it.
+pub fn escape_unwritten_text(value: &str, options: &crate::options::ConversionOptions) -> String {
+    let escaped = crate::text::escape(
+        value,
         options.escape_misc,
         options.escape_asterisks,
         options.escape_underscores,
         options.escape_ascii,
-    )
-    .into_owned()
+    );
+    neutralize_attribute_markup(&escaped, options.output_format).into_owned()
+}
+
+/// [`escape_unwritten_text`] for a value written on one line, such as a link label taken from
+/// `aria-label`: white space runs, Unicode spaces included, collapse to one space first.
+pub fn escape_attribute_text(value: &str, options: &crate::options::ConversionOptions) -> String {
+    let line = value.split_whitespace().collect::<Vec<_>>().join(" ");
+    escape_unwritten_text(&line, options)
+}
+
+/// The alt text of an image that is written as text instead of an image.
+pub fn escape_alt_as_text(alt: &str, format: OutputFormat) -> String {
+    let escaped = crate::text::escape(alt, false, false, false, false);
+    neutralize_attribute_markup(&escaped, format).into_owned()
 }
 
 /// Escape raw image-alt text before placing it inside a Markdown image label. ~keep
-pub fn escape_image_alt(text: &str) -> Cow<'_, str> {
+pub fn escape_image_alt(text: &str, format: OutputFormat) -> Cow<'_, str> {
     // ~keep Escape the text before encoding a blank line as `&#10;`: the reference is markup
     // ~keep this converter writes on purpose, so the literal-entity escape must not touch it.
-    let escaped = crate::text::escape(text, false, false, false, false);
+    let escaped = escape_alt_as_text(text, format);
     if !contains_blank_line(text) {
-        return match escaped {
-            Cow::Borrowed(escaped) => escape_link_label(escaped),
-            Cow::Owned(escaped) => Cow::Owned(escape_link_label(&escaped).into_owned()),
-        };
+        return Cow::Owned(escape_link_label(&escaped).into_owned());
     }
 
     let mut normalized = String::with_capacity(escaped.len() + 8);
@@ -640,23 +676,23 @@ mod tests {
 
     #[test]
     fn escape_image_alt_encodes_blank_line_as_html_line_feed() {
-        assert_eq!(escape_image_alt("A\n\n B C"), "A&#10;\n B C");
+        assert_eq!(escape_image_alt("A\n\n B C", OutputFormat::Markdown), "A&#10;\n B C");
     }
 
     #[test]
     fn escape_image_alt_encodes_each_blank_line_without_losing_line_feeds() {
-        assert_eq!(escape_image_alt("A\n\n\nB"), "A&#10;&#10;\nB");
+        assert_eq!(escape_image_alt("A\n\n\nB", OutputFormat::Markdown), "A&#10;&#10;\nB");
     }
 
     #[test]
     fn escape_image_alt_encodes_space_and_tab_only_blank_lines() {
-        assert_eq!(escape_image_alt("A\n \nB"), "A&#10; \nB");
-        assert_eq!(escape_image_alt("A\n\t\nB"), "A&#10;\t\nB");
+        assert_eq!(escape_image_alt("A\n \nB", OutputFormat::Markdown), "A&#10; \nB");
+        assert_eq!(escape_image_alt("A\n\t\nB", OutputFormat::Markdown), "A&#10;\t\nB");
     }
 
     #[test]
     fn escape_image_alt_preserves_single_newline() {
-        assert_eq!(escape_image_alt("A\nB"), "A\nB");
+        assert_eq!(escape_image_alt("A\nB", OutputFormat::Markdown), "A\nB");
     }
 
     // ~keep Regression for CommonMark spec examples 642/643: a `<br>`-produced hard

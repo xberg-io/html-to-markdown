@@ -719,25 +719,17 @@ fn find_script_end_tag(bytes: &[u8], start: usize) -> Option<(usize, usize)> {
             break;
         };
         idx += offset;
-        if bytes[idx] == b'>' {
-            // ~keep The dashes of `-->` can be those of `<!--`: `<!-->` is both.
-            if state != ScriptData::Plain && bytes[start..idx].ends_with(b"--") {
-                state = ScriptData::Plain;
+        match script_event(bytes, start, idx).map(|event| (state.after(event), event)) {
+            Some((Some(next), event)) => {
+                swallowed_end_tag |= state == ScriptData::DoubleEscaped && matches!(event, ScriptEvent::End(_));
+                state = next;
             }
-        } else if let Some(after_name) = raw_text_tag_name_end(bytes, idx, b"script", TagSide::End) {
-            if state == ScriptData::DoubleEscaped {
-                state = ScriptData::Escaped;
-                swallowed_end_tag = true;
-            } else {
-                // ~keep An end tag with no `>` ends the search: no later end tag has one either.
+            // ~keep An end tag with no `>` ends the search: no later end tag has one either.
+            Some((None, ScriptEvent::End(after_name))) => {
                 let end = after_name + memchr::memchr(b'>', &bytes[after_name..])? + 1;
                 return Some((idx, end));
             }
-        } else if state == ScriptData::Plain && bytes[idx..].starts_with(COMMENT_OPEN) {
-            state = ScriptData::Escaped;
-        } else if state == ScriptData::Escaped && raw_text_tag_name_end(bytes, idx, b"script", TagSide::Start).is_some()
-        {
-            state = ScriptData::DoubleEscaped;
+            _ => {}
         }
         idx += 1;
     }
@@ -751,6 +743,121 @@ enum ScriptData {
     Plain,
     Escaped,
     DoubleEscaped,
+}
+
+/// What can change the state of the content of a script, or end it.
+#[derive(Clone, Copy)]
+enum ScriptEvent {
+    /// `<!--`
+    CommentOpen,
+    /// The `>` of `-->`.
+    CommentClose,
+    /// `<script` and what ends a tag name.
+    Start,
+    /// `</script` and what ends a tag name, with the position after the name.
+    End(usize),
+}
+
+/// The event at the `<` or `>` at `at` in a script whose content starts at `start`.
+fn script_event(bytes: &[u8], start: usize, at: usize) -> Option<ScriptEvent> {
+    if bytes[at] == b'>' {
+        // ~keep The dashes of `-->` can be those of `<!--`: `<!-->` is both.
+        return bytes[start..at].ends_with(b"--").then_some(ScriptEvent::CommentClose);
+    }
+    if let Some(after_name) = raw_text_tag_name_end(bytes, at, b"script", TagSide::End) {
+        Some(ScriptEvent::End(after_name))
+    } else if bytes[at..].starts_with(COMMENT_OPEN) {
+        Some(ScriptEvent::CommentOpen)
+    } else {
+        raw_text_tag_name_end(bytes, at, b"script", TagSide::Start).map(|_| ScriptEvent::Start)
+    }
+}
+
+impl ScriptData {
+    const ALL: [Self; 3] = [Self::Plain, Self::Escaped, Self::DoubleEscaped];
+
+    /// The state after `event`, or `None` when the event is the end tag of the script.
+    const fn after(self, event: ScriptEvent) -> Option<Self> {
+        match (self, event) {
+            (Self::DoubleEscaped, ScriptEvent::End(_)) => Some(Self::Escaped),
+            (_, ScriptEvent::End(_)) => None,
+            (Self::Plain, ScriptEvent::CommentOpen) => Some(Self::Escaped),
+            (Self::Escaped, ScriptEvent::Start) => Some(Self::DoubleEscaped),
+            (_, ScriptEvent::CommentClose) => Some(Self::Plain),
+            (state, _) => Some(state),
+        }
+    }
+}
+
+/// How a script that is in one state at one event ends.
+#[derive(Clone, Copy)]
+enum ScriptOutcome {
+    /// At an end tag, with the position after its `>`.
+    Closed(usize),
+    /// At an end tag with no `>`.
+    Unterminated,
+    /// With the page. `swallowed` tells whether an end tag was text of the script.
+    Page { swallowed: bool },
+}
+
+/// The end of a script for every position it can start at, from one read of the page. A caller
+/// that asks for many starts would otherwise read the rest of the page once for each.
+pub(super) struct ScriptEnds {
+    from: usize,
+    /// The positions of the events, in order.
+    events: Vec<usize>,
+    /// The outcome from each event on for a script that is in the plain state there.
+    plain: Vec<ScriptOutcome>,
+}
+
+impl ScriptEnds {
+    pub(super) fn read(bytes: &[u8], from: usize) -> Self {
+        let found: Vec<(usize, ScriptEvent)> = memchr::memchr2_iter(b'<', b'>', &bytes[from..])
+            .filter_map(|offset| script_event(bytes, from, from + offset).map(|event| (from + offset, event)))
+            .collect();
+        let unended = ScriptOutcome::Page { swallowed: false };
+        let mut next = [unended; 3];
+        let mut plain = vec![unended; found.len()];
+        // ~keep Backwards, so the outcome in each state comes from the outcomes after the event.
+        for (index, &(_, event)) in found.iter().enumerate().rev() {
+            next = ScriptData::ALL.map(|state| match (state.after(event), event) {
+                (Some(after), ScriptEvent::End(_)) => match next[after as usize] {
+                    ScriptOutcome::Page { .. } => ScriptOutcome::Page { swallowed: true },
+                    outcome => outcome,
+                },
+                (Some(after), _) => next[after as usize],
+                (None, ScriptEvent::End(after_name)) => memchr::memchr(b'>', &bytes[after_name..])
+                    .map_or(ScriptOutcome::Unterminated, |offset| {
+                        ScriptOutcome::Closed(after_name + offset + 1)
+                    }),
+                (None, _) => unended,
+            });
+            plain[index] = next[ScriptData::Plain as usize];
+        }
+        Self {
+            from,
+            events: found.into_iter().map(|(at, _)| at).collect(),
+            plain,
+        }
+    }
+
+    /// Whether this read answers for `start`.
+    pub(super) const fn covers(&self, start: usize) -> bool {
+        start >= self.from
+    }
+
+    /// What [`find_closing_tag_bytes`] answers for a `start` that this read covers.
+    ///
+    /// ~keep The `>` of a `-->` that starts before `start` closes nothing that `start` opened, so
+    /// ~keep the plain state ignores it, and the events of this read serve every later start.
+    pub(super) fn end_from(&self, len: usize, start: usize) -> Option<usize> {
+        let first = self.events.partition_point(|&at| at < start);
+        match self.plain.get(first) {
+            Some(&ScriptOutcome::Closed(end)) => Some(end),
+            Some(&ScriptOutcome::Page { swallowed: true }) => Some(len),
+            _ => None,
+        }
+    }
 }
 
 /// Void elements that never carry a closing tag, so an occurrence of one inside

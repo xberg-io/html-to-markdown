@@ -79,7 +79,7 @@ fn emit_svg_from_slice(
     // (utility/content.rs) is the shared helper Tier-2's `<a>` label path
     // already uses; call the same one here rather than a third
     // hand-written escaper.
-    let escaped_title = crate::converter::utility::escaping::escape_image_alt(&title);
+    let escaped_title = crate::converter::utility::escaping::escape_image_alt(&title, options.output_format);
 
     let dest = state.cell_or_output_mut();
     dest.push_str("![");

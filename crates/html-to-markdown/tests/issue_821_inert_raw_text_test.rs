@@ -81,7 +81,7 @@ fn should_drop_template_markup_without_swallowing_visible_siblings() {
 fn should_keep_title_rcdata_and_following_body() {
     assert_routes(
         "<html><head><title>a <p> b &amp; c</title></head><body><p>visible</p></body></html>",
-        "---\ntitle: a <p> b & c\n---\n\nvisible\n",
+        "---\ntitle: \"a \\x3Cp> b & c\"\n---\n\nvisible\n",
         true,
     );
 }

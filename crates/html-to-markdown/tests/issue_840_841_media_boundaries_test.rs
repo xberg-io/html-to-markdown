@@ -111,7 +111,7 @@ fn should_keep_media_rendering_in_inline_code() {
 fn should_apply_outer_link_escaping_to_media_titles() {
     for tag in ["video", "audio"] {
         for (title, expected) in [
-            ("[Clip]", "[[Clip]](/x)\n"),
+            ("[Clip]", "[\\[Clip\\]](/x)\n"),
             ("Clip]", "[Clip\\]](/x)\n"),
             ("[Clip](/other)", "[\\[Clip\\](/other)](/x)\n"),
         ] {

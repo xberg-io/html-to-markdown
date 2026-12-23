@@ -88,7 +88,7 @@ fn should_escape_an_atx_heading() {
 
 #[test]
 fn should_escape_a_code_fence_of_either_character() {
-    assert_tiers_agree(&image_with_alt_line("```"), "![A\n\\```\nZ](S)\n");
+    assert_tiers_agree(&image_with_alt_line("```"), "![A\n\\`\\`\\`\nZ](S)\n");
     assert_tiers_agree(&image_with_alt_line("~~~"), "![A\n\\~~~\nZ](S)\n");
 }
 
@@ -157,7 +157,7 @@ fn should_not_escape_a_marker_character_that_opens_no_block() {
     assert_tiers_agree(&image_with_alt_line("02. i"), "![A\n02. i\nZ](S)\n");
     assert_tiers_agree(&image_with_alt_line("0000000001. i"), "![A\n0000000001. i\nZ](S)\n");
     assert_tiers_agree(&image_with_alt_line("####### h"), "![A\n####### h\nZ](S)\n");
-    assert_tiers_agree(&image_with_alt_line("`` x"), "![A\n`` x\nZ](S)\n");
+    assert_tiers_agree(&image_with_alt_line("`` x"), "![A\n\\`\\` x\nZ](S)\n");
 }
 
 // ~keep The FIRST line of a label is preceded on that same line by the caller's `[` / `![`,

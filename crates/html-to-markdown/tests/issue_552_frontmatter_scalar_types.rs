@@ -73,7 +73,7 @@ fn values_yaml_reads_as_non_strings_are_double_quoted() {
         for tier in [TierStrategy::Tier1, TierStrategy::Tier2] {
             assert_eq!(
                 frontmatter(&order(value), tier),
-                format!("meta-order: \"{value}\"\n"),
+                format!("meta-order: \"{}\"\n", value.replace('<', "\\x3C")),
                 "{kind} {value:?} on {tier:?}"
             );
         }

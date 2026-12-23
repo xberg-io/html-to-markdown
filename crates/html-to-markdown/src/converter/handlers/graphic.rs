@@ -15,7 +15,7 @@ use crate::converter::Context;
 use crate::converter::inline::HandlerContext;
 use crate::converter::inline::link::{append_url_destination, escape_markdown_title};
 use crate::converter::media::first_address;
-use crate::converter::utility::escaping::escape_image_alt;
+use crate::converter::utility::escaping::{escape_alt_as_text, escape_image_alt};
 use crate::converter::utility::preprocessing::sanitize_markdown_url;
 use crate::options::InlineDataMedia;
 
@@ -171,6 +171,7 @@ fn render_graphic(
                     use_alt_only: should_use_alt_text,
                     link_style: handler.options.link_style,
                     url_escape_style: handler.options.url_escape_style,
+                    output_format: handler.options.output_format,
                     reference_collector: context.reference_collector.as_ref(),
                 },
             );
@@ -226,9 +227,9 @@ fn record_graphic_metadata(data: &GraphicData<'_>, metadata: Option<GraphicMetad
 /// Otherwise returns the full `![alt](src "title")` syntax.
 fn format_graphic_markdown(src: &str, alt: &str, title: Option<&str>, format: GraphicFormatOptions<'_>) -> String {
     if format.use_alt_only {
-        return crate::text::escape(alt, false, false, false, false).into_owned();
+        return escape_alt_as_text(alt, format.output_format);
     }
-    let escaped_alt = escape_image_alt(alt);
+    let escaped_alt = escape_image_alt(alt, format.output_format);
     if format.link_style == crate::options::validation::LinkStyle::Reference {
         if let Some(collector) = format.reference_collector {
             let ref_num = collector.borrow_mut().get_or_insert(src, title);
@@ -245,7 +246,13 @@ fn format_graphic_markdown(src: &str, alt: &str, title: Option<&str>, format: Gr
     buf.push_str("![");
     buf.push_str(&escaped_alt);
     buf.push_str("](");
-    append_url_destination(&mut buf, src, format.url_escape_style, title.is_some());
+    append_url_destination(
+        &mut buf,
+        src,
+        format.url_escape_style,
+        format.output_format,
+        title.is_some(),
+    );
     if let Some(title_text) = title {
         buf.push_str(" \"");
         buf.push_str(&escape_markdown_title(title_text));
@@ -259,6 +266,7 @@ struct GraphicFormatOptions<'a> {
     use_alt_only: bool,
     link_style: crate::options::validation::LinkStyle,
     url_escape_style: crate::options::validation::UrlEscapeStyle,
+    output_format: crate::options::OutputFormat,
     reference_collector: Option<&'a crate::converter::reference_collector::ReferenceCollectorHandle>,
 }
 
@@ -279,6 +287,7 @@ mod tests {
                 use_alt_only: false,
                 link_style: LinkStyle::Inline,
                 url_escape_style: UrlEscapeStyle::Angle,
+                output_format: crate::options::OutputFormat::Markdown,
                 reference_collector: None,
             },
         );
@@ -296,10 +305,11 @@ mod tests {
                 use_alt_only: false,
                 link_style: LinkStyle::Inline,
                 url_escape_style: UrlEscapeStyle::Angle,
+                output_format: crate::options::OutputFormat::Markdown,
                 reference_collector: None,
             },
         );
-        assert_eq!(result, "![diagram](a.svg \"x\\\" [click](https://evil.example)\")");
+        assert_eq!(result, "![diagram](a.svg \"x\\\" \\[click\\](https://evil.example)\")");
     }
 
     #[test]
@@ -314,6 +324,7 @@ mod tests {
                 use_alt_only: false,
                 link_style: LinkStyle::Inline,
                 url_escape_style: UrlEscapeStyle::Angle,
+                output_format: crate::options::OutputFormat::Markdown,
                 reference_collector: None,
             },
         );

@@ -505,7 +505,13 @@ fn emit_markdown_link_close(
         dest.push_str(&escaped_label);
     }
     dest.push_str("](");
-    crate::converter::inline::link::append_url_destination(dest, href, options.url_escape_style, title.is_some());
+    crate::converter::inline::link::append_url_destination(
+        dest,
+        href,
+        options.url_escape_style,
+        options.output_format,
+        title.is_some(),
+    );
     if let Some(title) = title {
         let escaped_title = crate::converter::inline::link::escape_markdown_title(title);
         dest.push_str(" \"");

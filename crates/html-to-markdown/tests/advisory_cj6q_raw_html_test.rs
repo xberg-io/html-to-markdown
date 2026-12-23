@@ -201,3 +201,130 @@ fn script_data_that_leaves_the_escaped_states_still_ends_the_script() {
         }
     }
 }
+
+/// Every raw HTML, link and image of `markdown` whose destination is not one of `allowed`.
+fn markup_beyond(markdown: &str, allowed: &[&str]) -> Vec<String> {
+    let arena = comrak::Arena::new();
+    let mut options = comrak::Options::default();
+    options.extension.table = true;
+    options.extension.front_matter_delimiter = None;
+    let root = comrak::parse_document(&arena, markdown, &options);
+    let mut found = raw_html(markdown);
+    found.extend(root.descendants().filter_map(|node| match &node.data.borrow().value {
+        NodeValue::Link(link) | NodeValue::Image(link)
+            if !allowed.contains(&link.url.as_str()) && !link.url.starts_with("data:image/svg+xml;") =>
+        {
+            Some(link.url.clone())
+        }
+        _ => None,
+    }));
+    found
+}
+
+/// Whether `text` holds one of `markers` with no backslash that escapes it.
+fn has_unescaped(text: &str, markers: &[char]) -> bool {
+    let mut backslashes = 0;
+    for c in text.chars() {
+        if markers.contains(&c) && backslashes % 2 == 0 {
+            return true;
+        }
+        backslashes = if c == '\\' { backslashes + 1 } else { 0 };
+    }
+    false
+}
+
+/// Values that pair across attributes, hide behind Unicode spaces or spell Markdown syntax.
+const HOSTILE: [&str; 6] = [
+    "` &lt;img src=x onerror=alert(1)>",
+    "&lt;img&nbsp;src=x onerror=alert(1)>",
+    "&lt;img&#x2003;src=x>",
+    "`&lt;img src=x>`{=html}",
+    "&lt;javascript:alert(1)>",
+    "![c](//evil/p) [c](javascript:alert(1))",
+];
+
+fn hostile_cases(value: &str) -> Vec<String> {
+    let v = value;
+    vec![
+        format!(r#"<p><a href="/x" title="{v}"></a></p>"#),
+        format!(r#"<p><a href="/x" aria-label="{v}"></a></p>"#),
+        format!(r#"<p><a href="/x" title="{v}">t</a> and <code>&lt;img&gt;</code></p>"#),
+        format!(r#"<p><img src="/x" alt="{v}" title="{v}"></p>"#),
+        format!(r#"<p><a href="/x"><img src="/x" alt="{v}"></a></p>"#),
+        format!(r#"<h1><img src="/x" alt="{v}"></h1>"#),
+        format!(r#"<p><graphic url="/x" alt="{v}" title="{v}"></graphic></p>"#),
+        format!(r#"<p><abbr title="{v}">A</abbr></p>"#),
+        format!(r#"<p><iframe src="/x" title="{v}"></iframe><video src="/x" title="{v}"></video></p>"#),
+        format!(r"<p><a href='/x'><svg><text>{v}</text></svg></a></p>"),
+        format!(r#"<p><img src="" alt="a" title="{v}"></p>"#),
+        format!(r#"<p><a href="x)" title="{v}">t</a></p>"#),
+        format!(r#"<blockquote cite="{v}">q</blockquote>"#),
+    ]
+}
+
+#[test]
+fn no_attribute_value_pairs_hides_or_spells_markup() {
+    let mut failures = Vec::new();
+    for link_style in [LinkStyle::Inline, LinkStyle::Reference] {
+        let options = ConversionOptions {
+            link_style,
+            ..Default::default()
+        };
+        for html in HOSTILE.iter().flat_map(|value| hostile_cases(value)) {
+            for (route, content) in outputs(&html, &options) {
+                let found = if route.ends_with("Djot") {
+                    // ~keep Outside the source code element, no backtick may stay bare.
+                    let text = content.replace("`<img>`", "");
+                    let title_only = text.contains("](/x \"") || text.contains("\"\n");
+                    if !title_only && has_unescaped(&text, &['`', '<']) && !text.contains("(<") {
+                        vec![content.clone()]
+                    } else {
+                        Vec::new()
+                    }
+                } else {
+                    let mut found = markup_beyond(&content, &["/x", "x)", ""]);
+                    // ~keep A citation is one link to the `cite` address, whatever it spells.
+                    if html.starts_with("<blockquote") && raw_html(&content).is_empty() && found.len() == 1 {
+                        found.clear();
+                    }
+                    found
+                };
+                if !found.is_empty() {
+                    failures.push(format!("{link_style:?} {route}: {html}\n    -> {content:?}"));
+                }
+            }
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} leaks:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+}
+
+#[test]
+fn metadata_front_matter_holds_no_markup() {
+    let html = concat!(
+        r#"<html><head><title>&lt;img src=x onerror=alert(1)></title>"#,
+        r#"<meta name="description" content="<img src=x onerror=alert(1)>">"#,
+        r#"<meta name="<img src=x>" content="` ![c](//evil/p)">"#,
+        r#"<base href="http://a/<img src=x>/"><link rel="canonical" href="<javascript:alert(1)>">"#,
+        "</head><body><p>b</p></body></html>",
+    );
+    for (route, content) in outputs(html, &ConversionOptions::default()) {
+        assert!(content.starts_with("---\n"), "{route}: {content:?}");
+        assert!(
+            !has_unescaped(&content, &['<']) && !content.contains("](") && markup_beyond(&content, &[]).is_empty(),
+            "{route}: {content:?}"
+        );
+    }
+}
+
+#[test]
+fn a_fence_language_opens_no_markup() {
+    let html = r#"<p><em><pre><code class="language-</evil>">x</code></pre></em></p>"#;
+    for (route, content) in outputs(html, &ConversionOptions::default()) {
+        assert!(!content.contains("</evil>"), "{route}: {content:?}");
+    }
+}

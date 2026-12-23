@@ -26,7 +26,7 @@ fn should_keep_self_closing_head_title_in_metadata_without_body_content() {
         let wants_metadata = options.extract_metadata;
         let metadata = options.extract_metadata && options.output_format == OutputFormat::Markdown;
         let expected = if metadata {
-            "---\ntitle: s</head><body><p>after</p></body></html>\n---\n"
+            "---\ntitle: \"s\\x3C/head>\\x3Cbody>\\x3Cp>after\\x3C/p>\\x3C/body>\\x3C/html>\"\n---\n"
         } else {
             ""
         };
@@ -137,7 +137,7 @@ fn should_keep_unclosed_xmp_literal_text_from_the_head() {
 fn should_drop_the_smallest_unclosed_head_title_without_losing_metadata() {
     for options in options_matrix() {
         let expected = if options.extract_metadata && options.output_format == OutputFormat::Markdown {
-            "---\ntitle: </head>C\n---\n"
+            "---\ntitle: \"\\x3C/head>C\"\n---\n"
         } else {
             ""
         };

@@ -29,7 +29,9 @@ use crate::converter::utility::content::{
     link_label_edges, link_text_content, link_text_edges, normalize_link_label, normalized_tag_name,
     push_inline_prefix,
 };
-use crate::converter::utility::escaping::{ChildStart, escape_attribute_text, escape_link_label};
+use crate::converter::utility::escaping::{
+    ChildStart, escape_attribute_text, escape_link_label, escape_unwritten_text,
+};
 use crate::converter::walk::{Child, ChildHook, Close, HookSite, Open};
 use crate::options::{ConversionOptions, InlineDataMedia};
 use crate::text;
@@ -743,14 +745,7 @@ fn apply_label_fallbacks(
         && !drop_link
         && !data.href_addr_dropped
     {
-        *label = text::escape(
-            &data.href,
-            handler.options.escape_misc,
-            handler.options.escape_asterisks,
-            handler.options.escape_underscores,
-            handler.options.escape_ascii,
-        )
-        .into_owned();
+        *label = escape_unwritten_text(&data.href, handler.options);
     }
     if label == "^" && data.href.starts_with('#') {
         *label = "↑".to_string();

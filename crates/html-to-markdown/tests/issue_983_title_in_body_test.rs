@@ -142,9 +142,10 @@ fn the_text_of_a_title_in_the_body_is_the_document_title_as_written() {
         "<noscript><p>x</p></noscript>",
     ] {
         let html = format!("<p>see</p><title>{content}</title><p>after</p>");
+        let title = content.replace('<', "\\x3C");
         assert_eq!(
             on_every_route(&html, true),
-            format!("---\ntitle: {content}\n---\n\nsee\n\nafter\n")
+            format!("---\ntitle: \"{title}\"\n---\n\nsee\n\nafter\n")
         );
         assert_eq!(on_every_route(&html, false), "see\n\nafter\n");
     }

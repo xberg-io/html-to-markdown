@@ -36,7 +36,12 @@ pub fn format_metadata_frontmatter(metadata: &BTreeMap<String, String>) -> Optio
 /// Append `value` as a plain YAML scalar when it reads back unchanged, else as a double-quoted
 /// scalar with every non-printable character escaped.
 fn push_yaml_scalar(out: &mut String, value: &str) {
-    if is_plain_yaml_scalar(value) {
+    // ~keep A reader that knows no front matter reads it as Markdown, so `<`, and the brackets of
+    // ~keep a value that spells a link, are written as YAML escapes: the value stays the same.
+    let links = ["](", "][", "]:"].iter().any(|shape| value.contains(shape));
+    // ~keep Djot reads a raw span, a backtick pair before `{=format}`, in this block as well.
+    let raw = value.contains("{=");
+    if is_plain_yaml_scalar(value) && !value.contains('<') && !links && !raw {
         out.push_str(value);
         return;
     }
@@ -48,6 +53,10 @@ fn push_yaml_scalar(out: &mut String, value: &str) {
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
+            '<' => out.push_str("\\x3C"),
+            '[' if links => out.push_str("\\x5B"),
+            ']' if links => out.push_str("\\x5D"),
+            '`' if raw => out.push_str("\\x60"),
             c if is_yaml_printable(c) => out.push(c),
             c => {
                 use std::fmt::Write as _;

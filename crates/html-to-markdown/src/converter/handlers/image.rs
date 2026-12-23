@@ -18,7 +18,7 @@ use crate::converter::inline::link::{append_url_destination, escape_markdown_tit
 use crate::converter::main_helpers::tag_name_eq;
 use crate::converter::media::is_inline_data;
 use crate::converter::utility::attributes::decoded_attribute;
-use crate::converter::utility::escaping::escape_image_alt;
+use crate::converter::utility::escaping::{escape_alt_as_text, escape_image_alt};
 use crate::converter::utility::preprocessing::sanitize_markdown_url;
 use crate::options::InlineDataMedia;
 
@@ -264,6 +264,7 @@ fn render_image_default(
                 use_alt_only,
                 link_style: handler.options.link_style,
                 url_escape_style: handler.options.url_escape_style,
+                output_format: handler.options.output_format,
                 reference_collector: handler.context.reference_collector.as_ref(),
             },
         );
@@ -530,9 +531,9 @@ fn pick_best_srcset_candidate(value: &str, skip_inline_data: bool) -> Option<&st
 /// - [`UrlEscapeStyle::Percent`] — percent-encodes every non-unreserved character.
 fn format_image_markdown(src: &str, alt: &str, title: Option<&str>, format: ImageFormatOptions<'_>) -> String {
     if format.use_alt_only {
-        return crate::text::escape(alt, false, false, false, false).into_owned();
+        return escape_alt_as_text(alt, format.output_format);
     }
-    let escaped_alt = escape_image_alt(alt);
+    let escaped_alt = escape_image_alt(alt, format.output_format);
     if format.link_style == crate::options::validation::LinkStyle::Reference {
         if let Some(collector) = format.reference_collector {
             let ref_num = collector.borrow_mut().get_or_insert(src, title);
@@ -550,7 +551,13 @@ fn format_image_markdown(src: &str, alt: &str, title: Option<&str>, format: Imag
     buf.push_str(&escaped_alt);
     buf.push_str("](");
 
-    append_url_destination(&mut buf, src, format.url_escape_style, title.is_some());
+    append_url_destination(
+        &mut buf,
+        src,
+        format.url_escape_style,
+        format.output_format,
+        title.is_some(),
+    );
 
     if let Some(title_text) = title {
         buf.push_str(" \"");
@@ -565,6 +572,7 @@ struct ImageFormatOptions<'a> {
     use_alt_only: bool,
     link_style: crate::options::validation::LinkStyle,
     url_escape_style: crate::options::validation::UrlEscapeStyle,
+    output_format: crate::options::OutputFormat,
     reference_collector: Option<&'a crate::converter::reference_collector::ReferenceCollectorHandle>,
 }
 
@@ -582,6 +590,7 @@ mod tests {
             use_alt_only: false,
             link_style,
             url_escape_style,
+            output_format: crate::options::OutputFormat::Markdown,
             reference_collector,
         }
     }
@@ -715,7 +724,7 @@ mod tests {
             Some("x\" [click](https://evil.example)"),
             image_format(LinkStyle::Inline, UrlEscapeStyle::Angle, None),
         );
-        assert_eq!(result, "![photo](a.png \"x\\\" [click](https://evil.example)\")");
+        assert_eq!(result, "![photo](a.png \"x\\\" \\[click\\](https://evil.example)\")");
     }
 
     #[test]

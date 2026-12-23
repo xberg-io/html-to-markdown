@@ -478,7 +478,7 @@ fn should_end_the_head_at_an_end_tag_that_a_browser_reads_as_the_body() {
 fn should_keep_a_self_closing_head_title_in_metadata_with_every_hidden_choice() {
     let html = "<head><title/><template><p>HEAD</p></template></head><body><p>visible</p><template><p>BODY</p></template></body>";
     let title = "<template><p>HEAD</p></template></head><body><p>visible</p><template><p>BODY</p></template></body>";
-    let expected = format!("---\ntitle: {title}\n---\n");
+    let expected = format!("---\ntitle: \"{}\"\n---\n", title.replace('<', "\\x3C"));
     for tier in DOM_TIERS {
         for choice in [HiddenContent::Drop, HiddenContent::Reachable, HiddenContent::All] {
             assert_eq!(convert_in(html, choice, tier), expected, "{choice:?} {tier:?}");
