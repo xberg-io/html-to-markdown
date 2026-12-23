@@ -300,6 +300,7 @@ values = [
   ".ai-rulez-generated.json",
   "skills/**",
   "adrs/**",
+  "packages/dart/rust/src/lib.rs",
 ]
 
 [[entries]]

@@ -119,6 +119,10 @@ module.exports = binding;
 // Keep in sync with index.d.ts; scripts/verify-loader-manifest.mjs enforces it.
 module.exports.convert = binding.convert;
 module.exports.convertWithAccessibleNames = binding.convertWithAccessibleNames;
+module.exports.conversionOptionsDefault = binding.conversionOptionsDefault;
+module.exports.nodeContextIntoOwned = binding.nodeContextIntoOwned;
+module.exports.nodeContextWithOwnedAttributes = binding.nodeContextWithOwnedAttributes;
+module.exports.preprocessingOptionsDefault = binding.preprocessingOptionsDefault;
 module.exports.CodeBlockStyle = binding.CodeBlockStyle;
 module.exports.HeadingStyle = binding.HeadingStyle;
 module.exports.HiddenContent = binding.HiddenContent;

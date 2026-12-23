@@ -1408,7 +1408,6 @@ owned_paths = [
   "packages/dart/README.md",
   "packages/elixir/LICENSE",
   "packages/elixir/README.md",
-  "packages/go/.lib/.gitkeep",
   "packages/go/LICENSE",
   "packages/go/v4/README.md",
   "packages/java/LICENSE",

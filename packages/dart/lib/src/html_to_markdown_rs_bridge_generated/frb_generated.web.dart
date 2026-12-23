@@ -156,6 +156,90 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  FutureOr<VisitResult> Function(NodeContext)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String, String?)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String?, String?)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String, String)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, List<String>, bool)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String?)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
   bool dco_decode_box_autoadd_bool(dynamic raw);
 
   @protected
@@ -370,6 +454,90 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  FutureOr<VisitResult> Function(NodeContext)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String, String?)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String?, String?)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String, String)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, List<String>, bool)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String?)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  );
+
+  @protected
   bool? dco_decode_opt_box_autoadd_bool(dynamic raw);
 
   @protected
@@ -549,6 +717,90 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   VisitorHandle
   sse_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String, String?)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String?, String?)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String, String)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, List<String>, bool)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String?)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
     SseDeserializer deserializer,
   );
 
@@ -821,6 +1073,90 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   VisitorHandle?
   sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String, String?)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String?, String?)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String, String)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, List<String>, bool)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String?)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
     SseDeserializer deserializer,
   );
 
@@ -1157,6 +1493,105 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
     VisitorHandle self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, String) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, String, String?) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, String?, String?) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, bool) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, bool, String) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, bool, String, String) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)
+    self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, List<String>, bool) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String?) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String?, String) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String?, String?) self,
     SseSerializer serializer,
   );
 
@@ -1509,6 +1944,105 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
     VisitorHandle? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext)? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String)? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, String)? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, String, String?)? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, String?, String?)? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, bool)? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, bool, String)? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, bool, String, String)? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)?
+    self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, List<String>, bool)? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String?)? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String?, String)? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String?, String?)? self,
     SseSerializer serializer,
   );
 

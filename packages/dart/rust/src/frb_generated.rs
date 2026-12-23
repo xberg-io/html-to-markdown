@@ -437,139 +437,290 @@ fn wire__crate__create_html_visitor_impl(
                 flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_)
             };
             let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_visit_text = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_element_start = decode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_element_end = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_link =
-                decode_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_image =
-                decode_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_heading =
-                decode_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_code_block =
-                decode_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_code_inline = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_list_item =
-                decode_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_list_start = decode_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_list_end = decode_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_table_start = decode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_table_row =
-                decode_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_table_end = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_blockquote =
-                decode_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_strong = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_emphasis = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_strikethrough = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_underline = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_subscript = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_superscript = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_mark = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_line_break = decode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_horizontal_rule = decode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_custom_element =
-                decode_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_definition_list_start = decode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_definition_term =
-                decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_definition_description =
-                decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_definition_list_end =
-                decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_form =
-                decode_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_input =
-                decode_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            let api_visit_button = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_audio = decode_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_video = decode_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_iframe = decode_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_details = decode_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_summary = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_figure_start = decode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_figcaption = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
-            let api_visit_figure_end = decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
-                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-            );
+            let api_visit_text = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_element_start = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+                    __alef_opaque,
+                ))
+            } else {
+                None
+            };
+            let api_visit_element_end = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_link = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(
+                    decode_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+                        __alef_opaque,
+                    ),
+                )
+            } else {
+                None
+            };
+            let api_visit_image = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(
+                    decode_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+                        __alef_opaque,
+                    ),
+                )
+            } else {
+                None
+            };
+            let api_visit_heading = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(
+                    decode_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+                        __alef_opaque,
+                    ),
+                )
+            } else {
+                None
+            };
+            let api_visit_code_block = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(
+                    decode_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+                        __alef_opaque,
+                    ),
+                )
+            } else {
+                None
+            };
+            let api_visit_code_inline = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_list_item = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(
+                    decode_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+                        __alef_opaque,
+                    ),
+                )
+            } else {
+                None
+            };
+            let api_visit_list_start = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_list_end = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_table_start = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+                    __alef_opaque,
+                ))
+            } else {
+                None
+            };
+            let api_visit_table_row = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(
+                    decode_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+                        __alef_opaque,
+                    ),
+                )
+            } else {
+                None
+            };
+            let api_visit_table_end = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_blockquote = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_strong = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_emphasis = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_strikethrough = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_underline = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_subscript = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_superscript = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_mark = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_line_break = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+                    __alef_opaque,
+                ))
+            } else {
+                None
+            };
+            let api_visit_horizontal_rule = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+                    __alef_opaque,
+                ))
+            } else {
+                None
+            };
+            let api_visit_custom_element = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_definition_list_start = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+                    __alef_opaque,
+                ))
+            } else {
+                None
+            };
+            let api_visit_definition_term = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_definition_description = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_definition_list_end = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_form = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(
+                    decode_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+                        __alef_opaque,
+                    ),
+                )
+            } else {
+                None
+            };
+            let api_visit_input = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(
+                    decode_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+                        __alef_opaque,
+                    ),
+                )
+            } else {
+                None
+            };
+            let api_visit_button = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_audio = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_video = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_iframe = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_details = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_summary = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_figure_start = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+                    __alef_opaque,
+                ))
+            } else {
+                None
+            };
+            let api_visit_figcaption = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
+            let api_visit_figure_end = if <bool>::sse_decode(&mut deserializer) {
+                let __alef_opaque = <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer);
+                Some(decode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(__alef_opaque))
+            } else {
+                None
+            };
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, ()>(

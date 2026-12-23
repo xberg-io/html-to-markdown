@@ -347,86 +347,56 @@ abstract class RustLibApi extends BaseApi {
   Future<HtmlMetadata> crateCreateHtmlMetadataFromJson({required String json});
 
   Future<VisitorHandle> crateCreateHtmlVisitor({
-    required FutureOr<VisitResult> Function(NodeContext, String) visitText,
-    required FutureOr<VisitResult> Function(NodeContext) visitElementStart,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitElementEnd,
-    required FutureOr<VisitResult> Function(
-      NodeContext,
-      String,
-      String,
-      String?,
-    )
+    FutureOr<VisitResult> Function(NodeContext, String)? visitText,
+    FutureOr<VisitResult> Function(NodeContext)? visitElementStart,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitElementEnd,
+    FutureOr<VisitResult> Function(NodeContext, String, String, String?)?
     visitLink,
-    required FutureOr<VisitResult> Function(
-      NodeContext,
-      String,
-      String,
-      String?,
-    )
+    FutureOr<VisitResult> Function(NodeContext, String, String, String?)?
     visitImage,
-    required FutureOr<VisitResult> Function(
-      NodeContext,
-      PlatformInt64,
-      String,
-      String?,
-    )
+    FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)?
     visitHeading,
-    required FutureOr<VisitResult> Function(NodeContext, String?, String)
+    FutureOr<VisitResult> Function(NodeContext, String?, String)?
     visitCodeBlock,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitCodeInline,
-    required FutureOr<VisitResult> Function(NodeContext, bool, String, String)
+    FutureOr<VisitResult> Function(NodeContext, String)? visitCodeInline,
+    FutureOr<VisitResult> Function(NodeContext, bool, String, String)?
     visitListItem,
-    required FutureOr<VisitResult> Function(NodeContext, bool) visitListStart,
-    required FutureOr<VisitResult> Function(NodeContext, bool, String)
-    visitListEnd,
-    required FutureOr<VisitResult> Function(NodeContext) visitTableStart,
-    required FutureOr<VisitResult> Function(NodeContext, List<String>, bool)
+    FutureOr<VisitResult> Function(NodeContext, bool)? visitListStart,
+    FutureOr<VisitResult> Function(NodeContext, bool, String)? visitListEnd,
+    FutureOr<VisitResult> Function(NodeContext)? visitTableStart,
+    FutureOr<VisitResult> Function(NodeContext, List<String>, bool)?
     visitTableRow,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitTableEnd,
-    required FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)
+    FutureOr<VisitResult> Function(NodeContext, String)? visitTableEnd,
+    FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)?
     visitBlockquote,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitStrong,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitEmphasis,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitStrikethrough,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitUnderline,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitSubscript,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitSuperscript,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitMark,
-    required FutureOr<VisitResult> Function(NodeContext) visitLineBreak,
-    required FutureOr<VisitResult> Function(NodeContext) visitHorizontalRule,
-    required FutureOr<VisitResult> Function(NodeContext, String, String)
+    FutureOr<VisitResult> Function(NodeContext, String)? visitStrong,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitEmphasis,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitStrikethrough,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitUnderline,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitSubscript,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitSuperscript,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitMark,
+    FutureOr<VisitResult> Function(NodeContext)? visitLineBreak,
+    FutureOr<VisitResult> Function(NodeContext)? visitHorizontalRule,
+    FutureOr<VisitResult> Function(NodeContext, String, String)?
     visitCustomElement,
-    required FutureOr<VisitResult> Function(NodeContext)
-    visitDefinitionListStart,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitDefinitionTerm,
-    required FutureOr<VisitResult> Function(NodeContext, String)
+    FutureOr<VisitResult> Function(NodeContext)? visitDefinitionListStart,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitDefinitionTerm,
+    FutureOr<VisitResult> Function(NodeContext, String)?
     visitDefinitionDescription,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitDefinitionListEnd,
-    required FutureOr<VisitResult> Function(NodeContext, String?, String?)
-    visitForm,
-    required FutureOr<VisitResult> Function(
-      NodeContext,
-      String,
-      String?,
-      String?,
-    )
+    FutureOr<VisitResult> Function(NodeContext, String)? visitDefinitionListEnd,
+    FutureOr<VisitResult> Function(NodeContext, String?, String?)? visitForm,
+    FutureOr<VisitResult> Function(NodeContext, String, String?, String?)?
     visitInput,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitButton,
-    required FutureOr<VisitResult> Function(NodeContext, String?) visitAudio,
-    required FutureOr<VisitResult> Function(NodeContext, String?) visitVideo,
-    required FutureOr<VisitResult> Function(NodeContext, String?) visitIframe,
-    required FutureOr<VisitResult> Function(NodeContext, bool) visitDetails,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitSummary,
-    required FutureOr<VisitResult> Function(NodeContext) visitFigureStart,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitFigcaption,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitFigureEnd,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitButton,
+    FutureOr<VisitResult> Function(NodeContext, String?)? visitAudio,
+    FutureOr<VisitResult> Function(NodeContext, String?)? visitVideo,
+    FutureOr<VisitResult> Function(NodeContext, String?)? visitIframe,
+    FutureOr<VisitResult> Function(NodeContext, bool)? visitDetails,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitSummary,
+    FutureOr<VisitResult> Function(NodeContext)? visitFigureStart,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitFigcaption,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitFigureEnd,
   });
 
   Future<ImageDimensions> crateCreateImageDimensionsFromJson({
@@ -943,248 +913,218 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<VisitorHandle> crateCreateHtmlVisitor({
-    required FutureOr<VisitResult> Function(NodeContext, String) visitText,
-    required FutureOr<VisitResult> Function(NodeContext) visitElementStart,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitElementEnd,
-    required FutureOr<VisitResult> Function(
-      NodeContext,
-      String,
-      String,
-      String?,
-    )
+    FutureOr<VisitResult> Function(NodeContext, String)? visitText,
+    FutureOr<VisitResult> Function(NodeContext)? visitElementStart,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitElementEnd,
+    FutureOr<VisitResult> Function(NodeContext, String, String, String?)?
     visitLink,
-    required FutureOr<VisitResult> Function(
-      NodeContext,
-      String,
-      String,
-      String?,
-    )
+    FutureOr<VisitResult> Function(NodeContext, String, String, String?)?
     visitImage,
-    required FutureOr<VisitResult> Function(
-      NodeContext,
-      PlatformInt64,
-      String,
-      String?,
-    )
+    FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)?
     visitHeading,
-    required FutureOr<VisitResult> Function(NodeContext, String?, String)
+    FutureOr<VisitResult> Function(NodeContext, String?, String)?
     visitCodeBlock,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitCodeInline,
-    required FutureOr<VisitResult> Function(NodeContext, bool, String, String)
+    FutureOr<VisitResult> Function(NodeContext, String)? visitCodeInline,
+    FutureOr<VisitResult> Function(NodeContext, bool, String, String)?
     visitListItem,
-    required FutureOr<VisitResult> Function(NodeContext, bool) visitListStart,
-    required FutureOr<VisitResult> Function(NodeContext, bool, String)
-    visitListEnd,
-    required FutureOr<VisitResult> Function(NodeContext) visitTableStart,
-    required FutureOr<VisitResult> Function(NodeContext, List<String>, bool)
+    FutureOr<VisitResult> Function(NodeContext, bool)? visitListStart,
+    FutureOr<VisitResult> Function(NodeContext, bool, String)? visitListEnd,
+    FutureOr<VisitResult> Function(NodeContext)? visitTableStart,
+    FutureOr<VisitResult> Function(NodeContext, List<String>, bool)?
     visitTableRow,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitTableEnd,
-    required FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)
+    FutureOr<VisitResult> Function(NodeContext, String)? visitTableEnd,
+    FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)?
     visitBlockquote,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitStrong,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitEmphasis,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitStrikethrough,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitUnderline,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitSubscript,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitSuperscript,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitMark,
-    required FutureOr<VisitResult> Function(NodeContext) visitLineBreak,
-    required FutureOr<VisitResult> Function(NodeContext) visitHorizontalRule,
-    required FutureOr<VisitResult> Function(NodeContext, String, String)
+    FutureOr<VisitResult> Function(NodeContext, String)? visitStrong,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitEmphasis,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitStrikethrough,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitUnderline,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitSubscript,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitSuperscript,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitMark,
+    FutureOr<VisitResult> Function(NodeContext)? visitLineBreak,
+    FutureOr<VisitResult> Function(NodeContext)? visitHorizontalRule,
+    FutureOr<VisitResult> Function(NodeContext, String, String)?
     visitCustomElement,
-    required FutureOr<VisitResult> Function(NodeContext)
-    visitDefinitionListStart,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitDefinitionTerm,
-    required FutureOr<VisitResult> Function(NodeContext, String)
+    FutureOr<VisitResult> Function(NodeContext)? visitDefinitionListStart,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitDefinitionTerm,
+    FutureOr<VisitResult> Function(NodeContext, String)?
     visitDefinitionDescription,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitDefinitionListEnd,
-    required FutureOr<VisitResult> Function(NodeContext, String?, String?)
-    visitForm,
-    required FutureOr<VisitResult> Function(
-      NodeContext,
-      String,
-      String?,
-      String?,
-    )
+    FutureOr<VisitResult> Function(NodeContext, String)? visitDefinitionListEnd,
+    FutureOr<VisitResult> Function(NodeContext, String?, String?)? visitForm,
+    FutureOr<VisitResult> Function(NodeContext, String, String?, String?)?
     visitInput,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitButton,
-    required FutureOr<VisitResult> Function(NodeContext, String?) visitAudio,
-    required FutureOr<VisitResult> Function(NodeContext, String?) visitVideo,
-    required FutureOr<VisitResult> Function(NodeContext, String?) visitIframe,
-    required FutureOr<VisitResult> Function(NodeContext, bool) visitDetails,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitSummary,
-    required FutureOr<VisitResult> Function(NodeContext) visitFigureStart,
-    required FutureOr<VisitResult> Function(NodeContext, String)
-    visitFigcaption,
-    required FutureOr<VisitResult> Function(NodeContext, String) visitFigureEnd,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitButton,
+    FutureOr<VisitResult> Function(NodeContext, String?)? visitAudio,
+    FutureOr<VisitResult> Function(NodeContext, String?)? visitVideo,
+    FutureOr<VisitResult> Function(NodeContext, String?)? visitIframe,
+    FutureOr<VisitResult> Function(NodeContext, bool)? visitDetails,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitSummary,
+    FutureOr<VisitResult> Function(NodeContext)? visitFigureStart,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitFigcaption,
+    FutureOr<VisitResult> Function(NodeContext, String)? visitFigureEnd,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitText,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
             visitElementStart,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitElementEnd,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
             visitLink,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
             visitImage,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
             visitHeading,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
             visitCodeBlock,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitCodeInline,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
             visitListItem,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
             visitListStart,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
             visitListEnd,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
             visitTableStart,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
             visitTableRow,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitTableEnd,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
             visitBlockquote,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitStrong,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitEmphasis,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitStrikethrough,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitUnderline,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitSubscript,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitSuperscript,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitMark,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
             visitLineBreak,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
             visitHorizontalRule,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
             visitCustomElement,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
             visitDefinitionListStart,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitDefinitionTerm,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitDefinitionDescription,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitDefinitionListEnd,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
             visitForm,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
             visitInput,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitButton,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
             visitAudio,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
             visitVideo,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
             visitIframe,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
             visitDetails,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitSummary,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
             visitFigureStart,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitFigcaption,
             serializer,
           );
-          sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+          sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
             visitFigureEnd,
             serializer,
           );
@@ -2873,6 +2813,148 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FutureOr<VisitResult> Function(NodeContext)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as FutureOr<VisitResult> Function(NodeContext);
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as FutureOr<VisitResult> Function(NodeContext, String);
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as FutureOr<VisitResult> Function(NodeContext, String, String);
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String, String?)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw
+        as FutureOr<VisitResult> Function(NodeContext, String, String, String?);
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw
+        as FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64);
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String?, String?)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw
+        as FutureOr<VisitResult> Function(
+          NodeContext,
+          String,
+          String?,
+          String?,
+        );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as FutureOr<VisitResult> Function(NodeContext, bool);
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as FutureOr<VisitResult> Function(NodeContext, bool, String);
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String, String)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw
+        as FutureOr<VisitResult> Function(NodeContext, bool, String, String);
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw
+        as FutureOr<VisitResult> Function(
+          NodeContext,
+          PlatformInt64,
+          String,
+          String?,
+        );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, List<String>, bool)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw
+        as FutureOr<VisitResult> Function(NodeContext, List<String>, bool);
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as FutureOr<VisitResult> Function(NodeContext, String?);
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as FutureOr<VisitResult> Function(NodeContext, String?, String);
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String?)
+  dco_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as FutureOr<VisitResult> Function(NodeContext, String?, String?);
+  }
+
+  @protected
   bool dco_decode_box_autoadd_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as bool;
@@ -3618,6 +3700,188 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FutureOr<VisitResult> Function(NodeContext)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String, String?)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String?, String?)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String, String)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, List<String>, bool)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String?)?
+  dco_decode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+            raw,
+          );
+  }
+
+  @protected
   bool? dco_decode_opt_box_autoadd_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_bool(raw);
@@ -4097,6 +4361,146 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return (sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
       deserializer,
     ));
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String, String?)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String?, String?)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String, String)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, List<String>, bool)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String?)
+  sse_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    throw UnimplementedError(
+      'Dart callback decoders are not generated by flutter_rust_bridge',
+    );
   }
 
   @protected
@@ -5175,6 +5579,230 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FutureOr<VisitResult> Function(NodeContext)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String, String?)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String, String?, String?)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, bool, String, String)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, List<String>, bool)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  FutureOr<VisitResult> Function(NodeContext, String?, String?)?
+  sse_decode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+        deserializer,
+      ));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   bool? sse_decode_opt_box_autoadd_bool(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -6030,6 +6658,189 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, String) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, String, String?) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, String?, String?) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, bool) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, bool, String) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, bool, String, String) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)
+    self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, List<String>, bool) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String?) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String?, String) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+      self,
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String?, String?) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
       self,
       serializer,
     );
@@ -6922,6 +7733,245 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVisitorHandle(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_String_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, String)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_String_String_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, String, String?)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_String_String_opt_String_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, PlatformInt64)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_String_i_64_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String, String?, String?)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_String_opt_String_opt_String_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, bool)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_bool_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, bool, String)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_bool_String_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, bool, String, String)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_bool_String_String_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, PlatformInt64, String, String?)?
+    self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_i_64_String_opt_String_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, List<String>, bool)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_list_String_bool_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String?)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_opt_String_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String?, String)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_opt_String_String_Output_visit_result_AnyhowException(
+        self,
+        serializer,
+      );
+    }
+  }
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
+    FutureOr<VisitResult> Function(NodeContext, String?, String?)? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_DartFn_Inputs_node_context_opt_String_opt_String_Output_visit_result_AnyhowException(
         self,
         serializer,
       );
