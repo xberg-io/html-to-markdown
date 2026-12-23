@@ -7,6 +7,10 @@ overrides:
   # ~keep GHSA-rj75-hqrm-r3gf: avoid quadratic parsing in nested CSS selectors.
   postcss-selector-parser: ">=7.1.6 <8"
   # ~keep GHSA-vfj7-8cjw-p6xm: the patched plugin uses picomatch directly; no braces dependency is needed.
+  # ~keep GHSA domutils <=4.0.2: svgo 4.1.0 still requires css-select 6, which is on domutils 3.
+  "svgo>css-select": ">=7.0.0 <8"
+  # ~keep GHSA-2xp8-p559-r942 / GHSA-9j36-46c5-8qff: css-what recursion; svgo 4.1.0 requires ^7.
+  css-what: ">=8.1.0 <9"
   "starlight-llms-txt>micromatch": "-"
   "starlight-llms-txt>@types/micromatch": "-"
 packageExtensions:

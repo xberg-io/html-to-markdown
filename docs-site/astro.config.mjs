@@ -25,6 +25,8 @@ const API_LANGUAGES = [
 
 export default defineConfig({
   site: "https://docs.html-to-markdown.xberg.io",
+  // Starlight 0.43 stopped forcing this; the docs theme's overrides assume `:where()` specificity. ~keep
+  scopedStyleStrategy: "where",
   integrations: [
     starlight(
       xbergStarlightConfig({
