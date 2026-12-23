@@ -29,7 +29,7 @@ use crate::converter::utility::content::{
     link_label_edges, link_text_content, link_text_edges, normalize_link_label, normalized_tag_name,
     push_inline_prefix,
 };
-use crate::converter::utility::escaping::{escape_link_label, past_bang_escape};
+use crate::converter::utility::escaping::{ChildStart, escape_link_label};
 use crate::converter::walk::{Child, ChildHook, Close, HookSite, Open};
 use crate::options::{ConversionOptions, InlineDataMedia};
 use crate::text;
@@ -616,8 +616,8 @@ struct LabelWalk {
     convert_as_inline: bool,
     strict: bool,
     content: String,
-    /// The length of `content` before the child that the walk visits now.
-    child_start: usize,
+    /// The end of `content` before the child that the walk visits now.
+    child_start: ChildStart,
     after_image: bool,
 }
 
@@ -630,13 +630,13 @@ impl LabelWalk {
             convert_as_inline,
             strict: keeps_source_white_space(options, context),
             content: String::new(),
-            child_start: 0,
+            child_start: ChildStart::default(),
             after_image: false,
         }
     }
 
     fn before_child(&mut self) -> Child {
-        self.child_start = self.content.len();
+        self.child_start = ChildStart::new(&self.content, self.content.len());
         Child::Walk {
             depth: None,
             buffer: Some(std::mem::take(&mut self.content)),
@@ -647,7 +647,7 @@ impl LabelWalk {
     /// `child` wrote to `own`, the content of the label.
     fn after_child(&mut self, child: crate::dom::NodeHandle, own: Option<String>, element: &HookSite<'_>) {
         self.content = own.unwrap_or_default();
-        let child_start = past_bang_escape(&self.content, self.child_start);
+        let child_start = self.child_start.in_text(&self.content);
         if !self.convert_as_inline || self.content.len() == child_start {
             return;
         }

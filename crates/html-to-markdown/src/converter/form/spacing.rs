@@ -3,6 +3,7 @@
 
 use crate::converter::DomContext;
 use crate::converter::tier1::tags::{TagSpec, lookup};
+use crate::converter::utility::escaping::ChildStart;
 
 /// The nodes a search for the text after a control reads before it gives up.
 const MAX_LOOKAHEAD_NODES: usize = 64;
@@ -43,7 +44,7 @@ pub fn line_goes_on_after_parent(id: u32, parser: &crate::dom::Parser, dom_ctx: 
 
 /// The place in the output where a control starts to write.
 pub struct ControlStart {
-    at: usize,
+    start: ChildStart,
     separate: bool,
 }
 
@@ -57,18 +58,19 @@ impl ControlStart {
     /// boundary of `output`.
     pub fn at(output: &str, at: usize) -> Self {
         Self {
-            at,
+            start: ChildStart::new(output, at),
             separate: needs_space_before(&output[..at]),
         }
     }
 
     /// Separates what the control wrote from the text before it. Returns whether it wrote.
     pub fn finish(&self, output: &mut String) -> bool {
-        let Some(space_owed) = space_owed_before(self.separate, output.get(self.at..).unwrap_or_default()) else {
+        let Some(space_owed) = space_owed_before(self.separate, output.get(self.start.at()..).unwrap_or_default())
+        else {
             return false;
         };
         if space_owed {
-            let at = crate::converter::utility::escaping::past_bang_escape(output, self.at);
+            let at = self.start.in_text(output);
             output.insert(at, ' ');
         }
         true

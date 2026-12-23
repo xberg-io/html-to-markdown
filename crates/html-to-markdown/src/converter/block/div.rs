@@ -8,6 +8,7 @@
 
 use crate::converter::block::container::HandlerContext;
 use crate::converter::main_helpers::{strip_trailing_backslash_breaks, trim_trailing_whitespace};
+use crate::converter::utility::escaping::ChildStart;
 use crate::converter::walk::{Close, Open};
 use crate::dom::{NodeHandle, Parser};
 use crate::options::{ConversionOptions, NewlineStyle};
@@ -41,7 +42,7 @@ pub struct DivEnd {
 /// What `close_inline` needs from `open`.
 pub struct InlineDivEnd {
     in_heading_line: bool,
-    content_start: usize,
+    content_start: ChildStart,
     needs_prefix: bool,
 }
 
@@ -154,15 +155,15 @@ fn open_inline(
             || (!handler.ctx.in_code && handler.options.whitespace_mode != crate::options::WhitespaceMode::Strict));
     InlineDivEnd {
         in_heading_line,
-        content_start: output.len(),
+        content_start: ChildStart::new(output, output.len()),
         needs_prefix: in_heading_line && !output.is_empty() && !output.ends_with(char::is_whitespace),
     }
 }
 
 /// Write what a div in an inline context writes after its children.
 pub fn close_inline(end: &InlineDivEnd, output: &mut String) {
-    if end.needs_prefix && !output[end.content_start..].starts_with(char::is_whitespace) {
-        let at = crate::converter::utility::escaping::past_bang_escape(output, end.content_start);
+    if end.needs_prefix && !output[end.content_start.at()..].starts_with(char::is_whitespace) {
+        let at = end.content_start.in_text(output);
         output.insert(at, ' ');
     }
     if end.in_heading_line && !output.ends_with(char::is_whitespace) {

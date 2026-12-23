@@ -504,7 +504,6 @@ impl Context {
     // ~keep CaptureText boxes keep the String object stable even when its byte storage reallocates.
     // ~keep Raw code ranges must follow edits to their buffer, never edits to the emitted Markdown.
     pub(crate) fn insert_media_space(&self, output: &mut String, at: usize) {
-        let at = crate::converter::utility::escaping::past_bang_escape(output, at);
         self.insert_tracked(output, at, ' ');
     }
 

@@ -31,9 +31,18 @@ fn trailing_backslashes(text: &str) -> usize {
     text.bytes().rev().take_while(|&byte| byte == b'\\').count()
 }
 
-/// Whether `text` starts with what a link writes: `[label](address)` or `[label][number]`.
+/// The most text after a `!` that is read to find the end of a link label.
+const MAX_LINK_PROBE_BYTES: usize = 4096;
+
+/// Whether `text` may start with what a link writes: `[label](address)` or `[label][number]`.
+///
+/// ~keep Each level of a nesting asks this about all of its text, so the read is bounded. A longer
+/// ~keep text with no answer counts as a link: `\!` renders as `!`, and a missed link is an image.
 fn starts_with_link(text: &str) -> bool {
-    text.starts_with('[') && (text.contains("](") || text.contains("]["))
+    let bytes = text.as_bytes();
+    let probe = &bytes[..bytes.len().min(MAX_LINK_PROBE_BYTES)];
+    bytes.first() == Some(&b'[')
+        && (bytes.len() > probe.len() || probe.windows(2).any(|pair| pair == b"](" || pair == b"]["))
 }
 
 /// Whether `output` needs a backslash before the `!` that ends at the byte offset `at`: a link
@@ -101,16 +110,37 @@ impl Context {
     }
 }
 
-/// `at`, moved past the `!` when it lies between the two bytes of an escaped `\!` before a `[`.
+/// An offset that a handler recorded before a child wrote, and whether a `!` ended the text there.
 ///
-/// ~keep A handler holds the offset where a child started to write. The escape of the `!` before
-/// ~keep that offset moves the `!` onto it, and a space written there would free the `!` again.
-pub fn past_bang_escape(text: &str, at: usize) -> usize {
-    let split = text.get(at..).is_some_and(|after| after.starts_with("!["))
-        && text
-            .get(..at)
-            .is_some_and(|before| !trailing_backslashes(before).is_multiple_of(2));
-    if split { at + 1 } else { at }
+/// ~keep The escape of that `!` inserts a backslash before it, so the offset then points at the
+/// ~keep `!`, and a space written there would free it. Only the text at the time of the record can
+/// ~keep tell: a backslash of a hard break before an image reads the same as an escaped `\!`.
+#[derive(Clone, Copy, Default)]
+pub struct ChildStart {
+    at: usize,
+    after_bang: bool,
+}
+
+impl ChildStart {
+    pub(crate) fn new(text: &str, at: usize) -> Self {
+        Self {
+            at,
+            after_bang: text.get(..at).is_some_and(|before| before.ends_with('!')),
+        }
+    }
+
+    /// The offset as it was recorded.
+    pub(crate) const fn at(self) -> usize {
+        self.at
+    }
+
+    /// The recorded offset in `text`, moved past the `!` when that `!` has been escaped since.
+    pub(crate) fn in_text(self, text: &str) -> usize {
+        let escaped = self.after_bang
+            && text.get(..self.at).is_some_and(|before| before.ends_with('\\'))
+            && text.get(self.at..).is_some_and(|after| after.starts_with("!["));
+        if escaped { self.at + 1 } else { self.at }
+    }
 }
 
 /// Escape a link label or image alt text so it cannot break out of the `[...]` / `![...]`

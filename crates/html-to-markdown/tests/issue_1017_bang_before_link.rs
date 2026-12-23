@@ -461,3 +461,82 @@ fn should_not_recount_a_backslash_run_at_every_node() {
         start.elapsed()
     );
 }
+
+#[test]
+fn should_keep_an_image_that_follows_a_hard_break_backslash() {
+    let options = ConversionOptions {
+        output_format: OutputFormat::Djot,
+        ..ConversionOptions::default()
+    };
+    for (open, close) in [
+        ("<progress>", "</progress>"),
+        ("<button>", "</button>"),
+        ("<div>", "</div>"),
+        ("<a href=\"u\">", "</a>"),
+    ] {
+        let html = format!("<label><footer>a<br></footer></label>{open}<img src=i alt=y>{close}");
+        let content = render(&html, &options);
+        assert!(
+            content.contains("![y](i)") && !content.contains("\\!"),
+            "{html}: {content:?}"
+        );
+    }
+}
+
+#[test]
+fn should_escape_the_bang_of_a_script_symbol_before_a_link() {
+    for symbol in ["!", "!!"] {
+        let options = ConversionOptions {
+            sub_symbol: symbol.to_string(),
+            sup_symbol: symbol.to_string(),
+            ..ConversionOptions::default()
+        };
+        let before = &symbol[1..];
+        for tag in ["sub", "sup"] {
+            let html = format!("<p><{tag}>{A}</{tag}></p>");
+            let expected = format!("{before}\\![alt](https://e.com/x){symbol}\n");
+            assert_eq!(render(&html, &options), expected, "{html}");
+        }
+    }
+}
+
+/// ~keep A `[` with no link in the text near it is literal text. Past the text that is read for a
+/// ~keep link the `!` is escaped without an answer: `\!` renders as `!`, a missed link is an image.
+#[test]
+fn should_read_a_bounded_text_after_a_bang_for_a_link() {
+    let options = ConversionOptions::default();
+    let long = "a".repeat(10_000);
+    assert_eq!(render("<p>!<span>[a</span></p>", &options), "![a\n");
+    assert_eq!(
+        render(&format!("<p>!<span>[{long}</span></p>"), &options),
+        format!("\\![{long}\n")
+    );
+}
+
+/// The time of the fastest of three conversions of `levels` spans after a `!` around a long text.
+fn nested_bang_time(levels: usize) -> f64 {
+    let html = format!("{}{}", "<span>[!".repeat(levels), "a".repeat(levels * 2_000));
+    (0..3)
+        .map(|_| {
+            let start = std::time::Instant::now();
+            convert(&html, ConversionOptions::default()).expect("conversion succeeds");
+            start.elapsed().as_secs_f64()
+        })
+        .fold(f64::MAX, f64::min)
+}
+
+/// ~keep The instrument of `issue_772_omitted_end_tags_complexity.rs`: the nesting and the text
+/// ~keep double together, so linear code doubles its time and a read of the text at each level
+/// ~keep quadruples it.
+#[test]
+fn should_not_read_the_whole_text_at_every_level_of_a_nesting() {
+    let mut failures = Vec::new();
+    for _ in 0..3 {
+        let [first, second, third] = [125, 250, 500].map(nested_bang_time);
+        if second / first < 3.0 && third / second < 3.0 {
+            return;
+        }
+        failures.push(format!("{first:.4}s, {second:.4}s, {third:.4}s"));
+    }
+    panic!("super-linear on every attempt: {failures:?}");
+}
