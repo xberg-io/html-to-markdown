@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   removed as a whole. It no longer leaves a lone `\` in the output, which could undo the escape of a `!` (#1017).
 - Keep table values in their columns below a cell that has both `rowspan` and `colspan`. Only the first column of the
   cell was reserved in the following rows, so their cells moved left under the wrong header. The delimiter row now also
-  counts columns covered by a `rowspan` from an earlier row.
+  counts columns covered by a `rowspan` from an earlier row. Markdown now puts every cell in the column that
+  `result.tables` gives it: a `rowspan` ends with its row group, `rowspan="0"` covers the rest of the group, and
+  empty rows and rows a visitor skips count towards a `rowspan` (#1019).
 
 ## [4.1.1] - 2026-12-21
 

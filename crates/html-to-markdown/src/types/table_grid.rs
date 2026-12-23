@@ -6,7 +6,7 @@
 //! defines, fills `columns` around spans, clamps every span to its row group, and classifies
 //! header cells.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::dom::{HTMLTag, Node, NodeHandle, Parser};
 
@@ -73,50 +73,19 @@ pub fn layout(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<
     if rows.is_empty() && caption.is_none() {
         return None;
     }
-    let group_ends = row_group_ends(&rows);
-
     let mut cells = Vec::new();
-    // ~keep `columns[col]` is the first row after which `col` is free again. A new row group
-    // ~keep resets it: a cell cannot span the boundary, so the group after it starts clean.
-    let mut columns: Vec<u32> = Vec::new();
-    let mut cols = 0u32;
-    let mut current_group = rows.first().map_or(0, |row| row.group);
-
-    for (row_index, row) in rows.iter().enumerate() {
-        let row_number = row_index as u32;
-        if row.group != current_group {
-            columns.clear();
-            current_group = row.group;
-        }
-        let mut col = 0u32;
-        for cell_handle in row_cells(row.handle, parser, excluded) {
-            let (col_span, raw_row_span) = spans(cell_handle, parser);
-            // ~keep The table stays within MAX_TABLE_COLS columns: a cell past the last one shares
-            // ~keep it instead of growing `columns` to whatever the source asks for.
-            col = first_free_column(&columns, col, col_span, row_number).min(MAX_TABLE_COLS - 1);
-            let row_span = resolve_row_span(group_ends[row_index], row_index, raw_row_span);
-            let is_header = row.in_thead || tag_name(cell_handle, parser) == "th";
-            cells.push(PositionedCell {
-                handle: cell_handle,
-                row: row_number,
-                col,
-                row_span,
-                col_span,
-                is_header,
-                inferred_header: false,
-            });
-            let covered_until = row_number.saturating_add(row_span);
-            for column in col..col.saturating_add(col_span) {
-                let index = column as usize;
-                if columns.len() <= index {
-                    columns.resize(index + 1, 0);
-                }
-                columns[index] = columns[index].max(covered_until);
-            }
-            col = col.saturating_add(col_span).min(MAX_TABLE_COLS);
-        }
-        cols = cols.max(col);
-    }
+    let cols = place_rows(&rows, parser, excluded, |placed| {
+        let is_header = rows[placed.row].in_thead || tag_name(placed.handle, parser) == "th";
+        cells.push(PositionedCell {
+            handle: placed.handle,
+            row: placed.row as u32,
+            col: placed.col,
+            row_span: placed.row_span,
+            col_span: placed.col_span,
+            is_header,
+            inferred_header: false,
+        });
+    });
 
     let rows_count = rows.len() as u32;
     // ~keep The Markdown renderer writes a separator after the first row unless a header cell
@@ -135,6 +104,148 @@ pub fn layout(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<
     })
 }
 
+/// Where one cell lands, before header classification.
+struct Placement {
+    handle: NodeHandle,
+    row: usize,
+    col: u32,
+    row_span: u32,
+    col_span: u32,
+    /// The column after the previous cell of the same row.
+    previous_end: u32,
+}
+
+/// Place the cells of `rows`, report each to `place`, and return the number of columns.
+fn place_rows(
+    rows: &[TableRow],
+    parser: &Parser<'_>,
+    excluded: Option<&HashSet<u32>>,
+    mut place: impl FnMut(Placement),
+) -> u32 {
+    let group_ends = row_group_ends(rows);
+    // ~keep `columns[col]` is the first row after which `col` is free again. A new row group
+    // ~keep resets it: a cell cannot span the boundary, so the group after it starts clean.
+    let mut columns: Vec<u32> = Vec::new();
+    let mut cols = 0u32;
+    let mut current_group = rows.first().map_or(0, |row| row.group);
+
+    for (row_index, row) in rows.iter().enumerate() {
+        let row_number = row_index as u32;
+        if row.group != current_group {
+            columns.clear();
+            current_group = row.group;
+        }
+        let mut col = 0u32;
+        for cell_handle in row_cells(row.handle, parser, excluded) {
+            let previous_end = col;
+            let (col_span, raw_row_span) = spans(cell_handle, parser);
+            // ~keep The table stays within MAX_TABLE_COLS columns: a cell past the last one shares
+            // ~keep it instead of growing `columns` to whatever the source asks for.
+            col = first_free_column(&columns, col, col_span, row_number).min(MAX_TABLE_COLS - 1);
+            let row_span = resolve_row_span(group_ends[row_index], row_index, raw_row_span);
+            place(Placement {
+                handle: cell_handle,
+                row: row_index,
+                col,
+                row_span,
+                col_span,
+                previous_end,
+            });
+            // ~keep A cell of one row blocks nothing: the next cell of its row starts after it.
+            if row_span > 1 {
+                cover(&mut columns, col, col_span, row_number.saturating_add(row_span));
+            }
+            col = col.saturating_add(col_span).min(MAX_TABLE_COLS);
+        }
+        cols = cols.max(col);
+    }
+    cols
+}
+
+/// Mark the columns of a cell as occupied until row `covered_until`, keeping a longer cover.
+fn cover(columns: &mut Vec<u32>, col: u32, col_span: u32, covered_until: u32) {
+    let start = col as usize;
+    let end = col.saturating_add(col_span).min(MAX_TABLE_COLS) as usize;
+    if columns.len() < end {
+        columns.resize(end, 0);
+    }
+    for column in &mut columns[start..end] {
+        *column = (*column).max(covered_until);
+    }
+}
+
+/// The columns the Markdown renderer writes a table's cells in: the positions [`layout`] reports.
+pub struct RenderColumns {
+    /// Number of columns, at most [`MAX_TABLE_COLS`].
+    pub cols: u32,
+    /// The column of each cell, by node id, that does not directly follow the cell before it.
+    shifted: HashMap<u32, u32>,
+}
+
+impl RenderColumns {
+    /// The column of `cell`, when the cell before it in its row ends at column `next`.
+    pub fn column_of(&self, cell: NodeHandle, next: usize) -> usize {
+        self.shifted
+            .get(&cell.get_inner())
+            .map_or(next, |col| next.max(*col as usize))
+    }
+}
+
+/// Place the cells the renderer writes.
+///
+/// `keeps_inert` names the `<template>` and `<noscript>` elements whose rows the renderer writes
+/// although [`layout`] does not report them. Each is placed on its own, so that its spans stay
+/// inside it and the rows around it keep the positions [`layout`] gives them.
+pub fn render_columns(
+    tag: &HTMLTag<'_>,
+    parser: &Parser<'_>,
+    excluded: &HashSet<u32>,
+    keeps_inert: impl Fn(NodeHandle) -> bool,
+) -> RenderColumns {
+    let excluded = Some(excluded);
+    let mut columns = RenderColumns {
+        cols: 0,
+        shifted: HashMap::new(),
+    };
+    let mut pending = vec![tag];
+    while let Some(container) = pending.pop() {
+        let rows = collect_rows(container, parser, excluded);
+        let cols = place_rows(&rows, parser, excluded, |placed| {
+            if placed.col > placed.previous_end {
+                columns.shifted.insert(placed.handle.get_inner(), placed.col);
+            }
+        });
+        columns.cols = columns.cols.max(cols);
+        pending.extend(inert_children(container, parser, excluded, &keeps_inert));
+    }
+    columns
+}
+
+/// The kept inert elements among the children of `tag` and of its row groups.
+fn inert_children<'a>(
+    tag: &HTMLTag<'_>,
+    parser: &'a Parser<'a>,
+    excluded: Option<&HashSet<u32>>,
+    keeps_inert: &impl Fn(NodeHandle) -> bool,
+) -> Vec<&'a HTMLTag<'a>> {
+    let mut found = Vec::new();
+    let mut pending: Vec<NodeHandle> = tag.children().top().iter().copied().collect();
+    while let Some(handle) = pending.pop() {
+        if is_excluded(excluded, &handle) {
+            continue;
+        }
+        let Some(Node::Tag(child)) = handle.get(parser) else {
+            continue;
+        };
+        match tag_name(handle, parser).as_str() {
+            "thead" | "tbody" | "tfoot" => pending.extend(child.children().top().iter().copied()),
+            "template" | "noscript" if keeps_inert(handle) => found.push(child),
+            _ => {}
+        }
+    }
+    found
+}
+
 /// Whether the table is worth a node: it has rows, or a caption without rows.
 pub fn reports_table(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<u32>>) -> bool {
     !collect_rows(tag, parser, excluded).is_empty() || caption(tag, parser, excluded).is_some()
@@ -144,15 +255,14 @@ pub fn reports_table(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&H
 fn first_free_column(columns: &[u32], start: u32, span: u32, row: u32) -> u32 {
     let mut col = start;
     loop {
-        let occupied = (col..col.saturating_add(span)).any(|column| {
-            columns
-                .get(column as usize)
-                .is_some_and(|covered_until| *covered_until > row)
-        });
-        if !occupied {
-            return col;
+        let end = (col.saturating_add(span) as usize).min(columns.len());
+        let occupied = (col as usize..end).find(|&column| columns[column] > row);
+        // ~keep No window that holds an occupied column is free, so the search resumes after it
+        // ~keep and reads each column once.
+        match occupied {
+            Some(column) => col = column as u32 + 1,
+            None => return col,
         }
-        col = col.saturating_add(1);
     }
 }
 
@@ -276,12 +386,12 @@ fn spans(cell_handle: NodeHandle, parser: &Parser<'_>) -> (u32, u32) {
         cell.attributes()
             .get(name)
             .flatten()
-            .and_then(|value| value.as_utf8_str().parse::<u32>().ok())
+            .and_then(|value| value.as_utf8_str().parse::<u64>().ok())
             .map_or(1, |value| {
                 if zero_means_rest && value == 0 {
                     0
                 } else {
-                    value.clamp(1, max)
+                    value.clamp(1, u64::from(max)) as u32
                 }
             })
     };

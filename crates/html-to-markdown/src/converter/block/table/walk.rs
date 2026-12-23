@@ -4,6 +4,7 @@ use super::{builder, cell, cells, scanner, utils};
 use crate::converter::Context;
 use crate::converter::block::container::HandlerContext;
 use crate::converter::walk::{Child, ChildHook, Close, HookSite, Open};
+use crate::types::table_grid::RenderColumns;
 
 #[derive(Clone, Copy)]
 enum CellKind {
@@ -75,11 +76,10 @@ type PendingNode = (crate::dom::NodeHandle, usize, Option<bool>, Option<usize>);
 
 struct DataState {
     scan: scanner::TableScan,
-    total_cols: usize,
+    columns: RenderColumns,
     widths: Vec<usize>,
     cache: cells::CellTextCache,
     row_index: usize,
-    rowspan: Vec<Option<usize>>,
     has_content: bool,
     deferred: Vec<String>,
     rendered_widths: Option<cells::RenderedWidths>,
@@ -97,7 +97,6 @@ struct ActiveCell {
 #[cfg(feature = "visitor")]
 struct InertData {
     row_index: usize,
-    rowspan: Vec<Option<usize>>,
     has_content: bool,
     deferred: usize,
     widths: Option<cells::RenderedWidthCheckpoint>,
@@ -167,7 +166,7 @@ pub(super) fn open(
     } else if wrapper.is_some() {
         Mode::Wrapper
     } else {
-        data_mode(node, tag, parser, handler, scan)
+        data_mode(tag, parser, handler, scan)
     };
     let mut walk = TableWalk {
         mode,
@@ -206,24 +205,22 @@ pub(super) fn open(
 }
 
 fn data_mode(
-    node: &crate::dom::NodeHandle,
     tag: &crate::dom::HTMLTag<'_>,
     parser: &crate::dom::Parser,
     handler: HandlerContext<'_>,
     scan: scanner::TableScan,
 ) -> Mode {
-    let cols = builder::table_total_columns(node, parser, handler.dom_ctx, handler.ctx);
+    let columns = builder::table_columns(tag, parser, handler);
     let reuse = !handler.options.compact_tables && builder::cell_text_reuse_allowed(handler.ctx, &scan);
     let mut cache = cells::CellTextCache::new(reuse);
-    let widths = builder::column_widths(tag, parser, handler, cols, reuse, &mut cache);
+    let widths = builder::column_widths(tag, parser, handler, &columns, reuse, &mut cache);
     cache.enable();
     Mode::Data(Box::new(DataState {
         scan,
-        total_cols: cols,
+        columns,
         widths,
         cache,
         row_index: 0,
-        rowspan: vec![None; cols],
         has_content: false,
         deferred: Vec::new(),
         rendered_widths: builder::visitor_rendered_widths(handler),
@@ -590,9 +587,9 @@ impl TableWalk {
                         row_index: state.row_index,
                         has_content: &mut state.has_content,
                         has_span: state.scan.has_span,
-                        rowspan_tracker: &mut state.rowspan,
-                        total_cols: state.total_cols,
-                        header_cols: state.total_cols,
+                        columns: &state.columns,
+                        total_cols: state.columns.cols as usize,
+                        header_cols: state.columns.cols as usize,
                         depth,
                         is_header: header.unwrap_or(state.row_index == 0),
                         col_widths: &state.widths,
@@ -661,7 +658,6 @@ impl TableWalk {
         let data = match &self.mode {
             Mode::Data(state) => Some(InertData {
                 row_index: state.row_index,
-                rowspan: state.rowspan.clone(),
                 has_content: state.has_content,
                 deferred: state.deferred.len(),
                 widths: state.rendered_widths.as_ref().map(cells::RenderedWidths::checkpoint),
@@ -791,7 +787,6 @@ impl TableWalk {
     fn restore_inert_data(&mut self, checkpoint: InertState) {
         if let (Mode::Data(state), Some(data)) = (&mut self.mode, checkpoint.data) {
             state.row_index = data.row_index;
-            state.rowspan = data.rowspan;
             state.has_content = data.has_content || self.text.len() > checkpoint.output_start;
             state.deferred.truncate(data.deferred);
             if let (Some(widths), Some(checkpoint)) = (&mut state.rendered_widths, data.widths) {

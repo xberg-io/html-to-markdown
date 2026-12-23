@@ -31,39 +31,9 @@ pub fn get_colspan(node_handle: &crate::dom::NodeHandle, parser: &crate::dom::Pa
     1
 }
 
-/// Get both colspan and rowspan in a single lookup.
-///
-/// More efficient than calling `get_colspan` and a separate rowspan lookup.
-///
-/// # Arguments
-/// * `node_handle` - Handle to the cell element
-/// * `parser` - HTML parser instance
-///
-/// # Returns
-/// A tuple of (colspan, rowspan), both minimum 1 and maximum `MAX_TABLE_COLS`
-#[allow(clippy::trivially_copy_pass_by_ref)]
-pub fn get_colspan_rowspan(node_handle: &crate::dom::NodeHandle, parser: &crate::dom::Parser) -> (usize, usize) {
-    if let Some(crate::dom::Node::Tag(tag)) = node_handle.get(parser) {
-        let attrs = tag.attributes();
-        let colspan = attrs
-            .get("colspan")
-            .flatten()
-            .and_then(|v| v.as_utf8_str().parse::<usize>().ok())
-            .map_or(1, clamp_table_span);
-        let rowspan = attrs
-            .get("rowspan")
-            .flatten()
-            .and_then(|v| v.as_utf8_str().parse::<usize>().ok())
-            .map_or(1, clamp_table_span);
-        (colspan, rowspan)
-    } else {
-        (1, 1)
-    }
-}
-
 /// Clamp a table span value to safe bounds.
 ///
-/// Prevents memory exhaustion by clamping colspan/rowspan values.
+/// Prevents memory exhaustion by clamping colspan values.
 fn clamp_table_span(value: usize) -> usize {
     if value == 0 { 1 } else { value.min(MAX_TABLE_COLS) }
 }

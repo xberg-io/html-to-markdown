@@ -7,12 +7,13 @@
 
 use crate::converter::block::container::HandlerContext;
 use crate::converter::utility::content::normalized_tag_name;
+use crate::types::table_grid::RenderColumns;
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::ops::Range;
 
 use super::cell::{
-    cell_text_content, collect_table_cells, convert_table_cell, emit_cell_text, get_colspan_rowspan, render_cell_text,
+    cell_text_content, collect_table_cells, convert_table_cell, emit_cell_text, get_colspan, render_cell_text,
 };
 
 /// Maximum allowed table columns to prevent unbounded memory usage.
@@ -336,44 +337,9 @@ fn strip_leading_bullet<'a>(trimmed: &'a str, options: &crate::options::Conversi
     trimmed
 }
 
-/// Advance `col` past any columns whose rowspan tracker still has rows remaining, decrementing
-/// each as it is skipped and clearing the tracker entry once exhausted.
-///
-/// Extracted from `collect_row_cell_widths`'s inner loop — identical decrement-and-clear logic,
-/// unchanged.
-pub(super) fn skip_rowspan_columns(col: &mut usize, rowspan_tracker: &mut [Option<usize>]) {
-    while *col < rowspan_tracker.len() {
-        let Some(Some(remaining)) = rowspan_tracker.get_mut(*col) else {
-            break;
-        };
-        if *remaining == 0 {
-            break;
-        }
-        *remaining -= 1;
-        if *remaining == 0 {
-            rowspan_tracker[*col] = None;
-        }
-        *col += 1;
-    }
-}
-
-/// Record a cell's remaining rows on every tracked column the cell covers.
-///
-/// A cell that also carries `colspan` occupies all of its columns in the rows below, not only
-/// the first one. Columns past the end of the tracker are ignored.
-pub(super) fn mark_rowspan_columns(rowspan_tracker: &mut [Option<usize>], col: usize, colspan: usize, rowspan: usize) {
-    if rowspan > 1 {
-        for remaining in rowspan_tracker.iter_mut().skip(col).take(colspan) {
-            *remaining = Some(rowspan - 1);
-        }
-    }
-}
-
 /// Collect the rendered text content of every cell in a row for width calculation.
 ///
-/// `rowspan_tracker` mirrors the tracker in `convert_table_row` so that spanned
-/// columns are skipped in the width pre-pass just as they are skipped in rendering.
-/// Pass a shared tracker across all row calls to correctly handle multi-row spans.
+/// `columns` places each cell in the column `convert_table_row` renders it in.
 ///
 /// `depth` is the row's own recursion depth; cell content is measured at `depth + 1`.
 ///
@@ -381,7 +347,7 @@ pub(super) fn mark_rowspan_columns(rowspan_tracker: &mut [Option<usize>], col: u
 /// * `node_handle` - Handle to the row element
 /// * `env` - Parser, options, conversion context, and DOM context
 /// * `col_widths` - Per-column max content widths accumulated so far
-/// * `rowspan_tracker` - Mutable array tracking rowspan remainder for each column
+/// * `columns` - Where each cell of the table sits
 /// * `cell_cache` - Rendered markdown to store for later reuse by the render pass
 /// * `depth` - Row's own recursion depth
 #[allow(clippy::trivially_copy_pass_by_ref)]
@@ -389,7 +355,7 @@ pub fn collect_row_cell_widths(
     node_handle: &crate::dom::NodeHandle,
     env: RowEnv<'_>,
     col_widths: &mut Vec<usize>,
-    rowspan_tracker: &mut Vec<Option<usize>>,
+    columns: &RenderColumns,
     cell_cache: &mut CellTextCache,
     depth: usize,
 ) {
@@ -397,14 +363,8 @@ pub fn collect_row_cell_widths(
     collect_table_cells(node_handle, env.parser, env.dom_ctx, env.ctx, &mut cells);
 
     let mut col = 0usize;
-    let mut cell_iter = cells.iter();
-
-    loop {
-        skip_rowspan_columns(&mut col, rowspan_tracker);
-
-        let Some(cell_handle) = cell_iter.next() else {
-            break;
-        };
+    for cell_handle in &cells {
+        col = columns.column_of(*cell_handle, col);
 
         let text = cell_text_content(cell_handle, env.parser, env.options, env.ctx, env.dom_ctx, depth + 1);
         let width = text.chars().count().min(MAX_CELL_WIDTH);
@@ -417,14 +377,7 @@ pub fn collect_row_cell_widths(
             col_widths[col] = width;
         }
 
-        let (colspan, rowspan) = get_colspan_rowspan(cell_handle, env.parser);
-
-        if rowspan > 1 && col >= rowspan_tracker.len() {
-            rowspan_tracker.resize(col + 1, None);
-        }
-        mark_rowspan_columns(rowspan_tracker, col, colspan, rowspan);
-
-        col = col.saturating_add(colspan);
+        col = col.saturating_add(get_colspan(cell_handle, env.parser));
     }
 }
 
@@ -483,52 +436,6 @@ struct CellEmission {
 /// Minimum separator dash count per column (matches `---`).
 const MIN_SEPARATOR_DASHES: usize = 3;
 
-/// If `col_index` still has pending rowspan rows, emit its blank continuation cell (padded to
-/// `col_widths`) into `row_text` and advance `col_index` past it.
-///
-/// Returns `true` when a continuation cell was emitted (caller should retry from the top of the
-/// loop) and `false` when `col_index` is not a pending rowspan continuation.
-///
-/// Extracted from `convert_table_row`'s has-span loop — identical padding and rowspan-tracker
-/// bookkeeping, unchanged.
-fn emit_rowspan_continuation(
-    col_index: &mut usize,
-    total_cols: usize,
-    rowspan_tracker: &mut [Option<usize>],
-    col_widths: &[usize],
-    row_text: &mut String,
-    rendered_widths: Option<&mut RenderedWidths>,
-) -> bool {
-    if *col_index >= total_cols {
-        return false;
-    }
-    let Some(Some(remaining_rows)) = rowspan_tracker.get_mut(*col_index) else {
-        return false;
-    };
-    if *remaining_rows == 0 {
-        return false;
-    }
-
-    let width = col_widths.get(*col_index).copied();
-    let padding_start = row_text.len() + 1;
-    row_text.push(' ');
-    if let Some(w) = width {
-        for _ in 0..w {
-            row_text.push(' ');
-        }
-    }
-    row_text.push_str(" |");
-    if let Some(widths) = rendered_widths {
-        widths.record_cell(padding_start..padding_start + width.unwrap_or(0), *col_index, 0);
-    }
-    *remaining_rows -= 1;
-    if *remaining_rows == 0 {
-        rowspan_tracker[*col_index] = None;
-    }
-    *col_index += 1;
-    true
-}
-
 /// Convert a table row (tr) to Markdown format.
 ///
 /// Processes all cells in a row, handling colspan and rowspan for proper
@@ -543,7 +450,7 @@ fn emit_rowspan_continuation(
 /// * `ctx` - Conversion context (visitor, etc)
 /// * `row_index` - Index of this row in the table
 /// * `has_span` - Whether table has colspan/rowspan
-/// * `rowspan_tracker` - Mutable array tracking rowspan remainder for each column
+/// * `columns` - Where each cell of the table sits
 /// * `total_cols` - Total columns in the table
 /// * `header_cols` - Columns to render in separator row
 /// * `dom_ctx` - DOM context
@@ -785,7 +692,7 @@ pub struct RowRender<'a> {
     pub row_index: usize,
     pub has_content: &'a mut bool,
     pub has_span: bool,
-    pub rowspan_tracker: &'a mut [Option<usize>],
+    pub columns: &'a RenderColumns,
     pub total_cols: usize,
     pub header_cols: usize,
     pub depth: usize,
@@ -831,21 +738,16 @@ fn render_spanned_row(
     is_single_cell_row: bool,
 ) -> usize {
     let mut col_index = 0;
-    let mut cell_iter = cells.iter();
-    loop {
-        if emit_rowspan_continuation(
-            &mut col_index,
-            render.total_cols,
-            render.rowspan_tracker,
-            render.col_widths,
+    for cell_handle in cells {
+        // ~keep The columns before the cell that an earlier rowspan covers are written blank.
+        let column = render.columns.column_of(*cell_handle, col_index);
+        pad_row(
             row_text,
+            &mut col_index,
+            column.min(render.total_cols),
+            render.col_widths,
             render.rendered_widths.as_deref_mut(),
-        ) {
-            continue;
-        }
-        let Some(cell_handle) = cell_iter.next() else {
-            break;
-        };
+        );
         emit_row_cell(
             cell_handle,
             row_text,
@@ -858,9 +760,7 @@ fn render_spanned_row(
             render,
             is_single_cell_row,
         );
-        let (colspan, rowspan) = get_colspan_rowspan(cell_handle, env.parser);
-        mark_rowspan_columns(render.rowspan_tracker, col_index, colspan, rowspan);
-        col_index = col_index.saturating_add(colspan);
+        col_index = col_index.saturating_add(get_colspan(cell_handle, env.parser));
     }
     col_index
 }

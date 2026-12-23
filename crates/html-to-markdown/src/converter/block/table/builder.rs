@@ -5,14 +5,13 @@
 
 use std::borrow::Cow;
 
-use super::cell::{collect_table_cells, get_colspan_rowspan};
 use super::cells::{
     CellTextCache, RenderedWidths, RowEnv, RowRender, append_layout_row, collect_row_cell_widths, convert_table_row,
-    mark_rowspan_columns, skip_rowspan_columns,
 };
 use super::scanner::{TableScan, scan_table};
 use super::utils::{is_tag_name, normalized_tag_name};
 use crate::converter::block::container::HandlerContext;
+use crate::types::table_grid::{RenderColumns, render_columns};
 
 /// Return the content cell of a one-cell layout wrapper containing a nested table.
 /// Stop at that cell, so nested data headers do not give the wrapper table semantics.
@@ -45,113 +44,19 @@ pub(super) fn nested_table_wrapper_cell(
     cell
 }
 
-/// Maximum allowed table columns to prevent unbounded memory usage.
-const MAX_TABLE_COLS: usize = 1000;
-
-/// Calculate total columns in a table.
+/// Place the cells of a table where `result.tables` places them.
 ///
-/// Scans all rows and cells to determine the maximum column count,
-/// accounting for colspan values.
-///
-/// # Arguments
-/// * `node_handle` - Handle to the table element
-/// * `parser` - HTML parser instance
-/// * `dom_ctx` - DOM context for tag name resolution
-///
-/// # Returns
-/// Maximum column count (minimum 1, maximum `MAX_TABLE_COLS`)
-#[allow(clippy::trivially_copy_pass_by_ref)]
-pub fn table_total_columns(
-    node_handle: &crate::dom::NodeHandle,
+/// The column total is at least 1 and at most `MAX_TABLE_COLS`.
+pub(super) fn table_columns(
+    tag: &crate::dom::HTMLTag<'_>,
     parser: &crate::dom::Parser,
-    dom_ctx: &super::super::super::DomContext,
-    ctx: &super::super::super::Context,
-) -> usize {
-    let mut max_cols = 0usize;
-    let mut cells = Vec::new();
-    let mut rowspans = Vec::new();
-
-    if let Some(crate::dom::Node::Tag(tag)) = node_handle.get(parser) {
-        for child_handle in tag.children().top() {
-            max_cols = max_cols.max(table_child_columns(
-                child_handle,
-                parser,
-                dom_ctx,
-                ctx,
-                &mut cells,
-                &mut rowspans,
-            ));
-        }
-    }
-
-    max_cols.clamp(1, MAX_TABLE_COLS)
-}
-
-fn table_child_columns(
-    child_handle: &crate::dom::NodeHandle,
-    parser: &crate::dom::Parser,
-    dom_ctx: &super::super::super::DomContext,
-    ctx: &super::super::super::Context,
-    cells: &mut Vec<crate::dom::NodeHandle>,
-    rowspans: &mut Vec<Option<usize>>,
-) -> usize {
-    let mut pending = vec![(*child_handle, false)];
-    let mut max_cols = 0;
-    while let Some((node, inert)) = pending.pop() {
-        if ctx.excluded_node_ids.contains(&node.get_inner()) {
-            continue;
-        }
-        let Some(crate::dom::Node::Tag(tag)) = node.get(parser) else {
-            continue;
-        };
-        let name = dom_ctx
-            .tag_name_for(node, parser)
-            .unwrap_or_else(|| normalized_tag_name(tag.name().as_utf8_str()));
-        match name.as_ref() {
-            "thead" | "tbody" | "tfoot" | "template" | "noscript" => {
-                let inert = inert || matches!(name.as_ref(), "template" | "noscript");
-                // ~keep Reversed so rows pop in document order, which the rowspan state depends on.
-                pending.extend(tag.children().top().iter().rev().map(|child| (*child, inert)));
-            }
-            // ~keep These rows may never render, so their spans must not reach the rows after them.
-            "tr" | "row" if inert => {
-                max_cols = max_cols.max(row_columns(&node, parser, dom_ctx, ctx, cells, &mut Vec::new()));
-            }
-            "tr" | "row" => max_cols = max_cols.max(row_columns(&node, parser, dom_ctx, ctx, cells, rowspans)),
-            _ => {}
-        }
-    }
-    max_cols
-}
-
-/// Columns a row fills, counting those a cell from an earlier row still covers.
-///
-/// `rowspans` is shared by all rows of the table and must see them in document order.
-fn row_columns(
-    row_handle: &crate::dom::NodeHandle,
-    parser: &crate::dom::Parser,
-    dom_ctx: &super::super::super::DomContext,
-    ctx: &super::super::super::Context,
-    cells: &mut Vec<crate::dom::NodeHandle>,
-    rowspans: &mut Vec<Option<usize>>,
-) -> usize {
-    collect_table_cells(row_handle, parser, dom_ctx, ctx, cells);
-    if cells.is_empty() {
-        return 0;
-    }
-    let mut col = 0usize;
-    for cell_handle in cells.iter() {
-        skip_rowspan_columns(&mut col, rowspans);
-        let (colspan, rowspan) = get_colspan_rowspan(cell_handle, parser);
-        let next_col = col.saturating_add(colspan);
-        if rowspan > 1 && next_col > rowspans.len() {
-            rowspans.resize(next_col.min(MAX_TABLE_COLS).max(rowspans.len()), None);
-        }
-        mark_rowspan_columns(rowspans, col, colspan, rowspan);
-        col = next_col;
-    }
-    skip_rowspan_columns(&mut col, rowspans);
-    col
+    handler: HandlerContext<'_>,
+) -> RenderColumns {
+    let mut columns = render_columns(tag, parser, &handler.ctx.excluded_node_ids, |node| {
+        crate::converter::main_dispatch::walks_kept_inert_element(&node, parser, handler)
+    });
+    columns.cols = columns.cols.max(1);
+    columns
 }
 
 /// Whether each cell's markdown may be rendered once in the width pre-pass and reused
@@ -289,8 +194,7 @@ fn render_wrapper_cell(
 struct DataTableState {
     row_index: usize,
     has_content: bool,
-    total_cols: usize,
-    rowspan_tracker: Vec<Option<usize>>,
+    columns: RenderColumns,
     cell_cache: CellTextCache,
     deferred_tables: Vec<String>,
     col_widths: Vec<usize>,
@@ -305,23 +209,21 @@ struct DataEnv<'a> {
 }
 
 fn render_data_table(
-    node_handle: &crate::dom::NodeHandle,
     tag: &crate::dom::HTMLTag<'_>,
     parser: &crate::dom::Parser,
     output: &mut String,
     handler: HandlerContext<'_>,
     scan: &TableScan,
 ) {
-    let total_cols = table_total_columns(node_handle, parser, handler.dom_ctx, handler.ctx);
+    let columns = table_columns(tag, parser, handler);
     let reuse_cell_text = !handler.options.compact_tables && cell_text_reuse_allowed(handler.ctx, scan);
     let mut cell_cache = CellTextCache::new(reuse_cell_text);
-    let col_widths = column_widths(tag, parser, handler, total_cols, reuse_cell_text, &mut cell_cache);
+    let col_widths = column_widths(tag, parser, handler, &columns, reuse_cell_text, &mut cell_cache);
     let output_start = output.len();
     let mut state = DataTableState {
         row_index: 0,
         has_content: false,
-        total_cols,
-        rowspan_tracker: vec![None; total_cols],
+        columns,
         cell_cache,
         deferred_tables: Vec::new(),
         col_widths,
@@ -373,7 +275,7 @@ pub(super) fn column_widths(
     tag: &crate::dom::HTMLTag<'_>,
     parser: &crate::dom::Parser,
     handler: HandlerContext<'_>,
-    total_cols: usize,
+    columns: &RenderColumns,
     reuse_cell_text: bool,
     cell_cache: &mut CellTextCache,
 ) -> Vec<usize> {
@@ -406,7 +308,7 @@ pub(super) fn column_widths(
     };
     let mut state = WidthState {
         widths: Vec::new(),
-        rowspan: vec![None; total_cols],
+        columns,
         cell_cache,
     };
     for child_handle in tag.children().top() {
@@ -417,7 +319,7 @@ pub(super) fn column_widths(
 
 struct WidthState<'a> {
     widths: Vec<usize>,
-    rowspan: Vec<Option<usize>>,
+    columns: &'a RenderColumns,
     cell_cache: &'a mut CellTextCache,
 }
 
@@ -465,7 +367,7 @@ fn collect_width_row(row_handle: &crate::dom::NodeHandle, env: RowEnv<'_>, depth
         row_handle,
         env,
         &mut state.widths,
-        &mut state.rowspan,
+        state.columns,
         state.cell_cache,
         depth,
     );
@@ -571,9 +473,9 @@ fn render_data_row(
             row_index: state.row_index,
             has_content: &mut state.has_content,
             has_span: env.scan.has_span,
-            rowspan_tracker: &mut state.rowspan_tracker,
-            total_cols: state.total_cols,
-            header_cols: state.total_cols,
+            columns: &state.columns,
+            total_cols: state.columns.cols as usize,
+            header_cols: state.columns.cols as usize,
             depth: env.handler.depth + 1,
             is_header,
             col_widths: &state.col_widths,
@@ -790,7 +692,7 @@ pub fn handle_table(
     if let Some((cell_handle, cell_depth)) = wrapper_cell {
         render_wrapper_cell(cell_handle, cell_depth, parser, output, handler);
     } else {
-        render_data_table(node_handle, tag, parser, output, handler, &table_scan);
+        render_data_table(tag, parser, output, handler, &table_scan);
     }
     #[cfg(feature = "visitor")]
     finish_table_visit(node_handle, parser, output, tag, handler, visitor_state);
