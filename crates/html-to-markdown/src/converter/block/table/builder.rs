@@ -5,9 +5,10 @@
 
 use std::borrow::Cow;
 
-use super::cell::{collect_table_cells, get_colspan};
+use super::cell::{collect_table_cells, get_colspan_rowspan};
 use super::cells::{
     CellTextCache, RenderedWidths, RowEnv, RowRender, append_layout_row, collect_row_cell_widths, convert_table_row,
+    mark_rowspan_columns, skip_rowspan_columns,
 };
 use super::scanner::{TableScan, scan_table};
 use super::utils::{is_tag_name, normalized_tag_name};
@@ -68,10 +69,18 @@ pub fn table_total_columns(
 ) -> usize {
     let mut max_cols = 0usize;
     let mut cells = Vec::new();
+    let mut rowspans = Vec::new();
 
     if let Some(crate::dom::Node::Tag(tag)) = node_handle.get(parser) {
         for child_handle in tag.children().top() {
-            max_cols = max_cols.max(table_child_columns(child_handle, parser, dom_ctx, ctx, &mut cells));
+            max_cols = max_cols.max(table_child_columns(
+                child_handle,
+                parser,
+                dom_ctx,
+                ctx,
+                &mut cells,
+                &mut rowspans,
+            ));
         }
     }
 
@@ -84,10 +93,11 @@ fn table_child_columns(
     dom_ctx: &super::super::super::DomContext,
     ctx: &super::super::super::Context,
     cells: &mut Vec<crate::dom::NodeHandle>,
+    rowspans: &mut Vec<Option<usize>>,
 ) -> usize {
-    let mut pending = vec![*child_handle];
+    let mut pending = vec![(*child_handle, false)];
     let mut max_cols = 0;
-    while let Some(node) = pending.pop() {
+    while let Some((node, inert)) = pending.pop() {
         if ctx.excluded_node_ids.contains(&node.get_inner()) {
             continue;
         }
@@ -99,26 +109,49 @@ fn table_child_columns(
             .unwrap_or_else(|| normalized_tag_name(tag.name().as_utf8_str()));
         match name.as_ref() {
             "thead" | "tbody" | "tfoot" | "template" | "noscript" => {
-                pending.extend(tag.children().top().iter().copied());
+                let inert = inert || matches!(name.as_ref(), "template" | "noscript");
+                // ~keep Reversed so rows pop in document order, which the rowspan state depends on.
+                pending.extend(tag.children().top().iter().rev().map(|child| (*child, inert)));
             }
-            "tr" | "row" => max_cols = max_cols.max(row_columns(&node, parser, dom_ctx, ctx, cells)),
+            // ~keep These rows may never render, so their spans must not reach the rows after them.
+            "tr" | "row" if inert => {
+                max_cols = max_cols.max(row_columns(&node, parser, dom_ctx, ctx, cells, &mut Vec::new()));
+            }
+            "tr" | "row" => max_cols = max_cols.max(row_columns(&node, parser, dom_ctx, ctx, cells, rowspans)),
             _ => {}
         }
     }
     max_cols
 }
 
+/// Columns a row fills, counting those a cell from an earlier row still covers.
+///
+/// `rowspans` is shared by all rows of the table and must see them in document order.
 fn row_columns(
     row_handle: &crate::dom::NodeHandle,
     parser: &crate::dom::Parser,
     dom_ctx: &super::super::super::DomContext,
     ctx: &super::super::super::Context,
     cells: &mut Vec<crate::dom::NodeHandle>,
+    rowspans: &mut Vec<Option<usize>>,
 ) -> usize {
     collect_table_cells(row_handle, parser, dom_ctx, ctx, cells);
-    cells.iter().fold(0usize, |count, handle| {
-        count.saturating_add(get_colspan(handle, parser))
-    })
+    if cells.is_empty() {
+        return 0;
+    }
+    let mut col = 0usize;
+    for cell_handle in cells.iter() {
+        skip_rowspan_columns(&mut col, rowspans);
+        let (colspan, rowspan) = get_colspan_rowspan(cell_handle, parser);
+        let next_col = col.saturating_add(colspan);
+        if rowspan > 1 && next_col > rowspans.len() {
+            rowspans.resize(next_col.min(MAX_TABLE_COLS).max(rowspans.len()), None);
+        }
+        mark_rowspan_columns(rowspans, col, colspan, rowspan);
+        col = next_col;
+    }
+    skip_rowspan_columns(&mut col, rowspans);
+    col
 }
 
 /// Whether each cell's markdown may be rendered once in the width pre-pass and reused

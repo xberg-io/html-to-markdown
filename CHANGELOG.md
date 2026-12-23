@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no longer become a remote image (#1017).
 - A hard break at the end of an element's content, with `newline_style = Backslash` or in Djot, is now kept or
   removed as a whole. It no longer leaves a lone `\` in the output, which could undo the escape of a `!` (#1017).
+- Keep table values in their columns below a cell that has both `rowspan` and `colspan`. Only the first column of the
+  cell was reserved in the following rows, so their cells moved left under the wrong header. The delimiter row now also
+  counts columns covered by a `rowspan` from an earlier row.
 
 ## [4.1.1] - 2026-12-21
 

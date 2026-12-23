@@ -834,3 +834,79 @@ fn should_not_leak_real_newline_from_source_whitespace_when_br_in_tables_is_true
         "a source newline must not split the table row across physical lines: {result}"
     );
 }
+
+fn compact(html: &str) -> String {
+    let options = ConversionOptions {
+        compact_tables: true,
+        ..Default::default()
+    };
+    convert(html, Some(options)).unwrap()
+}
+
+#[test]
+fn should_keep_later_cells_in_their_columns_below_a_cell_with_rowspan_and_colspan() {
+    let html = r#"<table>
+<tr><th>City</th><th>Kind</th><th>Q1</th><th>Q2</th></tr>
+<tr><td rowspan="2" colspan="2">Madrid</td><td>1</td><td>2</td></tr>
+<tr><td>3</td><td>4</td></tr>
+<tr><td>Rome</td><td>B</td><td>5</td><td>6</td></tr>
+</table>"#;
+    assert_eq!(
+        compact(html),
+        "| City | Kind | Q1 | Q2 |\n\
+         | --- | --- | --- | --- |\n\
+         | Madrid | | 1 | 2 |\n\
+         |  |  | 3 | 4 |\n\
+         | Rome | B | 5 | 6 |\n"
+    );
+}
+
+#[test]
+fn should_align_a_second_header_row_below_a_cell_with_rowspan_and_colspan() {
+    let html = r#"<table>
+<thead>
+<tr><th rowspan="2" colspan="2">Product</th><th colspan="2">Sales</th></tr>
+<tr><th>2025</th><th>2026</th></tr>
+</thead>
+<tbody><tr><td>Pen</td><td>Blue</td><td>10</td><td>20</td></tr></tbody>
+</table>"#;
+    assert_eq!(
+        compact(html),
+        "| Product | | Sales | |\n\
+         | --- | --- | --- | --- |\n\
+         |  |  | 2025 | 2026 |\n\
+         | Pen | Blue | 10 | 20 |\n"
+    );
+}
+
+/// The width pre-pass must place cells in the same columns as the rendered rows, or the
+/// padding of a wide cell lands on the column to its left.
+#[test]
+fn should_pad_the_columns_below_a_cell_with_rowspan_and_colspan() {
+    let html = r#"<table>
+<tr><th>City</th><th>Kind</th><th>Q1</th><th>Q2</th></tr>
+<tr><td rowspan="2" colspan="2">Rome</td><td>1</td><td>2</td></tr>
+<tr><td>300000</td><td>4</td></tr>
+</table>"#;
+    assert_eq!(
+        convert(html, None).unwrap(),
+        "| City | Kind | Q1     | Q2 |\n\
+         | ---- | ---- | ------ | --- |\n\
+         | Rome | | 1      | 2  |\n\
+         |      |      | 300000 | 4  |\n"
+    );
+}
+
+#[test]
+fn should_declare_every_column_when_the_row_below_a_spanning_cell_is_the_widest() {
+    let html = r#"<table>
+<tr><th rowspan="2" colspan="2">A</th></tr>
+<tr><td>b</td><td>c</td></tr>
+</table>"#;
+    assert_eq!(
+        compact(html),
+        "| A | |  |  |\n\
+         | --- | --- | --- | --- |\n\
+         |  |  | b | c |\n"
+    );
+}
