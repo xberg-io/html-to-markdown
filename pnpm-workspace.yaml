@@ -24,6 +24,8 @@ minimumReleaseAgeExclude:
 minimumReleaseAge: 0
 
 overrides:
+  # ~keep GHSA-qxr8-q827-836c / GHSA-c859-jr93-m5j4: textlint 16.2.0 still requires glob 13.
+  "textlint>glob": ">=14.0.9 <15"
   # ~keep GHSA-fx2h-pf6j-xcff / GHSA-v6wh-96g9-6wx3: vite <=8.0.15 fs.deny bypass + NTLMv2 leak
   vite: ">=8.2.1 <9"
   # ~keep GHSA-r28c-9q8g-f849 / GHSA-fxqj-rqcc-2cmp: postcss sourceMappingURL path traversal
