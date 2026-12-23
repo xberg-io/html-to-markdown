@@ -17,14 +17,14 @@ use crate::converter::dom_context::DomContext;
 use crate::converter::main_helpers::{
     collapse_excess_blank_lines, effective_max_depth, extract_head_metadata, format_metadata_frontmatter,
     is_inline_element, repair_limit_warning, strip_trailing_backslash_breaks, trim_line_end_whitespace,
-    trim_trailing_whitespace,
+    trim_trailing_whitespace, uses_backslash_breaks,
 };
 use crate::converter::plain_text::extract_plain_text;
 use crate::converter::preprocessing_helpers::{is_page_header, should_drop_for_preprocessing};
 use crate::converter::utility::content::{is_block_level_element, normalized_tag_name};
 use crate::converter::utility::preprocessing::{PRESERVED_MENU_ATTRIBUTE, restore_preserved_menu_elements};
 use crate::converter::utility::serialization::serialize_tag_to_html;
-use crate::options::{NewlineStyle, OutputFormat};
+use crate::options::OutputFormat;
 
 use crate::converter::block::container::HandlerContext;
 use crate::error::Result;
@@ -225,7 +225,7 @@ fn walk_document(
     let handler = HandlerContext::new(options, ctx, 0, dom_ctx);
     walk_nodes(dom.children(), parser, output, handler);
     // ~keep The document end is the one block boundary no subsequent dispatch can observe.
-    if options.newline_style == NewlineStyle::Backslash {
+    if uses_backslash_breaks(options) {
         strip_trailing_backslash_breaks(output, top_level_start);
     }
 }
@@ -968,7 +968,7 @@ const fn collect_document_attributes(_tag_name: &str, _tag: &crate::dom::HTMLTag
 /// ~keep Block dispatch is where a trailing hard-break run becomes knowably
 /// ineffective; container endings handle the no-following-sibling case themselves.
 fn strip_breaks_before_block(tag_name: &str, output: &mut String, options: &ConversionOptions, ctx: &Context) {
-    if !ctx.in_code && options.newline_style == NewlineStyle::Backslash && is_block_level_element(tag_name) {
+    if !ctx.in_code && uses_backslash_breaks(options) && is_block_level_element(tag_name) {
         strip_trailing_backslash_breaks(output, ctx.block_content_start);
     }
 }

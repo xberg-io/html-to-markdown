@@ -83,11 +83,16 @@ pub fn close(
     let options = handler.options;
     let ctx = handler.ctx;
     let level = tag_name.chars().last().and_then(|c| c.to_digit(10)).unwrap_or(1) as usize;
-    let trimmed = content.trim();
+    let trimmed = crate::converter::main_helpers::trim_rendered(content, options, ctx.in_code);
     if trimmed.is_empty() {
         return;
     }
-    let normalized = normalize_heading_text(trimmed);
+    // ~keep A code block keeps its backslashes: they are text, not breaks.
+    let holds_code_block = options.code_block_style == crate::options::CodeBlockStyle::Indented
+        || trimmed.contains("```")
+        || trimmed.contains("~~~");
+    let drop_breaks = !holds_code_block && crate::converter::main_helpers::uses_backslash_breaks(options);
+    let normalized = normalize_heading_text(trimmed, drop_breaks);
     #[cfg(feature = "visitor")]
     let heading_output = visitor_heading_output(node_handle, parser, tag_name, level, &normalized, handler);
     #[cfg(not(feature = "visitor"))]
@@ -178,7 +183,7 @@ pub fn heading_allows_inline_images(
 }
 
 /// Normalize heading text by replacing newlines with spaces.
-pub(in crate::converter) fn normalize_heading_text(text: &str) -> Cow<'_, str> {
+pub(in crate::converter) fn normalize_heading_text(text: &str, backslash_breaks: bool) -> Cow<'_, str> {
     if !text.contains('\n') && !text.contains('\r') {
         return Cow::Borrowed(text);
     }
@@ -189,6 +194,14 @@ pub(in crate::converter) fn normalize_heading_text(text: &str) -> Cow<'_, str> {
     for ch in text.chars() {
         match ch {
             '\n' | '\r' => {
+                // ~keep A heading is one line: a hard break goes as a whole.
+                if backslash_breaks
+                    && ch == '\n'
+                    && crate::converter::main_helpers::ends_with_break_backslash(&normalized)
+                {
+                    normalized.pop();
+                    normalized.truncate(normalized.trim_end().len());
+                }
                 if !normalized.is_empty() {
                     pending_space = true;
                 }

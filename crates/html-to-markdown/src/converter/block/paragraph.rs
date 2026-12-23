@@ -11,7 +11,7 @@ use crate::converter::block::container::HandlerContext;
 use crate::converter::main_helpers::is_ascii_whitespace_only;
 use crate::converter::walk::{Close, Open};
 use crate::dom::{NodeHandle, Parser};
-use crate::options::{ConversionOptions, NewlineStyle};
+use crate::options::ConversionOptions;
 use std::rc::Rc;
 
 type Context = crate::converter::Context;
@@ -164,7 +164,7 @@ fn close_paragraph(
     block_content_start: usize,
     content_start_pos: usize,
 ) {
-    if options.newline_style == NewlineStyle::Backslash {
+    if crate::converter::main_helpers::uses_backslash_breaks(options) {
         // ~keep A trailing run of <br> has no next line to break to, so the backslash
         // ~keep markers it emitted would otherwise leave literal, visible "\" characters at
         // ~keep the end of the block (issue #464). The two-space style is left alone here:

@@ -118,7 +118,12 @@ impl ChildHook for RubyHook {
         let buffer = match self.parts[index] {
             RubyPart::Annotation => String::new(),
             RubyPart::NextBase => {
-                flush_base(&mut self.grouped.base_text, element.output, element.context);
+                flush_base(
+                    &mut self.grouped.base_text,
+                    element.output,
+                    element.context,
+                    element.options,
+                );
                 std::mem::take(&mut self.grouped.base_text)
             }
             RubyPart::Base => std::mem::take(&mut self.grouped.base_text),
@@ -136,8 +141,11 @@ impl ChildHook for RubyHook {
         match self.parts[index] {
             RubyPart::Annotation if self.interleaved => {
                 let ctx = element.context;
-                flush_base(&mut self.grouped.base_text, element.output, ctx);
-                ctx.push_joined(element.output, text.trim());
+                flush_base(&mut self.grouped.base_text, element.output, ctx, element.options);
+                ctx.push_joined(
+                    element.output,
+                    crate::converter::main_helpers::trim_rendered(&text, element.options, element.context.in_code),
+                );
             }
             RubyPart::Annotation => self.grouped.annotations.push(text),
             RubyPart::NextBase | RubyPart::Base => self.grouped.base_text = text,
@@ -147,9 +155,20 @@ impl ChildHook for RubyHook {
 
     fn close(mut self: Box<Self>, element: &mut HookSite<'_>) {
         if self.interleaved {
-            flush_base(&mut self.grouped.base_text, element.output, element.context);
+            flush_base(
+                &mut self.grouped.base_text,
+                element.output,
+                element.context,
+                element.options,
+            );
         } else {
-            emit_grouped(&self.grouped, self.has_rtc, element.output, element.context);
+            emit_grouped(
+                &self.grouped,
+                self.has_rtc,
+                element.output,
+                element.context,
+                element.options,
+            );
         }
     }
 }
@@ -182,13 +201,16 @@ pub fn open_part(
 }
 
 /// Write `text`, the text of the children of an `rb` or an `rp`, with no space around it.
-pub fn close_text(text: &str, output: &mut String, ctx: &Context) {
-    ctx.push_joined(output, text.trim());
+pub fn close_text(text: &str, output: &mut String, ctx: &Context, options: &crate::options::ConversionOptions) {
+    ctx.push_joined(
+        output,
+        crate::converter::main_helpers::trim_rendered(text, options, ctx.in_code),
+    );
 }
 
 /// Write `text`, the text of the children of an `rt`, in parentheses.
-pub fn close_annotation(text: &str, output: &mut String) {
-    let trimmed = text.trim();
+pub fn close_annotation(text: &str, output: &mut String, options: &crate::options::ConversionOptions, ctx: &Context) {
+    let trimmed = crate::converter::main_helpers::trim_rendered(text, options, ctx.in_code);
     if output.ends_with('(') {
         output.push_str(trimmed);
     } else {
@@ -212,9 +234,17 @@ fn ruby_tag_sequence(tag: &crate::dom::HTMLTag<'_>, parser: &crate::dom::Parser<
         .collect()
 }
 
-fn flush_base(current_base: &mut String, output: &mut String, ctx: &Context) {
+fn flush_base(
+    current_base: &mut String,
+    output: &mut String,
+    ctx: &Context,
+    options: &crate::options::ConversionOptions,
+) {
     if !current_base.is_empty() {
-        ctx.push_joined(output, current_base.trim());
+        ctx.push_joined(
+            output,
+            crate::converter::main_helpers::trim_rendered(current_base, options, ctx.in_code),
+        );
         current_base.clear();
     }
 }
@@ -226,13 +256,25 @@ struct GroupedRuby {
     rtc_content: String,
 }
 
-fn emit_grouped(grouped: &GroupedRuby, has_rtc: bool, output: &mut String, ctx: &Context) {
-    ctx.push_joined(output, grouped.base_text.trim());
+fn emit_grouped(
+    grouped: &GroupedRuby,
+    has_rtc: bool,
+    output: &mut String,
+    ctx: &Context,
+    options: &crate::options::ConversionOptions,
+) {
+    ctx.push_joined(
+        output,
+        crate::converter::main_helpers::trim_rendered(&grouped.base_text, options, ctx.in_code),
+    );
     let mut annotation = String::new();
     for value in &grouped.annotations {
-        ctx.push_joined(&mut annotation, value.trim());
+        ctx.push_joined(
+            &mut annotation,
+            crate::converter::main_helpers::trim_rendered(value, options, ctx.in_code),
+        );
     }
-    let rtc = grouped.rtc_content.trim();
+    let rtc = crate::converter::main_helpers::trim_rendered(&grouped.rtc_content, options, ctx.in_code);
     if !annotation.is_empty() {
         if has_rtc && !rtc.is_empty() && grouped.annotations.len() > 1 {
             output.push('(');

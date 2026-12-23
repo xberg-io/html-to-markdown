@@ -12,7 +12,6 @@
 //! visual distinction in rendered Markdown. Some are formatted with emphasis
 //! or have their attributes included in the output.
 
-use crate::converter::utility::content::chomp_inline;
 use crate::converter::walk::{CaptureEnd, Close, Open};
 use std::rc::Rc;
 
@@ -53,7 +52,8 @@ pub fn handle_dfn(
             }
         }
 
-        let (prefix, suffix, trimmed) = chomp_inline(&content);
+        let (prefix, suffix, trimmed) =
+            crate::converter::main_helpers::chomp_rendered(&content, handler.options, handler.ctx.in_code);
         if !trimmed.is_empty() {
             output.push_str(prefix);
             output.push(handler.options.strong_em_symbol);
@@ -116,7 +116,7 @@ pub fn handle_abbr(
             }
         }
 
-        let trimmed = content.trim();
+        let trimmed = crate::converter::main_helpers::trim_rendered(&content, handler.options, handler.ctx.in_code);
         if !trimmed.is_empty() {
             output.push_str(trimmed);
 
@@ -207,7 +207,7 @@ pub fn handle_cite(
             }
         }
 
-        let trimmed = content.trim();
+        let trimmed = crate::converter::main_helpers::trim_rendered(&content, handler.options, handler.ctx.in_code);
         if !trimmed.is_empty() {
             if handler.ctx.convert_as_inline {
                 output.push_str(trimmed);
@@ -277,9 +277,13 @@ pub fn close_q(content: &str, output: &mut String, handler: super::HandlerContex
     // ~keep Where the white space of the source is kept, no space moves out of the marks.
     let (prefix, suffix, trimmed) =
         if crate::converter::utility::content::keeps_source_white_space(handler.options, handler.ctx) {
-            ("", "", content.trim())
+            (
+                "",
+                "",
+                crate::converter::main_helpers::trim_rendered(content, handler.options, handler.ctx.in_code),
+            )
         } else {
-            chomp_inline(content)
+            crate::converter::main_helpers::chomp_rendered(content, handler.options, handler.ctx.in_code)
         };
     if trimmed.is_empty() {
         // ~keep issue #481: `<q>` wraps in quotes, which a whitespace-only body has
@@ -318,11 +322,12 @@ pub fn close_collected_q(end: &CollectedQuoteEnd, output: &mut String, handler: 
     if links.borrow().len() == link_count {
         let body = output[start + 1..].to_string();
         output.truncate(start);
-        if body.trim().is_empty() {
+        let trimmed = crate::converter::main_helpers::trim_rendered(&body, handler.options, handler.ctx.in_code);
+        if trimmed.is_empty() {
             crate::converter::inline::wrapped::emit_whitespace_only_inline_body(&body, output);
         } else {
             output.push('"');
-            output.push_str(body.trim());
+            output.push_str(trimmed);
             output.push('"');
         }
     } else {

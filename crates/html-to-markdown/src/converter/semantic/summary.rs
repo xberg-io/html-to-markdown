@@ -210,10 +210,10 @@ pub fn handle_summary(
         // ~keep `paragraph.rs` closes its own (issue #464 follow-up).
         crate::converter::main_helpers::strip_trailing_backslash_breaks_from_fresh_buffer(
             &mut content,
-            handler.options.newline_style,
+            handler.options,
         );
 
-        let trimmed = content.trim();
+        let trimmed = crate::converter::main_helpers::trim_rendered(&content, handler.options, handler.ctx.in_code);
         if trimmed.is_empty() {
             return;
         }
@@ -365,12 +365,9 @@ pub fn close_summary(
     // ~keep it in `walk_node`'s pre-block-dispatch strip, since the summary content is
     // ~keep simply finished here — so this closes its own trailing run the same way
     // ~keep `paragraph.rs` closes its own (issue #464 follow-up).
-    crate::converter::main_helpers::strip_trailing_backslash_breaks_from_fresh_buffer(
-        &mut content,
-        handler.options.newline_style,
-    );
+    crate::converter::main_helpers::strip_trailing_backslash_breaks_from_fresh_buffer(&mut content, handler.options);
 
-    let trimmed = content.trim();
+    let trimmed = crate::converter::main_helpers::trim_rendered(&content, handler.options, handler.ctx.in_code);
     if trimmed.is_empty() {
         return;
     }

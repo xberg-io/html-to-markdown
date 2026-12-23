@@ -1,7 +1,7 @@
 use super::{
-    Context, ItemMarker, ListContext, NewlineStyle, TaskInfo, add_list_leading_separator, finish_list_item,
-    first_task_block, has_block_children, item_context, marker_column, separate_marker_from_text,
-    strip_trailing_backslash_breaks, trim_trailing_whitespace, write_task_content,
+    Context, ItemMarker, ListContext, TaskInfo, add_list_leading_separator, finish_list_item, first_task_block,
+    has_block_children, item_context, marker_column, separate_marker_from_text, strip_trailing_backslash_breaks,
+    trim_trailing_whitespace, write_task_content,
 };
 #[cfg(feature = "visitor")]
 use super::{ItemRenderContext, visit_regular_item};
@@ -72,7 +72,7 @@ impl crate::converter::walk::ChildHook for RegularItemHook {
         };
         let marker = ItemMarker::new(self.task, site.context, site.options);
         trim_trailing_whitespace(site.output);
-        if site.options.newline_style == NewlineStyle::Backslash {
+        if crate::converter::main_helpers::uses_backslash_breaks(site.options) {
             strip_trailing_backslash_breaks(site.output, self.item_start);
         }
         #[cfg(feature = "visitor")]

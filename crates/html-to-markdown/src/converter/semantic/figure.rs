@@ -54,7 +54,7 @@ pub fn handle_figure(
         // ~keep does not treat `\` as trimmable, so it cannot clean this up on its own.
         crate::converter::main_helpers::strip_trailing_backslash_breaks_from_fresh_buffer(
             &mut figure_content,
-            handler.options.newline_style,
+            handler.options,
         );
 
         figure_content = figure_content.replace("\n![", "![");
@@ -320,11 +320,8 @@ pub fn close_figcaption(
     #[cfg(not(feature = "visitor"))]
     let _ = tag;
     let mut text = content.to_owned();
-    crate::converter::main_helpers::strip_trailing_backslash_breaks_from_fresh_buffer(
-        &mut text,
-        handler.options.newline_style,
-    );
-    let text = text.trim();
+    crate::converter::main_helpers::strip_trailing_backslash_breaks_from_fresh_buffer(&mut text, handler.options);
+    let text = crate::converter::main_helpers::trim_rendered(&text, handler.options, handler.ctx.in_code);
     if text.is_empty() {
         return;
     }
@@ -479,7 +476,7 @@ pub fn close_figure(
     // ~keep does not treat `\` as trimmable, so it cannot clean this up on its own.
     crate::converter::main_helpers::strip_trailing_backslash_breaks_from_fresh_buffer(
         &mut figure_content,
-        handler.options.newline_style,
+        handler.options,
     );
 
     figure_content = figure_content.replace("\n![", "![");

@@ -1,7 +1,7 @@
 //! Issue #1017: a literal `!` before a generated link must not turn the link into an image.
 
 use html_to_markdown_rs::{
-    ConversionOptions, HighlightStyle, LinkStyle, OutputFormat, TierStrategy, WhitespaceMode, convert,
+    ConversionOptions, HighlightStyle, LinkStyle, NewlineStyle, OutputFormat, TierStrategy, WhitespaceMode, convert,
 };
 
 fn render(html: &str, options: &ConversionOptions) -> String {
@@ -539,4 +539,95 @@ fn should_not_read_the_whole_text_at_every_level_of_a_nesting() {
         failures.push(format!("{first:.4}s, {second:.4}s, {third:.4}s"));
     }
     panic!("super-linear on every attempt: {failures:?}");
+}
+
+/// Whether `markdown` holds a backslash that lost the newline of its hard break.
+fn holds_stranded_backslash(markdown: &str) -> bool {
+    let bytes = markdown.as_bytes();
+    bytes
+        .windows(2)
+        .any(|pair| pair[0] == b'\\' && (pair[1] == b' ' || pair[1] == b'\\'))
+}
+
+#[test]
+fn should_drop_or_keep_a_whole_hard_break_wherever_content_is_trimmed() {
+    const L: &str = "<a href=r>l</a>";
+    let inputs = [
+        format!("<ruby><rb>x<br></rb><rtc>!{L}</rtc></ruby>"),
+        format!("<ruby><rtc>!{L}</rtc> <br> </ruby>"),
+        format!("<ruby>x<br></ruby><mark>!{L}</mark>"),
+        format!("<label><footer>x<br></footer></label><button>!{L}</button>"),
+        format!("<option>x<br></option><label>!{L}</label>"),
+        format!("<rp> <br></rp><ruby>!{L}</ruby>"),
+        format!("<rp>{L}<br></rp><dt>!{L}</dt>"),
+        format!("<rb>- <br></rb><abbr>!{L}</abbr>"),
+        "<dd>x<br></dd>x".to_string(),
+        "<dd><br><br></dd>x".to_string(),
+        "<abbr><br><br>\n</abbr>x".to_string(),
+        "x<br>".to_string(),
+    ];
+    let mut djot = ConversionOptions {
+        output_format: OutputFormat::Djot,
+        ..ConversionOptions::default()
+    };
+    let mut backslash = ConversionOptions {
+        newline_style: NewlineStyle::Backslash,
+        ..ConversionOptions::default()
+    };
+    for options in [&mut djot, &mut backslash] {
+        for (strip, inline) in [(false, false), (true, false), (false, true)] {
+            options.strip_newlines = strip;
+            options.convert_as_inline = inline;
+            options.extract_metadata = false;
+            options.highlight_style = HighlightStyle::None;
+            for html in &inputs {
+                let markdown = render(html, options);
+                assert!(
+                    !holds_stranded_backslash(&markdown),
+                    "{html} strip={strip} inline={inline}: {markdown:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn should_keep_no_backslash_of_a_hard_break_in_a_heading() {
+    let options = ConversionOptions {
+        newline_style: NewlineStyle::Backslash,
+        whitespace_mode: WhitespaceMode::Strict,
+        ..ConversionOptions::default()
+    };
+    for html in ["<h1><sub>\n!</sub></h1>", "<h3><b>\n# </b></h3>"] {
+        let markdown = render(html, &options);
+        assert!(!holds_stranded_backslash(&markdown), "{html}: {markdown:?}");
+    }
+}
+
+#[test]
+fn should_escape_a_script_symbol_bang_in_content_split_into_block_runs() {
+    let options = ConversionOptions {
+        sub_symbol: "!".to_string(),
+        sup_symbol: "!".to_string(),
+        ..ConversionOptions::default()
+    };
+    for tag in ["sub", "sup"] {
+        for content in ["# <a href=u>l</a>", "<h1>t</h1><a href=u>l</a>"] {
+            let html = format!("<{tag}>{content}</{tag}>");
+            let markdown = render(&html, &options);
+            assert!(!holds_image(&markdown), "{html}: {markdown:?}");
+        }
+    }
+}
+
+#[test]
+fn should_keep_a_backslash_that_is_code_where_content_is_trimmed() {
+    let options = ConversionOptions {
+        output_format: OutputFormat::Djot,
+        ..ConversionOptions::default()
+    };
+    let markdown = render("<pre><ruby><rb>a \\\n</rb></ruby>z</pre>", &options);
+    assert!(markdown.contains("a \\z"), "{markdown:?}");
+    let markdown = render("<h1><pre>a\\\nb</pre></h1>", &options);
+    assert!(markdown.contains("a\\ b"), "{markdown:?}");
 }

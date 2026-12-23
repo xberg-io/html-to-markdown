@@ -47,7 +47,7 @@ pub fn handle_caption(
                 );
             }
         }
-        let text = text.trim();
+        let text = crate::converter::main_helpers::trim_rendered(&text, handler.options, handler.ctx.in_code);
         if !text.is_empty() {
             let escaped_text = text.replace('-', r"\-");
             output.push(handler.options.strong_em_symbol);

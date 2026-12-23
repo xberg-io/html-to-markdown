@@ -53,7 +53,12 @@ pub fn handle_option_list(
                 );
             }
         }
-        if super::spacing::write_option_list(output, &rendered, ctx.in_code) {
+        let rendered = if ctx.in_code {
+            rendered.as_str()
+        } else {
+            crate::converter::main_helpers::trim_rendered(&rendered, options, ctx.in_code)
+        };
+        if super::spacing::write_option_list(output, rendered, ctx.in_code) {
             separate_from_next_text(output, *node_handle, parser, dom_ctx);
         }
     }
@@ -89,7 +94,10 @@ pub fn handle_option(
             }
         }
 
-        super::spacing::write_option(output, &text);
+        super::spacing::write_option(
+            output,
+            crate::converter::main_helpers::trim_rendered(&text, options, ctx.in_code),
+        );
     }
 }
 
@@ -137,6 +145,11 @@ pub fn close_option(
     output: &mut String,
     handler: crate::converter::block::container::HandlerContext<'_>,
 ) {
+    let content = if handler.ctx.in_code {
+        content
+    } else {
+        crate::converter::main_helpers::trim_rendered(content, handler.options, handler.ctx.in_code)
+    };
     if !end.list {
         super::spacing::write_option(output, content);
         return;

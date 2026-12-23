@@ -53,6 +53,13 @@ fn bang_fuses_at(output: &str, at: usize) -> bool {
     })
 }
 
+/// Escape the `!` before `at` in a text that no offsets are kept for, when a link starts there.
+pub fn escape_bang_before_link(output: &mut String, at: usize) {
+    if bang_fuses_at(output, at) {
+        output.insert(at - 1, '\\');
+    }
+}
+
 /// The `!`s that an open node escapes when it ends: the buffer of each and where the node starts.
 ///
 /// ~keep The escape inserts before an offset. Every offset that an enclosing node recorded there

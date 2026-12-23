@@ -106,10 +106,52 @@ pub fn strip_trailing_backslash_breaks(output: &mut String, block_start: usize) 
 /// whitespace, and `\` is not whitespace, so it eats the newline and leaves the
 /// backslash stranded (issue #464 follow-up). Since the buffer is fresh, position `0`
 /// is always its own start, so callers only need to name the buffer and the style.
-pub fn strip_trailing_backslash_breaks_from_fresh_buffer(content: &mut String, newline_style: NewlineStyle) {
-    if newline_style == NewlineStyle::Backslash {
+pub fn strip_trailing_backslash_breaks_from_fresh_buffer(content: &mut String, options: &ConversionOptions) {
+    if uses_backslash_breaks(options) {
         strip_trailing_backslash_breaks(content, 0);
     }
+}
+
+/// Whether a `<br>` is written as a backslash: in Djot, and with `newline_style = Backslash`.
+pub fn uses_backslash_breaks(options: &ConversionOptions) -> bool {
+    hard_break_marker(options) == "\\\n"
+}
+
+/// `str::trim` for rendered content: a hard break at its end goes as a whole.
+///
+/// ~keep `trim` takes the newline of a backslash break and leaves the backslash, which then reads
+/// ~keep as the escape of the next character: of a `!` before a link, or of the backslash of that
+/// ~keep escape (issue #1017). Every handler that trims what its children wrote uses this.
+/// In code (`in_code`) a backslash before a newline is text of the source and stays.
+pub fn trim_rendered<'a>(content: &'a str, options: &ConversionOptions, in_code: bool) -> &'a str {
+    let start = content.len() - content.trim_start().len();
+    &content[start..rendered_end(content, start, options, in_code)]
+}
+
+/// Where `content` ends without its trailing white space and hard breaks, at `start` at least.
+pub fn rendered_end(content: &str, start: usize, options: &ConversionOptions, in_code: bool) -> usize {
+    let mut end = content.trim_end().len().max(start);
+    if !in_code && uses_backslash_breaks(options) {
+        while content[end..].starts_with('\n') && ends_with_break_backslash(&content[..end]) {
+            end = content[..end - 1].trim_end().len().max(start);
+        }
+    }
+    end
+}
+
+/// An odd run of backslashes: its last one is not escaped by another one.
+pub fn ends_with_break_backslash(text: &str) -> bool {
+    !(text.len() - text.trim_end_matches('\\').len()).is_multiple_of(2)
+}
+
+/// `chomp_inline` for rendered content: no hard break is left without its newline.
+pub fn chomp_rendered<'a>(content: &'a str, options: &ConversionOptions, in_code: bool) -> (&'a str, &'a str, &'a str) {
+    let (prefix, suffix, trimmed) = crate::converter::chomp_inline(content);
+    if trimmed.is_empty() || in_code || !uses_backslash_breaks(options) {
+        return (prefix, suffix, trimmed);
+    }
+    let body = content.strip_suffix(suffix).unwrap_or(content);
+    (prefix, suffix, trim_rendered(body, options, false))
 }
 
 /// Emit a line break for a `<br>`, `<div>`, or `<p>` continuation inside a table cell.

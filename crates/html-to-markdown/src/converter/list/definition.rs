@@ -61,7 +61,7 @@ pub fn handle_dl(
     }
 
     let trimmed =
-        crate::converter::handlers::blockquote::container_content(tag, parser, &rendered, options.code_block_style);
+        crate::converter::handlers::blockquote::container_content(tag, parser, &rendered, options, ctx.in_code);
     if !trimmed.is_empty() {
         // ~keep Inside a list item the list starts at the item's content column (issue #583).
         if ctx.in_list_item && !ctx.in_table_cell && !output.is_empty() {
@@ -90,8 +90,8 @@ fn render_term_text(tag: &crate::dom::HTMLTag<'_>, parser: &crate::dom::Parser, 
     for child_handle in children.top() {
         crate::converter::walk_node(child_handle, parser, &mut rendered, child_context);
     }
-    strip_trailing_backslash_breaks_from_fresh_buffer(&mut rendered, options.newline_style);
-    rendered.trim().to_owned()
+    strip_trailing_backslash_breaks_from_fresh_buffer(&mut rendered, options);
+    crate::converter::main_helpers::trim_rendered(&rendered, options, ctx.in_code).to_owned()
 }
 
 /// Handle definition term element (<dt>).
@@ -262,9 +262,9 @@ pub fn handle_dd(
         }
     }
 
-    trim_description_breaks(&mut rendered, ctx, options.newline_style);
+    trim_description_breaks(&mut rendered, ctx, options);
     let trimmed =
-        crate::converter::handlers::blockquote::container_content(tag, parser, &rendered, options.code_block_style)
+        crate::converter::handlers::blockquote::container_content(tag, parser, &rendered, options, ctx.in_code)
             .to_owned();
     if trimmed.is_empty() {
         return;
@@ -309,10 +309,10 @@ pub fn handle_dd(
 fn trim_description_breaks(
     rendered: &mut String,
     ctx: &crate::converter::Context,
-    newline_style: crate::options::NewlineStyle,
+    options: &crate::options::ConversionOptions,
 ) {
     if !ctx.convert_as_inline && !ctx.in_code && !ctx.in_code_block && !ctx.in_table_cell {
-        strip_trailing_backslash_breaks_from_fresh_buffer(rendered, newline_style);
+        strip_trailing_backslash_breaks_from_fresh_buffer(rendered, options);
     }
 }
 
@@ -374,7 +374,7 @@ pub fn close_dl(
     };
     let rendered = content.to_owned();
     let trimmed =
-        crate::converter::handlers::blockquote::container_content(tag, parser, &rendered, options.code_block_style);
+        crate::converter::handlers::blockquote::container_content(tag, parser, &rendered, options, ctx.in_code);
     if !trimmed.is_empty() {
         // ~keep Inside a list item the list starts at the item's content column (issue #583).
         if ctx.in_list_item && !ctx.in_table_cell && !output.is_empty() {
@@ -406,8 +406,8 @@ pub fn close_dt(
     #[cfg(not(feature = "visitor"))]
     let _ = (depth, dom_ctx, tag);
     let mut rendered = content.to_owned();
-    strip_trailing_backslash_breaks_from_fresh_buffer(&mut rendered, options.newline_style);
-    let trimmed = rendered.trim().to_owned();
+    strip_trailing_backslash_breaks_from_fresh_buffer(&mut rendered, options);
+    let trimmed = crate::converter::main_helpers::trim_rendered(&rendered, options, ctx.in_code).to_owned();
     if trimmed.is_empty() {
         return;
     }
@@ -477,9 +477,9 @@ pub fn close_dd(
         return;
     };
     let mut rendered = content.to_owned();
-    trim_description_breaks(&mut rendered, ctx, options.newline_style);
+    trim_description_breaks(&mut rendered, ctx, options);
     let trimmed =
-        crate::converter::handlers::blockquote::container_content(tag, parser, &rendered, options.code_block_style)
+        crate::converter::handlers::blockquote::container_content(tag, parser, &rendered, options, ctx.in_code)
             .to_owned();
     if trimmed.is_empty() {
         return;

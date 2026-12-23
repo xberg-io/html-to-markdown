@@ -166,7 +166,7 @@ pub fn handle_form(
             }
         }
 
-        let trimmed = rendered.trim();
+        let trimmed = crate::converter::main_helpers::trim_rendered(&rendered, options, ctx.in_code);
         if !trimmed.is_empty() {
             if !output.is_empty() && !output.ends_with("\n\n") {
                 output.push_str("\n\n");
@@ -262,7 +262,7 @@ pub fn handle_legend(
             }
         }
 
-        let trimmed = rendered.trim();
+        let trimmed = crate::converter::main_helpers::trim_rendered(&rendered, options, ctx.in_code);
         if !trimmed.is_empty() {
             if ctx.convert_as_inline {
                 output.push_str(trimmed);
@@ -373,7 +373,7 @@ pub fn handle_label(
             }
         }
 
-        let trimmed = rendered.trim();
+        let trimmed = crate::converter::main_helpers::trim_rendered(&rendered, options, ctx.in_code);
         if !trimmed.is_empty() {
             // ~keep In the label's own buffer a control at its start has no text before it.
             let start = ControlStart::new(output);
@@ -891,7 +891,7 @@ impl crate::converter::walk::ChildHook for LabelHook {
         }
     }
     fn close(self: Box<Self>, site: &mut crate::converter::walk::HookSite<'_>) {
-        let trimmed = self.content.trim();
+        let trimmed = crate::converter::main_helpers::trim_rendered(&self.content, site.options, site.context.in_code);
         if trimmed.is_empty() {
             crate::converter::inline::wrapped::emit_whitespace_only_inline_body(&self.content, site.output);
             return;
@@ -948,7 +948,7 @@ pub fn close_legend(
     let options = handler.options;
     let ctx = handler.ctx;
     let dom_ctx = handler.dom_ctx;
-    let trimmed = rendered.trim();
+    let trimmed = crate::converter::main_helpers::trim_rendered(rendered, options, ctx.in_code);
     if !trimmed.is_empty() {
         if ctx.convert_as_inline {
             output.push_str(trimmed);

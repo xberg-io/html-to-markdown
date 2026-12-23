@@ -216,7 +216,7 @@ pub fn open_abbreviation(handler: &HandlerContext<'_>, children: &mut Vec<crate:
 
 /// Write `content`, the text of the children of an abbreviation, and its title in parentheses.
 pub fn close_abbreviation(content: &str, handler: HandlerContext<'_>) {
-    use crate::converter::{append_inline_suffix, chomp_inline};
+    use crate::converter::append_inline_suffix;
 
     let HandlerContext {
         node_handle,
@@ -232,7 +232,7 @@ pub fn close_abbreviation(content: &str, handler: HandlerContext<'_>) {
         return;
     };
 
-    let (prefix, suffix, trimmed) = chomp_inline(content);
+    let (prefix, suffix, trimmed) = crate::converter::main_helpers::chomp_rendered(content, options, ctx.in_code);
 
     if trimmed.is_empty() {
         // ~keep issue #481: `<abbr>` renders no delimiters of its own, so a whitespace-only

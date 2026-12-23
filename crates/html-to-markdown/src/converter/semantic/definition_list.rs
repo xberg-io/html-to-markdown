@@ -63,10 +63,10 @@ pub fn handle_dl(
         // ~keep `paragraph.rs` closes its own (issue #464 follow-up).
         crate::converter::main_helpers::strip_trailing_backslash_breaks_from_fresh_buffer(
             &mut content,
-            handler.options.newline_style,
+            handler.options,
         );
 
-        let trimmed = content.trim();
+        let trimmed = crate::converter::main_helpers::trim_rendered(&content, handler.options, handler.ctx.in_code);
         if !trimmed.is_empty() {
             if !output.is_empty() && !output.ends_with("\n\n") {
                 output.push_str("\n\n");
@@ -103,10 +103,10 @@ pub fn handle_dt(
         // ~keep `paragraph.rs` closes its own (issue #464 follow-up).
         crate::converter::main_helpers::strip_trailing_backslash_breaks_from_fresh_buffer(
             &mut content,
-            handler.options.newline_style,
+            handler.options,
         );
 
-        let trimmed = content.trim();
+        let trimmed = crate::converter::main_helpers::trim_rendered(&content, handler.options, handler.ctx.in_code);
         if !trimmed.is_empty() {
             if handler.ctx.convert_as_inline {
                 output.push_str(trimmed);
@@ -144,10 +144,10 @@ pub fn handle_dd(
         // ~keep `paragraph.rs` closes its own (issue #464 follow-up).
         crate::converter::main_helpers::strip_trailing_backslash_breaks_from_fresh_buffer(
             &mut content,
-            handler.options.newline_style,
+            handler.options,
         );
 
-        let trimmed = content.trim();
+        let trimmed = crate::converter::main_helpers::trim_rendered(&content, handler.options, handler.ctx.in_code);
 
         if handler.ctx.convert_as_inline {
             if !trimmed.is_empty() {

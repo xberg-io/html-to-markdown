@@ -13,7 +13,7 @@ use crate::converter::main_helpers::strip_trailing_backslash_breaks;
 use crate::converter::main_helpers::trim_trailing_whitespace;
 use crate::converter::utility::content::normalized_tag_name;
 use crate::converter::walk_node;
-use crate::options::{ConversionOptions, NewlineStyle, OutputFormat};
+use crate::options::{ConversionOptions, OutputFormat};
 #[cfg(feature = "visitor")]
 use std::borrow::Cow;
 
@@ -609,7 +609,7 @@ fn render_regular_item(
     }
     let (item_start, _) = write_regular_children(tag, parser, output, render);
     trim_trailing_whitespace(output);
-    if render.list.options.newline_style == NewlineStyle::Backslash {
+    if crate::converter::main_helpers::uses_backslash_breaks(render.list.options) {
         strip_trailing_backslash_breaks(output, item_start);
     }
     #[cfg(feature = "visitor")]

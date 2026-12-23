@@ -8,7 +8,6 @@ use crate::converter::main_helpers::{is_inline_element, strip_trailing_backslash
 use crate::converter::preprocessing_helpers::{is_page_header, should_drop_for_preprocessing};
 use crate::converter::utility::content::{is_block_level_element, is_inline_code};
 use crate::converter::utility::siblings::previous_content_block_through;
-use crate::options::NewlineStyle;
 
 /// Start `node` at the list item's content column when it is a block after other content of the
 /// item, or inline content after a block of the item (issue #583).
@@ -56,7 +55,7 @@ pub(super) fn separate_in_list_item(
     let (blank_line, block_continues_lazily) = if starts_block {
         // ~keep A hard break right before a block is dropped here too, since the line end
         // ~keep written below would hide it from the dispatch strip in `walk_node`.
-        if options.newline_style == NewlineStyle::Backslash {
+        if crate::converter::main_helpers::uses_backslash_breaks(options) {
             strip_trailing_backslash_breaks(output, ctx.block_content_start);
         }
         let line_start = output.rfind('\n').map_or(0, |pos| pos + 1);

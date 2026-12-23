@@ -65,9 +65,9 @@ pub fn close_blockquote(content: &str, mut handler: HandlerContext<'_>) {
         return;
     };
     let mut content = content.to_owned();
-    strip_trailing_backslash_breaks_from_fresh_buffer(&mut content, handler.options.newline_style);
+    strip_trailing_backslash_breaks_from_fresh_buffer(&mut content, handler.options);
     if handler.context.in_heading && !handler.context.in_table_cell {
-        let trimmed = content.trim();
+        let trimmed = crate::converter::main_helpers::trim_rendered(&content, handler.options, handler.context.in_code);
         if trimmed.is_empty() {
             return;
         }
@@ -91,7 +91,7 @@ pub fn close_blockquote(content: &str, mut handler: HandlerContext<'_>) {
                 .resolve_url(&value, handler.node_handle, handler.parser, handler.dom_context)
                 .unwrap_or(value)
         });
-    let trimmed = container_content(tag, handler.parser, &content, handler.options.code_block_style);
+    let trimmed = container_content(tag, handler.parser, &content, handler.options, handler.context.in_code);
     #[cfg(feature = "visitor")]
     if visit_blockquote(tag, trimmed, &mut handler) {
         return;
@@ -116,15 +116,21 @@ pub fn container_content<'p, 'a, 'c>(
     tag: &'p crate::dom::HTMLTag<'a>,
     parser: &'p crate::dom::Parser<'a>,
     content: &'c str,
-    style: crate::options::CodeBlockStyle,
+    options: &crate::options::ConversionOptions,
+    in_code: bool,
 ) -> &'c str {
-    let kept = crate::converter::code_scan::trimmed_quotes_content_range(content, style);
+    let kept = crate::converter::code_scan::trimmed_quotes_content_range(content, options.code_block_style);
     let start = if starts_with_code_block(tag, parser) {
         kept.start
     } else {
         content.len() - content.trim_start().len()
     };
-    &content[start..kept.end.max(start)]
+    let mut end = kept.end.max(start);
+    // ~keep The kept end of a code block is past `trim_end`: its white space is code.
+    if end == content.trim_end().len().max(start) {
+        end = crate::converter::main_helpers::rendered_end(content, start, options, in_code);
+    }
+    &content[start..end]
 }
 
 /// Whether the first content of `tag` is a `pre` element, directly or as the first content of its

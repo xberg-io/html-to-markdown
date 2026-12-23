@@ -154,7 +154,7 @@ fn semantic_text(events: &[TextEvent]) -> String {
             TextEvent::Space => push_boundary_space(&mut text, after_break, &mut trim_boundary),
         }
     }
-    super::block::heading::normalize_heading_text(text.trim()).into_owned()
+    super::block::heading::normalize_heading_text(text.trim(), false).into_owned()
 }
 
 fn push_boundary_space(text: &mut String, after_break: bool, trim_boundary: &mut bool) {

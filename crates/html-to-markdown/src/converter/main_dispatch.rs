@@ -224,9 +224,11 @@ pub(super) fn close_capture<'a>(
         CaptureEnd::Abbreviation => semantic::close_abbreviation(content, inline),
         CaptureEnd::KbdSamp => crate::converter::inline::code::close(content, inline),
         CaptureEnd::RubyText => {
-            crate::converter::inline::ruby::close_text(content, inline.output, inline.context);
+            crate::converter::inline::ruby::close_text(content, inline.output, inline.context, inline.options);
         }
-        CaptureEnd::RubyAnnotation => crate::converter::inline::ruby::close_annotation(content, inline.output),
+        CaptureEnd::RubyAnnotation => {
+            crate::converter::inline::ruby::close_annotation(content, inline.output, inline.options, inline.context);
+        }
         CaptureEnd::Quote => crate::converter::semantic::close_q(content, inline.output, handler),
         CaptureEnd::MediaFallback => {
             crate::converter::media::embedded::close_media_fallback(content, inline.output, handler.ctx);

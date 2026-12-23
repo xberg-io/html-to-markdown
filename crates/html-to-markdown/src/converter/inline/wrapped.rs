@@ -95,7 +95,10 @@ pub fn wrap_block_runs(content: &str, open: &str, close: &str) -> String {
             }
             wrapped.push_str(&block[..body_start]);
             wrapped.push_str(open);
+            let at = wrapped.len();
             wrapped.push_str(&block[body_start..body_end]);
+            // ~keep A mark from the options may end in `!`.
+            crate::converter::utility::escaping::escape_bang_before_link(&mut wrapped, at);
             wrapped.push_str(close);
             wrapped.push_str(&block[body_end..]);
         }
@@ -428,9 +431,12 @@ fn strict_blank_separator<'a>(content: &'a str, site: InlineSite<'_>) -> &'a str
     }
 }
 
-fn inline_edges<'a>(content: &'a str, options: &crate::options::ConversionOptions) -> (&'a str, &'a str, &'a str) {
-    use crate::converter::chomp_inline;
-    let (mut prefix, mut suffix, trimmed) = chomp_inline(content);
+fn inline_edges<'a>(
+    content: &'a str,
+    options: &crate::options::ConversionOptions,
+    in_code: bool,
+) -> (&'a str, &'a str, &'a str) {
+    let (mut prefix, mut suffix, trimmed) = crate::converter::main_helpers::chomp_rendered(content, options, in_code);
     if options.whitespace_mode == crate::options::WhitespaceMode::Normalized && !trimmed.is_empty() {
         if content.starts_with(crate::text::is_unicode_space) {
             prefix = " ";
@@ -521,7 +527,7 @@ pub fn emit_wrapped_inline(
     // ~keep A blank wrapper after real strong markup remains a separator (#502/#504).
     // DOM provenance plus the configured close marker excludes marker-looking prose.
     let content = strong_separator_content(output, moved, keeps_hard_break(content, site), site);
-    let (prefix, suffix, trimmed) = inline_edges(content, options);
+    let (prefix, suffix, trimmed) = inline_edges(content, options, ctx.in_code);
     if emit_break_sentinel(output, content, ctx, options) {
         return;
     }

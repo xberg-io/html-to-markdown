@@ -508,7 +508,7 @@ fn render_caption(tag: &crate::dom::HTMLTag<'_>, output: &mut String, env: DataE
             ),
         );
     }
-    let text = text.trim();
+    let text = crate::converter::main_helpers::trim_rendered(&text, env.handler.options, env.handler.ctx.in_code);
     if !text.is_empty() {
         output.push(env.handler.options.strong_em_symbol);
         output.push_str(&text.replace('-', r"\-"));
