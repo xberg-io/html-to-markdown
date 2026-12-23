@@ -194,6 +194,24 @@ fn visit_blockquote(tag: &crate::dom::HTMLTag<'_>, content: &str, handler: &mut 
     true
 }
 
+/// Write the address of a citation: an autolink when it is one, else a link.
+///
+/// ~keep `<...>` around other text is raw HTML: `cite="img src=x onerror=..."` was an element.
+fn push_citation(output: &mut String, url: &str, options: &crate::options::ConversionOptions) {
+    if crate::converter::inline::link::is_autolink_text(url) {
+        output.push('<');
+        output.push_str(url);
+        output.push('>');
+        return;
+    }
+    output.push('[');
+    let label = crate::converter::utility::escaping::escape_attribute_text(url, options);
+    output.push_str(&crate::converter::utility::escaping::escape_link_label(&label));
+    output.push_str("](");
+    crate::converter::inline::link::append_url_destination(output, url, options.url_escape_style, false);
+    output.push(')');
+}
+
 fn render_table_cell_quote(content: &str, cite: Option<&str>, handler: &mut HandlerContext<'_>) {
     if content.is_empty() {
         return;
@@ -212,9 +230,8 @@ fn render_table_cell_quote(content: &str, cite: Option<&str>, handler: &mut Hand
     }
     if let Some(url) = cite {
         crate::converter::main_helpers::separate_block_in_cell(handler.output, handler.options.br_in_tables);
-        handler.output.push_str("— <");
-        handler.output.push_str(url);
-        handler.output.push('>');
+        handler.output.push_str("— ");
+        push_citation(handler.output, url, handler.options);
     }
 }
 
@@ -245,9 +262,9 @@ fn render_quote(content: &str, cite: Option<&str>, handler: &mut HandlerContext<
         if let Some(indent) = list_indent.as_deref() {
             handler.output.push_str(indent);
         }
-        handler.output.push_str("— <");
-        handler.output.push_str(url);
-        handler.output.push_str(">\n\n");
+        handler.output.push_str("— ");
+        push_citation(handler.output, url, handler.options);
+        handler.output.push_str("\n\n");
     }
     if !handler.context.in_list_item {
         while handler.output.ends_with('\n') {

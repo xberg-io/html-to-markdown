@@ -21,7 +21,7 @@ use crate::converter::Context;
 use crate::converter::append_inline_suffix;
 use crate::converter::block::heading::{find_single_heading_child, heading_allows_inline_images, push_heading};
 use crate::converter::inline::HandlerContext;
-use crate::converter::inline::link::{MarkdownLink, append_markdown_link_in_context, has_uri_scheme};
+use crate::converter::inline::link::{MarkdownLink, append_markdown_link_in_context, has_uri_scheme, is_autolink_text};
 use crate::converter::media::inline_data_treatment;
 use crate::converter::text_node::is_fresh_block_start;
 use crate::converter::utility::content::{
@@ -29,7 +29,7 @@ use crate::converter::utility::content::{
     link_label_edges, link_text_content, link_text_edges, normalize_link_label, normalized_tag_name,
     push_inline_prefix,
 };
-use crate::converter::utility::escaping::{ChildStart, escape_link_label};
+use crate::converter::utility::escaping::{ChildStart, escape_attribute_text, escape_link_label};
 use crate::converter::walk::{Child, ChildHook, Close, HookSite, Open};
 use crate::options::{ConversionOptions, InlineDataMedia};
 use crate::text;
@@ -259,7 +259,7 @@ impl LabelFlow {
                     let content = self
                         .label
                         .take()
-                        .map(|label| label.into_content(data))
+                        .map(|label| label.into_content(data, element.options))
                         .unwrap_or_default();
                     self.emits_deferred = emit_label_link(tag, data, &content, element) && data.emit_blocks_separately;
                     LabelStage::Deferred
@@ -376,13 +376,17 @@ impl LinkData {
     /// Whether the link has the visible `<address>` form outside code.
     fn is_autolink(&self, options: &ConversionOptions) -> bool {
         // ~keep Deferred tables and dropped data addresses can never use the visible `<href>` form (#120, #490).
+        let is_email = self.href.starts_with("mailto:") && self.raw_text == self.href[7..];
+        // ~keep `<...>` around anything that is no autolink is raw HTML or plain text to a reader.
+        let autolink_text = if is_email { &self.raw_text } else { &self.href };
         options.autolinks
             && !options.default_title
             && !self.emit_blocks_separately
             && !self.href.is_empty()
             && !self.href_addr_dropped
             && has_uri_scheme(&self.href)
-            && (self.raw_text == self.href || (self.href.starts_with("mailto:") && self.raw_text == self.href[7..]))
+            && (self.raw_text == self.href || is_email)
+            && is_autolink_text(autolink_text)
     }
 
     fn new(tag: &crate::dom::HTMLTag<'_>, handler: &HandlerContext<'_>) -> Option<Self> {
@@ -670,9 +674,9 @@ impl LabelWalk {
 
     /// The content of the label as the walk wrote it. The caller removes the white space at its
     /// two ends.
-    fn into_content(self, data: &LinkData) -> String {
+    fn into_content(self, data: &LinkData, options: &ConversionOptions) -> String {
         if self.convert_as_inline && self.content.trim().is_empty() {
-            data.inline_label.clone()
+            label_from_unescaped(&data.inline_label, &self.scope, options)
         } else {
             self.content
         }
@@ -699,6 +703,15 @@ fn words_touch_at(content: &str, at: usize) -> bool {
         && !content[at..].starts_with(['.', ',', ';', ':', '!', '?', ')', ']', '}'])
 }
 
+/// A label from text that no text node escaped: an attribute value or the raw text of the
+/// content. In code the text stays as it is.
+fn label_from_unescaped(value: &str, context: &Context, options: &ConversionOptions) -> String {
+    if context.in_code || context.in_code_block {
+        return normalize_link_label(value);
+    }
+    normalize_link_label(&escape_attribute_text(value, options))
+}
+
 fn apply_label_fallbacks(
     tag: &crate::dom::HTMLTag<'_>,
     data: &LinkData,
@@ -707,7 +720,7 @@ fn apply_label_fallbacks(
 ) {
     // ~keep Deferred table text must not be duplicated into the label (#490).
     if !data.emit_blocks_separately && label.is_empty() && !data.raw_text.is_empty() {
-        *label = normalize_link_label(&data.raw_text);
+        *label = label_from_unescaped(&data.raw_text, handler.context, handler.options);
     }
     // ~keep A link whose content gives no text, whatever that content is, is named as a browser
     // ~keep names it: by its `aria-label`, then by its `title`. A named link is also kept when
@@ -719,7 +732,7 @@ fn apply_label_fallbacks(
         let aria_label = crate::converter::utility::attributes::decoded_attribute(tag, "aria-label");
         let title = link_title(tag);
         if let Some(name) = link_accessible_name(aria_label.as_deref(), title.as_deref()) {
-            *label = normalize_link_label(name);
+            *label = label_from_unescaped(name, handler.context, handler.options);
         }
     }
     let drop_link = data.is_dropped(label, handler);

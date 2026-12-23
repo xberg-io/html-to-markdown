@@ -111,13 +111,18 @@ fn repair_scripts<'a>(
 struct ScriptEndSearch {
     end: Option<usize>,
     exhausted: bool,
+    /// The first `<!--` that the last search read.
+    first_escape: Option<usize>,
     #[cfg(test)]
     searches: usize,
 }
 
 impl ScriptEndSearch {
     fn find(&mut self, bytes: &[u8], start: usize) -> Option<usize> {
-        if self.exhausted || self.end.is_some_and(|end| end >= start) {
+        // ~keep A later start reads the same end only while no `<!--` lies before it: after one,
+        // ~keep the earlier search can be in another script data state there.
+        let same_state = self.first_escape.is_none_or(|escape| escape >= start);
+        if same_state && (self.exhausted || self.end.is_some_and(|end| end >= start)) {
             return self.end;
         }
         #[cfg(test)]
@@ -126,6 +131,8 @@ impl ScriptEndSearch {
         }
         self.end = find_closing_tag_bytes(bytes, start, b"script");
         self.exhausted = self.end.is_none() && bytes.len() - start <= MAX_CLOSING_TAG_SCAN;
+        let read = &bytes[start..self.end.unwrap_or(bytes.len())];
+        self.first_escape = memchr::memmem::find(read, b"<!--").map(|at| start + at);
         self.end
     }
 }

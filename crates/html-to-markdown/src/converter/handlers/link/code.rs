@@ -146,7 +146,7 @@ impl CodeText {
                     CodeStage::ProbeLabel
                 }
                 CodeStage::ProbeLabel => {
-                    let label = self.label.take().map(|label| label.into_content(data));
+                    let label = self.label.take().map(|label| label.into_content(data, element.options));
                     let shown = self
                         .shown
                         .unwrap_or_else(|| label.is_some_and(|content| !normalize_link_label(&content).is_empty()));

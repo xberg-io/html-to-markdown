@@ -309,7 +309,7 @@ fn emit_image(
     if keep_as_markdown {
         emit_markdown_image(dest, &src, &alt, title.as_deref(), options);
     } else {
-        dest.push_str(&alt);
+        dest.push_str(&crate::text::escape(&alt, false, false, false, false));
     }
     state.end_document_start_if_written(written_from);
     state.last_emitted_was_img = true;

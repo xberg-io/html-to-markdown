@@ -3,7 +3,7 @@
 use crate::converter::main_helpers::effective_max_depth;
 use crate::converter::media::MediaContext;
 use crate::converter::utility::content::normalized_tag_name;
-use crate::converter::utility::escaping::escape_link_label;
+use crate::converter::utility::escaping::escape_image_alt;
 use crate::converter::utility::serialization::escape_html_attribute_value;
 use crate::converter::utility::svg_attrs::canonical_svg_attr;
 use crate::options::conversion::NATIVE_STACK_SAFE_DEPTH;
@@ -663,7 +663,7 @@ fn write_graphic_as_image(
     let base64_svg = STANDARD.encode(svg_html.as_bytes());
 
     output.push_str("![");
-    output.push_str(&escape_link_label(title));
+    output.push_str(&escape_image_alt(title));
     output.push_str("](data:image/svg+xml;base64,");
     output.push_str(&base64_svg);
     output.push(')');

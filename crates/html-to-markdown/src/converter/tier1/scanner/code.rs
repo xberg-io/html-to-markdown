@@ -246,6 +246,10 @@ fn try_emit_autolink(
     } else {
         return Ok(false);
     };
+    // ~keep Text that is no autolink keeps the normal link form, as in Tier-2.
+    if !crate::converter::inline::link::is_autolink_text(rendered) {
+        return Ok(false);
+    }
     // ~keep An autolink has no bracket wrapping at all, but the scanner already emitted
     // the opening `[` at link-open time, before it could know the label. Remove it,
     // mirroring the href-less branch in `close_link` that does the same cleanup.

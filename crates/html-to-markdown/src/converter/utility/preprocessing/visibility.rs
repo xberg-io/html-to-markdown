@@ -4,7 +4,8 @@ use super::head_scan::body_start;
 use super::kept::{OpenKept, TagStep};
 use super::markup::{find_html_comment_end, find_subslice, find_tag_end, matches_tag_start, skip_written_text_element};
 use super::raw_text::{
-    find_closing_tag_bytes_nested, is_self_closing_tag, matching_tag_ends, opens_a_tag, skip_opaque_region,
+    find_closing_tag_bytes, find_closing_tag_bytes_nested, is_self_closing_tag, matching_tag_ends, opens_a_tag,
+    skip_opaque_region,
 };
 use crate::options::HiddenContent;
 
@@ -215,6 +216,13 @@ fn hidden_element_remove_end(
     let name = &bytes[name_start..name_start + name_len];
     if is_self_closing_tag(&bytes[idx..tag_end], name) {
         return tag_end;
+    }
+    // ~keep The content of these is text: no tag in it opens or closes a nesting level.
+    if [b"script".as_slice(), b"style", b"textarea"]
+        .iter()
+        .any(|raw| name.eq_ignore_ascii_case(raw))
+    {
+        return find_closing_tag_bytes(bytes, tag_end, name).unwrap_or(tag_end);
     }
     if let Some(end) = ends.get_or_insert_with(|| matching_tag_ends(bytes)).get(&idx) {
         return end.unwrap_or(tag_end);

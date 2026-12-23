@@ -530,7 +530,7 @@ fn pick_best_srcset_candidate(value: &str, skip_inline_data: bool) -> Option<&st
 /// - [`UrlEscapeStyle::Percent`] — percent-encodes every non-unreserved character.
 fn format_image_markdown(src: &str, alt: &str, title: Option<&str>, format: ImageFormatOptions<'_>) -> String {
     if format.use_alt_only {
-        return alt.to_string();
+        return crate::text::escape(alt, false, false, false, false).into_owned();
     }
     let escaped_alt = escape_image_alt(alt);
     if format.link_style == crate::options::validation::LinkStyle::Reference {

@@ -226,7 +226,7 @@ fn record_graphic_metadata(data: &GraphicData<'_>, metadata: Option<GraphicMetad
 /// Otherwise returns the full `![alt](src "title")` syntax.
 fn format_graphic_markdown(src: &str, alt: &str, title: Option<&str>, format: GraphicFormatOptions<'_>) -> String {
     if format.use_alt_only {
-        return alt.to_string();
+        return crate::text::escape(alt, false, false, false, false).into_owned();
     }
     let escaped_alt = escape_image_alt(alt);
     if format.link_style == crate::options::validation::LinkStyle::Reference {

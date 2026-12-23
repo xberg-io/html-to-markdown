@@ -460,6 +460,12 @@ fn detect_language(tag: &crate::dom::HTMLTag<'_>, parser: &crate::dom::Parser<'_
     })
 }
 
+/// Whether `language` can follow a code fence. A backtick there undoes a backtick fence, and a
+/// leading `=` makes a djot raw block, so either turns the code into markup.
+pub fn is_fence_language(language: &str) -> bool {
+    !language.contains('`') && !language.starts_with('=')
+}
+
 fn language_from_class(tag: &crate::dom::HTMLTag<'_>) -> Option<String> {
     let classes = tag.attributes().get("class")??;
     let class_text = classes.as_utf8_str();
@@ -468,6 +474,7 @@ fn language_from_class(tag: &crate::dom::HTMLTag<'_>) -> Option<String> {
         class
             .strip_prefix("language-")
             .or_else(|| class.strip_prefix("lang-"))
+            .filter(|language| is_fence_language(language))
             .map(str::to_string)
     })
 }

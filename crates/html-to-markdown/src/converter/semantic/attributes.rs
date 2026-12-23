@@ -126,7 +126,10 @@ pub fn handle_abbr(
                 let trimmed_title = title.trim();
                 if !trimmed_title.is_empty() {
                     output.push_str(" (");
-                    output.push_str(trimmed_title);
+                    output.push_str(&crate::converter::utility::escaping::escape_attribute_text(
+                        trimmed_title,
+                        handler.options,
+                    ));
                     output.push(')');
                 }
             }

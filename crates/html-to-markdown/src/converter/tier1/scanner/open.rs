@@ -79,7 +79,7 @@ fn emit_svg_from_slice(
     // (utility/content.rs) is the shared helper Tier-2's `<a>` label path
     // already uses; call the same one here rather than a third
     // hand-written escaper.
-    let escaped_title = crate::converter::utility::escaping::escape_link_label(&title);
+    let escaped_title = crate::converter::utility::escaping::escape_image_alt(&title);
 
     let dest = state.cell_or_output_mut();
     dest.push_str("![");
@@ -636,10 +636,9 @@ fn extract_language_from_class(attrs: &[(&[u8], Option<&[u8]>)]) -> Option<Strin
     // reference can encode the whitespace this splits on.
     let class = decode_attr(class_bytes).ok()?;
     for cls in class.split_ascii_whitespace() {
-        if let Some(rest) = cls.strip_prefix("language-") {
-            return Some(rest.to_owned());
-        }
-        if let Some(rest) = cls.strip_prefix("lang-") {
+        if let Some(rest) = cls.strip_prefix("language-").or_else(|| cls.strip_prefix("lang-"))
+            && crate::converter::handlers::code_block::is_fence_language(rest)
+        {
             return Some(rest.to_owned());
         }
     }

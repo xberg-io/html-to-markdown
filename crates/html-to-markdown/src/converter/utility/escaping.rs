@@ -170,6 +170,21 @@ pub fn escape_link_label(text: &str) -> Cow<'_, str> {
     }
 }
 
+/// Escape the value of an attribute that is written as running Markdown text, such as a link
+/// label taken from `aria-label`. White space runs collapse to one space, so the value stays on
+/// its line, and the text escaping applies as for a text node.
+pub fn escape_attribute_text(value: &str, options: &crate::options::ConversionOptions) -> String {
+    let line = value.split_whitespace().collect::<Vec<_>>().join(" ");
+    crate::text::escape(
+        &line,
+        options.escape_misc,
+        options.escape_asterisks,
+        options.escape_underscores,
+        options.escape_ascii,
+    )
+    .into_owned()
+}
+
 /// Escape raw image-alt text before placing it inside a Markdown image label. ~keep
 pub fn escape_image_alt(text: &str) -> Cow<'_, str> {
     // ~keep Escape the text before encoding a blank line as `&#10;`: the reference is markup

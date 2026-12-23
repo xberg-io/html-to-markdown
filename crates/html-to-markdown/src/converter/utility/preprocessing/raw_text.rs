@@ -681,7 +681,13 @@ pub fn find_closing_tag_bytes(bytes: &[u8], start: usize, tag: &[u8]) -> Option<
 
 /// The first end tag of the raw-text element `name` at or after `start`: the position of its
 /// `<` and the position after its `>`. Both converters end a raw-text element here.
+///
+/// ~keep A script has one rule more (`find_script_end_tag`); every other raw-text element ends at
+/// ~keep the first end tag of its name.
 pub fn find_raw_text_end_tag(bytes: &[u8], start: usize, name: &[u8]) -> Option<(usize, usize)> {
+    if name.eq_ignore_ascii_case(b"script") {
+        return find_script_end_tag(bytes, start);
+    }
     let mut idx = start;
     while idx < bytes.len() && (idx - start) < MAX_CLOSING_TAG_SCAN {
         idx += memchr::memchr(b'<', &bytes[idx..])?;
@@ -693,6 +699,58 @@ pub fn find_raw_text_end_tag(bytes: &[u8], start: usize, name: &[u8]) -> Option<
         idx += 1;
     }
     None
+}
+
+/// The end of a script whose content starts at `start`, by the script data states of HTML: the
+/// position of the `<` of the end tag and the position after its `>`.
+///
+/// ~keep After `<!--`, a `<script` tag enters the "double escaped" state, where `</script>` is
+/// ~keep text of the script and only leaves that state. `-->` returns to the plain script data.
+/// ~keep A script whose every `</script>` is such text runs to the end of the page, as in a
+/// ~keep browser: the answer is then the end of the page, twice, so no caller reads the rest as
+/// ~keep markup. A script with no `</script>` at all has no end tag (`None`), and the repair of
+/// ~keep structured data handles it.
+fn find_script_end_tag(bytes: &[u8], start: usize) -> Option<(usize, usize)> {
+    let mut state = ScriptData::Plain;
+    let mut swallowed_end_tag = false;
+    let mut idx = start;
+    while idx < bytes.len() && (idx - start) < MAX_CLOSING_TAG_SCAN {
+        let Some(offset) = memchr::memchr2(b'<', b'>', &bytes[idx..]) else {
+            break;
+        };
+        idx += offset;
+        if bytes[idx] == b'>' {
+            // ~keep The dashes of `-->` can be those of `<!--`: `<!-->` is both.
+            if state != ScriptData::Plain && bytes[start..idx].ends_with(b"--") {
+                state = ScriptData::Plain;
+            }
+        } else if let Some(after_name) = raw_text_tag_name_end(bytes, idx, b"script", TagSide::End) {
+            if state == ScriptData::DoubleEscaped {
+                state = ScriptData::Escaped;
+                swallowed_end_tag = true;
+            } else {
+                // ~keep An end tag with no `>` ends the search: no later end tag has one either.
+                let end = after_name + memchr::memchr(b'>', &bytes[after_name..])? + 1;
+                return Some((idx, end));
+            }
+        } else if state == ScriptData::Plain && bytes[idx..].starts_with(COMMENT_OPEN) {
+            state = ScriptData::Escaped;
+        } else if state == ScriptData::Escaped && raw_text_tag_name_end(bytes, idx, b"script", TagSide::Start).is_some()
+        {
+            state = ScriptData::DoubleEscaped;
+        }
+        idx += 1;
+    }
+    let read_whole_page = bytes.len().saturating_sub(start) <= MAX_CLOSING_TAG_SCAN;
+    (swallowed_end_tag && read_whole_page).then_some((bytes.len(), bytes.len()))
+}
+
+/// The state of the content of a script.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ScriptData {
+    Plain,
+    Escaped,
+    DoubleEscaped,
 }
 
 /// Void elements that never carry a closing tag, so an occurrence of one inside

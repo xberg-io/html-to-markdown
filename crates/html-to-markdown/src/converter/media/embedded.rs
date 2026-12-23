@@ -16,7 +16,7 @@ use crate::converter::main_helpers::tag_name_eq;
 use crate::converter::media::MediaContext;
 use crate::converter::media::first_address;
 use crate::converter::utility::content::normalized_tag_name;
-use crate::converter::utility::escaping::escape_link_label;
+use crate::converter::utility::escaping::{escape_attribute_text, escape_link_label};
 use crate::converter::utility::preprocessing::sanitize_markdown_url;
 use crate::converter::walk::{CaptureEnd, Close, Open};
 use crate::options::{ConversionOptions, InlineDataMedia};
@@ -29,6 +29,12 @@ fn append_media_src_link(output: &mut String, src: &str, tag: &HTMLTag, options:
         .as_deref()
         .filter(|label| !label.trim().is_empty())
         .unwrap_or(&name);
+    let label = if ctx.in_code {
+        label.to_owned()
+    } else {
+        escape_attribute_text(label, options)
+    };
+    let label = label.as_str();
     if ctx.in_link && matches!(name.as_ref(), "audio" | "video") {
         output.push_str(label);
         if let Some(boundary) = ctx.media_boundary.as_ref() {

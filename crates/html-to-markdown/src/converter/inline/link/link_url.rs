@@ -25,6 +25,31 @@ pub fn has_uri_scheme(href: &str) -> bool {
     false
 }
 
+/// Whether `<text>` is a `CommonMark` autolink: an absolute URI or an email address, with no
+/// space, control character or angle bracket.
+pub fn is_autolink_text(text: &str) -> bool {
+    if text
+        .bytes()
+        .any(|byte| byte <= b' ' || matches!(byte, 0x7f | b'<' | b'>'))
+    {
+        return false;
+    }
+    if has_uri_scheme(text) {
+        return true;
+    }
+    let Some((local, domain)) = text.split_once('@') else {
+        return false;
+    };
+    let local_byte = |byte: u8| byte.is_ascii_alphanumeric() || b".!#$%&'*+/=?^_`{|}~-".contains(&byte);
+    let label = |label: &str| {
+        !label.is_empty()
+            && !label.starts_with('-')
+            && !label.ends_with('-')
+            && label.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+    };
+    !local.is_empty() && local.bytes().all(local_byte) && domain.split('.').all(label)
+}
+
 /// Percent-encode a URL destination.
 ///
 /// Encodes every character that is not an RFC 3986 unreserved character (`A-Z`, `a-z`, `0-9`,
@@ -246,7 +271,13 @@ pub fn escape_entity_ampersands(text: &str) -> Cow<'_, str> {
 /// title is still escaped afterward.
 #[must_use]
 pub fn escape_markdown_title(text: &str) -> std::borrow::Cow<'_, str> {
-    let text = escape_entity_ampersands(text);
+    let mut text = escape_entity_ampersands(text);
+    // ~keep A line end in a title can end the paragraph, the heading or the table row that
+    // ~keep holds the link, and the rest of the value is then markup.
+    if text.contains(['\n', '\r']) {
+        let lines: Vec<&str> = text.split(['\n', '\r']).filter(|line| !line.is_empty()).collect();
+        text = std::borrow::Cow::Owned(lines.join(" "));
+    }
     if !text.contains('\\') && !text.contains('"') {
         return text;
     }
@@ -265,11 +296,28 @@ fn push_angle_wrapped_destination(output: &mut String, dest: &str) {
             '\\' => output.push_str("\\\\"),
             '<' => output.push_str("\\<"),
             '>' => output.push_str("\\>"),
-            '\n' => output.push(' '),
+            '\n' | '\r' => output.push(' '),
             other => output.push(other),
         }
     }
     output.push('>');
+}
+
+/// Whether `dest` written bare ends early or is no destination, which leaves what follows as
+/// markup: white space or a control character ends it, and a leading `<` opens the other form.
+/// A `<` anywhere is wrapped too, so it is escaped also where the parentheses defeat a reader.
+fn needs_angle_brackets(dest: &str) -> bool {
+    dest.bytes().any(|byte| byte <= b' ' || byte == 0x7f || byte == b'<')
+}
+
+/// Append the URL of a reference definition: bare, or in angle brackets when a bare one would
+/// not be read as a destination.
+pub fn append_definition_destination(output: &mut String, dest: &str) {
+    if needs_angle_brackets(dest) {
+        push_angle_wrapped_destination(output, dest);
+    } else {
+        output.push_str(dest);
+    }
 }
 
 /// Append a Markdown link destination (the `(...)` portion, without the enclosing parens) to
@@ -327,7 +375,7 @@ pub fn append_url_destination(
     let dest = escape_entity_ampersands(dest);
     let dest = dest.as_ref();
 
-    if dest.contains(' ') || dest.contains('\n') {
+    if needs_angle_brackets(dest) {
         push_angle_wrapped_destination(output, dest);
     } else if parens_are_balanced(dest) {
         // ~keep See `escape_ambiguous_destination_backslashes` for the full rationale: a `\`

@@ -550,8 +550,8 @@ impl<'a> Tier1Scanner<'a> {
             let title = find_attr(attrs, b"title")
                 .map(decode_attr)
                 .transpose()?
-                .map(|value| value.trim().to_owned())
-                .filter(|value| self.options.expand_abbreviations && !value.is_empty());
+                .filter(|value| self.options.expand_abbreviations && !value.trim().is_empty())
+                .map(|value| crate::converter::utility::escaping::escape_attribute_text(&value, self.options));
             self.state.abbr_titles.push(title);
         }
         Ok((prev_ctx, ol_start))
