@@ -766,7 +766,17 @@ pub fn handle_math(
 
     let text_start = output.len();
     output.push_str(&escaped_text);
-    crate::converter::utility::escaping::escape_page_link_shapes(output, text_start, options.output_format, true);
+    if !ctx.in_code && !ctx.in_code_block {
+        crate::converter::utility::escaping::escape_page_link_shapes(
+            output,
+            text_start,
+            crate::converter::utility::escaping::PageText {
+                format: options.output_format,
+                definitions: true,
+            },
+        );
+        crate::converter::utility::escaping::note_open_backtick(ctx, output, text_start);
+    }
 
     if is_display_block && !ctx.in_paragraph && !ctx.convert_as_inline {
         output.push_str("\n\n");

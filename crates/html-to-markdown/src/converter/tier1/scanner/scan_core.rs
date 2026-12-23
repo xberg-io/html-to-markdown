@@ -180,6 +180,10 @@ impl<'a> Tier1Scanner<'a> {
     }
 
     fn emit_literal_lt(&mut self) -> Result<(), BailReason> {
+        // ~keep An element right after this `<` can complete it, which Tier-2 checks.
+        if self.bytes.get(self.pos + 1) == Some(&b'<') {
+            return Err(BailReason::LiteralLt { offset: self.pos });
+        }
         self.state.start_body(self.pos);
         flush_text(
             &mut self.state,

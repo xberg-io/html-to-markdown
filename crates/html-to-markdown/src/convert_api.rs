@@ -956,7 +956,14 @@ fn fast_text_only(html: &str, options: &ConversionOptions) -> Option<String> {
     let mut output = String::with_capacity(escaped.len() + 1);
     output.push_str(&escaped);
     if options.output_format != crate::options::OutputFormat::Plain {
-        crate::converter::utility::escaping::escape_page_link_shapes(&mut output, 0, options.output_format, true);
+        crate::converter::utility::escaping::escape_page_link_shapes(
+            &mut output,
+            0,
+            crate::converter::utility::escaping::PageText {
+                format: options.output_format,
+                definitions: true,
+            },
+        );
     }
     while output.ends_with(' ') || output.ends_with('\t') {
         output.pop();

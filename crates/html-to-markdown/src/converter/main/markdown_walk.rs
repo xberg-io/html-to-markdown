@@ -11,7 +11,9 @@ use super::{
     normalized_node_tag_name, separate_from_block,
 };
 use crate::converter::main_dispatch::{Dispatched, close_capture, close_tag, dispatch_tag};
+use crate::converter::utility::escaping::escape_join;
 use crate::converter::walk::{Child, Close, HookSite, Open, Scratch, Walker, drive};
+use crate::options::OutputFormat;
 
 /// Walk each node of `nodes` with its subtree, in order, and write the Markdown to `output`.
 pub(super) fn walk_nodes(
@@ -162,6 +164,94 @@ fn owns_inline_break(close: &Close) -> bool {
     )
 }
 
+/// Where an element starts in its buffer, to check the shapes that straddle that place once it
+/// is written. A space can be written between two nodes after the second one checked itself.
+#[derive(Clone, Copy)]
+struct Join {
+    start: Seam,
+    /// The place without the white space before the element, which a handler can trim.
+    trimmed: Seam,
+}
+
+/// A length of a buffer and the bytes before it, which tell whether a handler rewrote them.
+#[derive(Clone, Copy)]
+struct Seam {
+    at: usize,
+    before: [u8; 4],
+}
+
+impl Seam {
+    fn of(output: &str, at: usize) -> Self {
+        Self {
+            at,
+            before: Self::tail(output, at),
+        }
+    }
+
+    fn tail(output: &str, at: usize) -> [u8; 4] {
+        let mut tail = [0; 4];
+        let bytes = &output.as_bytes()[at.saturating_sub(4)..at];
+        tail[..bytes.len()].copy_from_slice(bytes);
+        tail
+    }
+
+    fn holds(self, output: &str) -> bool {
+        self.at <= output.len() && Self::tail(output, self.at) == self.before
+    }
+}
+
+impl Join {
+    fn before(output: &str) -> Self {
+        Self {
+            start: Seam::of(output, output.len()),
+            trimmed: Seam::of(output, trimmed_length(output)),
+        }
+    }
+
+    fn check(self, output: &mut String, ctx: &Context, options: &crate::options::ConversionOptions) {
+        if ctx.in_code || ctx.in_code_block || options.output_format == OutputFormat::Plain {
+            return;
+        }
+        let definitions = !ctx.in_heading && !ctx.in_table_cell;
+        // ~keep Both places are read before an escape changes the bytes that they compare. The
+        // ~keep escapes for the earlier place all stand before the later one, which moves with them.
+        let start = self.start.holds(output);
+        let trimmed = self.trimmed.at < self.start.at && self.trimmed.holds(output);
+        let length = output.len();
+        if trimmed {
+            escape_join(
+                output,
+                self.trimmed.at,
+                options.output_format,
+                definitions,
+                Some(&ctx.page_backtick),
+            );
+        }
+        if start {
+            let moved = output.len() - length;
+            let at = self.start.at + moved;
+            escape_join(output, at, options.output_format, definitions, Some(&ctx.page_backtick));
+        }
+    }
+}
+
+/// The most white space a handler is taken to trim before an element.
+///
+/// ~keep The bound keeps the walk linear: a `pre` holds runs of white space of any length, and
+/// ~keep every element in it would read the whole run.
+const MAX_TRIMMED_SPACE: usize = 64;
+
+/// The length of `output` without the white space that it ends in.
+fn trimmed_length(output: &str) -> usize {
+    let space = output
+        .bytes()
+        .rev()
+        .take(MAX_TRIMMED_SPACE)
+        .take_while(|&byte| matches!(byte, b' ' | b'\t' | b'\n'))
+        .count();
+    output.len() - space
+}
+
 /// The buffer that the walk writes to now: the innermost capture, or the output of the walk.
 fn current_output<'s>(captures: &'s mut [CaptureBuffer], output: &'s mut String) -> &'s mut String {
     match captures.last_mut() {
@@ -209,6 +299,7 @@ struct Frame<'a> {
     media_start: usize,
     metadata_start: Option<usize>,
     media_state: Option<super::super::context::MediaBoundaryState>,
+    join: Join,
 }
 
 impl Frame<'_> {
@@ -278,10 +369,12 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
         // ~keep In a task item, the render of each node before the first content reports whether
         // ~keep it wrote, so the item knows which element wrote first (issue #650).
         let first_writer_start = first_writer_start(scope, &node_handle, output);
+        let join = Join::before(output);
         let mut frame = match enter_node(&node_handle, self.parser, output, handler, self.root.dom_ctx, children) {
             Entered::Complete => {
                 leave_node(node_handle, self.parser, output, scope, first_writer_start);
                 end_unopened(scope, media_state, output, media_start, metadata_start, bang);
+                join.check(output, scope, options);
                 return None;
             }
             Entered::Children {
@@ -304,6 +397,7 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
                 media_start,
                 metadata_start,
                 media_state,
+                join,
             },
         };
         adopt_close_options(&mut frame);
@@ -366,6 +460,11 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
             );
         }
         frame.scope.release_bang(output, frame.bang);
+        frame.join.check(
+            output,
+            &frame.scope,
+            frame.options.as_deref().unwrap_or(self.root.options),
+        );
         if let Some(mut buffer) = captured {
             buffer.0.0.clear();
             self.spare_captures.push(buffer);

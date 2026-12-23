@@ -746,9 +746,12 @@ pub fn push_running_text(output: &mut String, final_text: &str, site: TextSite<'
         crate::converter::utility::escaping::escape_page_link_shapes(
             output,
             text_start,
-            options.output_format,
-            !ctx.in_heading && !ctx.in_table_cell,
+            crate::converter::utility::escaping::PageText {
+                format: options.output_format,
+                definitions: !ctx.in_heading && !ctx.in_table_cell,
+            },
         );
+        crate::converter::utility::escaping::note_open_backtick(ctx, output, text_start);
     }
 }
 

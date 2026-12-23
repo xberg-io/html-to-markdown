@@ -389,6 +389,8 @@ pub struct Context {
     /// tell a label emptied by that option from an empty one.
     pub(crate) inline_data_replaced: Rc<Cell<bool>>,
     pub(crate) button_wrote: Rc<Cell<bool>>,
+    /// The page text backticks that nothing closes, which a later code span would pair with.
+    pub(crate) page_backtick: Rc<Cell<crate::converter::utility::escaping::PageBacktick>>,
     pub(crate) task_checkbox: Option<crate::dom::NodeHandle>,
     pub(crate) task_checkbox_ancestors: Rc<HashSet<u32>>,
     #[cfg(feature = "inline-images")]

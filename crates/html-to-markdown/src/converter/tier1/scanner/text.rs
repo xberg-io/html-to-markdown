@@ -724,6 +724,8 @@ fn flush_text(state: &mut Tier1State, request: TextFlush<'_>) -> Result<(), Bail
     if raw.is_empty() {
         return Ok(());
     }
+    // ~keep The scanner passes a `<` that starts no tag on its own.
+    let literal_less_than = raw == "<";
     state.text_count += usize::from(is_text_of_an_element(raw));
     let history = take_whitespace_history(state);
 
@@ -799,8 +801,20 @@ fn flush_text(state: &mut Tier1State, request: TextFlush<'_>) -> Result<(), Bail
     // ~keep Tier-2 alone escapes page text that spells a link, so hand such a page over.
     let dest = state.cell_or_output_mut();
     let from = written_from.min(dest.len());
-    let definitions = !in_cell_or_heading;
-    if crate::converter::utility::escaping::escape_page_link_shapes(dest, from, output_format, definitions) {
+    let page = crate::converter::utility::escaping::PageText {
+        format: output_format,
+        definitions: !in_cell_or_heading,
+    };
+    let escaped = crate::converter::utility::escaping::escape_page_link_shapes(dest, from, page);
+    let length = dest.len();
+    crate::converter::utility::escaping::escape_join(dest, from, output_format, page.definitions, None);
+    // ~keep Tier-2 escapes a page backtick that a later code span would pair with.
+    // ~keep Writing the text can move what stands before it, so the text itself says whether it
+    // ~keep can hold one.
+    let open_backtick =
+        (has_entities || raw.contains('`')) && crate::converter::utility::escaping::has_open_backtick(dest, from);
+    // ~keep A `<` that ends the text can open markup with what a later element writes.
+    if escaped || open_backtick || dest.len() != length || (!literal_less_than && dest.ends_with('<')) {
         return Err(BailReason::Classifier);
     }
     Ok(())

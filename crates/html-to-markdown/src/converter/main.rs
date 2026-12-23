@@ -540,6 +540,13 @@ fn finish_media_boundary(
 ) {
     #[cfg(not(feature = "metadata"))]
     let _ = metadata_start;
+    // ~keep A child that escaped the text before this place moved it by the backslash, so it can
+    // ~keep point between the backslash and its character, where a space would free the character.
+    let start = start
+        + usize::from(crate::converter::utility::escaping::is_escaped(
+            output.as_bytes(),
+            start,
+        ));
     let Some(chunk) = output.get(start..).filter(|chunk| !chunk.is_empty()) else {
         boundary.set(incoming);
         return;

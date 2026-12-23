@@ -11,6 +11,7 @@ fn close_code(
     // Open emitted nothing; content from `frame.content_start` to buf
     // end is the raw code content.  Choose num_backticks + delimiter
     // spaces from that slice, then truncate and re-emit wrapped.
+    hand_over_open_angle(state, frame.content_start)?;
     let buf = state.cell_or_output_mut();
     let content_start = clamp_to_char_boundary(buf, frame.content_start);
     if content_start >= buf.len() {
@@ -392,7 +393,8 @@ fn close_link(state: &mut Tier1State, frame: &OpenTag, options: &ConversionOptio
     }
     // ~keep An unaddressed anchor has running-text continuations, not the indentation of a link label (#903).
     if href.is_none() && dest[trim_start..].contains(marker) {
-        return close_unaddressed_link_breaks(state, trim_start, marker);
+        close_unaddressed_link_breaks(state, trim_start, marker)?;
+        return hand_over_shapes_of_bare_label(state, trim_start.saturating_sub(1), options);
     }
     // ~keep One run of white space on both sides of the link start is one space, before the `[`
     // ~keep (rule 4 of the white space module); the start of a block owes none.
@@ -446,11 +448,53 @@ fn close_link(state: &mut Tier1State, frame: &OpenTag, options: &ConversionOptio
         state.end_document_start_if_written(trim_start.saturating_sub(1));
     } else if let Some(bracket_pos) = dest[..trim_start].rfind('[') {
         remove_link_bracket(dest, bracket_pos)?;
+        hand_over_shapes_of_bare_label(state, bracket_pos, options)?;
     }
     // ~keep The white space of the label end goes after the link, and after the text of a link
     // ~keep with an empty address.
     state.cell_or_output_mut().push_str(suffix);
     Ok(())
+}
+
+/// The text of a link with no address was checked behind a `[` that is gone now. Hand the page
+/// over when the text from `from` on spells a link without it (GHSA-cj6q-7rch-8p8w).
+fn hand_over_shapes_of_bare_label(
+    state: &mut Tier1State,
+    from: usize,
+    options: &ConversionOptions,
+) -> Result<(), BailReason> {
+    let definitions = !state.in_table_cell();
+    let dest = state.cell_or_output_mut();
+    let from = clamp_to_char_boundary(dest, from);
+    // ~keep The text is checked already; only what the `[` kept apart or off the line start is new.
+    let written = dest.len();
+    let defines = definitions && dest[from..].contains("]:");
+    crate::converter::utility::escaping::escape_join(dest, from, options.output_format, definitions, None);
+    if dest.len() == written && !defines {
+        Ok(())
+    } else {
+        Err(BailReason::Classifier)
+    }
+}
+
+/// The longest word before a code span that is searched for a `<`.
+const MAX_ANGLE_WORD: usize = 999;
+
+/// Tier-2 escapes a `<` that a code span can complete, so hand such a page over.
+fn hand_over_open_angle(state: &mut Tier1State, code_start: usize) -> Result<(), BailReason> {
+    let dest = state.cell_or_output_mut();
+    let code_start = clamp_to_char_boundary(dest, code_start);
+    let opens_angle = dest[..code_start]
+        .bytes()
+        .rev()
+        .take(MAX_ANGLE_WORD)
+        .take_while(|byte| !byte.is_ascii_whitespace())
+        .any(|byte| byte == b'<');
+    if opens_angle {
+        Err(BailReason::Classifier)
+    } else {
+        Ok(())
+    }
 }
 
 fn close_unaddressed_link_breaks(
