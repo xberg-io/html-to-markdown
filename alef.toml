@@ -814,7 +814,7 @@ group_id = "io.xberg"
 artifact_id = "html-to-markdown"
 
 [crates.java.dependency_versions]
-"maven:jackson" = "2.22.4"
+"maven:jackson" = "2.23.1"
 
 [crates.csharp]
 namespace = "HtmlToMarkdown"
