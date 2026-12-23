@@ -764,7 +764,9 @@ pub fn handle_math(
         output.push_str("\n\n");
     }
 
+    let text_start = output.len();
     output.push_str(&escaped_text);
+    crate::converter::utility::escaping::escape_page_link_shapes(output, text_start, options.output_format, true);
 
     if is_display_block && !ctx.in_paragraph && !ctx.convert_as_inline {
         output.push_str("\n\n");

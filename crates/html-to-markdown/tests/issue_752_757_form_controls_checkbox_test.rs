@@ -194,8 +194,8 @@ fn should_not_turn_a_checkbox_into_a_link() {
         ),
         (
             r#"<p><input type="checkbox" checked> on</p><p>[x]: /target</p>"#,
-            "on\n\n[x]: /target\n",
-            "<p>on</p>\n",
+            "on\n\n[x]\\: /target\n",
+            "<p>on</p>\n<p>[x]: /target</p>\n",
         ),
         (
             r#"<table><tr><th>Done</th></tr><tr><td><input type="checkbox" checked>(late)</td></tr></table>"#,

@@ -742,6 +742,14 @@ pub fn push_running_text(output: &mut String, final_text: &str, site: TextSite<'
             ctx.inline_buffer_after_hard_break,
         );
     }
+    if !ctx.in_code && !ctx.in_code_block && options.output_format != crate::options::OutputFormat::Plain {
+        crate::converter::utility::escaping::escape_page_link_shapes(
+            output,
+            text_start,
+            options.output_format,
+            !ctx.in_heading && !ctx.in_table_cell,
+        );
+    }
 }
 
 fn push_processed_text(output: &mut String, final_text: &str, site: TextSite<'_>) {

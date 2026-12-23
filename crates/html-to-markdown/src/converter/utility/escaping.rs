@@ -10,6 +10,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::converter::Context;
+use crate::text::opens_raw_html_tag;
 
 mod block;
 
@@ -393,6 +394,141 @@ fn escape_label_brackets(text: &str) -> Cow<'_, str> {
     }
 
     Cow::Owned(result)
+}
+
+/// The longest link label `CommonMark` reads.
+const MAX_LABEL_LEN: usize = 999;
+
+/// Escape what makes a link, an image, an autolink, a reference definition or, in Djot, raw
+/// syntax out of page text, without `escape_misc`. `from` is where the new text starts in
+/// `buffer`; a shape that the new text completes is found also when it starts before `from`, as
+/// when two elements split it. `definitions` is false where no line can define a reference, as
+/// in a heading or a table cell. Returns whether it escaped anything.
+///
+/// ~keep Only the shapes are escaped, so prose with a lone bracket or `<` stays as it is. A link
+/// ~keep the converter writes does not pass through here.
+pub fn escape_page_link_shapes(buffer: &mut String, from: usize, format: OutputFormat, definitions: bool) -> bool {
+    let djot = format == OutputFormat::Djot;
+    let bytes = buffer.as_bytes();
+    let mut escapes = Vec::new();
+    for at in from..bytes.len() {
+        let before = at.checked_sub(1).map(|index| bytes[index]);
+        let found = match bytes[at] {
+            b'(' | b'[' if before == Some(b']') && !is_escaped(bytes, at - 1) => Some(at),
+            b'[' if before == Some(b'!') && !is_escaped(bytes, at - 1) => Some(at),
+            b':' if definitions && before == Some(b']') && ends_definition_label(bytes, at - 1) => Some(at),
+            b'<' if opens_autolink(&bytes[at + 1..], djot) => Some(at),
+            b'=' if djot && before == Some(b'{') => Some(at - 1),
+            b'=' if djot && follows_fence(bytes, at) => Some(at),
+            _ => None,
+        };
+        if let Some(index) = found.filter(|&index| !is_escaped(bytes, index)) {
+            escapes.push(index);
+        }
+    }
+    if let Some(open) = open_angle(bytes, from) {
+        let completes_tag = !opens_raw_html_tag(&bytes[..from], open) && opens_raw_html_tag(bytes, open);
+        if completes_tag || opens_autolink(&bytes[open + 1..], djot) {
+            escapes.insert(0, open);
+        }
+    }
+    let Some(&first) = escapes.first() else {
+        return false;
+    };
+    // ~keep One rewrite of the tail: an insert for each escape would be quadratic.
+    let tail = buffer.split_off(first);
+    let mut copied = 0;
+    for index in &escapes {
+        buffer.push_str(&tail[copied..index - first]);
+        buffer.push('\\');
+        copied = index - first;
+    }
+    buffer.push_str(&tail[copied..]);
+    true
+}
+
+fn is_escaped(bytes: &[u8], index: usize) -> bool {
+    bytes[..index].iter().rev().take_while(|&&byte| byte == b'\\').count() % 2 == 1
+}
+
+/// Whether only markers of block quotes and list items stand before `index` on its line.
+fn starts_a_line(bytes: &[u8], index: usize) -> bool {
+    bytes[..index]
+        .iter()
+        .rev()
+        .take_while(|&&byte| byte != b'\n')
+        .all(|&byte| {
+            matches!(
+                byte,
+                b' ' | b'\t' | b'>' | b'-' | b'*' | b'+' | b'.' | b')' | b'0'..=b'9'
+            )
+        })
+}
+
+/// Whether the `]` at `close` ends a label that opens a line, so `:` makes it a definition.
+fn ends_definition_label(bytes: &[u8], close: usize) -> bool {
+    if is_escaped(bytes, close) {
+        return false;
+    }
+    let floor = close.saturating_sub(MAX_LABEL_LEN);
+    (floor..close)
+        .rev()
+        .find(|&index| matches!(bytes[index], b'[' | b']') && !is_escaped(bytes, index))
+        .is_some_and(|open| bytes[open] == b'[' && starts_a_line(bytes, open))
+}
+
+/// The position of an unescaped `<` before `from` that the text from `from` on can complete: no
+/// white space, `<` or `>` stands between the two.
+fn open_angle(bytes: &[u8], from: usize) -> Option<usize> {
+    let floor = from.saturating_sub(MAX_LABEL_LEN);
+    let open = (floor..from)
+        .rev()
+        .find(|&index| bytes[index] <= b' ' || matches!(bytes[index], b'<' | b'>'))?;
+    (bytes[open] == b'<' && !is_escaped(bytes, open)).then_some(open)
+}
+
+/// Whether `rest`, the text after a `<`, starts an autolink.
+///
+/// ~keep The `>` can come from a later element, so an address that reaches the end of the text
+/// ~keep counts; white space or a `<` before any `>` ends it. `CommonMark` takes a URI scheme or
+/// ~keep an email address; Djot takes any run without white space that holds `:` or `@`.
+fn opens_autolink(rest: &[u8], djot: bool) -> bool {
+    let run = |accepts: fn(u8) -> bool| rest.iter().take_while(|&&byte| accepts(byte)).count();
+    let address_end = |marker: usize| {
+        rest[marker..]
+            .iter()
+            .find(|&&byte| byte <= b' ' || matches!(byte, b'<' | b'>'))
+            .is_none_or(|&byte| byte == b'>')
+    };
+    if djot {
+        let marker = run(|byte| byte > b' ' && !matches!(byte, b'<' | b'>' | b':' | b'@'));
+        // ~keep A run with no marker yet that reaches the end can get one in the next element.
+        return marker == rest.len() || (matches!(rest[marker], b':' | b'@') && address_end(marker));
+    }
+    let scheme = run(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'-' | b'.'));
+    if (2..=32).contains(&scheme) && rest[0].is_ascii_alphabetic() && rest.get(scheme) == Some(&b':') {
+        return address_end(scheme);
+    }
+    let local = run(|byte| byte.is_ascii_alphanumeric() || b".!#$%&'*+/=?^_`{|}~-".contains(&byte));
+    local > 0
+        && rest.get(local) == Some(&b'@')
+        && rest.get(local + 1).is_some_and(u8::is_ascii_alphanumeric)
+        && address_end(local)
+}
+
+/// Whether `bytes[at]` follows a code fence, where `=` names a Djot raw block.
+fn follows_fence(bytes: &[u8], at: usize) -> bool {
+    let spaces = bytes[..at]
+        .iter()
+        .rev()
+        .take_while(|&&byte| matches!(byte, b' ' | b'\t'))
+        .count();
+    let end = at - spaces;
+    let Some(&marker @ (b'`' | b'~')) = end.checked_sub(1).and_then(|index| bytes.get(index)) else {
+        return false;
+    };
+    let run = bytes[..end].iter().rev().take_while(|&&byte| byte == marker).count();
+    run >= 3 && starts_a_line(bytes, end - run)
 }
 
 /// Escape every `|` in a Markdown table cell that no backslash escapes yet.

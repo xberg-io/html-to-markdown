@@ -778,6 +778,12 @@ fn flush_text(state: &mut Tier1State, request: TextFlush<'_>) -> Result<(), Bail
     let has_entities = prepared.has_entities;
     let ends_in_newline_join = prepared.ends_in_newline_join;
 
+    let in_cell_or_heading = state.in_table_cell()
+        || state
+            .stack
+            .iter()
+            .any(|frame| matches!(frame.spec.kind, TagKind::Heading(_)));
+    let written_from = state.cell_or_output_mut().len();
     emit_normal_text(
         state,
         TextEmission {
@@ -789,5 +795,13 @@ fn flush_text(state: &mut Tier1State, request: TextFlush<'_>) -> Result<(), Bail
             next_tag_is_inline: upcoming.is_inline,
             ends_in_newline_join,
         },
-    )
+    )?;
+    // ~keep Tier-2 alone escapes page text that spells a link, so hand such a page over.
+    let dest = state.cell_or_output_mut();
+    let from = written_from.min(dest.len());
+    let definitions = !in_cell_or_heading;
+    if crate::converter::utility::escaping::escape_page_link_shapes(dest, from, output_format, definitions) {
+        return Err(BailReason::Classifier);
+    }
+    Ok(())
 }

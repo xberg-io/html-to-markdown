@@ -394,8 +394,13 @@ fn escape_cell_text(text: &str, options: &crate::options::ConversionOptions) -> 
     } else {
         escaped.replace('|', r"\|")
     };
-    crate::converter::utility::escaping::escape_djot_table_cell_literal(&escaped, options.output_format, true)
-        .into_owned()
+    let mut escaped =
+        crate::converter::utility::escaping::escape_djot_table_cell_literal(&escaped, options.output_format, true)
+            .into_owned();
+    if options.output_format != crate::options::OutputFormat::Plain {
+        crate::converter::utility::escaping::escape_page_link_shapes(&mut escaped, 0, options.output_format, false);
+    }
+    escaped
 }
 
 /// Convert a table cell (td or th) to Markdown format.

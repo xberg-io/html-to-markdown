@@ -26,13 +26,16 @@ pub fn has_uri_scheme(href: &str) -> bool {
     false
 }
 
-/// Whether `<text>` is a `CommonMark` autolink: an absolute URI or an email address, with no
-/// space, control character or angle bracket.
+/// Whether the converter writes `<text>` as an autolink: a `CommonMark` autolink (an absolute URI
+/// or an email address, with no space, control character or angle bracket) whose text holds no
+/// backtick and spells no link.
 pub fn is_autolink_text(text: &str) -> bool {
+    if text.contains('`') || text.contains("](") {
+        return false;
+    }
     if text
         .bytes()
-        .any(|byte| byte <= b' ' || matches!(byte, 0x7f | b'<' | b'>' | b'`'))
-        || text.contains("](")
+        .any(|byte| byte <= b' ' || matches!(byte, 0x7f | b'<' | b'>'))
     {
         return false;
     }

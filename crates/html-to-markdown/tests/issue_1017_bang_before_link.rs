@@ -235,7 +235,7 @@ fn should_escape_only_the_bang_that_touches_the_link() {
                 "Hi! [alt](https://e.com/x)\n",
             ),
             (format!("<p>Hi!</p><p>{A}</p>"), "Hi!\n\n[alt](https://e.com/x)\n"),
-            ("<p>Hi!<span>[sic]</span></p>".to_string(), "Hi![sic]\n"),
+            ("<p>Hi!<span>[sic]</span></p>".to_string(), "Hi!\\[sic]\n"),
             ("<p>Hi!<a>alt</a></p>".to_string(), "Hi!alt\n"),
             ("<p>Hi!</p>".to_string(), "Hi!\n"),
             ("<p><img src=\"i.png\" alt=\"i\"></p>".to_string(), "![i](i.png)\n"),
@@ -506,10 +506,10 @@ fn should_escape_the_bang_of_a_script_symbol_before_a_link() {
 fn should_read_a_bounded_text_after_a_bang_for_a_link() {
     let options = ConversionOptions::default();
     let long = "a".repeat(10_000);
-    assert_eq!(render("<p>!<span>[a</span></p>", &options), "![a\n");
+    assert_eq!(render("<p>!<span>[a</span></p>", &options), "!\\[a\n");
     assert_eq!(
         render(&format!("<p>!<span>[{long}</span></p>"), &options),
-        format!("\\![{long}\n")
+        format!("!\\[{long}\n")
     );
 }
 

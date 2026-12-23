@@ -148,7 +148,8 @@ fn test_commonmark_compliance() {
             }
             // ~keep Example 486 has an empty destination. Without a document base, #756
             // ~keep intentionally keeps its text only; issue_link_image_regressions covers both bases.
-            let passing_examples = [482, 483, 484, 496, 498, 501, 512, 514, 516, 517, 518, 519, 521, 522];
+            // ~keep 518 and 519 spell `](` in page text, which is written `]\(` (GHSA-cj6q-7rch-8p8w).
+            let passing_examples = [482, 483, 484, 496, 498, 501, 512, 514, 516, 517, 521, 522];
             if !passing_examples.contains(&test.example) {
                 skipped += 1;
                 continue;
