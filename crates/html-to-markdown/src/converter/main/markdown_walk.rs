@@ -103,14 +103,14 @@ fn end_unopened(
 }
 
 /// Where the metadata of the node starts.
+#[cfg(feature = "metadata")]
 fn metadata_checkpoint(scope: &Context) -> Option<usize> {
-    #[cfg(feature = "metadata")]
-    return crate::converter::heading_metadata::checkpoint(scope);
-    #[cfg(not(feature = "metadata"))]
-    {
-        let _ = scope;
-        None
-    }
+    crate::converter::heading_metadata::checkpoint(scope)
+}
+
+#[cfg(not(feature = "metadata"))]
+const fn metadata_checkpoint(_scope: &Context) -> Option<usize> {
+    None
 }
 
 /// Where the output of the node starts, when the node is among those that a task item watches

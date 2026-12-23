@@ -100,6 +100,7 @@ fn should_keep_the_start_of_every_enclosing_element() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+#[cfg(feature = "serde")]
 #[test]
 fn should_record_the_replacement_of_a_wrapper_in_the_document_structure() {
     let html = "<h2>Hi!<span><a href=\"u\">x</a></span></h2>";

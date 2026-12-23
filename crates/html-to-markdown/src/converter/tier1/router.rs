@@ -282,22 +282,17 @@ fn destination_formatting_differs(options: &ConversionOptions) -> bool {
 
 const fn feature_options_require_tier2(options: &ConversionOptions) -> bool {
     let _ = options;
+    let required = false;
     // ~keep Tier-1 does not fire visitor callbacks.
     #[cfg(feature = "visitor")]
-    if options.visitor.is_some() {
-        return true;
-    }
+    let required = required || options.visitor.is_some();
 
     // ~keep Tier-1 never builds the structured metadata result.
     #[cfg(feature = "metadata")]
-    if options.extract_metadata {
-        return true;
-    }
+    let required = required || options.extract_metadata;
 
     // ~keep Tier-1 never builds the extracted-images result.
     #[cfg(feature = "inline-images")]
-    if options.extract_images {
-        return true;
-    }
-    false
+    let required = required || options.extract_images;
+    required
 }
