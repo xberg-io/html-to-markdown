@@ -341,7 +341,7 @@ fn strip_leading_bullet<'a>(trimmed: &'a str, options: &crate::options::Conversi
 ///
 /// Extracted from `collect_row_cell_widths`'s inner loop — identical decrement-and-clear logic,
 /// unchanged.
-fn skip_rowspan_columns(col: &mut usize, rowspan_tracker: &mut [Option<usize>]) {
+pub(super) fn skip_rowspan_columns(col: &mut usize, rowspan_tracker: &mut [Option<usize>]) {
     while *col < rowspan_tracker.len() {
         let Some(Some(remaining)) = rowspan_tracker.get_mut(*col) else {
             break;
@@ -354,6 +354,18 @@ fn skip_rowspan_columns(col: &mut usize, rowspan_tracker: &mut [Option<usize>]) 
             rowspan_tracker[*col] = None;
         }
         *col += 1;
+    }
+}
+
+/// Record a cell's remaining rows on every tracked column the cell covers.
+///
+/// A cell that also carries `colspan` occupies all of its columns in the rows below, not only
+/// the first one. Columns past the end of the tracker are ignored.
+pub(super) fn mark_rowspan_columns(rowspan_tracker: &mut [Option<usize>], col: usize, colspan: usize, rowspan: usize) {
+    if rowspan > 1 {
+        for remaining in rowspan_tracker.iter_mut().skip(col).take(colspan) {
+            *remaining = Some(rowspan - 1);
+        }
     }
 }
 
@@ -407,12 +419,10 @@ pub fn collect_row_cell_widths(
 
         let (colspan, rowspan) = get_colspan_rowspan(cell_handle, env.parser);
 
-        if rowspan > 1 {
-            if col >= rowspan_tracker.len() {
-                rowspan_tracker.resize(col + 1, None);
-            }
-            rowspan_tracker[col] = Some(rowspan - 1);
+        if rowspan > 1 && col >= rowspan_tracker.len() {
+            rowspan_tracker.resize(col + 1, None);
         }
+        mark_rowspan_columns(rowspan_tracker, col, colspan, rowspan);
 
         col = col.saturating_add(colspan);
     }
@@ -849,9 +859,7 @@ fn render_spanned_row(
             is_single_cell_row,
         );
         let (colspan, rowspan) = get_colspan_rowspan(cell_handle, env.parser);
-        if rowspan > 1 && col_index < render.total_cols {
-            render.rowspan_tracker[col_index] = Some(rowspan - 1);
-        }
+        mark_rowspan_columns(render.rowspan_tracker, col_index, colspan, rowspan);
         col_index = col_index.saturating_add(colspan);
     }
     col_index
