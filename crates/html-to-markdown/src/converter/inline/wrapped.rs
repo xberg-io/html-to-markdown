@@ -539,7 +539,7 @@ pub fn emit_wrapped_inline(
         });
     if merged {
         // ~keep The merge takes away the closing delimiter that stood between a `!` and the content.
-        crate::converter::utility::escaping::push_joined(output, trimmed, ctx.in_code);
+        ctx.push_joined(output, trimmed);
     } else {
         output.push_str(open);
         output.push_str(trimmed);

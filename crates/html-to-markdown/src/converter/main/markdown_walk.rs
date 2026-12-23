@@ -11,25 +11,7 @@ use super::{
     normalized_node_tag_name, separate_from_block,
 };
 use crate::converter::main_dispatch::{Dispatched, close_capture, close_tag, dispatch_tag};
-use crate::converter::utility::escaping::escape_bang_before_link;
 use crate::converter::walk::{Child, Close, HookSite, Open, Scratch, Walker, drive};
-
-/// Where the output of a node starts, when the output before it ends in a `!`.
-///
-/// ~keep The check is on the output of each node, not in the link writers: a wrapper writes its
-/// ~keep children to a buffer of its own, so a link writer does not see the `!` before the wrapper.
-/// ~keep The backslashes before the `!` are counted only when the node wrote a link: a count at
-/// ~keep each node is quadratic in a long run of them.
-fn dangling_bang(scope: &Context, output: &str) -> Option<usize> {
-    (!scope.in_code && !scope.in_code_block && output.ends_with('!')).then_some(output.len())
-}
-
-/// Escape the `!` before `start` when the node wrote a link there: `![` is an image (issue #1017).
-fn escape_bang_at_node_start(output: &mut String, start: Option<usize>) {
-    if let Some(start) = start {
-        escape_bang_before_link(output, start);
-    }
-}
 
 /// Walk each node of `nodes` with its subtree, in order, and write the Markdown to `output`.
 pub(super) fn walk_nodes(
@@ -117,7 +99,7 @@ fn end_unopened(
     bang: Option<usize>,
 ) {
     end_media_boundary(scope, media_state, output, start, metadata_start);
-    escape_bang_at_node_start(output, bang);
+    scope.release_bang(output, bang);
 }
 
 /// Where the metadata of the node starts.
@@ -216,7 +198,7 @@ struct Frame<'a> {
     depth: usize,
     options: Option<Rc<crate::options::ConversionOptions>>,
     output_start: usize,
-    /// See [`dangling_bang`].
+    /// See [`Context::claim_bang`].
     bang: Option<usize>,
     first_writer_start: Option<usize>,
     /// The end of the element. `None` for a tag that is dropped: nothing ends it.
@@ -281,7 +263,7 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
         let handler = HandlerContext::new(options, scope, depth, self.root.dom_ctx);
         let output = current_output(&mut self.captures, self.output);
         let media_start = output.len();
-        let bang = dangling_bang(scope, output);
+        let bang = scope.claim_bang(output);
         let metadata_start = metadata_checkpoint(scope);
         let media_state = scope
             .media_boundary
@@ -383,7 +365,7 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
                 frame.metadata_start,
             );
         }
-        escape_bang_at_node_start(output, frame.bang);
+        frame.scope.release_bang(output, frame.bang);
         if let Some(mut buffer) = captured {
             buffer.0.0.clear();
             self.spare_captures.push(buffer);

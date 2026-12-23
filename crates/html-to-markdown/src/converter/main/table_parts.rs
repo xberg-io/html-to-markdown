@@ -15,6 +15,8 @@ struct TablePartExit<'a> {
     walk_context: Option<Rc<Context>>,
     capture: Option<TagCapture<'a>>,
     first_writer_start: Option<usize>,
+    /// See [`Context::claim_bang`].
+    bang: Option<usize>,
 }
 
 enum TablePartStep<'a> {
@@ -45,6 +47,7 @@ pub(super) fn walk_table_parts<'a>(
                     continue;
                 };
                 ctx.last_list.enter(output);
+                let bang = ctx.claim_bang(output);
                 let first_writer_start = ctx
                     .first_writer
                     .as_ref()
@@ -59,6 +62,7 @@ pub(super) fn walk_table_parts<'a>(
                         context,
                         capture: None,
                         first_writer_start,
+                        bang,
                     }));
                     continue;
                 }
@@ -85,6 +89,7 @@ pub(super) fn walk_table_parts<'a>(
                     walk_context,
                     capture,
                     first_writer_start,
+                    bang,
                 }));
                 if should_descend {
                     let start = pending.len();
@@ -118,4 +123,5 @@ fn finish_part(exit: TablePartExit<'_>, parser: &crate::dom::Parser, output: &mu
         }
     }
     ctx.last_list.leave(output);
+    ctx.release_bang(output, exit.bang);
 }

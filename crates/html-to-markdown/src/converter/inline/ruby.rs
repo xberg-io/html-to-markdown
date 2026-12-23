@@ -11,7 +11,6 @@
 //! - Visitor callbacks for custom ruby processing
 //! - Whitespace normalization and trimming
 
-use crate::converter::utility::escaping::push_joined;
 use crate::converter::walk::{CaptureEnd, Child, ChildHook, Close, HookSite, Open};
 use std::rc::Rc;
 
@@ -119,7 +118,7 @@ impl ChildHook for RubyHook {
         let buffer = match self.parts[index] {
             RubyPart::Annotation => String::new(),
             RubyPart::NextBase => {
-                flush_base(&mut self.grouped.base_text, element.output, element.context.in_code);
+                flush_base(&mut self.grouped.base_text, element.output, element.context);
                 std::mem::take(&mut self.grouped.base_text)
             }
             RubyPart::Base => std::mem::take(&mut self.grouped.base_text),
@@ -136,9 +135,9 @@ impl ChildHook for RubyHook {
         let text = own.unwrap_or_default();
         match self.parts[index] {
             RubyPart::Annotation if self.interleaved => {
-                let in_code = element.context.in_code;
-                flush_base(&mut self.grouped.base_text, element.output, in_code);
-                push_joined(element.output, text.trim(), in_code);
+                let ctx = element.context;
+                flush_base(&mut self.grouped.base_text, element.output, ctx);
+                ctx.push_joined(element.output, text.trim());
             }
             RubyPart::Annotation => self.grouped.annotations.push(text),
             RubyPart::NextBase | RubyPart::Base => self.grouped.base_text = text,
@@ -148,9 +147,9 @@ impl ChildHook for RubyHook {
 
     fn close(mut self: Box<Self>, element: &mut HookSite<'_>) {
         if self.interleaved {
-            flush_base(&mut self.grouped.base_text, element.output, element.context.in_code);
+            flush_base(&mut self.grouped.base_text, element.output, element.context);
         } else {
-            emit_grouped(&self.grouped, self.has_rtc, element.output, element.context.in_code);
+            emit_grouped(&self.grouped, self.has_rtc, element.output, element.context);
         }
     }
 }
@@ -183,8 +182,8 @@ pub fn open_part(
 }
 
 /// Write `text`, the text of the children of an `rb` or an `rp`, with no space around it.
-pub fn close_text(text: &str, output: &mut String, in_code: bool) {
-    push_joined(output, text.trim(), in_code);
+pub fn close_text(text: &str, output: &mut String, ctx: &Context) {
+    ctx.push_joined(output, text.trim());
 }
 
 /// Write `text`, the text of the children of an `rt`, in parentheses.
@@ -213,9 +212,9 @@ fn ruby_tag_sequence(tag: &crate::dom::HTMLTag<'_>, parser: &crate::dom::Parser<
         .collect()
 }
 
-fn flush_base(current_base: &mut String, output: &mut String, in_code: bool) {
+fn flush_base(current_base: &mut String, output: &mut String, ctx: &Context) {
     if !current_base.is_empty() {
-        push_joined(output, current_base.trim(), in_code);
+        ctx.push_joined(output, current_base.trim());
         current_base.clear();
     }
 }
@@ -227,11 +226,11 @@ struct GroupedRuby {
     rtc_content: String,
 }
 
-fn emit_grouped(grouped: &GroupedRuby, has_rtc: bool, output: &mut String, in_code: bool) {
-    push_joined(output, grouped.base_text.trim(), in_code);
+fn emit_grouped(grouped: &GroupedRuby, has_rtc: bool, output: &mut String, ctx: &Context) {
+    ctx.push_joined(output, grouped.base_text.trim());
     let mut annotation = String::new();
     for value in &grouped.annotations {
-        push_joined(&mut annotation, value.trim(), in_code);
+        ctx.push_joined(&mut annotation, value.trim());
     }
     let rtc = grouped.rtc_content.trim();
     if !annotation.is_empty() {
@@ -240,8 +239,8 @@ fn emit_grouped(grouped: &GroupedRuby, has_rtc: bool, output: &mut String, in_co
             output.push_str(&annotation);
             output.push(')');
         } else {
-            push_joined(output, &annotation, in_code);
+            ctx.push_joined(output, &annotation);
         }
     }
-    push_joined(output, rtc, in_code);
+    ctx.push_joined(output, rtc);
 }

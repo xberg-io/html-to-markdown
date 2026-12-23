@@ -131,7 +131,7 @@ impl CapturedOffsets {
         self.0.iter().map(|(_, position)| *position).collect()
     }
 
-    fn insert_space(&mut self, buffer: usize, at: usize) {
+    fn insert_byte(&mut self, buffer: usize, at: usize) {
         for (owner, position) in &mut self.0 {
             if *owner == buffer && *position >= at {
                 *position += 1;
@@ -181,6 +181,8 @@ pub struct Context {
     pub(crate) media_boundary: Option<Rc<Cell<MediaBoundaryState>>>,
     /// Output offsets of real `<br>` nodes while a table-cell `<pre>` is collected. ~keep
     pub(crate) pre_cell_break_offsets: Option<Rc<RefCell<CapturedOffsets>>>,
+    /// See `BangClaims`.
+    pub(crate) bang_claims: crate::converter::utility::escaping::BangClaims,
     /// Current list item counter for ordered lists.
     ///
     /// Signed so a negative `start` attribute (permitted by the HTML spec and honored by
@@ -502,9 +504,15 @@ impl Context {
     // ~keep CaptureText boxes keep the String object stable even when its byte storage reallocates.
     // ~keep Raw code ranges must follow edits to their buffer, never edits to the emitted Markdown.
     pub(crate) fn insert_media_space(&self, output: &mut String, at: usize) {
-        let buffer = std::ptr::from_ref::<String>(output) as usize;
         let at = crate::converter::utility::escaping::past_bang_escape(output, at);
-        output.insert(at, ' ');
+        self.insert_tracked(output, at, ' ');
+    }
+
+    /// Insert the one-byte `inserted` at `at`, and move the offsets kept for `output` with it.
+    pub(crate) fn insert_tracked(&self, output: &mut String, at: usize, inserted: char) {
+        debug_assert_eq!(inserted.len_utf8(), 1);
+        let buffer = std::ptr::from_ref::<String>(output) as usize;
+        output.insert(at, inserted);
         if let Some(links) = self.inline_code_links.as_ref() {
             for link in links.borrow_mut().iter_mut().filter(|link| link.buffer == buffer) {
                 if link.range.start >= at {
@@ -516,7 +524,7 @@ impl Context {
             }
         }
         if let Some(offsets) = self.pre_cell_break_offsets.as_ref() {
-            offsets.borrow_mut().insert_space(buffer, at);
+            offsets.borrow_mut().insert_byte(buffer, at);
         }
     }
 
@@ -713,6 +721,7 @@ impl Context {
             in_code: false,
             in_code_block: false,
             pre_cell_break_offsets: None,
+            bang_claims: Default::default(),
             previous_marker: crate::converter::list::utils::PreviousMarker::default(),
             last_list: crate::converter::list::utils::LastList::default(),
             item_lines: crate::converter::list::utils::ItemLineScan::default(),

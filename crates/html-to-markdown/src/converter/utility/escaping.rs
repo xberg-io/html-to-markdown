@@ -4,6 +4,10 @@
 //! functions evolve independently of the extraction helpers that remain there.
 
 use std::borrow::Cow;
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use crate::converter::Context;
 
 mod block;
 
@@ -32,24 +36,68 @@ fn starts_with_link(text: &str) -> bool {
     text.starts_with('[') && (text.contains("](") || text.contains("]["))
 }
 
-/// Escape the `!` before the byte offset `at` of `output` when a link starts there.
-pub fn escape_bang_before_link(output: &mut String, at: usize) {
-    let Some((before, written)) = output.split_at_checked(at) else {
-        return;
-    };
-    if before.ends_with('!') && starts_with_link(written) && ends_with_unescaped_bang(before) {
-        output.insert(at - 1, '\\');
+/// Whether `output` needs a backslash before the `!` that ends at the byte offset `at`: a link
+/// starts there.
+fn bang_fuses_at(output: &str, at: usize) -> bool {
+    output.split_at_checked(at).is_some_and(|(before, written)| {
+        before.ends_with('!') && starts_with_link(written) && ends_with_unescaped_bang(before)
+    })
+}
+
+/// The `!`s that an open node escapes when it ends: the buffer of each and where the node starts.
+///
+/// ~keep The escape inserts before an offset. Every offset that an enclosing node recorded there
+/// ~keep would then point at the `!`, so the outermost node that starts after a `!` owns the escape,
+/// ~keep and writes it when that node and all the nodes in it have ended.
+#[derive(Clone, Default)]
+pub struct BangClaims(Rc<RefCell<Vec<(usize, usize)>>>);
+
+impl BangClaims {
+    /// Whether an open node owns the `!` before `at`. Claims nest, so only the last one can.
+    fn holds(&self, output: &String, at: usize) -> bool {
+        self.0.borrow().last() == Some(&(std::ptr::from_ref(output) as usize, at))
     }
 }
 
-/// Write `piece`, a text that was built in a buffer of its own, at the end of `output`.
-///
-/// ~keep A handler that joins two such texts uses this: no node of the walk sees the joint.
-pub fn push_joined(output: &mut String, piece: &str, in_code: bool) {
-    let at = output.len();
-    output.push_str(piece);
-    if !in_code {
-        escape_bang_before_link(output, at);
+impl Context {
+    /// Claim the `!` that ends `output` for the node that starts here. `None` when there is none,
+    /// or when an enclosing node has claimed it.
+    ///
+    /// ~keep The backslashes before the `!` are counted only when the node wrote a link: a count at
+    /// ~keep each node is quadratic in a long run of them.
+    pub(crate) fn claim_bang(&self, output: &String) -> Option<usize> {
+        let at = output.len();
+        if self.in_code || self.in_code_block || !output.ends_with('!') || self.bang_claims.holds(output, at) {
+            return None;
+        }
+        let claim = (std::ptr::from_ref(output) as usize, at);
+        self.bang_claims.0.borrow_mut().push(claim);
+        Some(at)
+    }
+
+    /// End the node that made `claim`: escape its `!` when the node wrote a link after it.
+    pub(crate) fn release_bang(&self, output: &mut String, claim: Option<usize>) {
+        if let Some(at) = claim {
+            self.bang_claims.0.borrow_mut().pop();
+            self.escape_bang(output, at);
+        }
+    }
+
+    /// Write `piece`, a text that was built in a buffer of its own, at the end of `output`.
+    ///
+    /// ~keep A handler that joins two such texts uses this: no node of the walk sees the joint.
+    pub(crate) fn push_joined(&self, output: &mut String, piece: &str) {
+        let at = output.len();
+        output.push_str(piece);
+        if !self.in_code && !self.bang_claims.holds(output, at) {
+            self.escape_bang(output, at);
+        }
+    }
+
+    fn escape_bang(&self, output: &mut String, at: usize) {
+        if bang_fuses_at(output, at) {
+            self.insert_tracked(output, at - 1, '\\');
+        }
     }
 }
 
