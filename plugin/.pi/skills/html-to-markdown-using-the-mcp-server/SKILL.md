@@ -6,7 +6,7 @@ name: html-to-markdown-using-the-mcp-server
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
 Content-Hash: blake3:ce9bbad8159322ce30c501edc9bdbbfee64ecc30a33d70ddf557d4a81f95ee57
-Source-Hash: blake3:e76f4e7701fad2170ca9a745d3dab2b4f0574fc653081b97aabaf8d399a2e548
+Source-Hash: blake3:0351f7ea4ab25166f609e9efd51a44d56c9479c7d68f90a21cb7eeea3c743626
 Schema-Version: v1
 -->
 

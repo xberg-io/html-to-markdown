@@ -18,6 +18,7 @@
     "conversion",
     "metadata"
   ],
+  "logo": "assets/logo.svg",
   "skills": "./skills/",
   "mcpServers": {
     "html-to-markdown": {
