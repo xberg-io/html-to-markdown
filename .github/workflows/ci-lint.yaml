@@ -120,7 +120,7 @@ jobs:
           install-args: python
       - uses: polylint/polylint@v0
         with:
-          version: "0.36.1"
+          version: "0.38.0"
       - run: mise run check:quality-warnings
         env:
           QUALITY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -163,5 +163,8 @@ jobs:
       setup-r: true
       r-install-deps-script: scripts/ci/r/install-deps.sh
       setup-swift: true
+      # ~keep Must equal the poly pin in mise.toml: alef formats through poly, and releases differ in
+      # which generated files they rewrite, so a mismatch reads as snippet and e2e drift.
+      poly-version: "v0.38.0"
       check-fixture-snippets: true
       check-adrs: true
