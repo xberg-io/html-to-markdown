@@ -91,7 +91,7 @@ jobs:
       - name: Verify Hermes discovery and tool calls
         env:
           UV_PYTHON_PREFERENCE: managed
-        run: uv run --no-project --python 3.11 --with mcp==1.28.1 --with PyYAML==6.0.3 python scripts/tests/test_hermes_plugin.py
+        run: uv run --no-project --python 3.11 --with mcp==1.30.0 --with PyYAML==6.0.5 python scripts/tests/test_hermes_plugin.py
 
   launcher-contract:
     name: Launcher contract on ${{ matrix.os }}

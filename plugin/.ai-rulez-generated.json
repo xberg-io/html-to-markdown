@@ -1,6 +1,6 @@
 {
   "schema_version": "v1",
-  "source_hash": "blake3:90825b5f0a143d1f2dc250980d11bcb31a1c44c875aedb4e0912dad6e3830b93",
+  "source_hash": "blake3:79a62df3eac68c4839e77b88bc063f2f6c5def48e63abf9de8a9c38566dc3b4b",
   "outputs": {
     ".agents/plugins/marketplace.json": {
       "content_hash": "blake3:b1d7504d173c334df5e7fa8a40cfb90879b96f5623a86f90385760831a783eea",
@@ -235,7 +235,7 @@
       "mode": "0644"
     },
     ".hermes/package/pyproject.toml": {
-      "content_hash": "blake3:1e3362a6a43966e52c688d8ee8a9e86609ca6f8e2088d2985c140d6212bb38a8",
+      "content_hash": "blake3:37d67cf193b1a335bc8e5c9c1e2786ec001aab9ad1175fa7aff93437d05dff26",
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/__init__.py": {
@@ -255,7 +255,7 @@
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/plugin.yaml": {
-      "content_hash": "blake3:96cdbe48f304807e549668c4905a5d0b2462617d2598a230eb7c20e6a0183e09",
+      "content_hash": "blake3:36d7a9ec0e5a4f6c532f85a2cf5bb1e50ee236c7a6bc56d8a5cb0842792700dd",
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-converting-html/SKILL.md": {
@@ -467,7 +467,7 @@
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/plugin.yaml": {
-      "content_hash": "blake3:96cdbe48f304807e549668c4905a5d0b2462617d2598a230eb7c20e6a0183e09",
+      "content_hash": "blake3:36d7a9ec0e5a4f6c532f85a2cf5bb1e50ee236c7a6bc56d8a5cb0842792700dd",
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown-converting-html/SKILL.md": {

@@ -73,4 +73,4 @@ marketplace = true
 package_json = "merge"
 
 [plugin.hermes]
-dependencies = ["mcp==1.28.1", "PyYAML==6.0.3"]
+dependencies = ["mcp==1.30.0", "PyYAML==6.0.5"]

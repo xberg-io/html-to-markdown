@@ -19,14 +19,14 @@ classifiers = [
 dev = [
   "covdefaults>=2.3",
   "jinja2>=3.1.6",
-  "mcp==1.28.1",
+  "mcp==1.30.0",
   "pyrefly>=1.1.1",
   "pytest>=9.0.2",
   "pytest-asyncio>=1.3",
   "pytest-benchmark>=5.2.3",
   "pytest-cov>=7",
   "pytest-mock>=3.15.1",
-  "pyyaml>=6.0.3",
+  "pyyaml>=6.0.5",
 ]
 
 [tool.setuptools]
