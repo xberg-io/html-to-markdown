@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [4.2.0] - 2026-12-23
+## [4.2.0] - 2026-12-24
 
 ### Changed
 
@@ -20,7 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   selects the core default, instead of `nil`.
 - Dart: `createHtmlVisitor` no longer requires every callback. An omitted one uses the Rust default.
 - Swift: a visitor reply that cannot be decoded now logs a warning and uses the default instead of crashing.
-- Regenerate every binding, stub, docs and e2e suite on alef 1.0.2.
+- Python: `ConversionOptions.preprocessing` and `HtmlMetadata.document` are no longer typed `| None`. Leaving
+  them out still selects the core default; passing `None` explicitly is now a type error.
+- Regenerate every binding, stub, docs and e2e suite on alef 1.0.3.
 
 ### Added
 
