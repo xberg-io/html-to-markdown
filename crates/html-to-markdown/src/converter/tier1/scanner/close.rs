@@ -517,6 +517,10 @@ fn close_pre(state: &mut Tier1State, frame: &OpenTag, options: &ConversionOption
         state.pre_lang.take().as_deref(),
         &mut rendered,
         options,
+        state
+            .code_blocks
+            .as_deref()
+            .filter(|_| !state.escape_ctx.contains(EscapeCtx::CODE)),
     );
     push_list_item_continuation_lines(state, &rendered);
     state.pre_lang = None;

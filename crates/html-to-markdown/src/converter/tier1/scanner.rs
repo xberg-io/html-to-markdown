@@ -96,6 +96,8 @@ pub struct ScanOutput {
     /// `head_metadata::extract_frontmatter` so the YAML frontmatter step
     /// works without a `PrescanReport`.
     pub head_range: Option<std::ops::Range<usize>>,
+    /// The code blocks of the body, whose marks are still in it.
+    pub code_blocks: Option<std::rc::Rc<crate::converter::utility::escaping::CodeBlocks>>,
 }
 
 include!("scanner/scan_core.rs");

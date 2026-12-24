@@ -114,7 +114,12 @@ pub fn run_with_policy(
     if !options.exclude_selectors.is_empty() {
         return Err(bail::BailReason::Classifier);
     }
-    let scanner::ScanOutput { body, .. } = scanner::scan_with_policy(html, options, effective_base, policy)?;
+    let scanner::ScanOutput {
+        mut body, code_blocks, ..
+    } = scanner::scan_with_policy(html, options, effective_base, policy)?;
+    if let Some(blocks) = code_blocks {
+        blocks.repair(&mut body, 0, options, options.preserve_tags.is_empty());
+    }
 
     // ~keep Prepend YAML frontmatter when metadata extraction is requested.
     // ~keep The metadata reader parses the shared head prefix, including an implicit head.

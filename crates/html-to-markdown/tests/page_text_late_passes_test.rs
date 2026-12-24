@@ -130,15 +130,6 @@ fn repairing_fences_changes_no_indented_code() {
     assert_eq!(content, "    a ```\n    b\n");
 }
 
-#[test]
-fn a_backtick_in_a_destination_is_percent_encoded() {
-    let content = convert("<p><a href=\"```\">x</a></p><pre>y</pre>", None)
-        .expect("conversion succeeds")
-        .content
-        .unwrap_or_default();
-    assert_eq!(content, "[x](%60%60%60)\n\n```\ny\n```\n");
-}
-
 /// The time to convert `depth` nested marking elements around a `pre` of `lines` lines.
 fn time_nested(element: &str, depth: usize, lines: usize, tier_strategy: TierStrategy) -> Duration {
     let html = format!(

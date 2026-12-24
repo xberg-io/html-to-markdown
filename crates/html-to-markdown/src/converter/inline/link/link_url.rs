@@ -309,9 +309,7 @@ pub fn escape_markdown_title(text: &str, format: crate::options::OutputFormat) -
 fn neutralize_destination(dest: &str, format: crate::options::OutputFormat) -> std::borrow::Cow<'_, str> {
     let djot = format == crate::options::OutputFormat::Djot;
     let links = djot && dest.contains("](");
-    // ~keep Three can be read as a fence by the pass that repairs fences.
-    let ticks = djot || dest.contains("```");
-    let encode = |c: char| c == '<' || (ticks && c == '`') || (links && matches!(c, '[' | ']'));
+    let encode = |c: char| c == '<' || (djot && c == '`') || (links && matches!(c, '[' | ']'));
     if !dest.contains(encode) {
         return std::borrow::Cow::Borrowed(dest);
     }

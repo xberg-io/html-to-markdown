@@ -228,10 +228,6 @@ pub struct DomContext {
     pub(crate) blank_passthrough_renders: RefCell<HashSet<u32>>,
     pub(crate) authored_break_cache: RefCell<HashMap<u32, bool>>,
     pub(crate) omitted_break_owners: RefCell<HashSet<u32>>,
-    /// The first `li` of the document.
-    pub(crate) first_list_item: Option<u32>,
-    /// Every element that holds a list.
-    pub(crate) holders_of_lists: HashSet<u32>,
 }
 
 #[cfg(test)]

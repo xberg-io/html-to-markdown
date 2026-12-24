@@ -14,6 +14,8 @@ use crate::converter::Context;
 mod block;
 mod djot;
 mod fences;
+#[cfg(feature = "visitor")]
+mod unmarked_visitor;
 
 /// Whether the element writes a mark before or after its content on the same line.
 pub fn marks_a_line(tag_name: &str) -> bool {
@@ -54,7 +56,9 @@ pub use block::{
     is_block_level_name, is_heading_underline, is_rule, leading_indent, line_opens_block, opens_block,
 };
 pub use djot::{hold_djot_code_spans, separate_djot_code_spans};
-pub use fences::keep_fences_on_their_lines;
+pub use fences::{CodeBlocks, Marks};
+#[cfg(feature = "visitor")]
+pub use unmarked_visitor::without_marks;
 
 /// Whether `text` ends in a `!` that no backslash escapes: a link written after it reads as an
 /// image (issue #1017).

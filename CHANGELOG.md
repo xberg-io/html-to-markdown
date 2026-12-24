@@ -31,18 +31,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A space is written between a backtick and a code span that follows it, so their runs cannot merge. Two adjacent
   code elements whose content ends in a backslash or holds a backtick could turn into live HTML.
 - The code of a `<pre>` can no longer leave its code block. An element around it could write a mark or text on the
-  line of the fence, or trim the indent, which left the code as live markup. A last pass gives every fence lines of
-  its own.
-- **Output change:** with `code_block_style = Indented`, a `<pre>` is written with a fence when the indent could be
-  lost or read as part of a list: inside an inline element, a table or a definition list, after a list, with
-  `convert_as_inline`, and always in Djot, which has no indented code blocks.
+  line of the fence, or trim the indent, which left the code as live markup. The converter now records each code
+  block it writes, and a last pass gives those blocks, and no other text, lines of their own.
+- **Output change:** with `code_block_style = Indented`, a `<pre>` is written with a fence where the indent would
+  not make it code: after a line of a paragraph, inside an inline element, under a list item that would hold it
+  as text, and always in Djot, which has no indented code blocks.
+- **Output change:** struck text inside struck text takes one pair of `~~`, and a line of three or more `~` that
+  no code block wrote is escaped, unless a visitor or `preserve_tags` is set.
 - With `code_block_style` set to `Indented` or `Tildes`, a `<pre>` in a heading or a link is written as a backtick
   code span. It was written as live markup.
 - Djot front matter writes `<`, backtick, `[`, `]`, `{`, `}` and `~` as YAML escapes.
 - In Djot, `{}` is written between a code span and an escape or `{=` that follows it. Some Djot readers ignore a
   backslash in that position.
-- Three or more backticks in a destination are percent-encoded, which a reader renders the same. A code block
-  language holding `~`, `"` or `)` is dropped.
 - In Djot, every backtick in a destination is percent-encoded, `[` and `^` from separate elements no longer make a
   footnote, a line of `~~~` in text no longer switches off the separation of code spans, and `wrap` no longer breaks
   a line inside a code span.

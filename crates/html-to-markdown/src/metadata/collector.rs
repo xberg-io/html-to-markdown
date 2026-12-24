@@ -42,6 +42,16 @@ pub struct MetadataCollector {
 }
 
 impl MetadataCollector {
+    /// Take the marks of the code blocks out of the texts collected from the rendered page.
+    pub(crate) fn unmark(&mut self, marks: &crate::converter::utility::escaping::Marks) {
+        for header in &mut self.headers {
+            marks.strip_in_place(&mut header.text);
+        }
+        for link in &mut self.links {
+            marks.strip_in_place(&mut link.text);
+        }
+    }
+
     /// Create a new metadata collector with configuration.
     ///
     /// Pre-allocates collections based on typical document sizes

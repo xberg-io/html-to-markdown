@@ -277,8 +277,7 @@ fn convert_inner<F: OutputForm>(
     policy: AccessibleNamePolicy,
 ) -> Result<F::Output> {
     // ~keep Djot has no indented code block: its indent would leave the code as running text.
-    // ~keep An inline conversion can write text right before a block, which takes the indent away.
-    if (options.output_format == crate::options::OutputFormat::Djot || options.convert_as_inline)
+    if options.output_format == crate::options::OutputFormat::Djot
         && options.code_block_style == crate::options::CodeBlockStyle::Indented
     {
         options.code_block_style = crate::options::CodeBlockStyle::Backticks;
@@ -552,23 +551,6 @@ fn mentions_data_as(html: &str) -> bool {
         || bytes.windows(7).any(|window| window.eq_ignore_ascii_case(b"data-as"))
 }
 
-fn mentions_pre(html: &str) -> bool {
-    html.as_bytes()
-        .windows(4)
-        .any(|window| window.eq_ignore_ascii_case(b"<pre"))
-}
-
-/// The length of the front matter that `markdown` starts with, or 0.
-fn front_matter_length(markdown: &str, options: &ConversionOptions) -> usize {
-    const RULE: &str = "---\n";
-    if !options.extract_metadata || !markdown.starts_with(RULE) {
-        return 0;
-    }
-    markdown[RULE.len()..]
-        .find("\n---\n")
-        .map_or(0, |end| end + 2 * RULE.len() + 1)
-}
-
 fn run_tier1(
     prepared: &PreparedConversion<'_>,
     options: &ConversionOptions,
@@ -584,10 +566,6 @@ fn run_tier1(
         policy,
     ) {
         Ok(mut markdown) => {
-            if mentions_pre(prepared.html.as_ref()) {
-                let from = front_matter_length(&markdown, options);
-                crate::converter::utility::escaping::keep_fences_on_their_lines(&mut markdown, from, options);
-            }
             if options.output_format == crate::options::OutputFormat::Djot {
                 crate::converter::utility::escaping::separate_djot_code_spans(&mut markdown);
             }

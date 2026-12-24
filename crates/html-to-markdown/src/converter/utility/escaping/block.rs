@@ -358,6 +358,12 @@ pub fn escape_block_start(buffer: &mut String, from: usize, in_list_item: bool, 
     {
         return;
     }
+    // ~keep Outside a list item a block starts only on a blank line or after `1.`: the search for
+    // ~keep the line start below would read a long line again for every span on it.
+    let last = before.trim_end_matches(|c: char| c != '\n' && c.is_whitespace());
+    if !in_list_item && !last.is_empty() && !last.ends_with(['\n', '.', ')']) {
+        return;
+    }
     let line_start = before.rfind('\n').map_or(0, |position| position + 1);
     let prefix = &before[line_start..];
     let content_start = if in_list_item {

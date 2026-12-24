@@ -29,9 +29,16 @@ pub fn separate_djot_code_spans(output: &mut String) {
     output.push_str(&tail[copied..]);
 }
 
-/// The control characters that stand in for the white space of a code span while wrapping. The
-/// output holds neither of the pair that is chosen.
-const STAND_INS: [char; 8] = ['\u{1}', '\u{2}', '\u{3}', '\u{4}', '\u{5}', '\u{6}', '\u{e}', '\u{f}'];
+/// The first of the characters that can stand in for the white space of a code span while
+/// wrapping: the private use area and all that follows it, none of which is white space.
+const FIRST_STAND_IN: char = '\u{e000}';
+
+/// Two characters that `output` does not hold.
+fn stand_ins(output: &str) -> Option<[char; 2]> {
+    let used: std::collections::HashSet<char> = output.chars().filter(|&c| c >= FIRST_STAND_IN).collect();
+    let mut unused = (FIRST_STAND_IN..=char::MAX).filter(|c| !c.is_whitespace() && !used.contains(c));
+    Some([unused.next()?, unused.next()?])
+}
 
 /// `output` with the spaces and tabs of its code spans replaced, so that wrapping breaks no line
 /// inside one, and the characters that replace them.
@@ -43,8 +50,7 @@ pub fn hold_djot_code_spans(output: &str) -> Option<(String, [char; 2])> {
     if spans.is_empty() {
         return None;
     }
-    let mut unused = STAND_INS.into_iter().filter(|&c| !output.contains(c));
-    let stand_ins = [unused.next()?, unused.next()?];
+    let stand_ins = stand_ins(output)?;
     let mut held = String::with_capacity(output.len());
     let mut copied = 0;
     for (start, end) in spans {
@@ -87,6 +93,8 @@ fn read(output: &str) -> Reading {
             fence = marker.map(|marker| (marker, run));
         } else if content.is_empty() {
             open = None;
+        } else if open.is_none() && is_reference_definition(content) {
+            // ~keep The definition is a destination: nothing in it is syntax.
         } else {
             // ~keep jotdown reads `~~~x~~~` as a fence; nested subscript marks can write it.
             let info = content.get(run..).map_or("", str::trim);
@@ -100,6 +108,34 @@ fn read(output: &str) -> Reading {
         offset += line.len();
     }
     found
+}
+
+/// Whether `line` is a reference definition: `[`, a number and `]: `.
+fn is_reference_definition(line: &str) -> bool {
+    line.strip_prefix('[').is_some_and(|rest| {
+        let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+        digits > 0 && rest[digits..].starts_with("]: ")
+    })
+}
+
+/// The byte after the destination that starts at `at`, or `at` where the line holds no end of it.
+const fn after_destination(bytes: &[u8], mut at: usize) -> usize {
+    let start = at;
+    let mut depth = 0usize;
+    let mut quoted = false;
+    while at < bytes.len() {
+        match bytes[at] {
+            b'\\' => at += 1,
+            // ~keep A title can hold a parenthesis.
+            b'"' => quoted = !quoted,
+            b'(' if !quoted => depth += 1,
+            b')' if !quoted && depth == 0 => return at + 1,
+            b')' if !quoted => depth -= 1,
+            _ => {}
+        }
+        at += 1;
+    }
+    start
 }
 
 /// Whether `info` can stand behind a run of `marker` that opens a fence: one word without it.
@@ -141,6 +177,12 @@ fn line_seams(line: &str, offset: usize, open: &mut Option<usize>, found: &mut R
     while at < bytes.len() {
         if open.is_none() && bytes[at] == b'\\' {
             at += 2;
+            continue;
+        }
+        // ~keep A destination holds no syntax. Page brackets are escaped, so `](` is the
+        // ~keep converter's own, and its backticks are percent-encoded.
+        if open.is_none() && bytes[at..].starts_with(b"](") {
+            at = after_destination(bytes, at + 2);
             continue;
         }
         if open.is_none() && bytes[at..].starts_with(b"[^") {
@@ -188,6 +230,9 @@ mod tests {
             ("```\n`a`\\<b\n```\n`c`\\[\n", "```\n`a`\\<b\n```\n`c`{}\\[\n"),
             ("`a`\\\nb", "`a`\\\nb"),
             ("[^a^](u)", "[{}^a^](u)"),
+            ("[t](/x[^1])", "[t](/x[^1])"),
+            ("![](/x[^1] \"a)\") `a`\\<b", "![](/x[^1] \"a)\") `a`{}\\<b"),
+            ("[1]: /x[^1]\n", "[1]: /x[^1]\n"),
             ("~~~a b~~~\n\n`c`\\<d", "~~~a b~~~\n\n`c`{}\\<d"),
             ("~~~ab~~~\n`c`\\<d", "{}~~~ab~~~\n`c`{}\\<d"),
         ] {

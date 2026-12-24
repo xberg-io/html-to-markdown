@@ -1,3 +1,4 @@
+use crate::converter::utility::escaping::CodeBlocks;
 /// Entry point for the Tier-1 scanner.
 pub fn scan(
     html: &str,
@@ -44,7 +45,10 @@ impl<'a> Tier1Scanner<'a> {
             bytes: html.as_bytes(),
             options,
             policy,
-            state: Tier1State::new(html.len(), effective_base),
+            state: Tier1State {
+                code_blocks: mentions_pre(html).then(|| std::rc::Rc::new(CodeBlocks::new(html))),
+                ..Tier1State::new(html.len(), effective_base)
+            },
             table_probes: Vec::new(),
             pos: 0,
             text_start: 0,
@@ -848,6 +852,7 @@ fn finish_scan(
     Ok(ScanOutput {
         body: state.output,
         head_range: state.head_range,
+        code_blocks: state.code_blocks,
     })
 }
 
@@ -938,4 +943,10 @@ fn find_closing_bracket(bytes: &[u8], after_name: usize) -> Option<usize> {
 
 fn tag_is_self_closing(bytes: &[u8], after_name: usize) -> bool {
     parse::find_tag_close(bytes, after_name).is_some_and(|(_, self_closing)| self_closing)
+}
+
+fn mentions_pre(html: &str) -> bool {
+    html.as_bytes()
+        .windows(4)
+        .any(|window| window.eq_ignore_ascii_case(b"<pre"))
 }

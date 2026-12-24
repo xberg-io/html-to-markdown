@@ -10,6 +10,7 @@
     clippy::items_after_statements
 )]
 
+use crate::converter::utility::escaping::{CodeBlocks, Marks};
 use std::borrow::Cow;
 use std::collections::HashSet;
 
@@ -95,6 +96,10 @@ pub fn convert_html_impl(
     let inert_bodies = parameters.inert_bodies;
     let structure_collector = parameters.structure_collector.as_ref().map(std::rc::Rc::clone);
     let table_collector = parameters.table_collector.as_ref().map(std::rc::Rc::clone);
+    #[cfg(feature = "metadata")]
+    let collected_metadata = parameters.metadata_collector.clone();
+    #[cfg(not(feature = "metadata"))]
+    let collected_metadata: Option<CollectedMetadata> = None;
     let (preprocessed, prepare_limit, as_written, kept_scripts) = prepare_html(html, options)?;
     let repaired_page = std::cell::OnceCell::new();
     let ParsedPage {
@@ -134,6 +139,11 @@ pub fn convert_html_impl(
         ctx.media_boundary = Some(std::rc::Rc::new(std::cell::Cell::new(Default::default())));
     }
 
+    let code_blocks = (options.output_format != OutputFormat::Plain && holds_pre(&dom))
+        .then(|| std::rc::Rc::new(CodeBlocks::new(html)));
+    if let Some(blocks) = &code_blocks {
+        mark_code_blocks(&mut ctx, blocks);
+    }
     apply_exclusions(&dom, options, &mut ctx);
     walk_document(&dom, parser, &mut output, options, &ctx, &dom_ctx);
 
@@ -150,6 +160,15 @@ pub fn convert_html_impl(
     drop(ctx);
 
     append_references(&mut output, reference_collector, options.output_format);
+    if let Some(blocks) = &code_blocks {
+        // ~keep First, so no later step reflows code whose block a handler broke.
+        blocks.repair(
+            &mut output,
+            frontmatter.len(),
+            options,
+            leaves_tildes_to_the_writer(options),
+        );
+    }
     let output = finalize_output(&dom, parser, options, output, &frontmatter, accessible_names);
     // ~keep The walk records the document tree compactly and materializes it in `finish`. Release
     // ~keep the DOM, its context and the preprocessed page first, so the materialized nodes never
@@ -159,10 +178,59 @@ pub fn convert_html_impl(
     drop(preprocessed);
     let (document, structure_tables) =
         structure_output::finish_structure_collector(structure_collector, compact_structure);
-    let tables = structure_output::finish_table_collector(table_collector, structure_tables);
+    let mut tables = structure_output::finish_table_collector(table_collector, structure_tables);
+    if let Some(blocks) = &code_blocks {
+        unmark_collected(&blocks.marks(), &mut tables, collected_metadata.as_ref());
+    }
     trace_render_complete(&output, &tables);
     Ok((output, document, tables, depth_warning))
 }
+
+fn holds_pre(dom: &crate::dom::VDom<'_>) -> bool {
+    dom.nodes()
+        .iter()
+        .any(|node| matches!(node, crate::dom::Node::Tag(tag) if tag.name().as_utf8_str().eq_ignore_ascii_case("pre")))
+}
+
+/// Whether every block of tildes in the output is one that the converter wrote, so that the
+/// repair pass may escape any other line of tildes.
+fn leaves_tildes_to_the_writer(options: &ConversionOptions) -> bool {
+    #[cfg(feature = "visitor")]
+    if options.visitor.is_some() {
+        return false;
+    }
+    options.preserve_tags.is_empty()
+}
+
+/// Have the walk mark the code blocks it writes, and keep the marks from a visitor.
+fn mark_code_blocks(ctx: &mut Context, blocks: &std::rc::Rc<CodeBlocks>) {
+    ctx.code_blocks = Some(std::rc::Rc::clone(blocks));
+    #[cfg(feature = "visitor")]
+    if let Some(visitor) = ctx.visitor.take() {
+        ctx.visitor = Some(crate::converter::utility::escaping::without_marks(visitor, blocks));
+    }
+}
+
+/// Take the marks out of what was collected from the rendered text.
+fn unmark_collected(marks: &Marks, tables: &mut [crate::types::TableData], metadata: Option<&CollectedMetadata>) {
+    for table in tables {
+        marks.strip_in_place(&mut table.markdown);
+        for cell in &mut table.grid.cells {
+            marks.strip_in_place(&mut cell.content);
+        }
+    }
+    #[cfg(feature = "metadata")]
+    if let Some(collector) = metadata {
+        collector.borrow_mut().unmark(marks);
+    }
+    #[cfg(not(feature = "metadata"))]
+    let _ = metadata;
+}
+
+#[cfg(feature = "metadata")]
+type CollectedMetadata = crate::metadata::MetadataCollectorHandle;
+#[cfg(not(feature = "metadata"))]
+type CollectedMetadata = ();
 
 fn create_reference_collector(
     options: &ConversionOptions,
@@ -278,13 +346,6 @@ fn finalize_output(
     if options.output_format == OutputFormat::Plain {
         output = extract_plain_text(dom, parser, options, accessible_names);
     } else {
-        let has_pre = dom.nodes().iter().any(
-            |node| matches!(node, crate::dom::Node::Tag(tag) if tag.name().as_utf8_str().eq_ignore_ascii_case("pre")),
-        );
-        if has_pre {
-            // ~keep First, so no later step reflows code whose fence a handler broke.
-            crate::converter::utility::escaping::keep_fences_on_their_lines(&mut output, frontmatter.len(), options);
-        }
         trim_line_end_whitespace(&mut output, options.code_block_style);
         collapse_excess_blank_lines(&mut output, options.code_block_style);
     }

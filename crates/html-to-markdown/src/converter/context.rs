@@ -159,6 +159,10 @@ pub struct MediaBoundaryState {
 /// about the current position in the document tree, nesting levels, and enabled features.
 #[derive(Clone, Default)]
 pub struct Context {
+    /// Whether the content is inside an element that writes strikethrough marks.
+    pub(crate) in_strikethrough: bool,
+    /// The code blocks written so far, in a page that holds a `pre`.
+    pub(crate) code_blocks: Option<Rc<crate::converter::utility::escaping::CodeBlocks>>,
     pub(crate) accessible_names: crate::convert_api::AccessibleNamePolicy,
     /// Are we inside a code-like element (pre, code, kbd, samp)?
     pub(crate) in_code: bool,
@@ -546,6 +550,8 @@ impl Context {
         #[cfg(feature = "metadata")]
         let metadata = metadata_preferences(parameters.metadata_collector.as_ref());
         let mut context = Self {
+            code_blocks: None,
+            in_strikethrough: false,
             accessible_names: parameters.accessible_names,
             convert_as_inline: options.convert_as_inline,
             #[cfg(feature = "inline-images")]

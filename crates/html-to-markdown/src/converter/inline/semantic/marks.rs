@@ -199,6 +199,12 @@ fn emit_strikethrough_wrapped(output: &mut String, content: &str, site: InlineSi
     } else {
         ("~~", "~~", Some('~'))
     };
+    // ~keep Struck text in struck text takes no second pair of marks: `~~~~` at the start of a
+    // ~keep line is a fence.
+    if site.ctx.in_strikethrough {
+        output.push_str(content);
+        return;
+    }
     if emit_first_block_wrapped(output, content, open, close, site.ctx, site.parser) {
         return;
     }
@@ -303,7 +309,11 @@ pub fn open_strikethrough(
         "s" => "s",
         _ => "strike",
     };
-    open_marked(handler, children, CaptureEnd::Strikethrough(tag_name))
+    let mut open = open_marked(handler, children, CaptureEnd::Strikethrough(tag_name))?;
+    if let Some(scope) = open.scope.as_mut() {
+        Rc::make_mut(scope).in_strikethrough = true;
+    }
+    Some(open)
 }
 
 /// Handle inserted/underlined text (ins tag).

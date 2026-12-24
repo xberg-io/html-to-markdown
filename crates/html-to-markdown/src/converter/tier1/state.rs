@@ -252,6 +252,8 @@ pub struct Tier1State {
     /// Reset to `None` after each `</pre>` so nested same-level blocks don't
     /// inherit a stale language.
     pub pre_lang: Option<String>,
+    /// The code blocks written so far, in a page that holds a `pre`.
+    pub code_blocks: Option<std::rc::Rc<crate::converter::utility::escaping::CodeBlocks>>,
     /// Byte offsets of real `<br>` nodes inside the current table-cell `<pre>`. ~keep
     pub pre_cell_break_offsets: Vec<usize>,
     /// Stack of `<summary>` and `<figcaption>` accumulation buffers.
@@ -397,6 +399,7 @@ impl Tier1State {
             abbr_titles: Vec::new(),
             head_range: None,
             pre_lang: None,
+            code_blocks: None,
             pre_cell_break_offsets: Vec::new(),
             summary_buf_stack: Vec::new(),
             last_closed_custom_element: false,

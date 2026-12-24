@@ -45,6 +45,13 @@ const TEMPLATES: &[&str] = &[
     // ~keep A run of backticks or tildes outside a fence must not be read as one.
     "<p><a href=\"```\">q</a><img src=\"~~~\"></p><p>y{x}{t}{/x}</p>",
     "<p><a href=\"http://a.test/```\">http://a.test/```</a></p><p>y{x}{t}{/x}</p>",
+    "{x}{t}{/x}>{x}{t}{/x}",
+    "<label>{t}</label>- {x}x{t}{/x}",
+    "<ul><li><pre>```</pre></li></ul>{x}<p>b</p>{/x}{t}",
+    "<p>{x}{x}a{/x}{/x}</p><b>{t}</b>",
+    "<p><code>C:\\</code> {x}{t}{/x}</p>",
+    "<p><a href=\"`\">x</a><img src=\"`\">{x}{t}{/x}</p>",
+    "{x}<li>{t}</li>{/x}{t}",
 ];
 
 const PAYLOAD: &str = "&lt;img src=x onerror=alert(1)&gt;";

@@ -120,19 +120,10 @@ pub fn container_content<'p, 'a, 'c>(
     in_code: bool,
 ) -> &'c str {
     let kept = crate::converter::code_scan::trimmed_quotes_content_range(content, options.code_block_style);
-    let text = content.len() - content.trim_start().len();
-    let line = content[..text].rfind('\n').map_or(0, |end| end + 1);
     let start = if starts_with_code_block(tag, parser) {
         kept.start
-    } else if options.code_block_style == crate::options::CodeBlockStyle::Indented
-        && content[line..text].starts_with("    ")
-        && !starts_with_text(tag, parser)
-    {
-        // ~keep An element that wrote nothing can stand before a `pre`. Keeping the indent leaves
-        // ~keep its code as code, and leaves text as text, as page markup is escaped.
-        line
     } else {
-        text
+        content.len() - content.trim_start().len()
     };
     let mut end = kept.end.max(start);
     // ~keep The kept end of a code block is past `trim_end`: its white space is code.
@@ -140,20 +131,6 @@ pub fn container_content<'p, 'a, 'c>(
         end = crate::converter::main_helpers::rendered_end(content, start, options, in_code);
     }
     &content[start..end]
-}
-
-/// Whether the first content of `tag` is text that shows.
-fn starts_with_text<'p, 'a>(tag: &'p crate::dom::HTMLTag<'a>, parser: &'p crate::dom::Parser<'a>) -> bool {
-    let first = tag.children().top().iter().find_map(|child| match child.get(parser) {
-        Some(crate::dom::Node::Tag(_)) => Some(false),
-        Some(crate::dom::Node::Raw(text)) => {
-            let text = text.as_utf8_str();
-            let shows = !crate::text::decode_attribute_value_cow(&text).trim().is_empty();
-            shows.then_some(true)
-        }
-        _ => None,
-    });
-    first == Some(true)
 }
 
 /// Whether the first content of `tag` is a `pre` element, directly or as the first content of its
