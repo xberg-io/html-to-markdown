@@ -38,8 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Output change:** with `code_block_style = Indented`, a `<pre>` is written with a fence where the indent would
   not make it code: after a line of a paragraph, inside an inline element, under a list item that would hold it
   as text, and always in Djot, which has no indented code blocks.
-- **Output change:** struck text inside struck text takes one pair of `~~`. In page text, a run of three or more
-  `~`, or a shorter run at an edge of a text, is written with backslashes, so it opens no fence.
+- **Output change:** struck text inside struck text takes one pair of `~~`. In page text, every `~` at the edge of
+  a text node, and every run of three or more, is written with a backslash, so it opens no fence.
 - **Output change:** a backtick in a destination is percent-encoded, a code block language holding `~` is dropped,
   and with `wrap` an `Indented` code block is written with a fence.
 - A backslash of the page before a line end is no longer taken for a hard break, `wrap` starts no line with a tag,

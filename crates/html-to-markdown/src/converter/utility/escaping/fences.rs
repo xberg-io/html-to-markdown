@@ -149,6 +149,8 @@ impl CodeBlocks {
             out: std::mem::take(output),
             lists: Vec::new(),
             after_span: false,
+            // ~keep Nested subscripts and superscripts written with `~` can spell a fence.
+            stray_tildes: options.sub_symbol.contains('~') || options.sup_symbol.contains('~'),
             in_html: false,
             djot: options.output_format == OutputFormat::Djot,
             tildes: options.code_block_style == CodeBlockStyle::Tildes,
@@ -169,6 +171,8 @@ struct Repair<'a> {
     /// Whether the line that is written holds a code span that was a fence, so that what follows
     /// does not start a line.
     after_span: bool,
+    /// Whether a line of tildes that no code block wrote is escaped.
+    stray_tildes: bool,
     /// Whether an HTML block is open, which only a blank line ends.
     in_html: bool,
     djot: bool,
@@ -257,6 +261,7 @@ impl<'a> Repair<'a> {
             return;
         }
         let blank_above = is_blank(self.above());
+        let indent = indent_at(text, quotes);
         let columns = item_columns(past_quotes(text));
         if blank_above || !columns.is_empty() {
             // ~keep An item holds a line that is indented to its column inside its own quote.
@@ -266,7 +271,17 @@ impl<'a> Repair<'a> {
         self.lists.extend(columns.into_iter().map(|column| (quotes, column)));
         let shown = without_containers(text);
         self.in_html |= shown.starts_with('<') && !(shown.starts_with("<!--") && shown.contains("-->"));
-        self.out.push_str(part);
+        // ~keep A run of tildes with a mark behind it is the writer's own fence.
+        let run = shown.bytes().take_while(|&byte| byte == b'~').count();
+        let is_stray = run >= MIN_FENCE && !shown[run..].starts_with(&self.blocks.marks.0);
+        if self.stray_tildes && is_stray && !self.in_html && indent < CODE_INDENT {
+            let start = text.len() - shown.len();
+            self.out.push_str(&part[..start]);
+            self.out.push('\\');
+            self.out.push_str(&part[start..]);
+        } else {
+            self.out.push_str(part);
+        }
     }
 
     /// Take the line that is written back, if it holds only the margin of a closing fence.

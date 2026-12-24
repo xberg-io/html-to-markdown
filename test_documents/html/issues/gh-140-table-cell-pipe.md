@@ -4,7 +4,7 @@
 | /         | Forward-Slash                        |
 | ,         | Comma                                |
 | .         | Period                               |
-| ~         | Tilde                                |
+| \~        | Tilde                                |
 | #         | Octothorpe ("Hash" or "Number" sign) |
 | @         | At symbol                            |
 | &         | Ampersand                            |

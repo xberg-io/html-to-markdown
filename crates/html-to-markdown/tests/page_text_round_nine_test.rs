@@ -141,3 +141,15 @@ fn a_backtick_of_a_destination_pairs_with_no_code_span() {
         assert_stays_text(&html, &options());
     }
 }
+
+#[test]
+fn nested_subscripts_written_with_tildes_open_no_fence() {
+    let options = ConversionOptions {
+        sub_symbol: "~".to_string(),
+        ..options()
+    };
+    assert_stays_text(
+        &format!("<sub><sub><sub>x</sub></sub></sub><pre>~~~</pre><pre>{SCRIPT}</pre>"),
+        &options,
+    );
+}

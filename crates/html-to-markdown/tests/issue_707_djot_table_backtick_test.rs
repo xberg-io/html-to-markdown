@@ -97,7 +97,7 @@ fn should_percent_encode_a_backtick_in_a_djot_link_destination_outside_a_table()
 }
 
 #[test]
-fn should_leave_a_markdown_table_link_destination_unchanged() {
+fn should_percent_encode_a_backtick_in_a_markdown_table_link_destination() {
     let output = convert(
         "<table><tr><td><a href=\"x`y\">a</a></td><td>z</td></tr></table>",
         Some(ConversionOptions::default()),
@@ -106,5 +106,5 @@ fn should_leave_a_markdown_table_link_destination_unchanged() {
     .content
     .unwrap_or_default();
 
-    assert_eq!(output, "| [a](x`y) | z |\n| -------- | --- |\n");
+    assert_eq!(output, "| [a](x%60y) | z |\n| ---------- | --- |\n");
 }

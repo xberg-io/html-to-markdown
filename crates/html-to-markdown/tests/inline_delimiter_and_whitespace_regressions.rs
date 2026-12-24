@@ -125,7 +125,7 @@ fn should_not_merge_inline_siblings_of_different_kinds() {
 fn should_not_merge_a_strikethrough_run_that_is_really_literal_text() {
     // ~keep Control: the preceding `~~` is plain prose, not a sibling element's close
     // ~keep marker, so the DOM-sibling requirement must refuse the merge.
-    assert_eq!(content("<p>a~~<del>B</del></p>"), "a~~~~B~~");
+    assert_eq!(content("<p>a~~<del>B</del></p>"), "a\\~\\~~~B~~");
 }
 
 #[test]
