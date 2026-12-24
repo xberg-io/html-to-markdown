@@ -552,8 +552,7 @@ pub fn emit_wrapped_inline(
     ctx.push_joined(output, trimmed);
     // ~keep The merge took away the delimiters that kept the two texts apart.
     if merged && !ctx.in_code && !ctx.in_code_block && options.output_format != crate::options::OutputFormat::Plain {
-        let definitions = !ctx.in_heading && !ctx.in_table_cell;
-        crate::converter::utility::escaping::escape_join(output, seam, options.output_format, definitions);
+        crate::converter::utility::escaping::separate_code_spans(output, seam);
     }
     output.push_str(close);
     append_inline_suffix(output, suffix, !trimmed.is_empty(), node_handle, parser, dom_ctx);
@@ -591,7 +590,9 @@ pub fn emit_code_span(
     if is_plain_single_backtick_pair && previous_is_code_sibling && merge_adjacent_emphasis(output, '`', 1) {
         output.push_str(&span[1..]);
     } else {
+        let start = output.len();
         output.push_str(span);
+        crate::converter::utility::escaping::separate_code_spans(output, start);
     }
 }
 

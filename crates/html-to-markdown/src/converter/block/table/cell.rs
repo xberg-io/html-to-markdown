@@ -398,13 +398,11 @@ fn escape_cell_text(text: &str, options: &crate::options::ConversionOptions) -> 
         crate::converter::utility::escaping::escape_djot_table_cell_literal(&escaped, options.output_format, true)
             .into_owned();
     if options.output_format != crate::options::OutputFormat::Plain {
-        crate::converter::utility::escaping::escape_page_link_shapes(
+        crate::converter::utility::escaping::escape_page_markup(
             &mut escaped,
             0,
-            crate::converter::utility::escaping::PageText {
-                format: options.output_format,
-                definitions: false,
-            },
+            options.output_format,
+            options.code_block_style == crate::options::CodeBlockStyle::Tildes,
         );
     }
     escaped

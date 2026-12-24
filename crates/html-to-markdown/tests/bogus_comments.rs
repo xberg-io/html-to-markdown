@@ -71,7 +71,7 @@ fn should_drop_word_downlevel_revealed_conditional_comments() {
         convert(r#"<![if !vml]><img src="i.gif" alt=""><![endif]>"#),
         "![](i.gif)\n"
     );
-    assert_eq!(convert("<![if !supportFootnotes]>[1]<![endif]>"), "[1]\n");
+    assert_eq!(convert("<![if !supportFootnotes]>[1]<![endif]>"), "\\[1\\]\n");
 }
 
 #[test]

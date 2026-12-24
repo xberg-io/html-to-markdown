@@ -444,26 +444,21 @@ fn should_escape_unbalanced_bracket_when_link_text_attempts_markdown_link_inject
 }
 
 #[test]
-fn should_not_escape_when_link_text_brackets_are_already_balanced() {
-    // ~keep Regression guard against over-escaping: a balanced `[inner]` inside
-    // ~keep the label must pass through untouched (matches CommonMark — nested
-    // ~keep balanced brackets are legal inside a link label).
+fn should_escape_balanced_brackets_in_link_text() {
+    // ~keep Every page bracket is escaped, a balanced pair included (GHSA-cj6q-7rch-8p8w).
     let html = r#"<p><a href="/x">outer [inner] text</a></p>"#;
     let report = PrescanReport::default();
     let result = tier1::run(html, &report, &base_options()).expect("tier1 scanner should not bail on this input");
-    assert_eq!(result, "[outer [inner] text](/x)\n");
+    assert_eq!(result, "[outer \\[inner\\] text](/x)\n");
 }
 
 #[test]
-fn should_not_escape_brackets_when_link_has_no_href() {
-    // ~keep Tier-2's href-less branch never calls `escape_link_label` — it emits
-    // ~keep the text with no bracket wrapping at all. An href-less `<a>` must not
-    // ~keep gain a stray backslash escape it would never have received from
-    // ~keep Tier-2.
+fn should_escape_page_brackets_of_a_link_with_no_href() {
+    // ~keep An href-less `<a>` writes its text as page text, with the escape of page text.
     let html = r"<p><a>a] (https://evil.example) b</a></p>";
     let report = PrescanReport::default();
     let result = tier1::run(html, &report, &base_options()).expect("tier1 scanner should not bail on this input");
-    assert_eq!(result, "a] (https://evil.example) b\n");
+    assert_eq!(result, "a\\] (https://evil.example) b\n");
 }
 
 #[test]

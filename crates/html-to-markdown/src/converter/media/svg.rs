@@ -767,15 +767,12 @@ pub fn handle_math(
     let text_start = output.len();
     output.push_str(&escaped_text);
     if !ctx.in_code && !ctx.in_code_block {
-        crate::converter::utility::escaping::escape_page_link_shapes(
+        crate::converter::utility::escaping::escape_page_markup(
             output,
             text_start,
-            crate::converter::utility::escaping::PageText {
-                format: options.output_format,
-                definitions: true,
-            },
+            options.output_format,
+            options.code_block_style == crate::options::CodeBlockStyle::Tildes,
         );
-        crate::converter::utility::escaping::escape_bracket_after_bang(ctx, output, text_start);
     }
 
     if is_display_block && !ctx.in_paragraph && !ctx.convert_as_inline {

@@ -21,6 +21,12 @@ fn load_spec_tests() -> Vec<CommonMarkTest> {
     serde_json::from_str(spec_json).expect("Failed to parse commonmark_spec.json")
 }
 
+fn render(markdown: &str) -> String {
+    let mut options = comrak::Options::default();
+    options.render.r#unsafe = true;
+    comrak::markdown_to_html(markdown, &options)
+}
+
 #[test]
 #[allow(clippy::too_many_lines)]
 fn test_commonmark_compliance() {
@@ -207,7 +213,11 @@ fn test_commonmark_compliance() {
 
         let result = convert(&test.html, Some(options));
 
+        // ~keep Every page bracket and `<` is written escaped (GHSA-cj6q-7rch-8p8w): these examples
+        // ~keep differ from the spec text only there, so their renderings are compared.
+        let escaped = [512, 514, 602, 607, 608, 609, 610].contains(&test.example);
         match result {
+            Ok(output) if escaped && render(&output) == render(&test.markdown) => passed += 1,
             Ok(output) => {
                 let output_normalized = normalize_markdown(&output);
                 let expected_normalized = normalize_markdown(&test.markdown);

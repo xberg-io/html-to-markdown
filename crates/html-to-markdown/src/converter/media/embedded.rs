@@ -156,9 +156,16 @@ fn list_media_children(tag: &HTMLTag, parser: &Parser, ctx: &Context, children: 
 }
 
 /// Write `fallback`, the text of the fallback content of a media element.
-pub fn close_media_fallback(fallback: &str, output: &mut String, ctx: &Context) {
+pub fn close_media_fallback(
+    fallback: &str,
+    output: &mut String,
+    options: &crate::options::ConversionOptions,
+    ctx: &Context,
+) {
     if !fallback.is_empty() {
-        let fallback = fallback.trim();
+        // ~keep `trim` leaves the backslash of a hard break, which would unescape the `<` of the
+        // ~keep page text that is written next.
+        let fallback = crate::converter::main_helpers::trim_rendered(fallback, options, ctx.in_code);
         if ctx.in_link
             && !fallback.is_empty()
             && output.ends_with(|character: char| !character.is_whitespace())

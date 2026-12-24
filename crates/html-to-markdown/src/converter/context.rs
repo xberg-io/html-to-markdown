@@ -389,8 +389,6 @@ pub struct Context {
     /// tell a label emptied by that option from an empty one.
     pub(crate) inline_data_replaced: Rc<Cell<bool>>,
     pub(crate) button_wrote: Rc<Cell<bool>>,
-    /// Whether the last page text that was written ends in `!`.
-    pub(crate) page_bang: Rc<Cell<bool>>,
     pub(crate) task_checkbox: Option<crate::dom::NodeHandle>,
     pub(crate) task_checkbox_ancestors: Rc<HashSet<u32>>,
     #[cfg(feature = "inline-images")]

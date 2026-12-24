@@ -281,11 +281,16 @@ fn finalize_output(
         trim_line_end_whitespace(&mut output, options.code_block_style);
         collapse_excess_blank_lines(&mut output, options.code_block_style);
     }
-    if options.wrap {
+    let mut output = if options.wrap {
         wrap_after_frontmatter(&output, frontmatter, options)
     } else {
         output
+    };
+    // ~keep Last, so no later step can put a code span and an escape together again.
+    if options.output_format == OutputFormat::Djot {
+        crate::converter::utility::escaping::separate_djot_code_spans(&mut output);
     }
+    output
 }
 
 fn prepare_frontmatter(
@@ -307,7 +312,7 @@ fn prepare_frontmatter(
     let metadata_end = crate::converter::utility::preprocessing::metadata_prefix_end(parsed_source);
     let head_metadata = extract_head_metadata(dom.children(), parser, options, document_base_href, metadata_end);
     let frontmatter = wants_frontmatter
-        .then(|| format_metadata_frontmatter(&head_metadata))
+        .then(|| format_metadata_frontmatter(&head_metadata, options.output_format == OutputFormat::Djot))
         .flatten()
         .unwrap_or_default();
     #[cfg(feature = "metadata")]

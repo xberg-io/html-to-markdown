@@ -92,9 +92,12 @@ fn page_text_spells_no_link_or_image() {
 #[test]
 fn page_text_spells_no_raw_djot() {
     for (html, expected) in [
-        ("<p>`&lt;img src=x&gt;`{=html}</p>", "`\\<img src=x>`\\{=html}\n"),
-        ("<p><code>&lt;b&gt;</code>{<span>=html}</span></p>", "`<b>`\\{=html}\n"),
-        ("<p>``` =html</p>", "\\`\\`\\` \\=html\n"),
+        ("<p>`&lt;img src=x&gt;`{=html}</p>", "\\`\\<img src=x>\\`\\{=html\\}\n"),
+        (
+            "<p><code>&lt;b&gt;</code>{<span>=html}</span></p>",
+            "`<b>`{}\\{=html\\}\n",
+        ),
+        ("<p>``` =html</p>", "\\`\\`\\` =html\n"),
     ] {
         assert_converts(html, OutputFormat::Djot, expected);
     }
@@ -103,10 +106,10 @@ fn page_text_spells_no_raw_djot() {
 #[test]
 fn only_the_shape_is_escaped() {
     for (html, expected) in [
-        ("<p>[click](x)</p>", "[click]\\(x)\n"),
-        ("<p>a ![b] c</p>", "a !\\[b] c\n"),
-        ("<p>[1][2]</p>", "[1]\\[2]\n"),
-        ("<p>[c]: d</p>", "[c]\\: d\n"),
+        ("<p>[click](x)</p>", "\\[click\\](x)\n"),
+        ("<p>a ![b] c</p>", "a !\\[b\\] c\n"),
+        ("<p>[1][2]</p>", "\\[1\\]\\[2\\]\n"),
+        ("<p>[c]: d</p>", "\\[c\\]: d\n"),
         ("<p>&lt;http://e&gt;</p>", "\\<http://e>\n"),
     ] {
         assert_converts(html, OutputFormat::Markdown, expected);
@@ -118,7 +121,7 @@ fn prose_code_and_written_links_stay_as_they_are() {
     for (html, expected) in [
         (
             "<p>a [1] (b) see [2]: it&#39;s x &lt; y &gt; z, a&lt;b, Wow! [3] {=</p>",
-            "a [1] (b) see [2]: it's x < y > z, a<b, Wow! [3] {=\n",
+            "a \\[1\\] (b) see \\[2\\]: it's x \\< y > z, a\\<b, Wow! \\[3\\] {=\n",
         ),
         (
             "<p><code>[a](b) ![c] &lt;http://e&gt;</code></p>",

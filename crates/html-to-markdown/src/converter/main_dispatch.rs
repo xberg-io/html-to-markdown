@@ -231,7 +231,12 @@ pub(super) fn close_capture<'a>(
         }
         CaptureEnd::Quote => crate::converter::semantic::close_q(content, inline.output, handler),
         CaptureEnd::MediaFallback => {
-            crate::converter::media::embedded::close_media_fallback(content, inline.output, handler.ctx);
+            crate::converter::media::embedded::close_media_fallback(
+                content,
+                inline.output,
+                inline.options,
+                handler.ctx,
+            );
         }
         CaptureEnd::Code(end) => crate::converter::handlers::code_block::close_code(&end, content, inline),
     }

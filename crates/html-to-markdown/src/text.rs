@@ -25,19 +25,10 @@ const fn is_misc_escape(b: u8) -> bool {
 /// `CommonMark` parser reading the output back sees a literal backslash rather than
 /// an escape-sequence trigger.
 ///
-/// `CommonMark` only assigns meaning to a backslash when it precedes ASCII punctuation
-/// (spec §2.4, "Backslash escapes") — there the backslash is *consumed* by the parser,
-/// so leaving it bare silently loses a character from the source text. A backslash
-/// before anything else is already literal and is left alone, with two exceptions
-/// where the run boundary itself gives the byte a meaning it did not have in the
-/// source:
-///
-/// - immediately before a line ending, which is `CommonMark`'s hard-line-break syntax
-///   (and this crate's own `\\\n` hard-break marker under
-///   [`NewlineStyle::Backslash`](crate::options::NewlineStyle));
-/// - at the very end of the run, where whatever the emitter appends next (a closing
-///   delimiter, a table cell separator, a line ending) would otherwise become the
-///   backslash's escape target.
+/// A backslash has a meaning before ASCII punctuation and before a line ending, and the byte that
+/// follows it in the output is not known here: later trimming, joining or an added escape can put
+/// punctuation or a line ending there. So a backslash stays single only before an ASCII letter or
+/// digit, which a parser reads literally and which nothing removes.
 ///
 /// The rule is deliberately independent of `escape_misc`/`escape_asterisks`/
 /// `escape_underscores`/`escape_ascii`: those flags choose how aggressively to
@@ -50,7 +41,7 @@ pub const fn backslash_needs_escape(bytes: &[u8], i: usize) -> bool {
         return true;
     }
     let next = bytes[i + 1];
-    matches!(next, b'\n' | b'\r') || is_ascii_punct(next)
+    !next.is_ascii_alphanumeric()
 }
 
 /// Returns true when the byte is one of the CommonMark ASCII-punctuation
@@ -909,7 +900,8 @@ mod tests {
         // ~keep character is already literal, so doubling it would be pure noise.
         assert_eq!(escape(r"a\3b", false, false, false, false), r"a\3b");
         assert_eq!(escape(r"C:\Users\Alice", false, false, false, false), r"C:\Users\Alice");
-        assert_eq!(escape("a\\ b", false, false, false, false), "a\\ b");
+        // ~keep A space can be trimmed or joined away later, so only a letter or a digit keeps one backslash.
+        assert_eq!(escape("a\\ b", false, false, false, false), "a\\\\ b");
     }
 
     #[test]

@@ -515,11 +515,7 @@ fn the_text_of_a_textarea_keeps_the_name_and_the_value_of_an_owner_mark() {
     let closed = format!("<textarea>{authored}</textarea>{hidden}<p>tail</p>");
     // ~keep The textarea text is text, so its processing-instruction and end-tag spellings are
     // ~keep escaped (issue #988); the author marks themselves are unchanged.
-    let escaped = authored
-        .replace("<?x?>", r"\<?x?>")
-        .replace("<?y?>", r"\<?y?>")
-        .replace("<?z?>", r"\<?z?>")
-        .replace("</script>", r"\</script>");
+    let escaped = authored.replace('<', r"\<");
     assert_eq!(
         content_with(&closed, |_| {}),
         vec![format!("{escaped}\n\ntail\n"); ROUTES.len()],

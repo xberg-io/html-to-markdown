@@ -14,16 +14,16 @@ use crate::options::ConversionOptions;
 ///
 /// `None` when no key writes a line: a page whose only metadata is an empty title gets no
 /// frontmatter block.
-pub fn format_metadata_frontmatter(metadata: &BTreeMap<String, String>) -> Option<String> {
+pub fn format_metadata_frontmatter(metadata: &BTreeMap<String, String>, djot: bool) -> Option<String> {
     const OPEN: &str = "---\n";
     let mut result = String::from(OPEN);
     for (key, value) in metadata {
         if key == "title" && value.is_empty() {
             continue;
         }
-        push_yaml_scalar(&mut result, key);
+        push_yaml_scalar(&mut result, key, djot);
         result.push_str(": ");
-        push_yaml_scalar(&mut result, value);
+        push_yaml_scalar(&mut result, value, djot);
         result.push('\n');
     }
     if result.len() == OPEN.len() {
@@ -35,13 +35,14 @@ pub fn format_metadata_frontmatter(metadata: &BTreeMap<String, String>) -> Optio
 
 /// Append `value` as a plain YAML scalar when it reads back unchanged, else as a double-quoted
 /// scalar with every non-printable character escaped.
-fn push_yaml_scalar(out: &mut String, value: &str) {
+fn push_yaml_scalar(out: &mut String, value: &str, djot: bool) {
     // ~keep A reader that knows no front matter reads it as Markdown, so `<`, and the brackets of
     // ~keep a value that spells a link, are written as YAML escapes: the value stays the same.
     let links = ["](", "][", "]:"].iter().any(|shape| value.contains(shape));
-    // ~keep Djot reads a raw span, a backtick pair before `{=format}`, in this block as well.
-    let raw = value.contains("{=");
-    if is_plain_yaml_scalar(value) && !value.contains('<') && !links && !raw {
+    // ~keep Djot has no front matter and reads the block as text, where any of these starts a
+    // ~keep code span, an attribute set, a footnote or a link.
+    let markup = djot && value.contains(['<', '`', '[', ']', '{', '}', '~']);
+    if is_plain_yaml_scalar(value) && !value.contains('<') && !links && !markup {
         out.push_str(value);
         return;
     }
@@ -54,9 +55,12 @@ fn push_yaml_scalar(out: &mut String, value: &str) {
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
             '<' => out.push_str("\\x3C"),
-            '[' if links => out.push_str("\\x5B"),
-            ']' if links => out.push_str("\\x5D"),
-            '`' if raw => out.push_str("\\x60"),
+            '[' if links || djot => out.push_str("\\x5B"),
+            ']' if links || djot => out.push_str("\\x5D"),
+            '`' if djot => out.push_str("\\x60"),
+            '{' if djot => out.push_str("\\x7B"),
+            '}' if djot => out.push_str("\\x7D"),
+            '~' if djot => out.push_str("\\x7E"),
             c if is_yaml_printable(c) => out.push(c),
             c => {
                 use std::fmt::Write as _;

@@ -216,11 +216,13 @@ pub fn close_annotation(text: &str, output: &mut String, options: &crate::option
     if output.ends_with('(') {
         output.push_str(trimmed);
     } else {
-        push_parenthesized(output, trimmed, options, ctx);
+        output.push('(');
+        output.push_str(trimmed);
+        output.push(')');
     }
 }
 
-/// Append `piece`, the text of a ruby part, and escape what it makes with the text before it.
+/// Append `piece`, the text of a ruby part, and keep a code span in it apart from one before it.
 fn push_checked(output: &mut String, piece: &str, options: &crate::options::ConversionOptions, ctx: &Context) {
     let start = output.len();
     ctx.push_joined(output, piece);
@@ -229,17 +231,8 @@ fn push_checked(output: &mut String, piece: &str, options: &crate::options::Conv
 
 fn check_seam(output: &mut String, start: usize, options: &crate::options::ConversionOptions, ctx: &Context) {
     if !ctx.in_code && options.output_format != crate::options::OutputFormat::Plain {
-        crate::converter::utility::escaping::escape_join(output, start, options.output_format, false);
+        crate::converter::utility::escaping::separate_code_spans(output, start);
     }
-}
-
-/// Write `text` in parentheses. After a `]` of the page the `(` would make a link, so escape it.
-fn push_parenthesized(output: &mut String, text: &str, options: &crate::options::ConversionOptions, ctx: &Context) {
-    let start = output.len();
-    output.push('(');
-    output.push_str(text);
-    output.push(')');
-    check_seam(output, start, options, ctx);
 }
 
 fn ruby_tag_sequence(tag: &crate::dom::HTMLTag<'_>, parser: &crate::dom::Parser<'_>) -> Vec<String> {
@@ -299,7 +292,9 @@ fn emit_grouped(
     let rtc = crate::converter::main_helpers::trim_rendered(&grouped.rtc_content, options, ctx.in_code);
     if !annotation.is_empty() {
         if has_rtc && !rtc.is_empty() && grouped.annotations.len() > 1 {
-            push_parenthesized(output, &annotation, options, ctx);
+            output.push('(');
+            output.push_str(&annotation);
+            output.push(')');
         } else {
             push_checked(output, &annotation, options, ctx);
         }

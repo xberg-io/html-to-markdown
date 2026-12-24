@@ -658,6 +658,16 @@ fn format_code_block(
     }
 
     separate_code_block(output, ctx);
+    // ~keep A heading and a link label hold one line: only a backtick fence joined into it is a code
+    // ~keep span. A tilde fence or an indent would leave the code as live markup (GHSA-cj6q-7rch-8p8w).
+    if (ctx.in_heading || ctx.in_link) && options.code_block_style != crate::options::CodeBlockStyle::Backticks {
+        let options = ConversionOptions {
+            code_block_style: crate::options::CodeBlockStyle::Backticks,
+            ..options.clone()
+        };
+        render_code_block(content, language, output, &options);
+        return;
+    }
     render_code_block(content, language, output, options);
 }
 

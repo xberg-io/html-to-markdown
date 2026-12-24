@@ -24,17 +24,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   spells a link), so the front matter holds no markup and YAML reads the same values.
 - A `<script>` now ends where a browser ends it. After `<!--` and `<script`, a `</script>` is script text, and
   text that stays inside the script no longer appears in the output.
-- **Output change:** page text that spells a link or an image is now escaped by default, without `escape_misc`
-  (GHSA-cj6q-7rch-8p8w). A backslash is written in `](`, `][` and `![` (`[click]\(url)`, `[1]\[2]`, `!\[note]`),
-  before a `<` that starts a tag or an autolink or whose word ends its element (`\<https://example.com>`,
-  `\<a@example.com>`), in a `[label]:` reference definition of any length (`[label]\: url`) and, in Djot, before a
-  `{` that can start an attribute set or raw syntax (`\{.class}`, `\{=html}`), also when elements split these
-  shapes. A page backtick that no run on its line closes is written as ``\` ``. A space is written where a page
-  backtick run would touch that of a code span. Apart from that space the rendered text is the same. Other prose,
-  code spans, code blocks and the links and images the converter writes are unchanged.
-- In Djot, page text can no longer attach attributes, such as event handlers, to the element before it.
-- In Djot, `{}` is written between a code span and an escaped `<` or backtick after it. Some Djot readers
-  ignore a backslash in that position, which left a `<javascript:...>` in page text as a live link.
+- **Output change:** page text is now escaped by default, without `escape_misc` (GHSA-cj6q-7rch-8p8w). Every `<`,
+  backtick, `[` and `]` of page text is written with a backslash, and in Djot also every `{`, `}` and `~`:
+  `1 \< 2`, `\[1\]`, ``\`ls\` ``. In Markdown the rendered text is the same. The escape reads no neighbouring
+  character, so no later trimming, joining or wrapping can undo it. `~` is also escaped with
+  `code_block_style = Tildes`. A literal backslash is doubled unless a letter or a digit follows it. Code spans, code
+  blocks and the links and images the converter writes are unchanged.
+- A space is written between a backtick and a code span that follows it, so their runs cannot merge. Two adjacent
+  code elements whose content ends in a backslash or holds a backtick could turn into live HTML.
+- An element that writes a mark on the line of its content (`b`, `em`, `var`, `abbr`, `summary` and the like) now
+  writes no mark around a `<pre>`. The mark broke the fence and left the code as live markup.
+- Djot front matter writes `<`, backtick, `[`, `]`, `{`, `}` and `~` as YAML escapes.
+- In Djot, `{}` is written between a code span and an escape or `{=` that follows it. Some Djot readers ignore a
+  backslash in that position.
+- A hard break at the end of `<audio>` or `<video>` fallback content no longer leaves a lone backslash, which undid
+  the escape of the text after it.
 
 ### Fixed
 

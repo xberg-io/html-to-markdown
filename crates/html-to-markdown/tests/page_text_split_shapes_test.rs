@@ -271,7 +271,7 @@ fn the_reported_splits_stay_text() {
         OutputFormat::Markdown,
         LinkStyle::Reference,
     ) {
-        assert_eq!(content, "see !\\[1]\n");
+        assert_eq!(content, "see !\\[1\\]\n");
     }
 }
 
@@ -331,10 +331,10 @@ fn code_holds_no_added_backslash() {
     for (html, expected) in [
         ("<pre><math><mi>a[0](x)</mi></math></pre>", "a[0](x)"),
         ("<p><code><math><mi>a[0](x)</mi></math></code></p>", "`a[0](x)`"),
-        ("<p>Run `a[0](x)` now</p>", "Run `a[0](x)` now\n"),
-        ("<p>`![x]`</p>", "`![x]`\n"),
+        ("<p>Run <code>a[0](x)</code> now</p>", "Run `a[0](x)` now\n"),
+        ("<p><code>![x]</code></p>", "`![x]`\n"),
         (
-            "<p>``a ` &lt;http://e&gt;`` and `{.b}`</p>",
+            "<p><code>a ` &lt;http://e&gt;</code> and <code>{.b}</code></p>",
             "``a ` <http://e>`` and `{.b}`\n",
         ),
     ] {
@@ -469,7 +469,7 @@ fn no_length_lets_a_split_tag_or_definition_through() {
 fn a_long_link_after_a_bracket_stays_a_link() {
     let words = "word ".repeat(250);
     for content in markdown_of(&format!("<p>[1]<a href=\"/x\">{words}</a></p>")) {
-        assert!(content.starts_with("[1][word "), "{:?}", &content[..20]);
+        assert!(content.starts_with("\\[1\\][word "), "{:?}", &content[..20]);
         assert!(content.trim_end().ends_with("](/x)"), "{content:?}");
     }
 }

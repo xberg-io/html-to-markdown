@@ -180,14 +180,6 @@ impl<'a> Tier1Scanner<'a> {
     }
 
     fn emit_literal_lt(&mut self) -> Result<(), BailReason> {
-        // ~keep Before anything but white space the `<` can open markup, which Tier-2 decides.
-        if self
-            .bytes
-            .get(self.pos + 1)
-            .is_some_and(|byte| !byte.is_ascii_whitespace())
-        {
-            return Err(BailReason::LiteralLt { offset: self.pos });
-        }
         self.state.start_body(self.pos);
         flush_text(
             &mut self.state,
@@ -268,6 +260,7 @@ impl<'a> Tier1Scanner<'a> {
             &attrs,
             &mut self.table_probes,
             self.options,
+            self.bytes,
         )?;
         push_open_frame(
             &mut self.state,

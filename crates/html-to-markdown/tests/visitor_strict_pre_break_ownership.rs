@@ -354,7 +354,7 @@ fn should_keep_continue_nonblank_custom_and_preserved_html_rendering() {
         for (action, expected) in [
             (
                 Action::Continue,
-                format!("a{strong}```{strong}\n\n{strong}```{strong}z\n"),
+                format!("a{strong}\n```\n{strong}\n\n{strong}\n```\n{strong}z\n"),
             ),
             (Action::Custom("V"), format!("a{hard}{strong}V{strong}z\n")),
             (
@@ -403,7 +403,7 @@ fn should_propagate_typed_pre_errors() {
 }
 
 #[test]
-fn should_preserve_forced_tier1_pre_callback_bypass() {
+fn should_hand_a_forced_tier1_pre_under_a_mark_to_tier2() {
     let mut rows = 0;
     for options in markup_options()
         .into_iter()
@@ -411,10 +411,9 @@ fn should_preserve_forced_tier1_pre_callback_bypass() {
     {
         for action in omissions() {
             let observed = observe(MALFORMED_FLOW, options.clone(), action).expect("forced Tier1 PRE");
-            assert_eq!(observed.content, "a**```**\n\n**```**z\n");
-            assert_eq!(observed.counts, [0; 4]);
-            assert_eq!(observed.parents, Vec::<Option<String>>::new());
-            assert_eq!(observed.code_text, Vec::<String>::new());
+            // ~keep Tier-1 cannot keep the fence of a `pre` under a mark whole, so Tier-2 runs.
+            assert_eq!(observed.content, "a z\n");
+            assert_eq!(observed.counts, [1; 4]);
             rows += 1;
         }
     }

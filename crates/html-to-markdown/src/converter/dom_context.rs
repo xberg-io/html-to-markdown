@@ -228,6 +228,8 @@ pub struct DomContext {
     pub(crate) blank_passthrough_renders: RefCell<HashSet<u32>>,
     pub(crate) authored_break_cache: RefCell<HashMap<u32, bool>>,
     pub(crate) omitted_break_owners: RefCell<HashSet<u32>>,
+    /// Every element that holds a `pre`.
+    pub(crate) pre_holders: HashSet<u32>,
 }
 
 #[cfg(test)]

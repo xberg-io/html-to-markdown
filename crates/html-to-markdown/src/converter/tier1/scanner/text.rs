@@ -557,6 +557,7 @@ fn emit_normal_text(state: &mut Tier1State, emission: TextEmission<'_>) -> Resul
             next_tag_is_inline: emission.next_tag_is_inline,
         },
     );
+    crate::converter::utility::escaping::escape_page_markup(dest, emitted_from, emission.output_format, false);
     if emission.ends_in_newline_join {
         state.pending_newline_join = Some(dest.len());
     }
@@ -585,6 +586,7 @@ fn emit_inline_backslash_text(
     if !folds_lines {
         crate::converter::utility::escaping::escape_continuation_line_start(dest, emitted_from, false);
     }
+    crate::converter::utility::escaping::escape_page_markup(dest, emitted_from, emission.output_format, false);
     Ok(true)
 }
 
@@ -724,8 +726,6 @@ fn flush_text(state: &mut Tier1State, request: TextFlush<'_>) -> Result<(), Bail
     if raw.is_empty() {
         return Ok(());
     }
-    // ~keep The scanner passes a `<` that starts no tag on its own.
-    let literal_less_than = raw == "<";
     state.text_count += usize::from(is_text_of_an_element(raw));
     let history = take_whitespace_history(state);
 
@@ -780,12 +780,6 @@ fn flush_text(state: &mut Tier1State, request: TextFlush<'_>) -> Result<(), Bail
     let has_entities = prepared.has_entities;
     let ends_in_newline_join = prepared.ends_in_newline_join;
 
-    let in_cell_or_heading = state.in_table_cell()
-        || state
-            .stack
-            .iter()
-            .any(|frame| matches!(frame.spec.kind, TagKind::Heading(_)));
-    let written_from = state.cell_or_output_mut().len();
     emit_normal_text(
         state,
         TextEmission {
@@ -797,20 +791,5 @@ fn flush_text(state: &mut Tier1State, request: TextFlush<'_>) -> Result<(), Bail
             next_tag_is_inline: upcoming.is_inline,
             ends_in_newline_join,
         },
-    )?;
-    // ~keep Tier-2 alone escapes page text that spells a link, so hand such a page over.
-    let dest = state.cell_or_output_mut();
-    let from = written_from.min(dest.len());
-    let page = crate::converter::utility::escaping::PageText {
-        format: output_format,
-        definitions: !in_cell_or_heading,
-    };
-    // ~keep A `<` of its own starts no markup: the scanner passes one only before white space.
-    let escaped = !literal_less_than && crate::converter::utility::escaping::escape_page_link_shapes(dest, from, page);
-    let length = dest.len();
-    crate::converter::utility::escaping::escape_join(dest, from, output_format, page.definitions);
-    if escaped || dest.len() != length {
-        return Err(BailReason::Classifier);
-    }
-    Ok(())
+    )
 }

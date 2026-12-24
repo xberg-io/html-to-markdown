@@ -743,15 +743,12 @@ pub fn push_running_text(output: &mut String, final_text: &str, site: TextSite<'
         );
     }
     if !ctx.in_code && !ctx.in_code_block && options.output_format != crate::options::OutputFormat::Plain {
-        crate::converter::utility::escaping::escape_page_link_shapes(
+        crate::converter::utility::escaping::escape_page_markup(
             output,
             text_start,
-            crate::converter::utility::escaping::PageText {
-                format: options.output_format,
-                definitions: !ctx.in_heading && !ctx.in_table_cell,
-            },
+            options.output_format,
+            options.code_block_style == crate::options::CodeBlockStyle::Tildes,
         );
-        crate::converter::utility::escaping::escape_bracket_after_bang(ctx, output, text_start);
     }
 }
 

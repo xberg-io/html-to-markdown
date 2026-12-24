@@ -235,7 +235,7 @@ fn should_escape_only_the_bang_that_touches_the_link() {
                 "Hi! [alt](https://e.com/x)\n",
             ),
             (format!("<p>Hi!</p><p>{A}</p>"), "Hi!\n\n[alt](https://e.com/x)\n"),
-            ("<p>Hi!<span>[sic]</span></p>".to_string(), "Hi!\\[sic]\n"),
+            ("<p>Hi!<span>[sic]</span></p>".to_string(), "Hi!\\[sic\\]\n"),
             ("<p>Hi!<a>alt</a></p>".to_string(), "Hi!alt\n"),
             ("<p>Hi!</p>".to_string(), "Hi!\n"),
             ("<p><img src=\"i.png\" alt=\"i\"></p>".to_string(), "![i](i.png)\n"),

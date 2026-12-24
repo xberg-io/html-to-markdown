@@ -188,8 +188,9 @@ fn emit_open(
     attrs: &[(&[u8], Option<&[u8]>)],
     table_probes: &mut Vec<TableLayoutProbe>,
     options: &ConversionOptions,
+    input: &[u8],
 ) -> Result<(), BailReason> {
-    prepare_open_state(state, spec, name_lower, options)?;
+    prepare_open_state(state, spec, name_lower, options, input)?;
     emit_open_kind(state, spec, name_lower, attrs, table_probes, options)
 }
 
@@ -255,8 +256,18 @@ fn prepare_open_state(
     spec: &TagSpec,
     name_lower: &[u8],
     options: &ConversionOptions,
+    input: &[u8],
 ) -> Result<(), BailReason> {
     hand_over_link_or_form_group_in_code(state, spec, name_lower)?;
+    // ~keep A mark around a code block stands on the line of its fence; Tier-2 writes no mark there.
+    if matches!(spec.kind, TagKind::Pre)
+        && state.stack.iter().any(|frame| {
+            let name = input.get(frame.name_range.clone()).unwrap_or_default();
+            marks_a_line(&String::from_utf8_lossy(name).to_ascii_lowercase())
+        })
+    {
+        return Err(BailReason::Classifier);
+    }
     if std::mem::take(&mut state.last_closed_list)
         && matches!(spec.kind, TagKind::Pre)
         && options.code_block_style == crate::options::CodeBlockStyle::Indented

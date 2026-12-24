@@ -25,5 +25,5 @@ pub fn extract_frontmatter(
     // ~keep key names / casing / value normalisation byte-for-byte.
     let metadata = extract_head_metadata(dom.children(), dom.parser(), options, document_base_href, prefix.len());
 
-    format_metadata_frontmatter(&metadata)
+    format_metadata_frontmatter(&metadata, options.output_format == crate::options::OutputFormat::Djot)
 }

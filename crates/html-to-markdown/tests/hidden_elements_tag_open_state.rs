@@ -34,11 +34,11 @@ fn should_not_delete_text_that_merely_looks_like_a_hidden_tag() {
         // ~keep The closing `</1div>` / `</_div>` is itself a bogus comment -- HTML5's
         // ~keep end-tag-open state takes anything but an ASCII letter into the
         // ~keep bogus-comment state -- so only the opening run survives as text.
-        ("<1div hidden>x</1div>", "<1div hidden>x\n"),
-        ("<_div hidden>x</_div>", "<_div hidden>x\n"),
-        ("<-div hidden>x", "<-div hidden>x\n"),
-        ("< div hidden>x", "< div hidden>x\n"),
-        ("<9 hidden>y", "<9 hidden>y\n"),
+        ("<1div hidden>x</1div>", "\\<1div hidden>x\n"),
+        ("<_div hidden>x</_div>", "\\<_div hidden>x\n"),
+        ("<-div hidden>x", "\\<-div hidden>x\n"),
+        ("< div hidden>x", "\\< div hidden>x\n"),
+        ("<9 hidden>y", "\\<9 hidden>y\n"),
     ] {
         assert_eq!(convert(html), expected, "input: {html}");
     }
@@ -85,7 +85,7 @@ fn should_strip_a_hidden_element_that_follows_a_stray_open_angle_bracket() {
 #[test]
 fn should_strip_a_hidden_element_that_follows_unrelated_markup() {
     assert_eq!(convert("<!doctype html><div hidden>x</div>"), "");
-    assert_eq!(convert("<9 hidden><div hidden>y</div>"), "<9 hidden>\n");
+    assert_eq!(convert("<9 hidden><div hidden>y</div>"), "\\<9 hidden>\n");
 
     // ~keep `<?php ... ?>` is a bogus comment under HTML5's tag-open state, so it renders as
     // ~keep nothing, and the hidden `<div>` after it is stripped as well.

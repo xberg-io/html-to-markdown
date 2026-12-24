@@ -127,21 +127,21 @@ fn should_leave_the_hash_of_a_djot_heading_as_it_is() {
 #[test]
 fn should_keep_underlined_heading_text_that_reads_as_a_link_reference_definition() {
     for (html, expected, heading) in [
-        ("<h1>[a]: b</h1>", "\\[a]: b\n======\n", "<h1>[a]: b</h1>\n"),
-        ("<h2>[a]: b</h2>", "\\[a]: b\n------\n", "<h2>[a]: b</h2>\n"),
+        ("<h1>[a]: b</h1>", "\\[a\\]: b\n========\n", "<h1>[a]: b</h1>\n"),
+        ("<h2>[a]: b</h2>", "\\[a\\]: b\n--------\n", "<h2>[a]: b</h2>\n"),
         (
             "<h1>[a]:b \"t\"</h1>",
-            "\\[a]:b \"t\"\n=========\n",
+            "\\[a\\]:b \"t\"\n===========\n",
             "<h1>[a]:b &quot;t&quot;</h1>\n",
         ),
         (
             "<h1>[a]: b (t)</h1>",
-            "\\[a]: b (t)\n==========\n",
+            "\\[a\\]: b (t)\n============\n",
             "<h1>[a]: b (t)</h1>\n",
         ),
         (
             "<h1>[<b>a</b>]: b</h1>",
-            "\\[**a**]: b\n==========\n",
+            "\\[**a**\\]: b\n============\n",
             "<h1>[<strong>a</strong>]: b</h1>\n",
         ),
     ] {
@@ -154,9 +154,9 @@ fn should_keep_underlined_heading_text_that_reads_as_a_link_reference_definition
 #[test]
 fn should_escape_a_definition_label_whose_destination_would_be_the_underline() {
     let underlined = options(TierStrategy::Tier2, HeadingStyle::Underlined);
-    assert_eq!(convert_with("<h1>[a]:</h1>", &underlined), "\\[a]:\n====\n");
+    assert_eq!(convert_with("<h1>[a]:</h1>", &underlined), "\\[a\\]:\n======\n");
     // ~keep A `-` underline this long is a thematic break, which ends the definition before it.
-    assert_eq!(convert_with("<h2>[a]:</h2>", &underlined), "[a]:\n----\n");
+    assert_eq!(convert_with("<h2>[a]:</h2>", &underlined), "\\[a\\]:\n------\n");
     assert_eq!(render("[a]:\n----\n"), "<h2>[a]:</h2>\n");
 }
 
@@ -164,10 +164,10 @@ fn should_escape_a_definition_label_whose_destination_would_be_the_underline() {
 fn should_keep_a_definition_shaped_heading_in_a_list_item_and_a_quote() {
     let underlined = options(TierStrategy::Tier2, HeadingStyle::Underlined);
     let markdown = convert_with("<ul><li><h1>[a]: b</h1></li></ul>", &underlined);
-    assert_eq!(markdown, "- \\[a]: b\n  ======\n");
+    assert_eq!(markdown, "- \\[a\\]: b\n  ========\n");
     assert!(render(&markdown).contains("<h1>[a]: b</h1>"), "{markdown:?}");
     let markdown = convert_with("<blockquote><h2>[a]: b</h2></blockquote>", &underlined);
-    assert_eq!(markdown, "> \\[a]: b\n> ------\n");
+    assert_eq!(markdown, "> \\[a\\]: b\n> --------\n");
     assert!(render(&markdown).contains("<h2>[a]: b</h2>"), "{markdown:?}");
 }
 
@@ -175,9 +175,9 @@ fn should_keep_a_definition_shaped_heading_in_a_list_item_and_a_quote() {
 fn should_leave_underlined_text_that_starts_no_definition_as_it_is() {
     let underlined = options(TierStrategy::Tier2, HeadingStyle::Underlined);
     for (html, expected) in [
-        ("<h1>[a]: b c</h1>", "[a]: b c\n========\n"),
-        ("<h1>[a] b</h1>", "[a] b\n=====\n"),
-        ("<h1>[a]: b \"t\" x</h1>", "[a]: b \"t\" x\n============\n"),
+        ("<h1>[a]: b c</h1>", "\\[a\\]: b c\n==========\n"),
+        ("<h1>[a] b</h1>", "\\[a\\] b\n=======\n"),
+        ("<h1>[a]: b \"t\" x</h1>", "\\[a\\]: b \"t\" x\n==============\n"),
         ("<h1>plain text</h1>", "plain text\n==========\n"),
         ("<h1>a #</h1>", "a #\n===\n"),
     ] {

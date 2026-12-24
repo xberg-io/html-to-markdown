@@ -172,8 +172,8 @@ fn should_end_the_head_at_text_that_is_not_white_space() {
         Kept {
             html: "<head><title>t</title>1 < 2<template><p>BODY</p></template>",
             unwrapped: "<head><title>t</title>1 < 2<p>BODY</p>",
-            drop: format!("{TITLE}\n1 < 2\n"),
-            all: format!("{TITLE}\n1 < 2\n\nBODY\n"),
+            drop: format!("{TITLE}\n1 \\< 2\n"),
+            all: format!("{TITLE}\n1 \\< 2\n\nBODY\n"),
         },
     ];
     assert_none(&rows.iter().flat_map(wrong_outputs).collect::<Vec<_>>());

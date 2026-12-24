@@ -605,7 +605,7 @@ fn test_link_text_escaping_issue_114() {
     let result = convert(html, None).unwrap();
     assert_eq!(
         result,
-        "[Hi :\\]](https://domain.local)  \n[1<2](https://domain.local)\n"
+        "[Hi :\\]](https://domain.local)  \n[1\\<2](https://domain.local)\n"
     );
 }
 

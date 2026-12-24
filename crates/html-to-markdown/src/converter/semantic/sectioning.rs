@@ -82,7 +82,12 @@ pub fn close(content: &str, output: &mut String, handler: super::HandlerContext<
     if content.trim().is_empty() {
         return;
     }
-    let content = without_leading_space(&content, handler.options, handler.ctx);
+    let mut content = without_leading_space(&content, handler.options, handler.ctx);
+    // ~keep A list that opens the item starts on the marker line: its indent there would move the
+    // ~keep item's content column past the column of the lines that follow, out of a code block.
+    if crate::converter::list::utils::line_is_bare_list_marker(output) && starts_with_list_marker(content) {
+        content = content.trim_start_matches(' ');
+    }
 
     // ~keep Inside a list item the section starts at the item's content column (issue #583).
     if handler.ctx.in_list_item && !handler.ctx.in_table_cell && !output.is_empty() {
@@ -102,6 +107,14 @@ pub fn close(content: &str, output: &mut String, handler: super::HandlerContext<
     } else if !content.ends_with('\n') {
         output.push_str("\n\n");
     }
+}
+
+/// Whether the first line of `content` is a list item.
+fn starts_with_list_marker(content: &str) -> bool {
+    let line = content.trim_start_matches(' ');
+    let digits = line.bytes().take_while(u8::is_ascii_digit).count();
+    ["- ", "* ", "+ "].iter().any(|marker| line.starts_with(marker))
+        || (digits > 0 && (line[digits..].starts_with(". ") || line[digits..].starts_with(") ")))
 }
 
 /// The content of a sectioning element without the one space it can start with.

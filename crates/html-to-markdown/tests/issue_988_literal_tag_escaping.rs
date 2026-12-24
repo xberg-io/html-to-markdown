@@ -68,7 +68,7 @@ fn should_escape_a_tag_spelling_in_image_alt_text() {
 }
 
 #[test]
-fn should_leave_text_that_is_not_a_tag_alone() {
+fn should_escape_an_angle_bracket_of_text_that_is_not_a_tag() {
     for html in [
         "<p>&lt;m:abc&gt;</p>",
         "<p>&lt;foo.bar.baz&gt;</p>",
@@ -77,12 +77,12 @@ fn should_leave_text_that_is_not_a_tag_alone() {
         let expected = html
             .trim_start_matches("<p>")
             .trim_end_matches("</p>")
-            .replace("&lt;", "<")
+            .replace("&lt;", "\\<")
             .replace("&gt;", ">");
         assert_eq!(
             markdown(html).trim(),
             expected,
-            "CommonMark reads no tag here, so the text stays as it is: {html}"
+            "the escape does not depend on what follows: {html}"
         );
     }
 }
@@ -103,13 +103,13 @@ fn should_leave_a_tag_a_handler_writes_on_purpose() {
 }
 
 #[test]
-fn should_leave_plain_angle_brackets_alone() {
+fn should_escape_every_page_angle_bracket() {
     let html = "<p>1 &lt; 2 and a &gt; b</p>";
 
     assert_eq!(
         markdown(html).trim(),
-        "1 < 2 and a > b",
-        "a < that cannot open a tag or autolink stays as it is"
+        r"1 \< 2 and a > b",
+        "the escape reads no neighbouring character, so it does not depend on what follows"
     );
 }
 

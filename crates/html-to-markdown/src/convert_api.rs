@@ -559,7 +559,10 @@ fn run_tier1(
         prepared.metadata_base_href.as_deref(),
         policy,
     ) {
-        Ok(markdown) => {
+        Ok(mut markdown) => {
+            if options.output_format == crate::options::OutputFormat::Djot {
+                crate::converter::utility::escaping::separate_djot_code_spans(&mut markdown);
+            }
             tracing::debug!(target: "html_to_markdown::convert", output_len = markdown.len(), "tier-1 fast-path conversion completed");
             Some(markdown)
         }
@@ -587,6 +590,12 @@ fn run_tier2<F: OutputForm>(
             return Err(crate::error::ConversionError::Panic(panic_message(&*panic_payload)));
         }
     };
+    let mut tables = tables;
+    if options.output_format == crate::options::OutputFormat::Djot {
+        for table in &mut tables {
+            crate::converter::utility::escaping::separate_djot_code_spans(&mut table.markdown);
+        }
+    }
     F::finish(markdown, F::into_document(collected), tables, depth_warning, collectors)
 }
 
@@ -956,13 +965,11 @@ fn fast_text_only(html: &str, options: &ConversionOptions) -> Option<String> {
     let mut output = String::with_capacity(escaped.len() + 1);
     output.push_str(&escaped);
     if options.output_format != crate::options::OutputFormat::Plain {
-        crate::converter::utility::escaping::escape_page_link_shapes(
+        crate::converter::utility::escaping::escape_page_markup(
             &mut output,
             0,
-            crate::converter::utility::escaping::PageText {
-                format: options.output_format,
-                definitions: true,
-            },
+            options.output_format,
+            options.code_block_style == crate::options::CodeBlockStyle::Tildes,
         );
     }
     while output.ends_with(' ') || output.ends_with('\t') {

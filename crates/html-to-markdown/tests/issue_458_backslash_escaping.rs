@@ -42,7 +42,7 @@ fn should_escape_backslash_before_punctuation_in_the_tag_free_fast_path() {
 
 #[test]
 fn should_escape_backslash_before_brackets() {
-    assert_eq!(convert(r"<p>a\[b\]c</p>", default_options()).trim(), r"a\\[b\\]c");
+    assert_eq!(convert(r"<p>a\[b\]c</p>", default_options()).trim(), r"a\\\[b\\\]c");
 }
 
 // ~keep ── CommonMark example 13 shape: backslash before non-punctuation ──────────

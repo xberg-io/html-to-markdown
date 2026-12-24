@@ -5,15 +5,122 @@
 
 use std::borrow::Cow;
 use std::cell::RefCell;
-use std::collections::HashMap;
 
 use crate::options::OutputFormat;
 use std::rc::Rc;
 
 use crate::converter::Context;
-use crate::text::opens_raw_html_tag;
 
 mod block;
+mod djot;
+
+/// Whether the element writes a mark before or after its content on the same line.
+pub fn marks_a_line(tag_name: &str) -> bool {
+    matches!(
+        tag_name,
+        "abbr"
+            | "b"
+            | "caption"
+            | "cite"
+            | "del"
+            | "dfn"
+            | "em"
+            | "figcaption"
+            | "i"
+            | "ins"
+            | "legend"
+            | "mark"
+            | "q"
+            | "rp"
+            | "rt"
+            | "s"
+            | "strike"
+            | "strong"
+            | "sub"
+            | "summary"
+            | "sup"
+            | "u"
+            | "var"
+    )
+}
+
+/// Break each line, from the one that holds `from` on, so that nothing stands before a code fence
+/// or right after a closing one.
+///
+/// Page backticks are escaped, so an unescaped run of three or more is the converter's own.
+pub fn keep_fences_on_their_lines(buffer: &mut String, from: usize) {
+    let mut from = from.min(buffer.len());
+    while !buffer.is_char_boundary(from) {
+        from -= 1;
+    }
+    let line_start = buffer[..from].rfind('\n').map_or(0, |at| at + 1);
+    let tail = buffer.split_off(line_start);
+    for line in tail.split_inclusive('\n') {
+        push_with_its_fence_apart(buffer, line);
+    }
+}
+
+/// The length of the indent, the quote markers and the list markers that `before` starts with.
+fn block_prefix_length(before: &str) -> usize {
+    let mut rest = before;
+    loop {
+        let trimmed = rest.trim_start_matches([' ', '\t', '>']);
+        let digits = trimmed.bytes().take_while(u8::is_ascii_digit).count();
+        let marker = if trimmed.starts_with(['-', '*', '+']) {
+            1
+        } else if digits > 0 && trimmed[digits..].starts_with(['.', ')']) {
+            digits + 1
+        } else {
+            0
+        };
+        match trimmed.get(marker..) {
+            Some(after) if marker > 0 && after.starts_with([' ', '\t']) => rest = after,
+            _ => return before.len() - trimmed.len(),
+        }
+    }
+}
+
+fn push_with_its_fence_apart(buffer: &mut String, line: &str) {
+    let text = line.strip_suffix('\n').unwrap_or(line);
+    let bytes = text.as_bytes();
+    let run = bytes.windows(3).enumerate().find_map(|(at, window)| {
+        let fence = (window == b"```" || window == b"~~~") && !is_escaped(bytes, at);
+        fence.then(|| {
+            (
+                at,
+                at + bytes[at..].iter().take_while(|&&byte| byte == window[0]).count(),
+            )
+        })
+    });
+    let Some((start, end)) = run else {
+        buffer.push_str(line);
+        return;
+    };
+    let before = &text[..start];
+    // ~keep The indent, the quote markers and the column of a list item go before each part.
+    let prefix_length = block_prefix_length(before);
+    let prefix: String = before[..prefix_length]
+        .chars()
+        .map(|c| if c == '>' || c == '\t' { c } else { ' ' })
+        .collect();
+    buffer.push_str(before);
+    if prefix_length < before.len() {
+        buffer.push('\n');
+        buffer.push_str(&prefix);
+    }
+    let rest = &text[end..];
+    if !rest.is_empty() && rest.bytes().all(|byte| byte.is_ascii_punctuation()) {
+        buffer.push_str(&text[start..end]);
+        buffer.push('\n');
+        buffer.push_str(&prefix);
+        buffer.push_str(rest);
+    } else {
+        buffer.push_str(&text[start..]);
+    }
+    if line.ends_with('\n') {
+        buffer.push('\n');
+    }
+}
 
 #[cfg(test)]
 use block::block_opener_offset;
@@ -23,6 +130,7 @@ pub use block::{
     escape_djot_continuation_line_start, escape_djot_list_item_start, escape_paragraph_start, first_ordered_marker_len,
     is_block_level_name, is_heading_underline, is_rule, leading_indent, line_opens_block, opens_block,
 };
+pub use djot::separate_djot_code_spans;
 
 /// Whether `text` ends in a `!` that no backslash escapes: a link written after it reads as an
 /// image (issue #1017).
@@ -150,9 +258,7 @@ impl ChildStart {
         let escaped = self.after_bang
             && text.get(..self.at).is_some_and(|before| before.ends_with('\\'))
             && text.get(self.at..).is_some_and(|after| after.starts_with("!["));
-        // ~keep A join escape of the character before the recorded place moves it the same way.
-        let split = is_escaped(text.as_bytes(), self.at);
-        if escaped || split { self.at + 1 } else { self.at }
+        if escaped { self.at + 1 } else { self.at }
     }
 }
 
@@ -399,242 +505,43 @@ fn escape_label_brackets(text: &str) -> Cow<'_, str> {
     Cow::Owned(result)
 }
 
-/// The longest link label `CommonMark` reads.
-const MAX_LABEL_LEN: usize = 999;
-
-/// Where [`escape_page_link_shapes`] writes.
-#[derive(Clone, Copy)]
-pub struct PageText {
-    pub format: OutputFormat,
-    /// False where no line can define a reference, as in a heading or a table cell.
-    pub definitions: bool,
-}
-
-/// Escape what makes a link, an image, an autolink, a reference definition, a tag or, in Djot,
-/// raw syntax or an attribute set out of page text, without `escape_misc`, and every page
-/// backtick that no run on its line closes. `from` is where the new text starts in `buffer`.
-/// Returns whether it escaped anything.
+/// Put a backslash before every `<`, backtick, `[` and `]` of the page text that starts at `from`,
+/// and in Djot before every `{`, `}` and `~`, unless one stands before it already. So page text
+/// opens no raw HTML, autolink, code span, link, image, reference definition, footnote, raw block
+/// or attribute set. Returns whether it escaped anything.
 ///
-/// A code span that the text holds is left as it is.
-///
-/// ~keep Every decision is made here, from the text being written: a later element can write the
-/// ~keep rest of a shape anywhere after it, so whatever the text leaves open is escaped. A link
-/// ~keep the converter writes does not pass through here.
-pub fn escape_page_link_shapes(buffer: &mut String, from: usize, page: PageText) -> bool {
-    let djot = page.format == OutputFormat::Djot;
-    let length = buffer.len();
-    escape_adjacent_backticks(buffer, from);
-    let bytes = buffer.as_bytes();
-    let (spans, unpaired) = pair_backticks(bytes, from);
-    let mut escapes = unpaired;
-    for at in from..bytes.len() {
-        let before = at.checked_sub(1).map(|index| bytes[index]);
-        let found = match bytes[at] {
-            b'(' | b'[' if before == Some(b']') && !is_escaped(bytes, at - 1) => Some(at),
-            b'[' if before == Some(b'!') && !is_escaped(bytes, at - 1) => Some(at),
-            b':' if page.definitions && before == Some(b']') && ends_definition_label(bytes, at - 1) => Some(at),
-            b'<' if can_go_on(&bytes[at + 1..]) => Some(at),
-            b'<' if opens_autolink(&bytes[at + 1..], djot) || opens_raw_html_tag(bytes, at) => Some(at),
-            b'{' if djot && opens_attributes(&bytes[at + 1..]) => Some(at),
-            b'=' if djot && follows_fence(bytes, at) => Some(at),
-            _ => None,
+/// ~keep The escape of a character reads no other character. A later step trims, joins and wraps
+/// ~keep what is written, so whatever a decision reads can be gone or new when a reader sees it.
+/// ~keep `tildes` is set where the converter writes `~~~` fences, which page text must not close.
+pub fn escape_page_markup(buffer: &mut String, from: usize, format: OutputFormat, tildes: bool) -> bool {
+    let djot = format == OutputFormat::Djot;
+    let mut escapes = Vec::new();
+    let mut backslashes = 0usize;
+    for (index, &byte) in buffer.as_bytes().iter().enumerate().skip(from) {
+        let marker = match byte {
+            b'<' | b'`' | b'[' | b']' => true,
+            b'{' | b'}' => djot,
+            b'~' => djot || tildes,
+            _ => false,
         };
-        let in_code = |index: usize| {
-            let after = spans.partition_point(|&(start, _)| start <= index);
-            after > 0 && index < spans[after - 1].1
-        };
-        if let Some(index) = found.filter(|&index| !is_escaped(bytes, index) && !in_code(index)) {
+        if marker && backslashes.is_multiple_of(2) {
             escapes.push(index);
         }
+        backslashes = if byte == b'\\' { backslashes + 1 } else { 0 };
     }
-    escapes.sort_unstable();
-    insert_backslashes(buffer, &escapes);
-    if djot {
-        separate_from_code_spans(buffer, from);
-    }
-    buffer.len() != length
+    insert_backslashes(buffer, &escapes)
 }
 
-/// What stands between a code span and an escape after it in Djot: an attribute set that says nothing.
-const EMPTY_ATTRIBUTES: &str = "{}";
-
-/// Whether a backslash run at `at`, straight after a backtick run, escapes a `<` or a backtick, or
-/// ends the buffer so that what is written next may be either.
+/// Keep the code span that starts at `at` apart from a backtick before it: two runs that touch
+/// are one longer run, which closes where neither did.
 ///
-/// ~keep jotdown ignores a backslash that follows a code span, so `` `a`\<javascript:x> `` is a link.
-/// ~keep A hard break is a backslash before a line end and stays as it is.
-fn escapes_after_code_span(bytes: &[u8], at: usize) -> bool {
-    at > 0
-        && bytes.get(at) == Some(&b'\\')
-        && bytes[at - 1] == b'`'
-        && !is_escaped(bytes, at - 1)
-        && matches!(
-            bytes[at..].iter().find(|&&byte| byte != b'\\'),
-            None | Some(b'<' | b'`')
-        )
-}
-
-/// Keep every such escape from `from` on apart from the code span before it, in one pass.
-fn separate_from_code_spans(buffer: &mut String, from: usize) {
+/// ~keep A space is written after any backtick: a code span that ends in a backslash closes with
+/// ~keep the same two characters as an escaped backtick of the page.
+pub fn separate_code_spans(buffer: &mut String, at: usize) {
     let bytes = buffer.as_bytes();
-    // ~keep A backtick run that opens a span of this text closes no span before it.
-    let (spans, _) = pair_backticks(bytes, from);
-    let inside = |at: usize| {
-        let after = spans.partition_point(|&(start, _)| start < at);
-        after > 0 && at < spans[after - 1].1
-    };
-    let seams: Vec<usize> = (from..bytes.len())
-        .filter(|&at| escapes_after_code_span(bytes, at) && !inside(at))
-        .collect();
-    let Some(&first) = seams.first() else {
-        return;
-    };
-    let tail = buffer.split_off(first);
-    let mut copied = 0;
-    for seam in seams {
-        buffer.push_str(&tail[copied..seam - first]);
-        buffer.push_str(EMPTY_ATTRIBUTES);
-        copied = seam - first;
-    }
-    buffer.push_str(&tail[copied..]);
-}
-
-/// Whether what is written after `rest`, the text after a `<`, can make markup of it: no white
-/// space, `<` or `>` ends its word. A number stays, as in `1<2`: no tag or scheme starts so.
-fn can_go_on(rest: &[u8]) -> bool {
-    let number = rest.first().is_some_and(u8::is_ascii_digit)
-        && rest.iter().all(|&byte| byte.is_ascii_digit() || b".,%".contains(&byte));
-    !number && rest.iter().all(|&byte| byte > b' ' && !matches!(byte, b'<' | b'>'))
-}
-
-/// Escape a `[` that starts the page text from `from` on, when the page text before it ends in
-/// `!`, and record whether this text does.
-///
-/// ~keep Two elements can split an image, `!<sup>[a]</sup>`, and each writes into its own buffer.
-/// ~keep So the text remembers the `!`, and no written output is read back.
-pub fn escape_bracket_after_bang(ctx: &Context, buffer: &mut String, from: usize) {
-    let Some(text) = buffer.get(from..).filter(|text| !text.trim().is_empty()) else {
-        return;
-    };
-    let ends_in_bang = ends_with_unescaped_bang(text);
-    let split_image = ctx.page_bang.get() && text.starts_with('[') && !buffer[..from].ends_with('\n');
-    ctx.page_bang.set(ends_in_bang);
-    if split_image && !is_escaped(buffer.as_bytes(), from) {
-        buffer.insert(from, '\\');
-    }
-}
-
-/// Escape a backtick run at `from` that would lengthen the run that closes a code span before it.
-fn escape_adjacent_backticks(buffer: &mut String, from: usize) {
-    let bytes = buffer.as_bytes();
-    if from == 0 || bytes.get(from) != Some(&b'`') || bytes[from - 1] != b'`' || is_escaped(bytes, from - 1) {
-        return;
-    }
-    let run = bytes[from..].iter().take_while(|&&byte| byte == b'`').count();
-    let escapes: Vec<usize> = (from..from + run).collect();
-    insert_backslashes(buffer, &escapes);
-}
-
-/// Escape a shape of two neighbouring characters that the write at `at` put together. It reads
-/// no further back than the character before `at`, apart from the label of a definition.
-pub fn escape_join(buffer: &mut String, at: usize, format: OutputFormat, definitions: bool) {
-    if at == 0 || at >= buffer.len() || !buffer.is_char_boundary(at) {
-        return;
-    }
-    let bytes = buffer.as_bytes();
-    let (before, next) = (bytes[at - 1], bytes[at]);
-    let open = !is_escaped(bytes, at - 1);
-    // ~keep Two runs of backticks that touch are one longer run, which closes where neither did.
-    // ~keep The converter merges its own adjacent spans, so one of these runs is the page's.
-    if before == b'`' && next == b'`' && open {
+    if at > 0 && bytes.get(at) == Some(&b'`') && bytes[at - 1] == b'`' {
         buffer.insert(at, ' ');
-        return;
     }
-    if format == OutputFormat::Djot && escapes_after_code_span(bytes, at) {
-        buffer.insert_str(at, EMPTY_ATTRIBUTES);
-        return;
-    }
-    let joined = match (before, next) {
-        (b']', b'(') if open => Some(at),
-        (b']', b':') if definitions && ends_definition_label(bytes, at - 1) => Some(at),
-        _ => None,
-    };
-    let fence = (format == OutputFormat::Djot)
-        .then(|| {
-            let spaces = bytes[at..]
-                .iter()
-                .take_while(|&&byte| matches!(byte, b' ' | b'\t'))
-                .count();
-            Some(at + spaces).filter(|&index| bytes.get(index) == Some(&b'=') && follows_fence(bytes, index))
-        })
-        .flatten();
-    let raw = (format == OutputFormat::Djot && before == b'`' && open)
-        .then(|| raw_format_end(bytes, at))
-        .flatten();
-    let mut escapes: Vec<usize> = [joined, fence, raw].into_iter().flatten().collect();
-    escapes.sort_unstable();
-    escapes.dedup();
-    insert_backslashes(buffer, &escapes);
-}
-
-/// The `}` of a `{=format}` at `at`, which a code span before it turns into raw syntax. A mark
-/// writes the `{=` itself, so the page text after it spells the rest.
-fn raw_format_end(bytes: &[u8], at: usize) -> Option<usize> {
-    let name = bytes[at..].strip_prefix(b"{=")?;
-    let length = name.iter().take_while(|byte| byte.is_ascii_alphanumeric()).count();
-    (length > 0 && name.get(length) == Some(&b'}')).then_some(at + 2 + length)
-}
-
-/// Whether `rest`, the text after a `{`, can start a Djot attribute set: a class, an id, a
-/// comment, a raw format or a key with `=`, or a part of one that a later element completes.
-fn opens_attributes(rest: &[u8]) -> bool {
-    let mut rest = rest.iter().skip_while(|byte| byte.is_ascii_whitespace()).copied();
-    match rest.next() {
-        None | Some(b'.' | b'#' | b'%' | b'=') => true,
-        Some(first) => {
-            let is_key = |byte: u8| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b':' | b'-');
-            // ~keep White space alone may remain: the next element can write the `=`.
-            is_key(first)
-                && rest
-                    .find(|&byte| !is_key(byte) && !byte.is_ascii_whitespace())
-                    .is_none_or(|byte| byte == b'=')
-        }
-    }
-}
-
-/// The code spans of the text from `from` on, and each backtick of the runs that no run of the
-/// same length on the same line closes.
-///
-/// ~keep A later block can start at any line, so a run never pairs across one.
-fn pair_backticks(bytes: &[u8], from: usize) -> (Vec<(usize, usize)>, Vec<usize>) {
-    let mut runs = Vec::new();
-    let (mut at, mut line) = (from, 0usize);
-    while at < bytes.len() {
-        let length = bytes[at..].iter().take_while(|&&byte| byte == b'`').count();
-        if length > 0 {
-            runs.push((at, line, length));
-        }
-        line += usize::from(bytes[at] == b'\n');
-        at += length.max(1);
-    }
-    let mut closers = vec![None; runs.len()];
-    let mut next_of_length = HashMap::new();
-    for (index, &(_, line, length)) in runs.iter().enumerate().rev() {
-        closers[index] = next_of_length.insert((line, length), index);
-    }
-    let (mut spans, mut unpaired, mut index) = (Vec::new(), Vec::new(), 0);
-    while index < runs.len() {
-        let (start, _, length) = runs[index];
-        // ~keep A backslash makes the first backtick of an opening run text.
-        if let Some(close) = closers[index].filter(|_| !is_escaped(bytes, start)) {
-            spans.push((start, runs[close].0 + length));
-            index = close + 1;
-        } else {
-            unpaired.extend(start + usize::from(is_escaped(bytes, start))..start + length);
-            index += 1;
-        }
-    }
-    (spans, unpaired)
 }
 
 /// Write a backslash before each position of `escapes`, which ascend. Returns whether any did.
@@ -656,77 +563,6 @@ fn insert_backslashes(buffer: &mut String, escapes: &[usize]) -> bool {
 
 pub fn is_escaped(bytes: &[u8], index: usize) -> bool {
     bytes.len() > index && bytes[..index].iter().rev().take_while(|&&byte| byte == b'\\').count() % 2 == 1
-}
-
-/// Whether only markers of block quotes and list items stand before `index` on its line.
-fn starts_a_line(bytes: &[u8], index: usize) -> bool {
-    bytes[..index]
-        .iter()
-        .rev()
-        .take_while(|&&byte| byte != b'\n')
-        .all(|&byte| {
-            matches!(
-                byte,
-                b' ' | b'\t' | b'>' | b'-' | b'*' | b'+' | b'.' | b')' | b'0'..=b'9'
-            )
-        })
-}
-
-/// Whether the `]` at `close` ends a label that opens a line, so `:` makes it a definition.
-fn ends_definition_label(bytes: &[u8], close: usize) -> bool {
-    if is_escaped(bytes, close) {
-        return false;
-    }
-    // ~keep No cap on the length: Djot has none. The search stops at the bracket before, so all
-    // ~keep the searches of a text are linear. A buffer that holds no bracket before can be the
-    // ~keep end of a label that another element opened.
-    (0..close)
-        .rev()
-        .find(|&index| matches!(bytes[index], b'[' | b']') && !is_escaped(bytes, index))
-        .is_none_or(|open| bytes[open] == b'[' && starts_a_line(bytes, open))
-}
-
-/// Whether `rest`, the text after a `<`, starts an autolink.
-///
-/// ~keep The `>` can come from a later element, so an address that reaches the end of the text
-/// ~keep counts; white space or a `<` before any `>` ends it. `CommonMark` takes a URI scheme or
-/// ~keep an email address; Djot takes any run without white space that holds `:` or `@`.
-fn opens_autolink(rest: &[u8], djot: bool) -> bool {
-    let run = |accepts: fn(u8) -> bool| rest.iter().take_while(|&&byte| accepts(byte)).count();
-    let address_end = |marker: usize| {
-        rest[marker..]
-            .iter()
-            .find(|&&byte| byte <= b' ' || matches!(byte, b'<' | b'>'))
-            .is_none_or(|&byte| byte == b'>')
-    };
-    if djot {
-        let marker = run(|byte| byte > b' ' && !matches!(byte, b'<' | b'>' | b':' | b'@'));
-        return matches!(rest.get(marker), Some(b':' | b'@')) && address_end(marker);
-    }
-    let scheme = run(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'-' | b'.'));
-    if (2..=32).contains(&scheme) && rest[0].is_ascii_alphabetic() && rest.get(scheme) == Some(&b':') {
-        return address_end(scheme);
-    }
-    let local = run(|byte| byte.is_ascii_alphanumeric() || b".!#$%&'*+/=?^_`{|}~-".contains(&byte));
-    local > 0
-        && rest.get(local) == Some(&b'@')
-        && rest.get(local + 1).is_some_and(u8::is_ascii_alphanumeric)
-        && address_end(local)
-}
-
-/// Whether `bytes[at]` follows a code fence, where `=` names a Djot raw block.
-fn follows_fence(bytes: &[u8], at: usize) -> bool {
-    let spaces = bytes[..at]
-        .iter()
-        .rev()
-        .take_while(|&&byte| matches!(byte, b' ' | b'\t'))
-        .count();
-    let end = at - spaces;
-    let Some(&marker @ (b'`' | b'~')) = end.checked_sub(1).and_then(|index| bytes.get(index)) else {
-        return false;
-    };
-    let run = bytes[..end].iter().rev().take_while(|&&byte| byte == marker).count();
-    run >= 3 && starts_a_line(bytes, end - run)
 }
 
 /// Escape every `|` in a Markdown table cell that no backslash escapes yet.
