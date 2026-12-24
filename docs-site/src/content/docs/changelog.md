@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   backtick run would touch that of a code span. Apart from that space the rendered text is the same. Other prose,
   code spans, code blocks and the links and images the converter writes are unchanged.
 - In Djot, page text can no longer attach attributes, such as event handlers, to the element before it.
+- In Djot, `{}` is written between a code span and an escaped `<` or backtick after it. Some Djot readers
+  ignore a backslash in that position, which left a `<javascript:...>` in page text as a live link.
 
 ### Fixed
 

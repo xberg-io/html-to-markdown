@@ -449,7 +449,54 @@ pub fn escape_page_link_shapes(buffer: &mut String, from: usize, page: PageText)
     }
     escapes.sort_unstable();
     insert_backslashes(buffer, &escapes);
+    if djot {
+        separate_from_code_spans(buffer, from);
+    }
     buffer.len() != length
+}
+
+/// What stands between a code span and an escape after it in Djot: an attribute set that says nothing.
+const EMPTY_ATTRIBUTES: &str = "{}";
+
+/// Whether a backslash run at `at`, straight after a backtick run, escapes a `<` or a backtick, or
+/// ends the buffer so that what is written next may be either.
+///
+/// ~keep jotdown ignores a backslash that follows a code span, so `` `a`\<javascript:x> `` is a link.
+/// ~keep A hard break is a backslash before a line end and stays as it is.
+fn escapes_after_code_span(bytes: &[u8], at: usize) -> bool {
+    at > 0
+        && bytes.get(at) == Some(&b'\\')
+        && bytes[at - 1] == b'`'
+        && !is_escaped(bytes, at - 1)
+        && matches!(
+            bytes[at..].iter().find(|&&byte| byte != b'\\'),
+            None | Some(b'<' | b'`')
+        )
+}
+
+/// Keep every such escape from `from` on apart from the code span before it, in one pass.
+fn separate_from_code_spans(buffer: &mut String, from: usize) {
+    let bytes = buffer.as_bytes();
+    // ~keep A backtick run that opens a span of this text closes no span before it.
+    let (spans, _) = pair_backticks(bytes, from);
+    let inside = |at: usize| {
+        let after = spans.partition_point(|&(start, _)| start < at);
+        after > 0 && at < spans[after - 1].1
+    };
+    let seams: Vec<usize> = (from..bytes.len())
+        .filter(|&at| escapes_after_code_span(bytes, at) && !inside(at))
+        .collect();
+    let Some(&first) = seams.first() else {
+        return;
+    };
+    let tail = buffer.split_off(first);
+    let mut copied = 0;
+    for seam in seams {
+        buffer.push_str(&tail[copied..seam - first]);
+        buffer.push_str(EMPTY_ATTRIBUTES);
+        copied = seam - first;
+    }
+    buffer.push_str(&tail[copied..]);
 }
 
 /// Whether what is written after `rest`, the text after a `<`, can make markup of it: no white
@@ -501,6 +548,10 @@ pub fn escape_join(buffer: &mut String, at: usize, format: OutputFormat, definit
     // ~keep The converter merges its own adjacent spans, so one of these runs is the page's.
     if before == b'`' && next == b'`' && open {
         buffer.insert(at, ' ');
+        return;
+    }
+    if format == OutputFormat::Djot && escapes_after_code_span(bytes, at) {
+        buffer.insert_str(at, EMPTY_ATTRIBUTES);
         return;
     }
     let joined = match (before, next) {

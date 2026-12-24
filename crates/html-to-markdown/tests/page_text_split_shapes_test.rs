@@ -479,7 +479,10 @@ fn a_long_link_after_a_bracket_stays_a_link() {
 fn a_code_span_after_a_line_break_stays_whole() {
     for (html, expected) in [
         ("<p>a<br><code>b</code> c</p>", "`b` c"),
-        ("<p>a<br><code>&lt;javascript:x&gt;</code>`</p>", "`<javascript:x>`\\`"),
+        (
+            "<p>a<br><code>&lt;javascript:x&gt;</code>`</p>",
+            "`<javascript:x>`{}\\`",
+        ),
     ] {
         for content in render_all(html, OutputFormat::Djot, LinkStyle::Inline) {
             assert!(content.contains(expected), "{html} -> {content:?}");
@@ -518,5 +521,27 @@ fn a_page_backtick_run_does_not_lengthen_a_code_span() {
     let html = "<p>``a``<code>x``&lt;img src=x onerror=alert(1)&gt;</code></p>";
     for content in markdown_of(html) {
         assert!(!markdown_leak(&content), "{content:?}");
+    }
+}
+
+/// jotdown ignores a backslash that follows a code span.
+#[test]
+fn a_djot_code_span_does_not_swallow_the_escape_of_an_angle_bracket() {
+    for tail in [
+        "&lt;javascript:x&gt;",
+        "<span>&lt;javascript:x&gt;</span>",
+        "<sup></sup>&lt;javascript:x&gt;",
+        "\\&lt;javascript:x&gt;",
+        "`a`&lt;javascript:x&gt;",
+        "<span>\\</span>&lt;javascript:x&gt;",
+    ] {
+        let html = format!("<p><code>c</code>{tail}</p>");
+        let options = ConversionOptions {
+            output_format: OutputFormat::Djot,
+            ..Default::default()
+        };
+        let content = convert(&html, Some(options)).unwrap().content.unwrap_or_default();
+        assert!(!content.contains("c`\\"), "{html}: {content:?}");
+        assert!(content.contains("`{}\\"), "{html}: {content:?}");
     }
 }
