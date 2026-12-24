@@ -69,18 +69,18 @@ From Wikipedia, the free encyclopedia
 | [Developer](/wiki/Software_developer "Software developer")                                                                                                                                               | The Rust Team                                                                                                                                                                                            |
 | First appeared                                                                                                                                                                                           | January 19, 2012; 13 years ago                                                                                                                                                                           |
 |                                                                                                                                                                                                          | |
-| [Stable release](/wiki/Software_release_life_cycle "Software release life cycle")                                                                                                                        | 1.90.0[[1]](#cite_note-wikidata-625dfa02256b12affe5cdb18bbe05fea7b2cb7a3-v20-1) [![Edit this on Wikidata](//upload.wikimedia.org/wikipedia/en/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png)](https://www.wikidata.org/wiki/Q575650?uselang=en#P348 "Edit this on Wikidata") / September 18, 2025; 13 days ago |
+| [Stable release](/wiki/Software_release_life_cycle "Software release life cycle")                                                                                                                        | 1.90.0[\[1\]](#cite_note-wikidata-625dfa02256b12affe5cdb18bbe05fea7b2cb7a3-v20-1) [![Edit this on Wikidata](//upload.wikimedia.org/wikipedia/en/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png)](https://www.wikidata.org/wiki/Q575650?uselang=en#P348 "Edit this on Wikidata") / September 18, 2025; 13 days ago |
 | [Typing discipline](/wiki/Type_system "Type system")                                                                                                                                                     | [Affine](/wiki/Affine_type_system "Affine type system") [inferred](/wiki/Type_inference "Type inference") [nominal](/wiki/Nominal_type_system "Nominal type system") [static](/wiki/Static_typing "Static typing") [strong](/wiki/Strong_and_weak_typing "Strong and weak typing") |
 | Implementation language                                                                                                                                                                                  | [OCaml](/wiki/OCaml "OCaml") (2006–2011) Rust (2012–present)                                                                                                                                             |
-| [Platform](/wiki/Computing_platform "Computing platform")                                                                                                                                                | [Cross-platform](/wiki/Cross-platform_software "Cross-platform software")[[note 1]](#cite_note-3)                                                                                                        |
-| [OS](/wiki/Operating_system "Operating system")                                                                                                                                                          | [Cross-platform](/wiki/Cross-platform_software "Cross-platform software")[[note 2]](#cite_note-4)                                                                                                        |
-| [License](/wiki/Software_license "Software license")                                                                                                                                                     | [MIT](/wiki/MIT_License "MIT License"), [Apache 2.0](/wiki/Apache_License "Apache License")[[note 3]](#cite_note-7)                                                                                      |
+| [Platform](/wiki/Computing_platform "Computing platform")                                                                                                                                                | [Cross-platform](/wiki/Cross-platform_software "Cross-platform software")[\[note 1\]](#cite_note-3)                                                                                                      |
+| [OS](/wiki/Operating_system "Operating system")                                                                                                                                                          | [Cross-platform](/wiki/Cross-platform_software "Cross-platform software")[\[note 2\]](#cite_note-4)                                                                                                      |
+| [License](/wiki/Software_license "Software license")                                                                                                                                                     | [MIT](/wiki/MIT_License "MIT License"), [Apache 2.0](/wiki/Apache_License "Apache License")[\[note 3\]](#cite_note-7)                                                                                    |
 | [Filename extensions](/wiki/Filename_extension "Filename extension")                                                                                                                                     | `.rs`, `.rlib`                                                                                                                                                                                           |
 | Website                                                                                                                                                                                                  | [rust-lang.org](https://www.rust-lang.org/)                                                                                                                                                              |
 | Influenced by                                                                                                                                                                                            | |
-| [Alef](/wiki/Alef_(programming_language) "Alef (programming language)") [BETA](/wiki/BETA_(programming_language) "BETA (programming language)") [CLU](/wiki/CLU_(programming_language) "CLU (programming language)") [C#](/wiki/C_Sharp_(programming_language) "C Sharp (programming language)") [C++](/wiki/C%2B%2B "C++") [Cyclone](/wiki/Cyclone_(programming_language) "Cyclone (programming language)") [Elm](/wiki/Elm_(programming_language) "Elm (programming language)") [Erlang](/wiki/Erlang_(programming_language) "Erlang (programming language)") [Haskell](/wiki/Haskell "Haskell") [Hermes](/wiki/Hermes_(programming_language) "Hermes (programming language)") [Limbo](/wiki/Limbo_(programming_language) "Limbo (programming language)") [Mesa](/wiki/Mesa_(programming_language) "Mesa (programming language)") [Napier](/wiki/Napier88 "Napier88") [Newsqueak](/wiki/Newsqueak "Newsqueak") [NIL](/wiki/Typestate_analysis "Typestate analysis")[[note 4]](#cite_note-10) [OCaml](/wiki/OCaml "OCaml") [Ruby](/wiki/Ruby_(programming_language) "Ruby (programming language)") [Sather](/wiki/Sather "Sather") [Scheme](/wiki/Scheme_(programming_language) "Scheme (programming language)") [Standard ML](/wiki/Standard_ML "Standard ML") [Swift](/wiki/Swift_(programming_language) "Swift (programming language)")[[7]](#cite_note-11)[[8]](#cite_note-influences-12) | |
+| [Alef](/wiki/Alef_(programming_language) "Alef (programming language)") [BETA](/wiki/BETA_(programming_language) "BETA (programming language)") [CLU](/wiki/CLU_(programming_language) "CLU (programming language)") [C#](/wiki/C_Sharp_(programming_language) "C Sharp (programming language)") [C++](/wiki/C%2B%2B "C++") [Cyclone](/wiki/Cyclone_(programming_language) "Cyclone (programming language)") [Elm](/wiki/Elm_(programming_language) "Elm (programming language)") [Erlang](/wiki/Erlang_(programming_language) "Erlang (programming language)") [Haskell](/wiki/Haskell "Haskell") [Hermes](/wiki/Hermes_(programming_language) "Hermes (programming language)") [Limbo](/wiki/Limbo_(programming_language) "Limbo (programming language)") [Mesa](/wiki/Mesa_(programming_language) "Mesa (programming language)") [Napier](/wiki/Napier88 "Napier88") [Newsqueak](/wiki/Newsqueak "Newsqueak") [NIL](/wiki/Typestate_analysis "Typestate analysis")[\[note 4\]](#cite_note-10) [OCaml](/wiki/OCaml "OCaml") [Ruby](/wiki/Ruby_(programming_language) "Ruby (programming language)") [Sather](/wiki/Sather "Sather") [Scheme](/wiki/Scheme_(programming_language) "Scheme (programming language)") [Standard ML](/wiki/Standard_ML "Standard ML") [Swift](/wiki/Swift_(programming_language) "Swift (programming language)")[\[7\]](#cite_note-11)[\[8\]](#cite_note-influences-12) | |
 | Influenced                                                                                                                                                                                               | |
-| [Idris](/wiki/Idris_(programming_language) "Idris (programming language)")[[9]](#cite_note-13) [Project Verona](/wiki/Project_Verona "Project Verona")[[10]](#cite_note-Project_Verona-14) [SPARK](/wiki/SPARK_(programming_language) "SPARK (programming language)")[[11]](#cite_note-Jaloyan-15) [Swift](/wiki/Swift_(programming_language) "Swift (programming language)")[[12]](#cite_note-Lattner-16) [V](/wiki/V_(programming_language) "V (programming language)")[[13]](#cite_note-17) [Zig](/wiki/Zig_(programming_language) "Zig (programming language)")[[14]](#cite_note-18) | |
+| [Idris](/wiki/Idris_(programming_language) "Idris (programming language)")[\[9\]](#cite_note-13) [Project Verona](/wiki/Project_Verona "Project Verona")[\[10\]](#cite_note-Project_Verona-14) [SPARK](/wiki/SPARK_(programming_language) "SPARK (programming language)")[\[11\]](#cite_note-Jaloyan-15) [Swift](/wiki/Swift_(programming_language) "Swift (programming language)")[\[12\]](#cite_note-Lattner-16) [V](/wiki/V_(programming_language) "V (programming language)")[\[13\]](#cite_note-17) [Zig](/wiki/Zig_(programming_language) "Zig (programming language)")[\[14\]](#cite_note-18) | |
 
 **Rust** is a [general-purpose](/wiki/General-purpose_programming_language "General-purpose programming language") [programming language](/wiki/Programming_language "Programming language"). It is noted for its emphasis on [performance](/wiki/Computer_performance "Computer performance"), [type safety](/wiki/Type_safety "Type safety"), [concurrency](/wiki/Concurrency_(computer_science) "Concurrency (computer science)"), and [memory safety](/wiki/Memory_safety "Memory safety").
 
@@ -101,151 +101,151 @@ studied academically and has a growing community of developers.
 
 ## Etymology
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=1 "Edit section: Etymology")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=1 "Edit section: Etymology")\]
 
 Rust was named for the [group of fungi](/wiki/Rust_(fungus) "Rust (fungus)") that are
-"over-engineered for survival".[[15]](#cite_note-MITTechReview-19) The Rust logo was developed in 2011 based on a bicycle [chainring](/wiki/Crankset#Chainring "Crankset").[[16]](#cite_note-20)
+"over-engineered for survival".[\[15\]](#cite_note-MITTechReview-19) The Rust logo was developed in 2011 based on a bicycle [chainring](/wiki/Crankset#Chainring "Crankset").[\[16\]](#cite_note-20)
 
 ## History
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=2 "Edit section: History")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=2 "Edit section: History")\]
 
 ### 2006–2009: Early years
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=3 "Edit section: 2006–2009: Early years")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=3 "Edit section: 2006–2009: Early years")\]
 
 [![](//upload.wikimedia.org/wikipedia/commons/thumb/d/dd/MozillaCaliforniaHeadquarters.JPG/250px-MozillaCaliforniaHeadquarters.JPG)](/wiki/File:MozillaCaliforniaHeadquarters.JPG)
 
 *Mozilla Foundation headquarters, 650 Castro Street in [Mountain View, California](/wiki/Mountain_View,_California "Mountain View, California"), June 2009*
 
 Rust began as a personal project by [Mozilla](/wiki/Mozilla "Mozilla") employee Graydon Hoare in
-2006.[[15]](#cite_note-MITTechReview-19) Hoare started the project due to his frustration with a broken elevator in his
-apartment building.[[15]](#cite_note-MITTechReview-19) During the time period between 2006 and 2009, Rust was not publicized to others
-at Mozilla and was written in Hoare's free time;[[17]](#cite_note-Klabnik2016ACMHistory-21): 7:50 Hoare began speaking about the language around 2009 after a small group at
-Mozilla became interested in the project.[[18]](#cite_note-Hoare2010-22) Hoare emphasized prioritizing good ideas from old languages over new
-development, citing languages including [CLU](/wiki/CLU_(programming_language) "CLU (programming language)") (1974), [BETA](/wiki/BETA_(programming_language) "BETA (programming language)") (1975), [Mesa](/wiki/Mesa_(programming_language) "Mesa (programming language)") (1977), NIL (1983),[[note 5]](#cite_note-23) [Erlang](/wiki/Erlang_(programming_language) "Erlang (programming language)") (1987), [Newsqueak](/wiki/Newsqueak "Newsqueak") (1988), [Napier](/wiki/Napier88 "Napier88") (1988), [Hermes](/wiki/Hermes_(programming_language) "Hermes (programming language)") (1990), [Sather](/wiki/Sather "Sather") (1990), [Alef](/wiki/Alef_(programming_language) "Alef (programming language)") (1992), and [Limbo](/wiki/Limbo_(programming_language) "Limbo (programming language)") (1996) as influences, stating "many older languages [are] better than new ones",
+2006.[\[15\]](#cite_note-MITTechReview-19) Hoare started the project due to his frustration with a broken elevator in his
+apartment building.[\[15\]](#cite_note-MITTechReview-19) During the time period between 2006 and 2009, Rust was not publicized to others
+at Mozilla and was written in Hoare's free time;[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 7:50 Hoare began speaking about the language around 2009 after a small group at
+Mozilla became interested in the project.[\[18\]](#cite_note-Hoare2010-22) Hoare emphasized prioritizing good ideas from old languages over new
+development, citing languages including [CLU](/wiki/CLU_(programming_language) "CLU (programming language)") (1974), [BETA](/wiki/BETA_(programming_language) "BETA (programming language)") (1975), [Mesa](/wiki/Mesa_(programming_language) "Mesa (programming language)") (1977), NIL (1983),[\[note 5\]](#cite_note-23) [Erlang](/wiki/Erlang_(programming_language) "Erlang (programming language)") (1987), [Newsqueak](/wiki/Newsqueak "Newsqueak") (1988), [Napier](/wiki/Napier88 "Napier88") (1988), [Hermes](/wiki/Hermes_(programming_language) "Hermes (programming language)") (1990), [Sather](/wiki/Sather "Sather") (1990), [Alef](/wiki/Alef_(programming_language) "Alef (programming language)") (1992), and [Limbo](/wiki/Limbo_(programming_language) "Limbo (programming language)") (1996) as influences, stating "many older languages \[are\] better than new ones",
 and describing the language as "technology from the past come to save the future
-from itself."[[17]](#cite_note-Klabnik2016ACMHistory-21): 8:17 [[18]](#cite_note-Hoare2010-22) Early Rust developer Manish Goregaokar similarly described Rust as being based
-on "mostly decades-old research."[[15]](#cite_note-MITTechReview-19)
+from itself."[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 8:17 [\[18\]](#cite_note-Hoare2010-22) Early Rust developer Manish Goregaokar similarly described Rust as being based
+on "mostly decades-old research."[\[15\]](#cite_note-MITTechReview-19)
 
 During the early years, the Rust [compiler](/wiki/Compiler "Compiler") was written in about
-38,000 lines of [OCaml](/wiki/OCaml "OCaml").[[17]](#cite_note-Klabnik2016ACMHistory-21): 15:34 [[19]](#cite_note-OCamlCompiler-24) Early Rust contained features such as explicit [object-oriented programming](/wiki/Object-oriented_programming "Object-oriented programming") via an `obj` keyword (later removed),[[17]](#cite_note-Klabnik2016ACMHistory-21): 10:08 and a [typestates](/wiki/Typestate_analysis "Typestate analysis") system that would allow variables of a type to be tracked along with state
-changes (such as going from uninitialized to initialized, also removed).[[17]](#cite_note-Klabnik2016ACMHistory-21): 13:12
+38,000 lines of [OCaml](/wiki/OCaml "OCaml").[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 15:34 [\[19\]](#cite_note-OCamlCompiler-24) Early Rust contained features such as explicit [object-oriented programming](/wiki/Object-oriented_programming "Object-oriented programming") via an `obj` keyword (later removed),[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 10:08 and a [typestates](/wiki/Typestate_analysis "Typestate analysis") system that would allow variables of a type to be tracked along with state
+changes (such as going from uninitialized to initialized, also removed).[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 13:12
 
 ### 2009–2012: Mozilla sponsorship
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=4 "Edit section: 2009–2012: Mozilla sponsorship")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=4 "Edit section: 2009–2012: Mozilla sponsorship")\]
 
-Mozilla officially sponsored the Rust project in 2009.[[15]](#cite_note-MITTechReview-19) [Brendan Eich](/wiki/Brendan_Eich "Brendan Eich") and other
+Mozilla officially sponsored the Rust project in 2009.[\[15\]](#cite_note-MITTechReview-19) [Brendan Eich](/wiki/Brendan_Eich "Brendan Eich") and other
 executives, intrigued by the possibility of using Rust for a safe [web browser](/wiki/Web_browser "Web browser") [engine](/wiki/Browser_engine "Browser engine"), placed
 engineers on the project including Patrick Walton, Niko Matsakis, Felix Klock,
-and Manish Goregaokar.[[15]](#cite_note-MITTechReview-19) A conference room taken by the project developers was dubbed "the nerd cave,"
-with a sign placed outside the door.[[15]](#cite_note-MITTechReview-19)
+and Manish Goregaokar.[\[15\]](#cite_note-MITTechReview-19) A conference room taken by the project developers was dubbed "the nerd cave,"
+with a sign placed outside the door.[\[15\]](#cite_note-MITTechReview-19)
 
-During this time period, work had shifted from the initial OCaml compiler to a [self-hosting compiler](/wiki/Self-hosting_(compilers) "Self-hosting (compilers)"), *i.e.*, written in Rust, based on [LLVM](/wiki/LLVM "LLVM").[[20]](#cite_note-Rust0.1-25)[[note 6]](#cite_note-27) The Rust ownership system was also in place by 2010.[[15]](#cite_note-MITTechReview-19)
+During this time period, work had shifted from the initial OCaml compiler to a [self-hosting compiler](/wiki/Self-hosting_(compilers) "Self-hosting (compilers)"), *i.e.*, written in Rust, based on [LLVM](/wiki/LLVM "LLVM").[\[20\]](#cite_note-Rust0.1-25)[\[note 6\]](#cite_note-27) The Rust ownership system was also in place by 2010.[\[15\]](#cite_note-MITTechReview-19)
 
-The first public release, Rust 0.1, was released on January 20, 2012[[22]](#cite_note-Rust0.1a-28) for Windows, Linux, and MacOS.[[23]](#cite_note-ExtremeTechRust0.1-29) The early 2010s saw increasing involvement from open source volunteers outside
+The first public release, Rust 0.1, was released on January 20, 2012[\[22\]](#cite_note-Rust0.1a-28) for Windows, Linux, and MacOS.[\[23\]](#cite_note-ExtremeTechRust0.1-29) The early 2010s saw increasing involvement from open source volunteers outside
 of Mozilla and outside of the United States. At Mozilla, executives would
 eventually employ over a dozen engineers to work on Rust full time over the next
-decade.[[15]](#cite_note-MITTechReview-19)
+decade.[\[15\]](#cite_note-MITTechReview-19)
 
 ### 2012–2015: Evolution
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=5 "Edit section: 2012–2015: Evolution")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=5 "Edit section: 2012–2015: Evolution")\]
 
 The years from 2012 to 2015 were marked by substantial changes to the Rust [type system](/wiki/Type_system "Type system"), including the
-removal of the typestate system and [garbage collector](/wiki/Garbage_collection_(computer_science) "Garbage collection (computer science)").[[17]](#cite_note-Klabnik2016ACMHistory-21): 18:36 [[15]](#cite_note-MITTechReview-19) Memory management through the ownership system was gradually consolidated and
+removal of the typestate system and [garbage collector](/wiki/Garbage_collection_(computer_science) "Garbage collection (computer science)").[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 18:36 [\[15\]](#cite_note-MITTechReview-19) Memory management through the ownership system was gradually consolidated and
 expanded to prevent memory-related bugs. By 2013, the garbage collector feature
 was rarely used, and was removed by the team in favor of the ownership
-system.[[15]](#cite_note-MITTechReview-19) Other changes during this time included the removal of [pure functions](/wiki/Pure_function "Pure function"), which
-were declared by an explicit `pure` annotation, in March 2013.[[24]](#cite_note-30) Specialized syntax support for [channels](/wiki/Channel_(programming) "Channel (programming)") and various pointer types were removed to simplify the language.[[17]](#cite_note-Klabnik2016ACMHistory-21): 22:32
+system.[\[15\]](#cite_note-MITTechReview-19) Other changes during this time included the removal of [pure functions](/wiki/Pure_function "Pure function"), which
+were declared by an explicit `pure` annotation, in March 2013.[\[24\]](#cite_note-30) Specialized syntax support for [channels](/wiki/Channel_(programming) "Channel (programming)") and various pointer types were removed to simplify the language.[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 22:32
 
 According to Rust developer Steve Klabnik, Rust was influenced during this
 period by developers coming from [C++](/wiki/C%2B%2B "C++") (e.g., low-level performance of
-features), [scripting languages](/wiki/Scripting_language "Scripting language") (e.g., Cargo and package management), and [functional programming](/wiki/Functional_programming "Functional programming") (e.g., type systems development).[[17]](#cite_note-Klabnik2016ACMHistory-21): 30:50
+features), [scripting languages](/wiki/Scripting_language "Scripting language") (e.g., Cargo and package management), and [functional programming](/wiki/Functional_programming "Functional programming") (e.g., type systems development).[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 30:50
 
-Graydon Hoare stepped down from Rust in 2013.[[15]](#cite_note-MITTechReview-19) After Hoare's departure, it evolved organically under a federated governance
-structure, with a "core team" of initially six people,[[17]](#cite_note-Klabnik2016ACMHistory-21): 21:45 around 30-40 developers total across various other teams,[[17]](#cite_note-Klabnik2016ACMHistory-21): 22:22 and a Request for Comments (RFC) process for new language features added in
-March 2014.[[17]](#cite_note-Klabnik2016ACMHistory-21): 33:47 The core team would grow to nine people by 2016[[17]](#cite_note-Klabnik2016ACMHistory-21): 21:45 with over 1600 proposed RFCs.[[17]](#cite_note-Klabnik2016ACMHistory-21): 34:08
+Graydon Hoare stepped down from Rust in 2013.[\[15\]](#cite_note-MITTechReview-19) After Hoare's departure, it evolved organically under a federated governance
+structure, with a "core team" of initially six people,[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 21:45 around 30-40 developers total across various other teams,[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 22:22 and a Request for Comments (RFC) process for new language features added in
+March 2014.[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 33:47 The core team would grow to nine people by 2016[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 21:45 with over 1600 proposed RFCs.[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 34:08
 
 According to Andrew Binstock writing for *[Dr. Dobb's Journal](/wiki/Dr._Dobb%27s_Journal "Dr. Dobb's Journal")* in January 2014, while Rust was "widely viewed as a remarkably elegant
 language", adoption slowed because it radically changed from version to
-version.[[25]](#cite_note-31) Rust development at this time was focused on finalizing the language features
-and moving towards 1.0 so it could begin promising [backward compatibility](/wiki/Backward_compatibility "Backward compatibility").[[17]](#cite_note-Klabnik2016ACMHistory-21): 41:26
+version.[\[25\]](#cite_note-31) Rust development at this time was focused on finalizing the language features
+and moving towards 1.0 so it could begin promising [backward compatibility](/wiki/Backward_compatibility "Backward compatibility").[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 41:26
 
-Six years after Mozilla sponsored its development, the first [stable release](/wiki/Stable_release "Stable release"), Rust 1.0, was published on May 15, 2015.[[15]](#cite_note-MITTechReview-19) A year after the release, the Rust compiler had accumulated over 1,400
+Six years after Mozilla sponsored its development, the first [stable release](/wiki/Stable_release "Stable release"), Rust 1.0, was published on May 15, 2015.[\[15\]](#cite_note-MITTechReview-19) A year after the release, the Rust compiler had accumulated over 1,400
 contributors and there were over 5,000 third-party libraries published on the
-Rust package management website Crates.io.[[17]](#cite_note-Klabnik2016ACMHistory-21): 43:15
+Rust package management website Crates.io.[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 43:15
 
 ### 2015–2020: Servo and early adoption
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=6 "Edit section: 2015–2020: Servo and early adoption")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=6 "Edit section: 2015–2020: Servo and early adoption")\]
 
 [![](//upload.wikimedia.org/wikipedia/commons/thumb/3/39/Home_page_servo_v0.01.png/250px-Home_page_servo_v0.01.png)](/wiki/File:Home_page_servo_v0.01.png)
 
 *Early homepage of Mozilla's [Servo browser engine](/wiki/Servo_(software) "Servo (software)")*
 
-The development of the [Servo browser engine](/wiki/Servo_(software) "Servo (software)") continued in parallel with Rust, jointly funded by Mozilla and [Samsung](/wiki/Samsung "Samsung").[[26]](#cite_note-32) The teams behind the two projects worked in close collaboration; new features in
+The development of the [Servo browser engine](/wiki/Servo_(software) "Servo (software)") continued in parallel with Rust, jointly funded by Mozilla and [Samsung](/wiki/Samsung "Samsung").[\[26\]](#cite_note-32) The teams behind the two projects worked in close collaboration; new features in
 Rust were tested out by the Servo team, and new features in Servo were used to
-give feedback back to the Rust team.[[17]](#cite_note-Klabnik2016ACMHistory-21): 5:41 The first version of Servo was released in 2016.[[15]](#cite_note-MITTechReview-19) The [Firefox](/wiki/Firefox "Firefox") web browser shipped with
-Rust code as of 2016 (version 45),[[17]](#cite_note-Klabnik2016ACMHistory-21): 53:30 [[27]](#cite_note-33) but components of Servo did not appear in Firefox until September 2017 (version
-57) as part of the [Gecko](/wiki/Gecko_(software) "Gecko (software)") and [Quantum](/wiki/Gecko_(software)#Quantum "Gecko (software)") projects.[[28]](#cite_note-34)
+give feedback back to the Rust team.[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 5:41 The first version of Servo was released in 2016.[\[15\]](#cite_note-MITTechReview-19) The [Firefox](/wiki/Firefox "Firefox") web browser shipped with
+Rust code as of 2016 (version 45),[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 53:30 [\[27\]](#cite_note-33) but components of Servo did not appear in Firefox until September 2017 (version
+57) as part of the [Gecko](/wiki/Gecko_(software) "Gecko (software)") and [Quantum](/wiki/Gecko_(software)#Quantum "Gecko (software)") projects.[\[28\]](#cite_note-34)
 
 Improvements were made to the Rust toolchain ecosystem during the years
-following 1.0 including [Rustfmt](#Rustfmt), [integrated development environment](/wiki/Integrated_development_environment "Integrated development environment") integration,[[17]](#cite_note-Klabnik2016ACMHistory-21): 44:56 and a regular compiler testing and release cycle.[[17]](#cite_note-Klabnik2016ACMHistory-21): 46:48 Rust also gained a community [code of conduct](/wiki/Code_of_conduct "Code of conduct") and
-an [IRC](/wiki/IRC "IRC") chat for community discussion.[[17]](#cite_note-Klabnik2016ACMHistory-21): 50:36
+following 1.0 including [Rustfmt](#Rustfmt), [integrated development environment](/wiki/Integrated_development_environment "Integrated development environment") integration,[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 44:56 and a regular compiler testing and release cycle.[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 46:48 Rust also gained a community [code of conduct](/wiki/Code_of_conduct "Code of conduct") and
+an [IRC](/wiki/IRC "IRC") chat for community discussion.[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 50:36
 
 The earliest known adoption outside of Mozilla was by individual projects at
 Samsung, [Facebook](/wiki/Facebook "Facebook") (now [Meta Platforms](/wiki/Meta_Platforms "Meta Platforms")), [Dropbox](/wiki/Dropbox "Dropbox"), and Tilde, Inc. (the
-company behind [ember.js](/wiki/Ember.js "Ember.js")).[[17]](#cite_note-Klabnik2016ACMHistory-21): 55:44 [[15]](#cite_note-MITTechReview-19) [Amazon Web Services](/wiki/Amazon_Web_Services "Amazon Web Services") followed in 2020.[[15]](#cite_note-MITTechReview-19) Engineers acknowledged the risks of adopting a new technology; they cited
+company behind [ember.js](/wiki/Ember.js "Ember.js")).[\[17\]](#cite_note-Klabnik2016ACMHistory-21): 55:44 [\[15\]](#cite_note-MITTechReview-19) [Amazon Web Services](/wiki/Amazon_Web_Services "Amazon Web Services") followed in 2020.[\[15\]](#cite_note-MITTechReview-19) Engineers acknowledged the risks of adopting a new technology; they cited
 performance, lack of a garbage collector, safety, and pleasantness of working in
 the language as reasons for the adoption. Amazon developers cited a finding by
-Portuguese researchers that Rust code used [less energy](/wiki/Energy_efficiency_in_computing "Energy efficiency in computing") compared to similar code written in [Java](/wiki/Java_(programming_language) "Java (programming language)") and [C++](/wiki/C%2B%2B "C++") (behind only [C](/wiki/C_(programming_language) "C (programming language)")).[[15]](#cite_note-MITTechReview-19)[[29]](#cite_note-2017PortugalEnergyStudy-35)[[note 7]](#cite_note-36)
+Portuguese researchers that Rust code used [less energy](/wiki/Energy_efficiency_in_computing "Energy efficiency in computing") compared to similar code written in [Java](/wiki/Java_(programming_language) "Java (programming language)") and [C++](/wiki/C%2B%2B "C++") (behind only [C](/wiki/C_(programming_language) "C (programming language)")).[\[15\]](#cite_note-MITTechReview-19)[\[29\]](#cite_note-2017PortugalEnergyStudy-35)[\[note 7\]](#cite_note-36)
 
 ### 2020–present: Mozilla layoffs and Rust Foundation
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=7 "Edit section: 2020–present: Mozilla layoffs and Rust Foundation")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=7 "Edit section: 2020–present: Mozilla layoffs and Rust Foundation")\]
 
 In August 2020, Mozilla laid off 250 of its 1,000 employees worldwide, as part
-of a corporate restructuring caused by the [COVID-19 pandemic](/wiki/COVID-19_pandemic "COVID-19 pandemic").[[30]](#cite_note-37)[[31]](#cite_note-38) The team behind Servo was disbanded. The event raised concerns about the future
-of Rust.[[32]](#cite_note-39) In the following week, the Rust Core Team acknowledged the severe impact of the
+of a corporate restructuring caused by the [COVID-19 pandemic](/wiki/COVID-19_pandemic "COVID-19 pandemic").[\[30\]](#cite_note-37)[\[31\]](#cite_note-38) The team behind Servo was disbanded. The event raised concerns about the future
+of Rust.[\[32\]](#cite_note-39) In the following week, the Rust Core Team acknowledged the severe impact of the
 layoffs and announced that plans for a Rust foundation were underway. The first
 goal of the foundation would be to take ownership of all [trademarks](/wiki/Trademark "Trademark") and [domain names](/wiki/Domain_name "Domain name") and to take
-financial responsibility for their costs.[[33]](#cite_note-40)
+financial responsibility for their costs.[\[33\]](#cite_note-40)
 
 On February 8, 2021, the formation of the [Rust Foundation](#Rust_Foundation) was announced by five founding
-companies: [Amazon Web Services](/wiki/Amazon_Web_Services "Amazon Web Services"), [Google](/wiki/Google "Google"), [Huawei](/wiki/Huawei "Huawei"), [Microsoft](/wiki/Microsoft "Microsoft"), and [Mozilla](/wiki/Mozilla "Mozilla").[[34]](#cite_note-41)[[35]](#cite_note-42) The foundation, led by Shane Miller for its first two years, offered $20,000
-grants and other support for programmers working on major Rust features.[[15]](#cite_note-MITTechReview-19) In a [blog](/wiki/Blog "Blog") post published on April 6, 2021,
-Google announced support for Rust within the [Android Open Source Project](/wiki/Android_Open_Source_Project "Android Open Source Project") as an alternative to C/C++.[[36]](#cite_note-43)
+companies: [Amazon Web Services](/wiki/Amazon_Web_Services "Amazon Web Services"), [Google](/wiki/Google "Google"), [Huawei](/wiki/Huawei "Huawei"), [Microsoft](/wiki/Microsoft "Microsoft"), and [Mozilla](/wiki/Mozilla "Mozilla").[\[34\]](#cite_note-41)[\[35\]](#cite_note-42) The foundation, led by Shane Miller for its first two years, offered $20,000
+grants and other support for programmers working on major Rust features.[\[15\]](#cite_note-MITTechReview-19) In a [blog](/wiki/Blog "Blog") post published on April 6, 2021,
+Google announced support for Rust within the [Android Open Source Project](/wiki/Android_Open_Source_Project "Android Open Source Project") as an alternative to C/C++.[\[36\]](#cite_note-43)
 
 On November 22, 2021, the Moderation Team, which was responsible for enforcing
 the community code of conduct, announced their resignation "in protest of the
-Core Team placing themselves unaccountable to anyone but themselves".[[37]](#cite_note-moderation-44) In May 2022, the Rust Core Team, other lead programmers, and members of the Rust
-Foundation board implemented governance reforms in response to the incident.[[38]](#cite_note-45)
+Core Team placing themselves unaccountable to anyone but themselves".[\[37\]](#cite_note-moderation-44) In May 2022, the Rust Core Team, other lead programmers, and members of the Rust
+Foundation board implemented governance reforms in response to the incident.[\[38\]](#cite_note-45)
 
 The Rust Foundation posted a draft for a new trademark policy on April 6, 2023,
 which resulted in widespread negative reactions from Rust users and
-contributors.[[39]](#cite_note-ApologizesTrademarkPolicy-46) The trademark policy included rules for how the Rust logo and name could be
-used.[[39]](#cite_note-ApologizesTrademarkPolicy-46)
+contributors.[\[39\]](#cite_note-ApologizesTrademarkPolicy-46) The trademark policy included rules for how the Rust logo and name could be
+used.[\[39\]](#cite_note-ApologizesTrademarkPolicy-46)
 
 On February 26, 2024, the U.S. [White House](/wiki/White_House "White House") [Office of the National Cyber Director](/wiki/Office_of_the_National_Cyber_Director "Office of the National Cyber Director") released a 19-page press report urging software development to move away from C
-and C++ to memory-safe languages like C#, Go, Java, Ruby, Swift, and Rust.[[40]](#cite_note-WhiteHouse1-47)[[41]](#cite_note-WhiteHouse2-48)[[42]](#cite_note-WhiteHouseFullReport-49) News coverage of Rust increased in light of the report.[[43]](#cite_note-WhiteHouse3-50)[[44]](#cite_note-WhiteHouse4-51)
+and C++ to memory-safe languages like C#, Go, Java, Ruby, Swift, and Rust.[\[40\]](#cite_note-WhiteHouse1-47)[\[41\]](#cite_note-WhiteHouse2-48)[\[42\]](#cite_note-WhiteHouseFullReport-49) News coverage of Rust increased in light of the report.[\[43\]](#cite_note-WhiteHouse3-50)[\[44\]](#cite_note-WhiteHouse4-51)
 
 ## Syntax and features
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=8 "Edit section: Syntax and features")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=8 "Edit section: Syntax and features")\]
 
 Main article: [Rust syntax](/wiki/Rust_syntax "Rust syntax")
 
-Rust's [syntax](/wiki/Syntax_(programming_languages) "Syntax (programming languages)") is similar to that of [C](/wiki/C_(programming_language) "C (programming language)") and C++,[[45]](#cite_note-52)[[46]](#cite_note-:4-53) although many of its features were influenced by [functional programming](/wiki/Functional_programming "Functional programming") languages such as [OCaml](/wiki/OCaml "OCaml").[[47]](#cite_note-FOOTNOTEKlabnikNichols2019263-54) Hoare has described Rust as targeted at frustrated C++ developers and emphasized
-features such as safety, control of [memory layout](/wiki/Memory_layout "Memory layout"), and [concurrency](/wiki/Concurrency_(computer_science) "Concurrency (computer science)").[[18]](#cite_note-Hoare2010-22) Safety in Rust includes the guarantees of memory safety, type safety, and lack
+Rust's [syntax](/wiki/Syntax_(programming_languages) "Syntax (programming languages)") is similar to that of [C](/wiki/C_(programming_language) "C (programming language)") and C++,[\[45\]](#cite_note-52)[\[46\]](#cite_note-:4-53) although many of its features were influenced by [functional programming](/wiki/Functional_programming "Functional programming") languages such as [OCaml](/wiki/OCaml "OCaml").[\[47\]](#cite_note-FOOTNOTEKlabnikNichols2019263-54) Hoare has described Rust as targeted at frustrated C++ developers and emphasized
+features such as safety, control of [memory layout](/wiki/Memory_layout "Memory layout"), and [concurrency](/wiki/Concurrency_(computer_science) "Concurrency (computer science)").[\[18\]](#cite_note-Hoare2010-22) Safety in Rust includes the guarantees of memory safety, type safety, and lack
 of data races.
 
 ### Hello World program
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=9 "Edit section: Hello World program")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=9 "Edit section: Hello World program")\]
 
-Below is a ["Hello, World!" program](/wiki/%22Hello,_World!%22_program "\"Hello, World!\" program") in Rust. The `fn` keyword denotes a [function](/wiki/Function_(computer_programming) "Function (computer programming)"), and the `println!` [macro](/wiki/Macro_(computer_science) "Macro (computer science)") (see [§ Macros](#Macros)) prints the message to [standard output](/wiki/Standard_output "Standard output").[[48]](#cite_note-FOOTNOTEKlabnikNichols20195–6-55) [Statements](/wiki/Statement_(computer_science) "Statement (computer science)") in Rust are separated by [semicolons](/wiki/Semicolon#Programming "Semicolon").
+Below is a ["Hello, World!" program](/wiki/%22Hello,_World!%22_program "\"Hello, World!\" program") in Rust. The `fn` keyword denotes a [function](/wiki/Function_(computer_programming) "Function (computer programming)"), and the `println!` [macro](/wiki/Macro_(computer_science) "Macro (computer science)") (see [§ Macros](#Macros)) prints the message to [standard output](/wiki/Standard_output "Standard output").[\[48\]](#cite_note-FOOTNOTEKlabnikNichols20195–6-55) [Statements](/wiki/Statement_(computer_science) "Statement (computer science)") in Rust are separated by [semicolons](/wiki/Semicolon#Programming "Semicolon").
 
 ```
 fn main() {
@@ -255,9 +255,9 @@ fn main() {
 
 ### Variables
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=10 "Edit section: Variables")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=10 "Edit section: Variables")\]
 
-[Variables](/wiki/Variable_(computer_science) "Variable (computer science)") in Rust are defined through the `let` keyword.[[49]](#cite_note-FOOTNOTEKlabnikNichols202332-56) The example below assigns a value to the variable with name `foo` of type `i32` and outputs its value.
+[Variables](/wiki/Variable_(computer_science) "Variable (computer science)") in Rust are defined through the `let` keyword.[\[49\]](#cite_note-FOOTNOTEKlabnikNichols202332-56) The example below assigns a value to the variable with name `foo` of type `i32` and outputs its value.
 
 ```
 fn main() {
@@ -267,7 +267,7 @@ fn main() {
 ```
 
 Variables are [immutable](/wiki/Immutable_object "Immutable object") by
-default, but adding the `mut` keyword allows the variable to be mutated.[[50]](#cite_note-FOOTNOTEKlabnikNichols202332–33-57) The following example uses `//`, which denotes the start of a [comment](/wiki/Comment_(computer_programming) "Comment (computer programming)").[[51]](#cite_note-FOOTNOTEKlabnikNichols202349–50-58)
+default, but adding the `mut` keyword allows the variable to be mutated.[\[50\]](#cite_note-FOOTNOTEKlabnikNichols202332–33-57) The following example uses `//`, which denotes the start of a [comment](/wiki/Comment_(computer_programming) "Comment (computer programming)").[\[51\]](#cite_note-FOOTNOTEKlabnikNichols202349–50-58)
 
 ```
 fn main() {
@@ -280,7 +280,7 @@ fn main() {
 ```
 
 Multiple `let` expressions can define multiple variables with the same name, known as [variable shadowing](/wiki/Variable_shadowing "Variable shadowing"). Variable shadowing allows transforming variables without having to name the
-variables differently.[[52]](#cite_note-FOOTNOTEKlabnikNichols202334–36-59) The example below declares a new variable with the same name that is double the
+variables differently.[\[52\]](#cite_note-FOOTNOTEKlabnikNichols202334–36-59) The example below declares a new variable with the same name that is double the
 original value:
 
 ```
@@ -306,11 +306,11 @@ fn main() {
 
 ### Block expressions and control flow
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=11 "Edit section: Block expressions and control flow")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=11 "Edit section: Block expressions and control flow")\]
 
 A *block expression* is delimited by [curly brackets](/wiki/Bracket#Curly_brackets "Bracket"). When
 the last expression inside a block does not end with a semicolon, the block
-evaluates to the value of that trailing expression:[[53]](#cite_note-FOOTNOTEKlabnikNichols20236,_47,_53-60)
+evaluates to the value of that trailing expression:[\[53\]](#cite_note-FOOTNOTEKlabnikNichols20236,_47,_53-60)
 
 ```
 fn main() {
@@ -322,7 +322,7 @@ fn main() {
 }
 ```
 
-Trailing expressions of function bodies are used as the return value:[[54]](#cite_note-FOOTNOTEKlabnikNichols202347–48-61)
+Trailing expressions of function bodies are used as the return value:[\[54\]](#cite_note-FOOTNOTEKlabnikNichols202347–48-61)
 
 ```
 fn add_two(x: i32) -> i32 {
@@ -332,9 +332,9 @@ fn add_two(x: i32) -> i32 {
 
 #### `if` expressions
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=12 "Edit section: if expressions")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=12 "Edit section: if expressions")\]
 
-An `if` [conditional expression](/wiki/Conditional_expression "Conditional expression") executes code based on whether the given value is `true`. `else` can be used for when the value evaluates to `false`, and `else if` can be used for combining multiple expressions.[[55]](#cite_note-FOOTNOTEKlabnikNichols202350–53-62)
+An `if` [conditional expression](/wiki/Conditional_expression "Conditional expression") executes code based on whether the given value is `true`. `else` can be used for when the value evaluates to `false`, and `else if` can be used for combining multiple expressions.[\[55\]](#cite_note-FOOTNOTEKlabnikNichols202350–53-62)
 
 ```
 fn main() {
@@ -353,7 +353,7 @@ fn main() {
 }
 ```
 
-`if` and `else` blocks can evaluate to a value, which can then be assigned to a variable:[[55]](#cite_note-FOOTNOTEKlabnikNichols202350–53-62)
+`if` and `else` blocks can evaluate to a value, which can then be assigned to a variable:[\[55\]](#cite_note-FOOTNOTEKlabnikNichols202350–53-62)
 
 ```
 fn main() {
@@ -365,10 +365,10 @@ fn main() {
 
 #### `while` loops
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=13 "Edit section: while loops")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=13 "Edit section: while loops")\]
 
 [`while`](/wiki/While_loop "While loop") can be used
-to repeat a block of code while a condition is met.[[56]](#cite_note-FOOTNOTEKlabnikNichols202356-63)
+to repeat a block of code while a condition is met.[\[56\]](#cite_note-FOOTNOTEKlabnikNichols202356-63)
 
 ```
 fn main() {
@@ -383,10 +383,10 @@ fn main() {
 
 #### `for` loops and iterators
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=14 "Edit section: for loops and iterators")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=14 "Edit section: for loops and iterators")\]
 
 [For loops](/wiki/For_loop "For loop") in Rust loop over
-elements of a collection.[[57]](#cite_note-FOOTNOTEKlabnikNichols202357–58-64) `for` expressions work over any [iterator](/wiki/Iterator "Iterator") type.
+elements of a collection.[\[57\]](#cite_note-FOOTNOTEKlabnikNichols202357–58-64) `for` expressions work over any [iterator](/wiki/Iterator "Iterator") type.
 
 ```
 fn main() {
@@ -410,10 +410,10 @@ multiples of 3:
 
 #### `loop` and `break` statements
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=15 "Edit section: loop and break statements")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=15 "Edit section: loop and break statements")\]
 
 More generally, the `loop` keyword allows repeating a portion of code until a `break` occurs. `break` may optionally exit the loop with a value. In the case of nested loops, labels
-denoted by `'label_name` can be used to break an outer loop rather than the innermost loop.[[58]](#cite_note-FOOTNOTEKlabnikNichols202354–56-65)
+denoted by `'label_name` can be used to break an outer loop rather than the innermost loop.[\[58\]](#cite_note-FOOTNOTEKlabnikNichols202354–56-65)
 
 ```
 fn main() {
@@ -450,11 +450,11 @@ fn main() {
 
 ### Pattern matching
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=16 "Edit section: Pattern matching")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=16 "Edit section: Pattern matching")\]
 
 The `match` and `if let` expressions can be used for [pattern matching](/wiki/Pattern_matching "Pattern matching").
 For example, `match` can be used to double an optional integer value if present, and return zero
-otherwise:[[59]](#cite_note-FOOTNOTEKlabnikNichols2019104–109-66)
+otherwise:[\[59\]](#cite_note-FOOTNOTEKlabnikNichols2019104–109-66)
 
 ```
 fn double(x: Option<u64>) -> u64 {
@@ -479,11 +479,11 @@ fn double(x: Option<u64>) -> u64 {
 
 ### Types
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=17 "Edit section: Types")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=17 "Edit section: Types")\]
 
 Rust is [strongly typed](/wiki/Strongly_typed "Strongly typed") and [statically typed](/wiki/Statically_typed "Statically typed"), meaning that the types of all variables must be known at compilation time.
 Assigning a value of a particular type to a differently typed variable causes a [compilation error](/wiki/Compilation_error "Compilation error"). [Type inference](/wiki/Type_inference "Type inference") is
-used to determine the type of variables if unspecified.[[60]](#cite_note-FOOTNOTEKlabnikNichols201924-67)
+used to determine the type of variables if unspecified.[\[60\]](#cite_note-FOOTNOTEKlabnikNichols201924-67)
 
 The type `()`, called the "unit type" in Rust, is a concrete type
 that has exactly one value. It occupies no memory (as it represents the absence
@@ -491,31 +491,31 @@ of value). All functions that do not have an indicated return type implicitly
 return `()`. It is similar to `void` in other C-style languages, however `void` denotes the absence of a type and cannot have any value.
 
 The default integer type is `i32`, and the default [floating point](/wiki/Floating_point "Floating point") type is `f64`. If the type of a [literal](/wiki/Literal_(computer_programming) "Literal (computer programming)") number is not explicitly provided, it is either inferred from the context or the
-default type is used.[[61]](#cite_note-FOOTNOTEKlabnikNichols201936–38-68)
+default type is used.[\[61\]](#cite_note-FOOTNOTEKlabnikNichols201936–38-68)
 
 #### Primitive types
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=18 "Edit section: Primitive types")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=18 "Edit section: Primitive types")\]
 
 [Integer types](/wiki/Integer_type "Integer type") in Rust are named based on the [signedness](/wiki/Signedness "Signedness") and the number of
 bits the type takes. For example, `i32` is a signed integer that takes 32 bits of storage, whereas `u8` is unsigned and only takes 8 bits of storage. `isize` and `usize` take storage depending on the [memory address bus width](/wiki/Bus_(computing)#Address_bus "Bus (computing)") of the compilation target. For example, when building for [32-bit targets](/wiki/32-bit_computing "32-bit computing"),
-both types will take up 32 bits of space.[[62]](#cite_note-69)[[63]](#cite_note-70)
+both types will take up 32 bits of space.[\[62\]](#cite_note-69)[\[63\]](#cite_note-70)
 
 By default, integer literals are in base-10, but different [radices](/wiki/Radix "Radix") are supported with prefixes, for
 example, `0b11` for [binary numbers](/wiki/Binary_number "Binary number"), `0o567` for [octals](/wiki/Octal "Octal"), and `0xDB` for [hexadecimals](/wiki/Hexadecimal "Hexadecimal"). By
-default, integer literals default to `i32` as its type. Suffixes such as `4u32` can be used to explicitly set the type of a literal.[[64]](#cite_note-FOOTNOTEKlabnikNichols202336–38-71) Byte literals such as `b'X'` are available to represent the [ASCII](/wiki/ASCII "ASCII") value (as a `u8`) of a specific character.[[65]](#cite_note-FOOTNOTEKlabnikNichols2023502-72)
+default, integer literals default to `i32` as its type. Suffixes such as `4u32` can be used to explicitly set the type of a literal.[\[64\]](#cite_note-FOOTNOTEKlabnikNichols202336–38-71) Byte literals such as `b'X'` are available to represent the [ASCII](/wiki/ASCII "ASCII") value (as a `u8`) of a specific character.[\[65\]](#cite_note-FOOTNOTEKlabnikNichols2023502-72)
 
-The [Boolean type](/wiki/Boolean_type "Boolean type") is referred to as `bool` which can take a value of either `true` or `false`. A `char` takes up 32 bits of space and represents a Unicode scalar value:[[66]](#cite_note-73) a [Unicode codepoint](/wiki/Unicode_codepoint "Unicode codepoint") that is not a [surrogate](/wiki/Universal_Character_Set_characters#Surrogates "Universal Character Set characters").[[67]](#cite_note-74) [IEEE 754](/wiki/IEEE_754 "IEEE 754") floating point numbers
-are supported with `f32` for [single precision floats](/wiki/Single_precision_float "Single precision float") and `f64` for [double precision floats](/wiki/Double_precision_float "Double precision float").[[68]](#cite_note-FOOTNOTEKlabnikNichols201938–40-75)
+The [Boolean type](/wiki/Boolean_type "Boolean type") is referred to as `bool` which can take a value of either `true` or `false`. A `char` takes up 32 bits of space and represents a Unicode scalar value:[\[66\]](#cite_note-73) a [Unicode codepoint](/wiki/Unicode_codepoint "Unicode codepoint") that is not a [surrogate](/wiki/Universal_Character_Set_characters#Surrogates "Universal Character Set characters").[\[67\]](#cite_note-74) [IEEE 754](/wiki/IEEE_754 "IEEE 754") floating point numbers
+are supported with `f32` for [single precision floats](/wiki/Single_precision_float "Single precision float") and `f64` for [double precision floats](/wiki/Double_precision_float "Double precision float").[\[68\]](#cite_note-FOOTNOTEKlabnikNichols201938–40-75)
 
 #### Compound types
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=19 "Edit section: Compound types")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=19 "Edit section: Compound types")\]
 
 Compound types can contain multiple values. Tuples are fixed-size lists that can
 contain values whose types can be different. Arrays are fixed-size lists whose
 values are of the same type. Expressions of the tuple and array types can be
-written through listing the values, and can be accessed with `.index` or `[index]`:[[69]](#cite_note-FOOTNOTEKlabnikNichols202340–42-76)
+written through listing the values, and can be accessed with `.index` or `[index]`:[\[69\]](#cite_note-FOOTNOTEKlabnikNichols202340–42-76)
 
 ```
 let tuple: (u32, bool) = (3, true);
@@ -525,7 +525,7 @@ let value = array[2]; // 3
 ```
 
 Arrays can also be constructed through copying a single value a number of
-times:[[70]](#cite_note-FOOTNOTEKlabnikNichols202342-77)
+times:[\[70\]](#cite_note-FOOTNOTEKlabnikNichols202342-77)
 
 ```
 let array2: [char; 10] = [' '; 10];
@@ -533,15 +533,15 @@ let array2: [char; 10] = [' '; 10];
 
 ### Ownership and references
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=20 "Edit section: Ownership and references")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=20 "Edit section: Ownership and references")\]
 
 Rust's ownership system consists of rules that ensure memory safety without
 using a garbage collector. At compile time, each value must be attached to a
 variable called the *owner* of that value, and every value must have
-exactly one owner.[[71]](#cite_note-FOOTNOTEKlabnikNichols201959–61-78) Values are moved between different owners through assignment or passing a value
+exactly one owner.[\[71\]](#cite_note-FOOTNOTEKlabnikNichols201959–61-78) Values are moved between different owners through assignment or passing a value
 as a function parameter. Values can also be *borrowed,* meaning they are
 temporarily passed to a different function before being returned to the
-owner.[[72]](#cite_note-FOOTNOTEKlabnikNichols201963–68-79) With these rules, Rust can prevent the creation and use of [dangling pointers](/wiki/Dangling_pointers "Dangling pointers"):[[72]](#cite_note-FOOTNOTEKlabnikNichols201963–68-79)[[73]](#cite_note-FOOTNOTEKlabnikNichols201974–75-80)
+owner.[\[72\]](#cite_note-FOOTNOTEKlabnikNichols201963–68-79) With these rules, Rust can prevent the creation and use of [dangling pointers](/wiki/Dangling_pointers "Dangling pointers"):[\[72\]](#cite_note-FOOTNOTEKlabnikNichols201963–68-79)[\[73\]](#cite_note-FOOTNOTEKlabnikNichols201974–75-80)
 
 ```
 fn print_string(s: String) {
@@ -556,7 +556,7 @@ fn main() {
 }
 ```
 
-The function `print_string` takes ownership over the `String` value passed in; Alternatively, `&` can be used to indicate a [reference](/wiki/Reference_(computer_science) "Reference (computer science)") type (in `&String`) and to create a reference (in `&s`):[[74]](#cite_note-FOOTNOTEKlabnikNichols202371–72-81)
+The function `print_string` takes ownership over the `String` value passed in; Alternatively, `&` can be used to indicate a [reference](/wiki/Reference_(computer_science) "Reference (computer science)") type (in `&String`) and to create a reference (in `&s`):[\[74\]](#cite_note-FOOTNOTEKlabnikNichols202371–72-81)
 
 ```
 fn print_string(s: &String) {
@@ -572,25 +572,25 @@ fn main() {
 
 Because of these ownership rules, Rust types are known as *[linear](/wiki/Linear_types "Linear types")* or *affine* types, meaning each value can be used exactly once. This
 enforces a form of [software fault isolation](/wiki/Software_fault_isolation "Software fault isolation") as the owner of a value is solely responsible for its correctness and
-deallocation.[[75]](#cite_note-BeyondSafety-82)
+deallocation.[\[75\]](#cite_note-BeyondSafety-82)
 
 When a value goes out of scope, it is *dropped* by running its [destructor](/wiki/Destructor_(computer_programming) "Destructor (computer programming)"). The destructor may be programmatically defined through implementing the `Drop` [trait](#Traits). This helps manage resources such as file handles,
 network sockets, and [locks](/wiki/Lock_(computer_science) "Lock (computer science)"), since when objects are dropped, the resources associated with them are closed
-or released automatically.[[76]](#cite_note-FOOTNOTEKlabnikNichols2023327–30-83)
+or released automatically.[\[76\]](#cite_note-FOOTNOTEKlabnikNichols2023327–30-83)
 
 #### Lifetimes
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=21 "Edit section: Lifetimes")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=21 "Edit section: Lifetimes")\]
 
 [Object lifetime](/wiki/Object_lifetime "Object lifetime") refers to the period of time during which a reference is valid; that is, the
-time between the object creation and destruction.[[77]](#cite_note-84) These *lifetimes* are implicitly associated with all Rust reference types.
+time between the object creation and destruction.[\[77\]](#cite_note-84) These *lifetimes* are implicitly associated with all Rust reference types.
 While often inferred, they can also be indicated explicitly with named lifetime
-parameters (often denoted `'a`, `'b`, and so on).[[78]](#cite_note-85)
+parameters (often denoted `'a`, `'b`, and so on).[\[78\]](#cite_note-85)
 
 Lifetimes in Rust can be thought of as [lexically scoped](/wiki/Scope_(computer_science) "Scope (computer science)"), meaning that the duration of an object lifetime is inferred from the set of
 locations in the source code (i.e., function, line, and column numbers) for
-which a variable is valid.[[79]](#cite_note-FOOTNOTEKlabnikNichols2019194-86) For example, a reference to a local variable has a lifetime corresponding to the
-block it is defined in:[[79]](#cite_note-FOOTNOTEKlabnikNichols2019194-86)
+which a variable is valid.[\[79\]](#cite_note-FOOTNOTEKlabnikNichols2019194-86) For example, a reference to a local variable has a lifetime corresponding to the
+block it is defined in:[\[79\]](#cite_note-FOOTNOTEKlabnikNichols2019194-86)
 
 ```
 fn main() {
@@ -606,7 +606,7 @@ fn main() {
 
 The borrow checker in the Rust compiler then enforces that references are only
 used in the locations of the source code where the associated lifetime is
-valid.[[80]](#cite_note-FOOTNOTEKlabnikNichols201975,_134-87)[[81]](#cite_note-88) In the example above, storing a reference to variable `x` in `r` is valid, as variable `x` has a longer lifetime (`'a`) than variable `r` (`'b`). However, when `x` has a shorter lifetime, the borrow checker would reject the program:
+valid.[\[80\]](#cite_note-FOOTNOTEKlabnikNichols201975,_134-87)[\[81\]](#cite_note-88) In the example above, storing a reference to variable `x` in `r` is valid, as variable `x` has a longer lifetime (`'a`) than variable `r` (`'b`). However, when `x` has a shorter lifetime, the borrow checker would reject the program:
 
 ```
 fn main() {
@@ -621,11 +621,11 @@ fn main() {
 }                             // ------------------+
 ```
 
-Since the lifetime of the referenced variable (`'b`) is shorter than the lifetime of the variable holding the reference (`'a`), the borrow checker errors, preventing `x` from being used from outside its scope.[[82]](#cite_note-FOOTNOTEKlabnikNichols2019194–195-89)
+Since the lifetime of the referenced variable (`'b`) is shorter than the lifetime of the variable holding the reference (`'a`), the borrow checker errors, preventing `x` from being used from outside its scope.[\[82\]](#cite_note-FOOTNOTEKlabnikNichols2019194–195-89)
 
 Lifetimes can be indicated using explicit *lifetime parameters* on function
 arguments. For example, the following code specifies that the reference returned
-by the function has the same lifetime as `original` (and *not* necessarily the same lifetime as `prefix`):[[83]](#cite_note-FOOTNOTEKlabnikNichols2023208–12-90)
+by the function has the same lifetime as `original` (and *not* necessarily the same lifetime as `prefix`):[\[83\]](#cite_note-FOOTNOTEKlabnikNichols2023208–12-90)
 
 ```
 fn remove_prefix<'a>(mut original: &'a str, prefix: &str) -> &'a str {
@@ -637,20 +637,20 @@ fn remove_prefix<'a>(mut original: &'a str, prefix: &str) -> &'a str {
 ```
 
 In the compiler, ownership and lifetimes work together to prevent memory safety
-issues such as dangling pointers.[[84]](#cite_note-FOOTNOTEKlabnikNichols2023[httpsdocrust-langorgbookch04-02-references-and-borrowinghtml_4.2._References_and_Borrowing]-91)[[85]](#cite_note-Pearce-92)
+issues such as dangling pointers.[\[84\]](#cite_note-FOOTNOTEKlabnikNichols2023[httpsdocrust-langorgbookch04-02-references-and-borrowinghtml_4.2._References_and_Borrowing]-91)[\[85\]](#cite_note-Pearce-92)
 
 ### User-defined types
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=22 "Edit section: User-defined types")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=22 "Edit section: User-defined types")\]
 
-User-defined types are created with the `struct` or `enum` keywords. The `struct` keyword is used to denote a [record type](/wiki/Record_(computer_science) "Record (computer science)") that groups multiple related values.[[86]](#cite_note-FOOTNOTEKlabnikNichols201983-93) `enum`s can take on different variants at runtime, with its capabilities similar to [algebraic data types](/wiki/Algebraic_data_types "Algebraic data types") found in functional programming languages.[[87]](#cite_note-FOOTNOTEKlabnikNichols201997-94) Both records and enum variants can contain [fields](/wiki/Field_(computer_science) "Field (computer science)") with different types.[[88]](#cite_note-FOOTNOTEKlabnikNichols201998–101-95) Alternative names, or aliases, for the same type can be defined with the `type` keyword.[[89]](#cite_note-FOOTNOTEKlabnikNichols2019438–440-96)
+User-defined types are created with the `struct` or `enum` keywords. The `struct` keyword is used to denote a [record type](/wiki/Record_(computer_science) "Record (computer science)") that groups multiple related values.[\[86\]](#cite_note-FOOTNOTEKlabnikNichols201983-93) `enum`s can take on different variants at runtime, with its capabilities similar to [algebraic data types](/wiki/Algebraic_data_types "Algebraic data types") found in functional programming languages.[\[87\]](#cite_note-FOOTNOTEKlabnikNichols201997-94) Both records and enum variants can contain [fields](/wiki/Field_(computer_science) "Field (computer science)") with different types.[\[88\]](#cite_note-FOOTNOTEKlabnikNichols201998–101-95) Alternative names, or aliases, for the same type can be defined with the `type` keyword.[\[89\]](#cite_note-FOOTNOTEKlabnikNichols2019438–440-96)
 
 The `impl` keyword can define methods for a user-defined type. Data and functions are
-defined separately. Implementations fulfill a role similar to that of [classes](/wiki/Class_(computer_programming) "Class (computer programming)") within other languages.[[90]](#cite_note-FOOTNOTEKlabnikNichols201993-97)
+defined separately. Implementations fulfill a role similar to that of [classes](/wiki/Class_(computer_programming) "Class (computer programming)") within other languages.[\[90\]](#cite_note-FOOTNOTEKlabnikNichols201993-97)
 
 #### Standard library
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=23 "Edit section: Standard library")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=23 "Edit section: Standard library")\]
 
 [![](//upload.wikimedia.org/wikipedia/commons/thumb/a/af/Rust_standard_libraries.svg/250px-Rust_standard_libraries.svg.png)](/wiki/File:Rust_standard_libraries.svg)
 
@@ -660,10 +660,10 @@ The Rust [standard library](/wiki/Standard_library "Standard library") defines a
 structures such as `Vec`, `Option`, and `HashMap`, as well as [smart pointer](/wiki/Smart_pointer "Smart pointer") types.
 Rust also provides a way to exclude most of the standard library using the
 attribute `#![no_std]`, for applications such as embedded devices. Internally, the standard library
-is divided into three parts, `core`, `alloc`, and `std`, where `std` and `alloc` are excluded by `#![no_std]`.[[91]](#cite_note-FOOTNOTEGjengset2021213–215-98)
+is divided into three parts, `core`, `alloc`, and `std`, where `std` and `alloc` are excluded by `#![no_std]`.[\[91\]](#cite_note-FOOTNOTEGjengset2021213–215-98)
 
 Rust uses the [option type](/wiki/Option_type "Option type") `Option<T>` to define optional values, which can be matched
-using `if let` or `match` to access the inner value:[[92]](#cite_note-FOOTNOTEKlabnikNichols2023108–110,_113–114,_116–117-99)
+using `if let` or `match` to access the inner value:[\[92\]](#cite_note-FOOTNOTEKlabnikNichols2023108–110,_113–114,_116–117-99)
 
 ```
 fn main() {
@@ -681,7 +681,7 @@ fn main() {
 }
 ```
 
-Similarly, Rust's [result type](/wiki/Result_type "Result type") `Result<T, E>` holds either a successfully computed value (the `Ok` variant) or an error (the `Err` variant)[[93]](#cite_note-Rust_error_handling-100). Like `Option`, the use of `Result` means that the inner
+Similarly, Rust's [result type](/wiki/Result_type "Result type") `Result<T, E>` holds either a successfully computed value (the `Ok` variant) or an error (the `Err` variant)[\[93\]](#cite_note-Rust_error_handling-100). Like `Option`, the use of `Result` means that the inner
 value cannot be used directly; programmers must use a `match` expression, syntactic sugar such as `?` (the “try”
 operator), or an explicit `unwrap` assertion to access it. Both `Option` and `Result` are used throughout the standard
 library and are a fundamental part of Rust's explicit approach to handling
@@ -689,21 +689,21 @@ errors and missing data.
 
 ### Pointers
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=24 "Edit section: Pointers")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=24 "Edit section: Pointers")\]
 
-The `&` and `&mut` reference types are guaranteed to not be null and point to valid memory.[[94]](#cite_note-FOOTNOTEGjengset2021155-156-101) The raw pointer types `*const` and `*mut` opt out of the safety guarantees, thus they may be null or invalid; however, it
+The `&` and `&mut` reference types are guaranteed to not be null and point to valid memory.[\[94\]](#cite_note-FOOTNOTEGjengset2021155-156-101) The raw pointer types `*const` and `*mut` opt out of the safety guarantees, thus they may be null or invalid; however, it
 is impossible to dereference them unless the code is explicitly declared unsafe
-through the use of an `unsafe` block.[[95]](#cite_note-FOOTNOTEKlabnikNichols2023421–423-102) Unlike dereferencing, the creation of raw pointers is allowed inside safe Rust
-code.[[96]](#cite_note-FOOTNOTEKlabnikNichols2019418–427-103)
+through the use of an `unsafe` block.[\[95\]](#cite_note-FOOTNOTEKlabnikNichols2023421–423-102) Unlike dereferencing, the creation of raw pointers is allowed inside safe Rust
+code.[\[96\]](#cite_note-FOOTNOTEKlabnikNichols2019418–427-103)
 
 ### Type conversion
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=25 "Edit section: Type conversion")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=25 "Edit section: Type conversion")\]
 
-This section is an excerpt from [Type conversion § Rust](/wiki/Type_conversion#Rust "Type conversion").[[edit](https://en.wikipedia.org/w/index.php?title=Type_conversion&action=edit)]
+This section is an excerpt from [Type conversion § Rust](/wiki/Type_conversion#Rust "Type conversion").\[[edit](https://en.wikipedia.org/w/index.php?title=Type_conversion&action=edit)\]
 
 Rust provides no implicit type conversion (coercion) between most primitive
-types. But, explicit type conversion (casting) can be performed using the `as` keyword.[[97]](#cite_note-104)
+types. But, explicit type conversion (casting) can be performed using the `as` keyword.[\[97\]](#cite_note-104)
 
 ```
 let x: i32 = 1000;
@@ -716,9 +716,9 @@ println!("1000 as a u16 is: {}", x as u16);
 
 ### Polymorphism
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=26 "Edit section: Polymorphism")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=26 "Edit section: Polymorphism")\]
 
-Rust supports [bounded parametric polymorphism](/wiki/Bounded_parametric_polymorphism "Bounded parametric polymorphism") through [traits](/wiki/Trait_(computer_programming) "Trait (computer programming)") and [generic functions](/wiki/Generic_function "Generic function").[[98]](#cite_note-FOOTNOTEKlabnikNichols2023378-105) Common behavior between types may be declared using traits and `impl`s:[[99]](#cite_note-FOOTNOTEKlabnikNichols2023192–198-106)
+Rust supports [bounded parametric polymorphism](/wiki/Bounded_parametric_polymorphism "Bounded parametric polymorphism") through [traits](/wiki/Trait_(computer_programming) "Trait (computer programming)") and [generic functions](/wiki/Generic_function "Generic function").[\[98\]](#cite_note-FOOTNOTEKlabnikNichols2023378-105) Common behavior between types may be declared using traits and `impl`s:[\[99\]](#cite_note-FOOTNOTEKlabnikNichols2023192–198-106)
 
 ```
 trait Zero: Sized {
@@ -741,7 +741,7 @@ impl Zero for f32 {
 ```
 
 The example above also includes a method `is_zero` which provides a default implementation that is not required when implementing
-the trait.[[99]](#cite_note-FOOTNOTEKlabnikNichols2023192–198-106)
+the trait.[\[99\]](#cite_note-FOOTNOTEKlabnikNichols2023192–198-106)
 
 A function can then be made generic by adding type parameters inside angle
 brackets (`<Num>`), which only allow types that implement the trait:
@@ -759,28 +759,28 @@ fn main() {
 }
 ```
 
-In the examples above, `Num: Zero` as well as `where Self: PartialEq` are trait bounds that constrain the type to only allow types that implement `Zero` or `PartialEq`.[[99]](#cite_note-FOOTNOTEKlabnikNichols2023192–198-106) Within a trait or impl, `Self` refers to the type that the code is implementing.[[100]](#cite_note-FOOTNOTEKlabnikNichols202398-107)
+In the examples above, `Num: Zero` as well as `where Self: PartialEq` are trait bounds that constrain the type to only allow types that implement `Zero` or `PartialEq`.[\[99\]](#cite_note-FOOTNOTEKlabnikNichols2023192–198-106) Within a trait or impl, `Self` refers to the type that the code is implementing.[\[100\]](#cite_note-FOOTNOTEKlabnikNichols202398-107)
 
 Generics can be used in functions to allow implementing a behavior for different
 types without repeating the same code. Generic functions can be written in
-relation to other generics, without knowing the actual type.[[101]](#cite_note-FOOTNOTEKlabnikNichols2019171–172,_205-108)
+relation to other generics, without knowing the actual type.[\[101\]](#cite_note-FOOTNOTEKlabnikNichols2019171–172,_205-108)
 
 #### Trait objects
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=27 "Edit section: Trait objects")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=27 "Edit section: Trait objects")\]
 
 Generic functions use [static dispatch](/wiki/Static_dispatch "Static dispatch"),
 meaning that the type of all parameters that end up being used for the function
 must be known at compile time. Generic functions generate separate copies of the
-code for each combination of generic parameters used in a process called [monomorphization](/wiki/Monomorphization "Monomorphization").[[102]](#cite_note-FOOTNOTEKlabnikNichols2023191–192-109) Because monomorphization duplicates the code for each type used, it is as
-performant as writing functions using concrete types,[[102]](#cite_note-FOOTNOTEKlabnikNichols2023191–192-109) but compile time and size of the output binary could be increased.[[103]](#cite_note-FOOTNOTEGjengset202125-110)
+code for each combination of generic parameters used in a process called [monomorphization](/wiki/Monomorphization "Monomorphization").[\[102\]](#cite_note-FOOTNOTEKlabnikNichols2023191–192-109) Because monomorphization duplicates the code for each type used, it is as
+performant as writing functions using concrete types,[\[102\]](#cite_note-FOOTNOTEKlabnikNichols2023191–192-109) but compile time and size of the output binary could be increased.[\[103\]](#cite_note-FOOTNOTEGjengset202125-110)
 
 However, Rust also uses a feature known as *trait objects* to accomplish [dynamic dispatch](/wiki/Dynamic_dispatch "Dynamic dispatch"),
 a type of polymorphism where the implementation of a polymorphic operation is
 chosen at [runtime](/wiki/Runtime_(program_lifecycle_phase) "Runtime (program lifecycle phase)"). This allows for behavior similar to [duck typing](/wiki/Duck_typing "Duck typing"), where all data
 types that implement a given trait can be treated as functionally
-equivalent.[[104]](#cite_note-FOOTNOTEKlabnikNichols2023[httpsdocrust-langorgbookch18-02-trait-objectshtml_18.2._Using_Trait_Objects_That_Allow_for_Values_of_Different_Types]-111) Trait objects are declared using the syntax `dyn Tr` where `Tr` is a trait. Trait objects are dynamically sized, therefore they
-must be put behind a pointer, such as `Box`.[[105]](#cite_note-FOOTNOTEKlabnikNichols2019441–442-112) The following example creates a list of objects where each object can be printed
+equivalent.[\[104\]](#cite_note-FOOTNOTEKlabnikNichols2023[httpsdocrust-langorgbookch18-02-trait-objectshtml_18.2._Using_Trait_Objects_That_Allow_for_Values_of_Different_Types]-111) Trait objects are declared using the syntax `dyn Tr` where `Tr` is a trait. Trait objects are dynamically sized, therefore they
+must be put behind a pointer, such as `Box`.[\[105\]](#cite_note-FOOTNOTEKlabnikNichols2019441–442-112) The following example creates a list of objects where each object can be printed
 out using the `Display` trait:
 
 ```
@@ -798,61 +798,61 @@ for x in v {
 ```
 
 If an element in the list does not implement the `Display` trait, it
-will cause a compile-time error.[[106]](#cite_note-FOOTNOTEKlabnikNichols2019379–380-113)
+will cause a compile-time error.[\[106\]](#cite_note-FOOTNOTEKlabnikNichols2019379–380-113)
 
 ### Memory safety
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=28 "Edit section: Memory safety")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=28 "Edit section: Memory safety")\]
 
 Rust is designed to be [memory safe](/wiki/Memory_safe "Memory safe"). It does not permit null pointers, [dangling pointers](/wiki/Dangling_pointer "Dangling pointer"),
-or [data races](/wiki/Data_race "Data race").[[107]](#cite_note-cnet-114)[[108]](#cite_note-lwn-115)[[109]](#cite_note-The_Rustonomicon-116)[[110]](#cite_note-Sensors-117) Data values can be initialized only through a fixed set of forms, all of which
-require their inputs to be already initialized.[[111]](#cite_note-lang-faq-118)
+or [data races](/wiki/Data_race "Data race").[\[107\]](#cite_note-cnet-114)[\[108\]](#cite_note-lwn-115)[\[109\]](#cite_note-The_Rustonomicon-116)[\[110\]](#cite_note-Sensors-117) Data values can be initialized only through a fixed set of forms, all of which
+require their inputs to be already initialized.[\[111\]](#cite_note-lang-faq-118)
 
 ### Memory management
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=29 "Edit section: Memory management")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=29 "Edit section: Memory management")\]
 
 Rust does not use [garbage collection](/wiki/Garbage_collection_(computer_science) "Garbage collection (computer science)"). Memory and other resources are instead managed through the "resource
-acquisition is initialization" convention,[[112]](#cite_note-119) with optional [reference counting](/wiki/Reference_counting "Reference counting"). Rust provides deterministic management of resources, with very low [overhead](/wiki/Overhead_(computing) "Overhead (computing)").[[113]](#cite_note-120) Values are [allocated on the stack](/wiki/Stack-based_memory_allocation "Stack-based memory allocation") by default, and all [dynamic allocations](/wiki/Dynamic_allocation "Dynamic allocation") must be explicit.[[114]](#cite_note-121)
+acquisition is initialization" convention,[\[112\]](#cite_note-119) with optional [reference counting](/wiki/Reference_counting "Reference counting"). Rust provides deterministic management of resources, with very low [overhead](/wiki/Overhead_(computing) "Overhead (computing)").[\[113\]](#cite_note-120) Values are [allocated on the stack](/wiki/Stack-based_memory_allocation "Stack-based memory allocation") by default, and all [dynamic allocations](/wiki/Dynamic_allocation "Dynamic allocation") must be explicit.[\[114\]](#cite_note-121)
 
 The built-in reference types using the `&` symbol do not involve
 run-time reference counting. The safety and validity of the underlying pointers
-is verified at compile time, preventing [dangling pointers](/wiki/Dangling_pointers "Dangling pointers") and other forms of [undefined behavior](/wiki/Undefined_behavior "Undefined behavior").[[115]](#cite_note-FOOTNOTEKlabnikNichols201970–75-122) Rust's type system separates shared, [immutable](/wiki/Immutable_object "Immutable object") references of the form `&T` from unique, mutable references of
+is verified at compile time, preventing [dangling pointers](/wiki/Dangling_pointers "Dangling pointers") and other forms of [undefined behavior](/wiki/Undefined_behavior "Undefined behavior").[\[115\]](#cite_note-FOOTNOTEKlabnikNichols201970–75-122) Rust's type system separates shared, [immutable](/wiki/Immutable_object "Immutable object") references of the form `&T` from unique, mutable references of
 the form `&mut T`. A mutable reference can be coerced to an
-immutable reference, but not vice versa.[[116]](#cite_note-FOOTNOTEKlabnikNichols2019323-123)
+immutable reference, but not vice versa.[\[116\]](#cite_note-FOOTNOTEKlabnikNichols2019323-123)
 
 ### Unsafe
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=30 "Edit section: Unsafe")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=30 "Edit section: Unsafe")\]
 
 Rust's memory safety checks may be circumvented through the use of `unsafe` blocks. This allows programmers to dereference arbitrary raw pointers, call
 external code, or perform other low-level functionality not allowed by safe
-Rust.[[117]](#cite_note-FOOTNOTEKlabnikNichols2023420–429-124) Some low-level functionality enabled in this way includes [volatile memory access](/wiki/Volatile_(computer_programming) "Volatile (computer programming)"), architecture-specific intrinsics, [type punning](/wiki/Type_punning "Type punning"), and inline
-assembly.[[118]](#cite_note-FOOTNOTEMcNamara2021139,_376–379,_395-125)
+Rust.[\[117\]](#cite_note-FOOTNOTEKlabnikNichols2023420–429-124) Some low-level functionality enabled in this way includes [volatile memory access](/wiki/Volatile_(computer_programming) "Volatile (computer programming)"), architecture-specific intrinsics, [type punning](/wiki/Type_punning "Type punning"), and inline
+assembly.[\[118\]](#cite_note-FOOTNOTEMcNamara2021139,_376–379,_395-125)
 
-Unsafe code is sometimes needed to implement complex data structures.[[119]](#cite_note-UnsafeRustUse-126) A frequently cited example is that it is difficult or impossible to implement [doubly linked lists](/wiki/Doubly_linked_list "Doubly linked list") in safe Rust.[[120]](#cite_note-127)[[121]](#cite_note-128)[[122]](#cite_note-129)[[123]](#cite_note-130)
+Unsafe code is sometimes needed to implement complex data structures.[\[119\]](#cite_note-UnsafeRustUse-126) A frequently cited example is that it is difficult or impossible to implement [doubly linked lists](/wiki/Doubly_linked_list "Doubly linked list") in safe Rust.[\[120\]](#cite_note-127)[\[121\]](#cite_note-128)[\[122\]](#cite_note-129)[\[123\]](#cite_note-130)
 
 Programmers using unsafe Rust are considered responsible for upholding Rust's
 memory and type safety requirements, for example, that no two mutable references
-exist pointing to the same location.[[124]](#cite_note-IsRustSafely-131) If programmers write code which violates these requirements, this results in [undefined behavior](/wiki/Undefined_behavior "Undefined behavior").[[124]](#cite_note-IsRustSafely-131) The Rust documentation includes a list of behavior considered undefined,
+exist pointing to the same location.[\[124\]](#cite_note-IsRustSafely-131) If programmers write code which violates these requirements, this results in [undefined behavior](/wiki/Undefined_behavior "Undefined behavior").[\[124\]](#cite_note-IsRustSafely-131) The Rust documentation includes a list of behavior considered undefined,
 including accessing dangling or misaligned pointers, or breaking the aliasing
-rules for references.[[125]](#cite_note-132)
+rules for references.[\[125\]](#cite_note-132)
 
 ### Macros
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=31 "Edit section: Macros")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=31 "Edit section: Macros")\]
 
 Macros allow generation and transformation of Rust code to reduce repetition.
 Macros come in two forms, with *declarative macros* defined through `macro_rules!`, and *procedural macros*, which are defined in
-separate crates.[[126]](#cite_note-FOOTNOTEKlabnikNichols2023449–455-133)[[127]](#cite_note-FOOTNOTEGjengset2021101–102-134)
+separate crates.[\[126\]](#cite_note-FOOTNOTEKlabnikNichols2023449–455-133)[\[127\]](#cite_note-FOOTNOTEGjengset2021101–102-134)
 
 #### Declarative macros
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=32 "Edit section: Declarative macros")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=32 "Edit section: Declarative macros")\]
 
 A declarative macro (also called a "macro by example") is a macro, defined using
 the `macro_rules!` keyword, that uses pattern matching to determine
-its expansion.[[128]](#cite_note-Rust_Ref._–_Macros_By_Example-135)[[129]](#cite_note-FOOTNOTEKlabnikNichols2019446–448-136) Below is an example that sums over all its arguments:
+its expansion.[\[128\]](#cite_note-Rust_Ref._–_Macros_By_Example-135)[\[129\]](#cite_note-FOOTNOTEKlabnikNichols2019446–448-136) Below is an example that sums over all its arguments:
 
 ```
 macro_rules! sum {
@@ -869,11 +869,11 @@ fn main() {
 
 #### Procedural macros
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=33 "Edit section: Procedural macros")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=33 "Edit section: Procedural macros")\]
 
 Procedural macros are Rust functions that run and modify the compiler's input [token](/wiki/Token_(parser) "Token (parser)") stream, before any other components are compiled. They are generally more
 flexible than declarative macros, but are more difficult to maintain due to
-their complexity.[[130]](#cite_note-rust-procedural-macros-137)[[131]](#cite_note-FOOTNOTEKlabnikNichols2019449–455-138)
+their complexity.[\[130\]](#cite_note-rust-procedural-macros-137)[\[131\]](#cite_note-FOOTNOTEKlabnikNichols2019449–455-138)
 
 Procedural macros come in three flavors:
 
@@ -883,9 +883,9 @@ Procedural macros come in three flavors:
 
 ### Interface with C and C++
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=34 "Edit section: Interface with C and C++")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=34 "Edit section: Interface with C and C++")\]
 
-Rust supports the creation of [foreign function interfaces](/wiki/Foreign_function_interface "Foreign function interface") (FFI) through the `extern` keyword. A function that uses the C [calling convention](/wiki/Calling_convention "Calling convention") can be written using `extern "C" fn`. Symbols can be exported from Rust to other languages through the `#[no_mangle]` attribute, and symbols can be imported into Rust through `extern` blocks:[[note 8]](#cite_note-140)[[133]](#cite_note-FOOTNOTEGjengset2021193–209-141)
+Rust supports the creation of [foreign function interfaces](/wiki/Foreign_function_interface "Foreign function interface") (FFI) through the `extern` keyword. A function that uses the C [calling convention](/wiki/Calling_convention "Calling convention") can be written using `extern "C" fn`. Symbols can be exported from Rust to other languages through the `#[no_mangle]` attribute, and symbols can be imported into Rust through `extern` blocks:[\[note 8\]](#cite_note-140)[\[133\]](#cite_note-FOOTNOTEGjengset2021193–209-141)
 
 ```
 #[no_mangle]
@@ -895,11 +895,11 @@ unsafe extern "C" {
 }
 ```
 
-The `#[repr(C)]` attribute enables deterministic memory layouts for `struct`s and `enum`s for use across FFI boundaries.[[133]](#cite_note-FOOTNOTEGjengset2021193–209-141) External libraries such as `bindgen` and `cxx` can generate Rust bindings for C/C++.[[133]](#cite_note-FOOTNOTEGjengset2021193–209-141)[[134]](#cite_note-142)
+The `#[repr(C)]` attribute enables deterministic memory layouts for `struct`s and `enum`s for use across FFI boundaries.[\[133\]](#cite_note-FOOTNOTEGjengset2021193–209-141) External libraries such as `bindgen` and `cxx` can generate Rust bindings for C/C++.[\[133\]](#cite_note-FOOTNOTEGjengset2021193–209-141)[\[134\]](#cite_note-142)
 
 ## Ecosystem
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=35 "Edit section: Ecosystem")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=35 "Edit section: Ecosystem")\]
 
 [video](//upload.wikimedia.org/wikipedia/commons/transcoded/5/52/Cargo_compiling.webm/Cargo_compiling.webm.480p.vp9.webm)
 
@@ -907,24 +907,24 @@ The `#[repr(C)]` attribute enables deterministic memory layouts for `struct`s an
 
 The Rust ecosystem includes its compiler, its [standard library](#Standard_library), and additional components for
 software development. Component installation is typically managed by `rustup`, a Rust [toolchain](/wiki/Toolchain "Toolchain") installer
-developed by the Rust project.[[135]](#cite_note-FOOTNOTEBlandyOrendorffTindall20216–8-143)
+developed by the Rust project.[\[135\]](#cite_note-FOOTNOTEBlandyOrendorffTindall20216–8-143)
 
 ### Compiler
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=36 "Edit section: Compiler")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=36 "Edit section: Compiler")\]
 
 The Rust compiler, `rustc`, compiles Rust code into [binaries](/wiki/Executable "Executable"). First, the compiler
 parses the source code into an [AST](/wiki/Abstract_syntax_tree "Abstract syntax tree"). Next,
 this AST is lowered to [IR](/wiki/Intermediate_representation "Intermediate representation"). The compiler backend is then invoked as a subcomponent to apply [optimizations](/wiki/Optimizing_compiler "Optimizing compiler") and translate the resulting IR into [object code](/wiki/Object_code "Object code"). Finally, a [linker](/wiki/Linker_(computing) "Linker (computing)") is used
-to combine the object(s) into a single executable image.[[136]](#cite_note-144)
+to combine the object(s) into a single executable image.[\[136\]](#cite_note-144)
 
 rustc uses [LLVM](/wiki/LLVM "LLVM") as its compiler backend by
-default, but it also supports using alternative backends such as [GCC](/wiki/GNU_Compiler_Collection "GNU Compiler Collection") and [Cranelift](/wiki/Cranelift "Cranelift").[[137]](#cite_note-145) The intention of those alternative backends is to increase platform coverage of
-Rust or to improve compilation times.[[138]](#cite_note-146)[[139]](#cite_note-147)
+default, but it also supports using alternative backends such as [GCC](/wiki/GNU_Compiler_Collection "GNU Compiler Collection") and [Cranelift](/wiki/Cranelift "Cranelift").[\[137\]](#cite_note-145) The intention of those alternative backends is to increase platform coverage of
+Rust or to improve compilation times.[\[138\]](#cite_note-146)[\[139\]](#cite_note-147)
 
 ### Cargo
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=37 "Edit section: Cargo")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=37 "Edit section: Cargo")\]
 
 [![](//upload.wikimedia.org/wikipedia/commons/thumb/8/88/Crates.io_website.png/250px-Crates.io_website.png)](/wiki/File:Crates.io_website.png)
 
@@ -932,24 +932,24 @@ Rust or to improve compilation times.[[138]](#cite_note-146)[[139]](#cite_note-1
 
 Cargo is Rust's [build system](/wiki/Build_system_(software_development) "Build system (software development)") and [package manager](/wiki/Package_manager "Package manager").
 It downloads, compiles, distributes, and uploads packages—called *crates*—that are maintained in an official registry. It also acts as a
-front-end for Clippy and other Rust components.[[140]](#cite_note-Nature-148)
+front-end for Clippy and other Rust components.[\[140\]](#cite_note-Nature-148)
 
 By default, Cargo sources its dependencies from the user-contributed registry *crates.io*, but [Git](/wiki/Git "Git") repositories,
 crates in the local filesystem, and other external sources can also be specified
-as dependencies.[[141]](#cite_note-149)
+as dependencies.[\[141\]](#cite_note-149)
 
 ### Rustfmt
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=38 "Edit section: Rustfmt")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=38 "Edit section: Rustfmt")\]
 
 Rustfmt is a [code formatter](/wiki/Code_formatter "Code formatter") for Rust. It formats whitespace and [indentation](/wiki/Indentation_style "Indentation style") to
 produce code in accordance with a common [style](/wiki/Programming_style "Programming style"), unless
 otherwise specified. It can be invoked as a standalone program, or from a Rust
-project through Cargo.[[142]](#cite_note-FOOTNOTEKlabnikNichols2019511–512-150)
+project through Cargo.[\[142\]](#cite_note-FOOTNOTEKlabnikNichols2019511–512-150)
 
 ### Clippy
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=39 "Edit section: Clippy")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=39 "Edit section: Clippy")\]
 
 [![](//upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Cargo_clippy_hello_world_example.png/250px-Cargo_clippy_hello_world_example.png)](/wiki/File:Cargo_clippy_hello_world_example.png)
 
@@ -957,53 +957,53 @@ project through Cargo.[[142]](#cite_note-FOOTNOTEKlabnikNichols2019511–512-150
 
 Clippy is Rust's built-in [linting](/wiki/Linting "Linting") tool to
 improve the correctness, performance, and readability of Rust code. As of
-2024, it has more than 700 rules.[[143]](#cite_note-151)[[144]](#cite_note-152)
+2024, it has more than 700 rules.[\[143\]](#cite_note-151)[\[144\]](#cite_note-152)
 
 ### Versioning system
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=40 "Edit section: Versioning system")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=40 "Edit section: Versioning system")\]
 
 Following Rust 1.0, new features are developed in *nightly* versions which
 are released daily. During each six-week release cycle, changes to nightly
 versions are released to beta, while changes from the previous beta version are
-released to a new stable version.[[145]](#cite_note-Rust_Book_G-153)
+released to a new stable version.[\[145\]](#cite_note-Rust_Book_G-153)
 
 Every two or three years, a new "edition" is produced. Editions are released to
 allow making limited [breaking changes](/wiki/Breaking_changes "Breaking changes"), such as promoting `await` to a keyword to support [async/await](/wiki/Async/await "Async/await") features. Crates
 targeting different editions can interoperate with each other, so a crate can
 upgrade to a new edition even if its callers or its dependencies still target
 older editions. Migration to a new edition can be assisted with automated
-tooling.[[146]](#cite_note-FOOTNOTEBlandyOrendorffTindall2021176–177-154)
+tooling.[\[146\]](#cite_note-FOOTNOTEBlandyOrendorffTindall2021176–177-154)
 
 ### IDE support
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=41 "Edit section: IDE support")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=41 "Edit section: IDE support")\]
 
 *rust-analyzer* is a set of [utilities](/wiki/Utility_software "Utility software") that
 provides [integrated development environments](/wiki/Integrated_development_environment "Integrated development environment") (IDEs) and [text editors](/wiki/Text_editor "Text editor") with
-information about a Rust project through the [Language Server Protocol](/wiki/Language_Server_Protocol "Language Server Protocol"). This enables features including [autocomplete](/wiki/Autocomplete "Autocomplete"), and [compilation error](/wiki/Compilation_error "Compilation error") display, while editing code.[[147]](#cite_note-FOOTNOTEKlabnikNichols2023623-155)
+information about a Rust project through the [Language Server Protocol](/wiki/Language_Server_Protocol "Language Server Protocol"). This enables features including [autocomplete](/wiki/Autocomplete "Autocomplete"), and [compilation error](/wiki/Compilation_error "Compilation error") display, while editing code.[\[147\]](#cite_note-FOOTNOTEKlabnikNichols2023623-155)
 
 ## Performance
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=42 "Edit section: Performance")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=42 "Edit section: Performance")\]
 
 Since it performs no garbage collection, Rust is often faster than other
-memory-safe languages.[[148]](#cite_note-156)[[75]](#cite_note-BeyondSafety-82)[[149]](#cite_note-157) Most of Rust's memory safety guarantees impose no runtime overhead,[[150]](#cite_note-FOOTNOTEMcNamara202111-158) with the exception of [array indexing](/wiki/Array_(data_structure) "Array (data structure)") which is checked at runtime by default.[[151]](#cite_note-SaferAtAnySpeed-159) The performance impact of array indexing bounds checks varies, but can be
-significant in some cases.[[151]](#cite_note-SaferAtAnySpeed-159)
+memory-safe languages.[\[148\]](#cite_note-156)[\[75\]](#cite_note-BeyondSafety-82)[\[149\]](#cite_note-157) Most of Rust's memory safety guarantees impose no runtime overhead,[\[150\]](#cite_note-FOOTNOTEMcNamara202111-158) with the exception of [array indexing](/wiki/Array_(data_structure) "Array (data structure)") which is checked at runtime by default.[\[151\]](#cite_note-SaferAtAnySpeed-159) The performance impact of array indexing bounds checks varies, but can be
+significant in some cases.[\[151\]](#cite_note-SaferAtAnySpeed-159)
 
 Many of Rust's features are so-called *zero-cost abstractions*, meaning
-they are optimized away at compile time and incur no runtime penalty.[[152]](#cite_note-FOOTNOTEMcNamara202119,_27-160) The ownership and borrowing system permits [zero-copy](/wiki/Zero-copy "Zero-copy") implementations for
-some performance-sensitive tasks, such as [parsing](/wiki/Parsing "Parsing").[[153]](#cite_note-161) [Static dispatch](/wiki/Static_dispatch "Static dispatch") is
-used by default to eliminate [method calls](/wiki/Method_call "Method call"), except for methods called on dynamic trait objects.[[154]](#cite_note-FOOTNOTEMcNamara202120-162) The compiler also uses [inline expansion](/wiki/Inline_expansion "Inline expansion") to eliminate [function calls](/wiki/Function_call "Function call") and statically-dispatched method invocations.[[155]](#cite_note-163)
+they are optimized away at compile time and incur no runtime penalty.[\[152\]](#cite_note-FOOTNOTEMcNamara202119,_27-160) The ownership and borrowing system permits [zero-copy](/wiki/Zero-copy "Zero-copy") implementations for
+some performance-sensitive tasks, such as [parsing](/wiki/Parsing "Parsing").[\[153\]](#cite_note-161) [Static dispatch](/wiki/Static_dispatch "Static dispatch") is
+used by default to eliminate [method calls](/wiki/Method_call "Method call"), except for methods called on dynamic trait objects.[\[154\]](#cite_note-FOOTNOTEMcNamara202120-162) The compiler also uses [inline expansion](/wiki/Inline_expansion "Inline expansion") to eliminate [function calls](/wiki/Function_call "Function call") and statically-dispatched method invocations.[\[155\]](#cite_note-163)
 
 Since Rust uses [LLVM](/wiki/LLVM "LLVM"), all performance
-improvements in LLVM apply to Rust also.[[156]](#cite_note-how-fast-is-rust-164) Unlike C and C++, Rust allows the compiler to reorder struct and enum elements
-unless a `#[repr(C)]` representation attribute is applied.[[157]](#cite_note-165) This allows the compiler to optimize for memory footprint, alignment, and
-padding, which can be used to produce more efficient code in some cases.[[158]](#cite_note-FOOTNOTEGjengset202122-166)
+improvements in LLVM apply to Rust also.[\[156\]](#cite_note-how-fast-is-rust-164) Unlike C and C++, Rust allows the compiler to reorder struct and enum elements
+unless a `#[repr(C)]` representation attribute is applied.[\[157\]](#cite_note-165) This allows the compiler to optimize for memory footprint, alignment, and
+padding, which can be used to produce more efficient code in some cases.[\[158\]](#cite_note-FOOTNOTEGjengset202122-166)
 
 ## Adoption
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=43 "Edit section: Adoption")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=43 "Edit section: Adoption")\]
 
 See also: [Category:Rust (programming language) software](/wiki/Category:Rust_(programming_language)_software "Category:Rust (programming language) software")
 
@@ -1015,77 +1015,77 @@ engine.*
 
 Rust is used in software across different domains. Components from the Servo
 browser engine (funded by [Mozilla](/wiki/Mozilla "Mozilla") and [Samsung](/wiki/Samsung "Samsung")) were incorporated in the [Gecko](/wiki/Gecko_(software) "Gecko (software)") browser
-engine underlying [Firefox](/wiki/Firefox "Firefox").[[159]](#cite_note-167) In January 2023, Google ([Alphabet](/wiki/Alphabet_Inc. "Alphabet Inc.")) announced support for using third party Rust libraries in [Chromium](/wiki/Chromium_(web_browser) "Chromium (web browser)").[[160]](#cite_note-168)[[161]](#cite_note-169)
+engine underlying [Firefox](/wiki/Firefox "Firefox").[\[159\]](#cite_note-167) In January 2023, Google ([Alphabet](/wiki/Alphabet_Inc. "Alphabet Inc.")) announced support for using third party Rust libraries in [Chromium](/wiki/Chromium_(web_browser) "Chromium (web browser)").[\[160\]](#cite_note-168)[\[161\]](#cite_note-169)
 
 Rust is used in several [backend](/wiki/Frontend_and_backend "Frontend and backend") software projects of large [web services](/wiki/Web_service "Web service"). [OpenDNS](/wiki/OpenDNS "OpenDNS"), a [DNS](/wiki/Domain_Name_System "Domain Name System") resolution
 service owned by [Cisco](/wiki/Cisco "Cisco"), uses Rust
-internally.[[162]](#cite_note-170)[[163]](#cite_note-171) [Amazon Web Services](/wiki/Amazon_Web_Services "Amazon Web Services") uses Rust in "performance-sensitive components" of its several services. In
-2019, AWS [open-sourced](/wiki/Open_sourced "Open sourced") [Firecracker](/wiki/Firecracker_(software) "Firecracker (software)"), a virtualization solution primarily written in Rust.[[164]](#cite_note-172) [Microsoft Azure](/wiki/Microsoft_Azure "Microsoft Azure") IoT
+internally.[\[162\]](#cite_note-170)[\[163\]](#cite_note-171) [Amazon Web Services](/wiki/Amazon_Web_Services "Amazon Web Services") uses Rust in "performance-sensitive components" of its several services. In
+2019, AWS [open-sourced](/wiki/Open_sourced "Open sourced") [Firecracker](/wiki/Firecracker_(software) "Firecracker (software)"), a virtualization solution primarily written in Rust.[\[164\]](#cite_note-172) [Microsoft Azure](/wiki/Microsoft_Azure "Microsoft Azure") IoT
 Edge, a platform used to run Azure services on [IoT](/wiki/Internet_of_things "Internet of things") devices,
-has components implemented in Rust.[[165]](#cite_note-173) Microsoft also uses Rust to run containerized modules with [WebAssembly](/wiki/WebAssembly "WebAssembly") and [Kubernetes](/wiki/Kubernetes "Kubernetes").[[166]](#cite_note-174) [Cloudflare](/wiki/Cloudflare "Cloudflare"), a company
-providing [content delivery network](/wiki/Content_delivery_network "Content delivery network") services, used Rust to build a new [web proxy](/wiki/Web_proxy "Web proxy") named Pingora for increased performance and efficiency.[[167]](#cite_note-175) The [npm package manager](/wiki/Npm "Npm") used Rust for its
-production authentication service in 2019.[[168]](#cite_note-176)[[169]](#cite_note-177)[[170]](#cite_note-178)
+has components implemented in Rust.[\[165\]](#cite_note-173) Microsoft also uses Rust to run containerized modules with [WebAssembly](/wiki/WebAssembly "WebAssembly") and [Kubernetes](/wiki/Kubernetes "Kubernetes").[\[166\]](#cite_note-174) [Cloudflare](/wiki/Cloudflare "Cloudflare"), a company
+providing [content delivery network](/wiki/Content_delivery_network "Content delivery network") services, used Rust to build a new [web proxy](/wiki/Web_proxy "Web proxy") named Pingora for increased performance and efficiency.[\[167\]](#cite_note-175) The [npm package manager](/wiki/Npm "Npm") used Rust for its
+production authentication service in 2019.[\[168\]](#cite_note-176)[\[169\]](#cite_note-177)[\[170\]](#cite_note-178)
 
 [![](//upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Rust_for_Linux_logo.svg/150px-Rust_for_Linux_logo.svg.png)](/wiki/File:Rust_for_Linux_logo.svg)
 
 *The [Rust for Linux](/wiki/Rust_for_Linux "Rust for Linux") project has been supported in the [Linux kernel](/wiki/Linux_kernel "Linux kernel") since 2022.*
 
 In operating systems, the [Rust for Linux](/wiki/Rust_for_Linux "Rust for Linux") project, launched in 2020, merged initial support into the [Linux kernel](/wiki/Linux_kernel "Linux kernel") version 6.1
-in late 2022.[[171]](#cite_note-UsenixRustForLinux-179)[[172]](#cite_note-180)[[173]](#cite_note-181) The project is active with a team of 6–7 developers, and has added more Rust
-code with kernel releases from 2022 to 2024,[[174]](#cite_note-182) aiming to demonstrate the [minimum viability](/wiki/Minimum_viable_product "Minimum viable product") of the project and resolve key compatibility blockers.[[171]](#cite_note-UsenixRustForLinux-179)[[175]](#cite_note-183) The first drivers written in Rust were merged into the kernel for version
-6.8.[[171]](#cite_note-UsenixRustForLinux-179) The [Android](/wiki/Android_(operating_system) "Android (operating system)") developers used Rust in 2021 to rewrite existing components.[[176]](#cite_note-184)[[177]](#cite_note-185) [Microsoft](/wiki/Microsoft "Microsoft") has rewritten parts of [Windows](/wiki/Windows "Windows") in
-Rust.[[178]](#cite_note-186) The r9 project aims to re-implement [Plan 9 from Bell Labs](/wiki/Plan_9_from_Bell_Labs "Plan 9 from Bell Labs") in Rust.[[179]](#cite_note-187) Rust has been used in the development of new operating systems such as [Redox](/wiki/Redox_(operating_system) "Redox (operating system)"), a "Unix-like" operating system and [microkernel](/wiki/Microkernel "Microkernel"),[[180]](#cite_note-188) Theseus, an experimental operating system with modular state management,[[181]](#cite_note-189)[[182]](#cite_note-190) and most of [Fuchsia](/wiki/Fuchsia_(operating_system) "Fuchsia (operating system)").[[183]](#cite_note-rustmag-1-191) Rust is also used for command-line tools and operating system components,
-including [stratisd](/wiki/Stratis_(configuration_daemon) "Stratis (configuration daemon)"), a [file system](/wiki/File_system "File system") manager[[184]](#cite_note-192)[[185]](#cite_note-193) and COSMIC, a [desktop environment](/wiki/Desktop_environment "Desktop environment") by [System76](/wiki/System76 "System76").[[186]](#cite_note-194)
+in late 2022.[\[171\]](#cite_note-UsenixRustForLinux-179)[\[172\]](#cite_note-180)[\[173\]](#cite_note-181) The project is active with a team of 6–7 developers, and has added more Rust
+code with kernel releases from 2022 to 2024,[\[174\]](#cite_note-182) aiming to demonstrate the [minimum viability](/wiki/Minimum_viable_product "Minimum viable product") of the project and resolve key compatibility blockers.[\[171\]](#cite_note-UsenixRustForLinux-179)[\[175\]](#cite_note-183) The first drivers written in Rust were merged into the kernel for version
+6.8.[\[171\]](#cite_note-UsenixRustForLinux-179) The [Android](/wiki/Android_(operating_system) "Android (operating system)") developers used Rust in 2021 to rewrite existing components.[\[176\]](#cite_note-184)[\[177\]](#cite_note-185) [Microsoft](/wiki/Microsoft "Microsoft") has rewritten parts of [Windows](/wiki/Windows "Windows") in
+Rust.[\[178\]](#cite_note-186) The r9 project aims to re-implement [Plan 9 from Bell Labs](/wiki/Plan_9_from_Bell_Labs "Plan 9 from Bell Labs") in Rust.[\[179\]](#cite_note-187) Rust has been used in the development of new operating systems such as [Redox](/wiki/Redox_(operating_system) "Redox (operating system)"), a "Unix-like" operating system and [microkernel](/wiki/Microkernel "Microkernel"),[\[180\]](#cite_note-188) Theseus, an experimental operating system with modular state management,[\[181\]](#cite_note-189)[\[182\]](#cite_note-190) and most of [Fuchsia](/wiki/Fuchsia_(operating_system) "Fuchsia (operating system)").[\[183\]](#cite_note-rustmag-1-191) Rust is also used for command-line tools and operating system components,
+including [stratisd](/wiki/Stratis_(configuration_daemon) "Stratis (configuration daemon)"), a [file system](/wiki/File_system "File system") manager[\[184\]](#cite_note-192)[\[185\]](#cite_note-193) and COSMIC, a [desktop environment](/wiki/Desktop_environment "Desktop environment") by [System76](/wiki/System76 "System76").[\[186\]](#cite_note-194)
 
 In web development, [Deno](/wiki/Deno_(software) "Deno (software)"), a secure
-runtime for [JavaScript](/wiki/JavaScript "JavaScript") and [TypeScript](/wiki/TypeScript "TypeScript"), is built on top of [V8](/wiki/V8_(JavaScript_engine) "V8 (JavaScript engine)") using Rust and Tokio.[[187]](#cite_note-195) Other notable adoptions in this space include [Ruffle](/wiki/Ruffle_(software) "Ruffle (software)"), an
-open-source [SWF](/wiki/SWF "SWF") emulator,[[188]](#cite_note-196) and [Polkadot](/wiki/Polkadot_(cryptocurrency) "Polkadot (cryptocurrency)"), an open source [blockchain](/wiki/Blockchain "Blockchain") and [cryptocurrency](/wiki/Cryptocurrency "Cryptocurrency") platform.[[189]](#cite_note-197)
+runtime for [JavaScript](/wiki/JavaScript "JavaScript") and [TypeScript](/wiki/TypeScript "TypeScript"), is built on top of [V8](/wiki/V8_(JavaScript_engine) "V8 (JavaScript engine)") using Rust and Tokio.[\[187\]](#cite_note-195) Other notable adoptions in this space include [Ruffle](/wiki/Ruffle_(software) "Ruffle (software)"), an
+open-source [SWF](/wiki/SWF "SWF") emulator,[\[188\]](#cite_note-196) and [Polkadot](/wiki/Polkadot_(cryptocurrency) "Polkadot (cryptocurrency)"), an open source [blockchain](/wiki/Blockchain "Blockchain") and [cryptocurrency](/wiki/Cryptocurrency "Cryptocurrency") platform.[\[189\]](#cite_note-197)
 
 [Discord](/wiki/Discord "Discord"), an [instant messaging](/wiki/Instant_messaging "Instant messaging") software company, rewrote parts of its system in Rust for increased performance
 in 2020. In the same year, Dropbox announced that its [file synchronization](/wiki/File_synchronization "File synchronization") had been rewritten in Rust. [Facebook](/wiki/Facebook "Facebook") ([Meta](/wiki/Meta_Platforms "Meta Platforms")) used Rust to redesign its system that manages source code for internal
-projects.[[15]](#cite_note-MITTechReview-19)
+projects.[\[15\]](#cite_note-MITTechReview-19)
 
 In the 2025 [Stack Overflow](/wiki/Stack_Overflow "Stack Overflow") Developer Survey, 14.8% of respondents had recently done extensive development
-in Rust.[[190]](#cite_note-SO-2025-survey-198) The survey named Rust the "most admired programming language" annually from 2016
+in Rust.[\[190\]](#cite_note-SO-2025-survey-198) The survey named Rust the "most admired programming language" annually from 2016
 to 2025 (inclusive), as measured by the number of existing developers interested
-in continuing to work in the language.[[191]](#cite_note-199)[[note 9]](#cite_note-200) In 2025, 29.2% of developers not currently working in Rust expressed an interest
-in doing so.[[190]](#cite_note-SO-2025-survey-198)
+in continuing to work in the language.[\[191\]](#cite_note-199)[\[note 9\]](#cite_note-200) In 2025, 29.2% of developers not currently working in Rust expressed an interest
+in doing so.[\[190\]](#cite_note-SO-2025-survey-198)
 
 [DARPA](/wiki/DARPA "DARPA") has a project TRACTOR (Translating
 All C to Rust) automatically translating C to Rust using techniques such as
-static analysis, dynamic analysis, and large language models.[[192]](#cite_note-201)
+static analysis, dynamic analysis, and large language models.[\[192\]](#cite_note-201)
 
 ## In academic research
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=44 "Edit section: In academic research")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=44 "Edit section: In academic research")\]
 
-Rust's safety and performance have been investigated in [programming language theory](/wiki/Programming_language_theory "Programming language theory") research.[[193]](#cite_note-202)[[119]](#cite_note-UnsafeRustUse-126)[[194]](#cite_note-203)
+Rust's safety and performance have been investigated in [programming language theory](/wiki/Programming_language_theory "Programming language theory") research.[\[193\]](#cite_note-202)[\[119\]](#cite_note-UnsafeRustUse-126)[\[194\]](#cite_note-203)
 
 Rust's applicability to writing research software has been examined in other
-fields. A journal article published to *[Proceedings of the International Astronomical Union](/wiki/Proceedings_of_the_International_Astronomical_Union "Proceedings of the International Astronomical Union")* used Rust to simulate multi-planet systems.[[195]](#cite_note-ResearchSoftware1-204) An article published in *[Nature](/wiki/Nature_(journal) "Nature (journal)")* shared stories of bioinformaticians using Rust.[[140]](#cite_note-Nature-148) Both articles found that Rust has advantages for its performance and safety, and
+fields. A journal article published to *[Proceedings of the International Astronomical Union](/wiki/Proceedings_of_the_International_Astronomical_Union "Proceedings of the International Astronomical Union")* used Rust to simulate multi-planet systems.[\[195\]](#cite_note-ResearchSoftware1-204) An article published in *[Nature](/wiki/Nature_(journal) "Nature (journal)")* shared stories of bioinformaticians using Rust.[\[140\]](#cite_note-Nature-148) Both articles found that Rust has advantages for its performance and safety, and
 cited the [learning curve](/wiki/Learning_curve "Learning curve") as
 being a primary drawback to its adoption.
 
 ## Community
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=45 "Edit section: Community")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=45 "Edit section: Community")\]
 
 [![A bright orange crab icon](//upload.wikimedia.org/wikipedia/commons/thumb/2/20/Rustacean-orig-noshadow.svg/250px-Rustacean-orig-noshadow.svg.png)](/wiki/File:Rustacean-orig-noshadow.svg)
 
 *Some Rust users refer to themselves as Rustaceans (similar to the word [crustacean](/wiki/Crustacean "Crustacean")) and have adopted
-an orange crab, Ferris, as their unofficial mascot.[[196]](#cite_note-FOOTNOTEKlabnikNichols20194-205)[[197]](#cite_note-206)*
+an orange crab, Ferris, as their unofficial mascot.[\[196\]](#cite_note-FOOTNOTEKlabnikNichols20194-205)[\[197\]](#cite_note-206)*
 
 According to the *[MIT Technology Review](/wiki/MIT_Technology_Review "MIT Technology Review")*, the Rust community has been seen as "unusually friendly" to newcomers and
-particularly attracted people from the [queer community](/wiki/Queer_community "Queer community"), partly due to its [code of conduct](/wiki/Code_of_conduct "Code of conduct") which outlined a set of expectations for Rust community members to follow.[[15]](#cite_note-MITTechReview-19) Inclusiveness of the community has been cited as an important factor for some
-Rust developers.[[140]](#cite_note-Nature-148) Demographic data on the community has been collected and published by the Rust
-official blog.[[198]](#cite_note-StateOfRustSurvey2024-207)
+particularly attracted people from the [queer community](/wiki/Queer_community "Queer community"), partly due to its [code of conduct](/wiki/Code_of_conduct "Code of conduct") which outlined a set of expectations for Rust community members to follow.[\[15\]](#cite_note-MITTechReview-19) Inclusiveness of the community has been cited as an important factor for some
+Rust developers.[\[140\]](#cite_note-Nature-148) Demographic data on the community has been collected and published by the Rust
+official blog.[\[198\]](#cite_note-StateOfRustSurvey2024-207)
 
 According to [GitHub](/wiki/GitHub "GitHub")'s *State of the Octoverse* project, the Rust community grew by 50.5% in 2022,
-making it one of the fastest growing communities,[[199]](#cite_note-208) though not one of the 10 largest communities as of 2024.[[200]](#cite_note-209)
+making it one of the fastest growing communities,[\[199\]](#cite_note-208) though not one of the 10 largest communities as of 2024.[\[200\]](#cite_note-209)
 
 ### Rust Foundation
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=46 "Edit section: Rust Foundation")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=46 "Edit section: Rust Foundation")\]
 
 *Rust Foundation*
 
@@ -1100,25 +1100,25 @@ making it one of the fastest growing communities,[[199]](#cite_note-208) though 
 | Website                                                                                                                                                 | [foundation.rust-lang.org](http://foundation.rust-lang.org)                                                                                                                                              |
 
 The **Rust Foundation** is a [non-profit](/wiki/Nonprofit_organization "Nonprofit organization") [membership organization](/wiki/Membership_organization "Membership organization") incorporated in [United States](/wiki/United_States "United States"), with the
-primary purposes of backing the technical project as a [legal entity](/wiki/Legal_entity "Legal entity") and helping to manage the trademark and infrastructure assets.[[201]](#cite_note-210)[[46]](#cite_note-:4-53)
+primary purposes of backing the technical project as a [legal entity](/wiki/Legal_entity "Legal entity") and helping to manage the trademark and infrastructure assets.[\[201\]](#cite_note-210)[\[46\]](#cite_note-:4-53)
 
 It was established on February 8, 2021, with five founding corporate members
-(Amazon Web Services, Huawei, Google, Microsoft, and Mozilla).[[202]](#cite_note-211) The foundation's board is chaired by Shane Miller.[[203]](#cite_note-212) Starting in late 2021, its Executive Director and CEO is Rebecca Rumbul.[[204]](#cite_note-213) Prior to this, Ashley Williams was interim executive director.[[46]](#cite_note-:4-53)
+(Amazon Web Services, Huawei, Google, Microsoft, and Mozilla).[\[202\]](#cite_note-211) The foundation's board is chaired by Shane Miller.[\[203\]](#cite_note-212) Starting in late 2021, its Executive Director and CEO is Rebecca Rumbul.[\[204\]](#cite_note-213) Prior to this, Ashley Williams was interim executive director.[\[46\]](#cite_note-:4-53)
 
 ### Governance teams
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=47 "Edit section: Governance teams")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=47 "Edit section: Governance teams")\]
 
 The Rust project is composed of *teams* that are responsible for different
 subareas of the development. The compiler team develops, manages, and optimizes
 compiler internals; and the language team designs new language features and
 helps implement them. The Rust project website lists 6 top-level teams as of
-July 2024.[[205]](#cite_note-214) Representatives among teams form the Leadership council, which oversees the Rust
-project as a whole.[[206]](#cite_note-215)
+July 2024.[\[205\]](#cite_note-214) Representatives among teams form the Leadership council, which oversees the Rust
+project as a whole.[\[206\]](#cite_note-215)
 
 ## See also
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=48 "Edit section: See also")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=48 "Edit section: See also")\]
 
 [![](//upload.wikimedia.org/wikipedia/commons/thumb/d/df/Wikibooks-logo-en-noslogan.svg/40px-Wikibooks-logo-en-noslogan.svg.png)](/wiki/File:Wikibooks-logo-en-noslogan.svg)
 
@@ -1132,34 +1132,34 @@ Wikibooks has a book on the topic of: ***[Rust for the Novice Programmer](https:
 
 ## Notes
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=49 "Edit section: Notes")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=49 "Edit section: Notes")\]
 
-1. **[↑](#cite_ref-3)** Including build tools, host tools, and standard library support for [x86-64](/wiki/X86-64 "X86-64"), [ARM](/wiki/ARM_architecture_family "ARM architecture family"), [MIPS](/wiki/MIPS_architecture "MIPS architecture"), [RISC-V](/wiki/RISC-V "RISC-V"), [WebAssembly](/wiki/WebAssembly "WebAssembly"), [i686](/wiki/P6_(microarchitecture) "P6 (microarchitecture)"), [AArch64](/wiki/AArch64 "AArch64"), [PowerPC](/wiki/PowerPC "PowerPC"), and [s390x](/wiki/Linux_on_IBM_Z "Linux on IBM Z").[[2]](#cite_note-CrossPlatform-2)
+1. **[↑](#cite_ref-3)** Including build tools, host tools, and standard library support for [x86-64](/wiki/X86-64 "X86-64"), [ARM](/wiki/ARM_architecture_family "ARM architecture family"), [MIPS](/wiki/MIPS_architecture "MIPS architecture"), [RISC-V](/wiki/RISC-V "RISC-V"), [WebAssembly](/wiki/WebAssembly "WebAssembly"), [i686](/wiki/P6_(microarchitecture) "P6 (microarchitecture)"), [AArch64](/wiki/AArch64 "AArch64"), [PowerPC](/wiki/PowerPC "PowerPC"), and [s390x](/wiki/Linux_on_IBM_Z "Linux on IBM Z").[\[2\]](#cite_note-CrossPlatform-2)
 2. **[↑](#cite_ref-4)** Including [Windows](/wiki/Windows "Windows"), [Linux](/wiki/Linux "Linux"), [macOS](/wiki/MacOS "MacOS"), [FreeBSD](/wiki/FreeBSD "FreeBSD"), [NetBSD](/wiki/NetBSD "NetBSD"), and [Illumos](/wiki/Illumos "Illumos"). Host build tools on [Android](/wiki/Android_(operating_system) "Android (operating system)"), [iOS](/wiki/IOS "IOS"), [Haiku](/wiki/Haiku_(operating_system) "Haiku (operating system)"), [Redox](/wiki/Redox_(operating_system) "Redox (operating system)"), and [Fuchsia](/wiki/Fuchsia_(operating_system) "Fuchsia (operating system)") are not officially shipped; these operating systems are supported as
-   targets.[[2]](#cite_note-CrossPlatform-2)
+   targets.[\[2\]](#cite_note-CrossPlatform-2)
 3. **[↑](#cite_ref-7)** Third-party dependencies, e.g., [LLVM](/wiki/LLVM "LLVM") or [MSVC](/wiki/MSVC "MSVC"), are
-   subject to their own licenses.[[3]](#cite_note-5)[[4]](#cite_note-licenses-6)
+   subject to their own licenses.[\[3\]](#cite_note-5)[\[4\]](#cite_note-licenses-6)
 4. **[↑](#cite_ref-10)** NIL is cited as an influence for Rust in multiple sources; this likely
    refers to Network Implementation Language developed by Robert Strom and
-   others at [IBM](/wiki/IBM "IBM"), which pioneered [typestate analysis](/wiki/Typestate_analysis "Typestate analysis"),[[5]](#cite_note-Strom1983-8)[[6]](#cite_note-9) not to be confused with [New Implementation of LISP](/wiki/NIL_(programming_language) "NIL (programming language)").
+   others at [IBM](/wiki/IBM "IBM"), which pioneered [typestate analysis](/wiki/Typestate_analysis "Typestate analysis"),[\[5\]](#cite_note-Strom1983-8)[\[6\]](#cite_note-9) not to be confused with [New Implementation of LISP](/wiki/NIL_(programming_language) "NIL (programming language)").
 5. **[↑](#cite_ref-23)** See previous footnote on the referent of NIL.
 6. **[↑](#cite_ref-27)** The list of Rust compiler versions (referred to as a bootstrapping
-   chain) has history going back to 2012.[[21]](#cite_note-Nelson2022RustConf-26)
+   chain) has history going back to 2012.[\[21\]](#cite_note-Nelson2022RustConf-26)
 7. **[↑](#cite_ref-36)** Energy compared to C was 3% more for Rust and 34% more for C++; time
    was 4% more and 56% more, respectively.
-8. **[↑](#cite_ref-140)** wrapping `no_mangle` with `unsafe` as well as prefacing the `extern "C"` block with `unsafe` are required in the 2024 edition or later.[[132]](#cite_note-139)
+8. **[↑](#cite_ref-140)** wrapping `no_mangle` with `unsafe` as well as prefacing the `extern "C"` block with `unsafe` are required in the 2024 edition or later.[\[132\]](#cite_note-139)
 9. **[↑](#cite_ref-200)** That is, among respondents who have done "extensive development work
-   [with Rust] in over the past year" (14.8%), Rust had the largest
-   percentage who also expressed interest to "work in [Rust] over the next
-   year" (72.4%).[[190]](#cite_note-SO-2025-survey-198)
+   \[with Rust\] in over the past year" (14.8%), Rust had the largest
+   percentage who also expressed interest to "work in \[Rust\] over the next
+   year" (72.4%).[\[190\]](#cite_note-SO-2025-survey-198)
 
 ## References
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=50 "Edit section: References")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=50 "Edit section: References")\]
 
 ### Book sources
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=51 "Edit section: Book sources")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=51 "Edit section: Book sources")\]
 
 - Gjengset, Jon (2021). *Rust for Rustaceans* (1st ed.). No
   Starch Press. [ISBN](/wiki/ISBN_(identifier) "ISBN (identifier)") [9781718501850](/wiki/Special:BookSources/9781718501850 "Special:BookSources/9781718501850"). [OCLC](/wiki/OCLC_(identifier) "OCLC (identifier)") [1277511986](https://search.worldcat.org/oclc/1277511986).
@@ -1171,7 +1171,7 @@ Wikibooks has a book on the topic of: ***[Rust for the Novice Programmer](https:
 
 ### Others
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=52 "Edit section: Others")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=52 "Edit section: Others")\]
 
 1. **[↑](#cite_ref-wikidata-625dfa02256b12affe5cdb18bbe05fea7b2cb7a3-v20_1-0)** ["Announcing Rust 1.90.0"](https://blog.rust-lang.org/2025/09/18/Rust-1.90.0/). 2025-09-18. Retrieved 2025-09-18.
 2. ^ [***a***](#cite_ref-CrossPlatform_2-0) [***b***](#cite_ref-CrossPlatform_2-1) ["Platform Support"](https://doc.rust-lang.org/rustc/platform-support.html). *The rustc book*. [Archived](https://web.archive.org/web/20220630164523/https://doc.rust-lang.org/rustc/platform-support.html) from the original on 2022-06-30. Retrieved 2022-06-27.
@@ -1188,7 +1188,7 @@ Wikibooks has a book on the topic of: ***[Rust for the Novice Programmer](https:
 9. **[↑](#cite_ref-13)** ["Uniqueness Types"](http://docs.idris-lang.org/en/latest/reference/uniqueness-types.html). *Idris 1.3.3 documentation*. [Archived](https://web.archive.org/web/20181121072557/http://docs.idris-lang.org/en/latest/reference/uniqueness-types.html) from the original on 2018-11-21. Retrieved 2022-07-14. "They are inspired by ... ownership types and borrowed pointers in
    the Rust programming language."
 10. **[↑](#cite_ref-Project_Verona_14-0)** Tung, Liam. ["Microsoft opens up Rust-inspired Project Verona programming language on GitHub"](https://www.zdnet.com/article/microsoft-opens-up-rust-inspired-project-verona-programming-language-on-github/). *[ZDNET](/wiki/ZDNET "ZDNET")*. [Archived](https://web.archive.org/web/20200117143852/https://www.zdnet.com/article/microsoft-opens-up-rust-inspired-project-verona-programming-language-on-github/) from the original on 2020-01-17. Retrieved 2020-01-17.
-11. **[↑](#cite_ref-Jaloyan_15-0)** Jaloyan, Georges-Axel (2017-10-19). "Safe Pointers in SPARK 2014". [arXiv](/wiki/ArXiv_(identifier) "ArXiv (identifier)"):[1710.07047](https://arxiv.org/abs/1710.07047) [[cs.PL](https://arxiv.org/archive/cs.PL)].
+11. **[↑](#cite_ref-Jaloyan_15-0)** Jaloyan, Georges-Axel (2017-10-19). "Safe Pointers in SPARK 2014". [arXiv](/wiki/ArXiv_(identifier) "ArXiv (identifier)"):[1710.07047](https://arxiv.org/abs/1710.07047) \[[cs.PL](https://arxiv.org/archive/cs.PL)\].
 12. **[↑](#cite_ref-Lattner_16-0)** Lattner, Chris. ["Chris Lattner's Homepage"](http://nondot.org/sabre/). *Nondot*. [Archived](https://web.archive.org/web/20181225175312/http://nondot.org/sabre/) from the original on 2018-12-25. Retrieved 2019-05-14.
 13. **[↑](#cite_ref-17)** ["V documentation (Introduction)"](https://github.com/vlang/v/blob/master/doc/docs.md#introduction). *[GitHub](/wiki/GitHub "GitHub")*. The V Programming Language. Retrieved 2023-11-04.
 14. **[↑](#cite_ref-18)** Yegulalp, Serdar (2016-08-29). ["New challenger joins Rust to topple C language"](https://www.infoworld.com/article/3113083/new-challenger-joins-rust-to-upend-c-language.html). *[InfoWorld](/wiki/InfoWorld "InfoWorld")*. [Archived](https://web.archive.org/web/20211125104022/https://www.infoworld.com/article/3113083/new-challenger-joins-rust-to-upend-c-language.html) from the original on 2021-11-25. Retrieved 2022-10-19.
@@ -1201,7 +1201,7 @@ Wikibooks has a book on the topic of: ***[Rust for the Novice Programmer](https:
 19. **[↑](#cite_ref-OCamlCompiler_24-0)** Hoare, Graydon (November 2016). ["Rust Prehistory (Archive of the original Rust OCaml compiler source code)"](https://github.com/graydon/rust-prehistory/tree/master). *[GitHub](/wiki/GitHub "GitHub")*. Retrieved 2024-10-29.
 20. **[↑](#cite_ref-Rust0.1_25-0)** ["0.1 first supported public release Milestone · rust-lang/rust"](https://github.com/rust-lang/rust/milestone/3?closed=1). *[GitHub](/wiki/GitHub "GitHub")*. Retrieved 2024-10-29.
 21. **[↑](#cite_ref-Nelson2022RustConf_26-0)** Nelson, Jynn (2022-08-05). [*RustConf 2022 - Bootstrapping: The once and future compiler*](https://www.youtube.com/watch?v=oUIjG-y4zaA). Portland, Oregon: Rust Team. Retrieved 2024-10-29 – via YouTube.
-22. **[↑](#cite_ref-Rust0.1a_28-0)** Anderson, Brian (2012-01-24). ["[rust-dev] The Rust compiler 0.1 is unleashed"](https://web.archive.org/web/20120124160628/https://mail.mozilla.org/pipermail/rust-dev/2012-January/001256.html). *rust-dev* (Mailing list). Archived from [the original](https://mail.mozilla.org/pipermail/rust-dev/2012-January/001256.html) on 2012-01-24. Retrieved 2025-01-07.
+22. **[↑](#cite_ref-Rust0.1a_28-0)** Anderson, Brian (2012-01-24). ["\[rust-dev\] The Rust compiler 0.1 is unleashed"](https://web.archive.org/web/20120124160628/https://mail.mozilla.org/pipermail/rust-dev/2012-January/001256.html). *rust-dev* (Mailing list). Archived from [the original](https://mail.mozilla.org/pipermail/rust-dev/2012-January/001256.html) on 2012-01-24. Retrieved 2025-01-07.
 23. **[↑](#cite_ref-ExtremeTechRust0.1_29-0)** Anthony, Sebastian (2012-01-24). ["Mozilla releases Rust 0.1, the language that will eventually usurp Firefox's C++"](https://www.extremetech.com/internet/115207-mozilla-releases-rust-0-1-the-language-that-will-eventually-usurp-firefoxs-c). *ExtremeTech*. Retrieved 2025-01-07.
 24. **[↑](#cite_ref-30)** ["Purity by pcwalton · Pull Request #5412 · rust-lang/rust"](https://github.com/rust-lang/rust/pull/5412). *[GitHub](/wiki/GitHub "GitHub")*. Retrieved 2024-10-29.
 25. **[↑](#cite_ref-31)** Binstock, Andrew (2014-01-07). ["The Rise And Fall of Languages in 2013"](https://web.archive.org/web/20160807075745/http://www.drdobbs.com/jvm/the-rise-and-fall-of-languages-in-2013/240165192). *[Dr. Dobb's Journal](/wiki/Dr._Dobb%27s_Journal "Dr. Dobb's Journal")*. Archived from [the original](https://www.drdobbs.com/jvm/the-rise-and-fall-of-languages-in-2013/240165192) on 2016-08-07. Retrieved 2022-11-20.
@@ -1424,8 +1424,8 @@ Wikibooks has a book on the topic of: ***[Rust for the Novice Programmer](https:
 157. **[↑](#cite_ref-165)** Farshin, Alireza; Barbette, Tom; Roozbeh, Amir; Maguire, Gerald Q.
      Jr; Kostić, Dejan (2021). "PacketMill: Toward per-Core 100-GBPS
      networking". [*Proceedings of the 26th ACM International Conference on Architectural Support for Programming Languages and Operating Systems*](https://dlnext.acm.org/doi/abs/10.1145/3445814.3446724). pp. 1–17\. [doi](/wiki/Doi_(identifier) "Doi (identifier)"):[10.1145/3445814.3446724](https://doi.org/10.1145%2F3445814.3446724). [ISBN](/wiki/ISBN_(identifier) "ISBN (identifier)") [9781450383172](/wiki/Special:BookSources/9781450383172 "Special:BookSources/9781450383172"). [S2CID](/wiki/S2CID_(identifier) "S2CID (identifier)") [231949599](https://api.semanticscholar.org/CorpusID:231949599). [Archived](https://web.archive.org/web/20220712060927/https://dlnext.acm.org/doi/abs/10.1145/3445814.3446724) from the original on 2022-07-12. Retrieved 2022-07-12. "... While some compilers (e.g., Rust) support structure reordering
-     [82], C & C++ compilers are forbidden to reorder data structures
-     (e.g., struct or class) [74] ..."
+     \[82\], C & C++ compilers are forbidden to reorder data structures
+     (e.g., struct or class) \[74\] ..."
 158. **[↑](#cite_ref-FOOTNOTEGjengset202122_166-0)** [Gjengset 2021](#CITEREFGjengset2021), p. 22.
 159. **[↑](#cite_ref-167)** Keizer, Gregg (2016-10-31). ["Mozilla plans to rejuvenate Firefox in 2017"](https://www.computerworld.com/article/3137050/mozilla-plans-to-rejuvenate-firefox-in-2017.html). *[Computerworld](/wiki/Computerworld "Computerworld")*. [Archived](https://web.archive.org/web/20230513020437/https://www.computerworld.com/article/3137050/mozilla-plans-to-rejuvenate-firefox-in-2017.html) from the original on 2023-05-13. Retrieved 2023-05-13.
 160. **[↑](#cite_ref-168)** Claburn, Thomas (2023-01-12). ["Google polishes Chromium code with a layer of Rust"](https://www.theregister.com/2023/01/12/google_chromium_rust/). *[The Register](/wiki/The_Register "The Register")*. Retrieved 2024-07-17.
@@ -1484,7 +1484,7 @@ Wikibooks has a book on the topic of: ***[Rust for the Novice Programmer](https:
 
 ## External links
 
-[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=53 "Edit section: External links")]
+\[[edit](/w/index.php?title=Rust_(programming_language)&action=edit&section=53 "Edit section: External links")\]
 
 **Rust** at Wikipedia's [sister projects](/wiki/Wikipedia:Wikimedia_sister_projects "Wikipedia:Wikimedia sister projects")
 

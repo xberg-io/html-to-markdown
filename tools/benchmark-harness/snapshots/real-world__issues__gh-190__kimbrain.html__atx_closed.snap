@@ -236,7 +236,7 @@ ament_cppcheck를 사용한다.
 \- 포인터 구문은 char * c 처럼
 사용하며 char* c나 char *c를 허용하지 않는다.  
 \- 중첩 템플릿은
-set<list\<string>> 처럼 사용한다.  
+set\<list\<string>> 처럼 사용한다.  
    
 **Python Style**  
 Python 코드 스타일은 Python Enhancement Proposals의 PEP 8을 준수한다.  
@@ -970,7 +970,7 @@ def timer_callback(self):
 
 ### 최근댓글 ###
 
-- [**들렸다 갑니다~** 문자life](/646#comment15263572)
+- [**들렸다 갑니다\~** 문자life](/646#comment15263572)
 - [**안녕하세요 혹시 글 중간에 "복선도" 그림은 어떤 프로그램으로 그린 건가요? 손그림이 섞여⋯** cuffyluv](/346#comment15237654)
 - [**왔다 갑니다.** 인포info](/646#comment15207597)
 

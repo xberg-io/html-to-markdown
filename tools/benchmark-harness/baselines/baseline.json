@@ -56,7 +56,7 @@
       "median_ms": 5.892265833333333,
       "mad_ms": 0.03604283333333358,
       "mb_per_s": 26.87615247103274,
-      "output_bytes": 40643
+      "output_bytes": 40691
     },
     {
       "fixture": "mdream/mdn-array.html",
@@ -92,7 +92,7 @@
       "median_ms": 29.639249749999998,
       "mad_ms": 0.16081849999999953,
       "mb_per_s": 31.302577749585904,
-      "output_bytes": 186305
+      "output_bytes": 186549
     },
     {
       "fixture": "real-world/wikipedia/lists_timeline.html",
@@ -101,7 +101,7 @@
       "median_ms": 9.110254083333334,
       "mad_ms": 0.022242583333333954,
       "mb_per_s": 26.375739459335957,
-      "output_bytes": 22244
+      "output_bytes": 22252
     },
     {
       "fixture": "real-world/wikipedia/tables_countries.html",
@@ -110,7 +110,7 @@
       "median_ms": 17.992938000000002,
       "mad_ms": 0.054884999999996964,
       "mb_per_s": 40.09092516651749,
-      "output_bytes": 183825
+      "output_bytes": 184823
     },
     {
       "fixture": "real-world/wikipedia/medium_python.html",
@@ -119,7 +119,7 @@
       "median_ms": 60.6439885,
       "mad_ms": 0.5639494999999997,
       "mb_per_s": 19.56498362517455,
-      "output_bytes": 256171
+      "output_bytes": 256797
     },
     {
       "fixture": "real-world/wikipedia/large_rust.html",
@@ -128,7 +128,7 @@
       "median_ms": 31.44646025,
       "mad_ms": 0.15901525000000127,
       "mb_per_s": 32.303235483666114,
-      "output_bytes": 190744
+      "output_bytes": 191416
     },
     {
       "fixture": "real-world/issues/gh-190/mitrade.html",
@@ -164,7 +164,7 @@
       "median_ms": 2.03644152,
       "mad_ms": 0.005786059999999926,
       "mb_per_s": 13.666056023728679,
-      "output_bytes": 7586
+      "output_bytes": 7588
     },
     {
       "fixture": "real-world/issues/gh-190/rbloggers.html",
@@ -173,7 +173,7 @@
       "median_ms": 1.7387084166666664,
       "mad_ms": 0.004312917241379388,
       "mb_per_s": 25.825926163096803,
-      "output_bytes": 20038
+      "output_bytes": 20053
     },
     {
       "fixture": "real-world/issues/gh-190/ozonekorea.html",
@@ -182,7 +182,7 @@
       "median_ms": 2.4980692160714284,
       "mad_ms": 0.007100727976190324,
       "mb_per_s": 25.592351379865754,
-      "output_bytes": 25394
+      "output_bytes": 25396
     },
     {
       "fixture": "real-world/issues/gh-190/firsteigen.html",
@@ -200,7 +200,7 @@
       "median_ms": 0.6787752,
       "mad_ms": 0.00228102416666659,
       "mb_per_s": 189.24832462496073,
-      "output_bytes": 7683
+      "output_bytes": 7689
     },
     {
       "fixture": "real-world/issues/gh-190/kimbrain.html",
@@ -209,7 +209,7 @@
       "median_ms": 3.4475203666666667,
       "mad_ms": 0.008489533333333243,
       "mb_per_s": 45.148985255773816,
-      "output_bytes": 39514
+      "output_bytes": 39516
     },
     {
       "fixture": "real-world/issues/gh-121-hacker-news.html",
@@ -218,7 +218,7 @@
       "median_ms": 2.176602458333333,
       "mad_ms": 0.006534645833333741,
       "mb_per_s": 24.832483924523412,
-      "output_bytes": 11943
+      "output_bytes": 11945
     },
     {
       "fixture": "real-world/issues/gh-127-issue.html",
@@ -254,7 +254,7 @@
       "median_ms": 0.00027166122140891206,
       "mad_ms": 8.68832576724583e-7,
       "mb_per_s": 66.70003144999596,
-      "output_bytes": 12
+      "output_bytes": 13
     },
     {
       "fixture": "synthetic/unescaped_lt.html",
@@ -263,7 +263,7 @@
       "median_ms": 0.0036288691152872197,
       "mad_ms": 0.000034729516629075944,
       "mb_per_s": 7.095655898554153,
-      "output_bytes": 20
+      "output_bytes": 22
     },
     {
       "fixture": "synthetic/unclosed_p.html",

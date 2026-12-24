@@ -7,7 +7,7 @@ title: "Three-Way Analysis of Variance: Simple Second-Order Interaction Effects 
 
 Posted on May 15, 2017 by [Bogdan Anastasiei](https://www.r-bloggers.com/author/bogdan-anastasiei/) in [R bloggers](https://www.r-bloggers.com/category/r-bloggers/) | 0 Comments
 
-[This article was first published on **[R-posts.com](http://r-posts.com/three-way-analysis-of-variance-simple-second-order-interaction-effects-and-simple-main-effects/)**, and kindly contributed to [R-bloggers](https://www.r-bloggers.com/)]. (You can report issue about the content on this page [here](https://www.r-bloggers.com/contact-us/))
+\[This article was first published on **[R-posts.com](http://r-posts.com/three-way-analysis-of-variance-simple-second-order-interaction-effects-and-simple-main-effects/)**, and kindly contributed to [R-bloggers](https://www.r-bloggers.com/)\]. (You can report issue about the content on this page [here](https://www.r-bloggers.com/contact-us/))
 
 ---
 
@@ -37,7 +37,7 @@ In the formula above the interaction effect is, of course, *dose*gender*type*. T
 dose:gender:type   2    187    93.4  22.367 3.81e-10
 ```
 
-The interaction effect is statistically significant: F(2)=22.367, p<0.01. In other words, we do have a third-order interaction effect.
+The interaction effect is statistically significant: F(2)=22.367, p\<0.01. In other words, we do have a third-order interaction effect.
 
 In this situation, it is not advisable to report and interpret the second-order interaction effects (they could be misleading). Therefore, we are going to compute the *simple second-order interaction effects*.
 
@@ -58,10 +58,10 @@ vitamin_female <- filter(vitamin, gender=="female")
 
 Now we perform a two-way analysis of variance on each data frame (the factors being dose and type, of course).
 
-aov1 <- aov(effort~dose*type, data=vitamin_male)
+aov1 \<- aov(effort~dose*type, data=vitamin_male)
 summary(aov1)
 
-aov2 <- aov(effort~dose*type, data=vitamin_female)
+aov2 \<- aov(effort~dose*type, data=vitamin_female)
 summary(aov2)
 
 The results of the analyses are shown below (we have only retained the lines with the interaction effects).
@@ -76,23 +76,23 @@ The results of the analyses are shown below (we have only retained the lines wit
  dose:type     2  137.2    68.6   17.31 6.74e-08
 ```
 
-We can notice that both simple second-order interaction effects are significant (p<0.01). So we are dealing with a combined influence of the factors dose and type of employee in both male and female groups. In this situation, we have to examine the *simple main effects* for each factor. This is what we are going to do in the next section.
+We can notice that both simple second-order interaction effects are significant (p\<0.01). So we are dealing with a combined influence of the factors dose and type of employee in both male and female groups. In this situation, we have to examine the *simple main effects* for each factor. This is what we are going to do in the next section.
 
 **Simple main effects** Let’s compute the main effect for the factor dose of vitamin, which is the most important (after all, the company wants to demonstrate that the vitamin does affect the resistance to effort). You will be able to compute the other simple main effects yourself, using this as an example.
 
 Now we must create four separate data frames, for each combination of the factors gender and type of employee: male – blue collar, male – white collar, female – blue collar, female – white collar.
 
-vitamin_male_blue <- filter(vitamin, gender=="male", type=="blue collar")
+vitamin_male_blue \<- filter(vitamin, gender=="male", type=="blue collar")
 
-vitamin_male_white <- filter(vitamin, gender=="male", type=="white collar")
+vitamin_male_white \<- filter(vitamin, gender=="male", type=="white collar")
 
-vitamin_female_blue <- filter(vitamin, gender=="female", type=="blue collar")
+vitamin_female_blue \<- filter(vitamin, gender=="female", type=="blue collar")
 
-vitamin_female_white <- filter(vitamin, gender=="female", type=="white collar")
+vitamin_female_white \<- filter(vitamin, gender=="female", type=="white collar")
 
 Next we perform a one-way ANOVA for each data frame. Let’s do it for the first group, male – blue collar.
 
-aov1 <- aov(effort~dose, data=vitamin_male_blue)
+aov1 \<- aov(effort~dose, data=vitamin_male_blue)
 summary(aov1)
 
 ```
@@ -102,7 +102,7 @@ summary(aov1)
  dose          2 2943.5  1471.8   349.9 <2e-16
 ```
 
-The simple main effect for the factor dose on this group is statistically significant (p<0.01). In other words, there is a significant difference between placebo, low dose and high dose levels within the male – blue collar employees category, regarding the resistance to effort. To find out how big the differences are, we use the *TuckeyHSD* function to compute the test with the same name.
+The simple main effect for the factor dose on this group is statistically significant (p\<0.01). In other words, there is a significant difference between placebo, low dose and high dose levels within the male – blue collar employees category, regarding the resistance to effort. To find out how big the differences are, we use the *TuckeyHSD* function to compute the test with the same name.
 
 ```
 TukeyHSD(aov1)
@@ -117,15 +117,15 @@ TukeyHSD(aov1)
  placebo-low dose   -7.030000  -7.915030 -6.144970     0
 ```
 
-By inspection of the table we conclude that the differences in effort resistance between the dose groups are significant (p<0.01). The highest difference, in absolute values, is that between low dose and placebo levels: 9.5 points. So the employees who took a high dose present a higher resistance to effort than those who just took a placebo.
+By inspection of the table we conclude that the differences in effort resistance between the dose groups are significant (p\<0.01). The highest difference, in absolute values, is that between low dose and placebo levels: 9.5 points. So the employees who took a high dose present a higher resistance to effort than those who just took a placebo.
 
 One more example: the simple main effects of the variable dose of vitamin on the female – blue collar group.
 
-aov1 <- aov(effort~dose, data=vitamin_female_blue)
+aov1 \<- aov(effort~dose, data=vitamin_female_blue)
 summary(aov1)
 
 Df Sum Sq Mean Sq F value Pr(>F)  
-dose 2 399.6 199.81 45.57 <2e-16
+dose 2 399.6 199.81 45.57 \<2e-16
 
 ```
 TukeyHSD(aov1)

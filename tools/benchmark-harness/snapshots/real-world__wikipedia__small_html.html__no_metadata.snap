@@ -154,7 +154,7 @@ From Wikipedia, the free encyclopedia
 
 | HTML                                                                                                                                                                                                     | |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| [![](//upload.wikimedia.org/wikipedia/commons/thumb/6/61/HTML5_logo_and_wordmark.svg/250px-HTML5_logo_and_wordmark.svg.png)](/wiki/File:HTML5_logo_and_wordmark.svg) Official logo of [HTML5](/wiki/HTML5 "HTML5")[[1]](#cite_note-1) | |
+| [![](//upload.wikimedia.org/wikipedia/commons/thumb/6/61/HTML5_logo_and_wordmark.svg/250px-HTML5_logo_and_wordmark.svg.png)](/wiki/File:HTML5_logo_and_wordmark.svg) Official logo of [HTML5](/wiki/HTML5 "HTML5")[\[1\]](#cite_note-1) | |
 | [Filename extension](/wiki/Filename_extension "Filename extension")                                                                                                                                      | `.html` `.htm`                                                                                                                           |
 | [Internet media type](/wiki/Media_type "Media type")                                                                                                                                                     | text/html                                                                                                                                |
 | [Type code](/wiki/Resource_fork#Types "Resource fork")                                                                                                                                                   | TEXT                                                                                                                                     |
@@ -191,7 +191,7 @@ From Wikipedia, the free encyclopedia
 | [Document markup languages](/wiki/Comparison_of_document_markup_languages "Comparison of document markup languages") [Comparison of browser engines](/wiki/Comparison_of_browser_engines "Comparison of browser engines") |
 | [v (View this template)](/wiki/Template:HTML "Template:HTML") [t (Discuss this template)](/wiki/Template_talk:HTML "Template talk:HTML") [e (Edit this template)](/wiki/Special:EditPage/Template:HTML "Special:EditPage/Template:HTML") |
 
-**Hypertext Markup Language** (**HTML**) is the standard [markup language](/wiki/Markup_language "Markup language")[[a]](#cite_note-3) for documents designed to be displayed in a [web browser](/wiki/Web_browser "Web browser"). It defines the
+**Hypertext Markup Language** (**HTML**) is the standard [markup language](/wiki/Markup_language "Markup language")[\[a\]](#cite_note-3) for documents designed to be displayed in a [web browser](/wiki/Web_browser "Web browser"). It defines the
 content and structure of [web content](/wiki/Web_content "Web content"). It is often
 assisted by technologies such as [Cascading Style Sheets](/wiki/Cascading_Style_Sheets "Cascading Style Sheets") (CSS) and [scripting languages](/wiki/Scripting_language "Scripting language") such as [JavaScript](/wiki/JavaScript "JavaScript").
 
@@ -213,7 +213,7 @@ HTML can embed programs written in a [scripting language](/wiki/Scripting_langua
 affects the behavior and content of web pages. The inclusion of CSS defines the
 look and layout of content. The [World Wide Web Consortium](/wiki/World_Wide_Web_Consortium "World Wide Web Consortium") (W3C), former maintainer of the HTML and current maintainer of the CSS
 standards, has encouraged the use of [CSS](/wiki/CSS "CSS") over explicit presentational HTML since
-1997.[[3]](#cite_note-deprecated-4) A form of HTML, known as [HTML5](/wiki/HTML5 "HTML5"), is used
+1997.[\[3\]](#cite_note-deprecated-4) A form of HTML, known as [HTML5](/wiki/HTML5 "HTML5"), is used
 to display video and audio, primarily using the `<canvas>` element, together with JavaScript.
 
 ## History
@@ -229,16 +229,16 @@ In 1980, [physicist](/wiki/Physicist "Physicist") [Tim Berners-Lee](/wiki/Tim_Be
 contractor at [CERN](/wiki/CERN "CERN"), proposed and
 prototyped [ENQUIRE](/wiki/ENQUIRE "ENQUIRE"), a system for
 CERN researchers to use and share documents. In 1989, Berners-Lee wrote a memo
-proposing an [Internet](/wiki/Internet "Internet")-based [hypertext](/wiki/Hypertext "Hypertext") system.[[4]](#cite_note-5) Berners-Lee specified HTML and wrote the browser and server software in late
+proposing an [Internet](/wiki/Internet "Internet")-based [hypertext](/wiki/Hypertext "Hypertext") system.[\[4\]](#cite_note-5) Berners-Lee specified HTML and wrote the browser and server software in late
 1990. That year, Berners-Lee and CERN [data systems](/wiki/Data_system "Data system") engineer [Robert Cailliau](/wiki/Robert_Cailliau "Robert Cailliau") collaborated on a joint request for funding, but the project was not formally
 adopted by CERN. In his personal notes of 1990, Berners-Lee listed "some of the
 many areas in which hypertext is used"; an [encyclopedia](/wiki/Encyclopedia "Encyclopedia") is the first
-entry.[[5]](#cite_note-6)
+entry.[\[5\]](#cite_note-6)
 
 The first publicly available description of HTML was a document called "HTML
-Tags",[[6]](#cite_note-7) first mentioned on the Internet by Tim Berners-Lee in late 1991.[[7]](#cite_note-tagshtml-8)[[8]](#cite_note-9) It describes 18 elements comprising the initial, relatively simple design of
+Tags",[\[6\]](#cite_note-7) first mentioned on the Internet by Tim Berners-Lee in late 1991.[\[7\]](#cite_note-tagshtml-8)[\[8\]](#cite_note-9) It describes 18 elements comprising the initial, relatively simple design of
 HTML. Except for the hyperlink tag, these were strongly influenced by [CERN SGML](/wiki/CERN_SGML "CERN SGML"), an in-house [Standard Generalized Markup Language](/wiki/Standard_Generalized_Markup_Language "Standard Generalized Markup Language") (SGML)-based documentation format at CERN. Eleven of these elements still exist
-in HTML 4.[[9]](#cite_note-10)
+in HTML 4.[\[9\]](#cite_note-10)
 
 HTML is a [markup language](/wiki/Markup_language "Markup language") that [web browsers](/wiki/Web_browser "Web browser") use to
 interpret and [compose](/wiki/Typesetting "Typesetting") text,
@@ -257,23 +257,23 @@ direction with CSS.
 Berners-Lee considered HTML to be an application of SGML. It was formally
 defined as such by the [Internet Engineering Task Force](/wiki/Internet_Engineering_Task_Force "Internet Engineering Task Force") (IETF) with the mid-1993 publication of the first proposal for an HTML
 specification, the "Hypertext Markup Language (HTML)" Internet Draft by
-Berners-Lee and [Dan Connolly](/wiki/Dan_Connolly_(computer_scientist) "Dan Connolly (computer scientist)"), which included an SGML [Document type definition](/wiki/Document_type_definition "Document type definition") to define the syntax.[[10]](#cite_note-11)[[11]](#cite_note-12) The draft expired after six months, but was notable for its acknowledgment of
+Berners-Lee and [Dan Connolly](/wiki/Dan_Connolly_(computer_scientist) "Dan Connolly (computer scientist)"), which included an SGML [Document type definition](/wiki/Document_type_definition "Document type definition") to define the syntax.[\[10\]](#cite_note-11)[\[11\]](#cite_note-12) The draft expired after six months, but was notable for its acknowledgment of
 the [NCSA Mosaic](/wiki/Mosaic_(web_browser) "Mosaic (web browser)") browser's custom tag for embedding in-line images, reflecting the IETF's
 philosophy of basing standards on successful prototypes. Similarly, [Dave Raggett](/wiki/Dave_Raggett "Dave Raggett")'s competing
 Internet Draft, "HTML+ (Hypertext Markup Format)", from late 1993, suggested
-standardizing already-implemented features like tables and fill-out forms.[[12]](#cite_note-html+-13)
+standardizing already-implemented features like tables and fill-out forms.[\[12\]](#cite_note-html+-13)
 
 After the HTML and HTML+ drafts expired in early 1994, the IETF created an HTML
 Working Group. In 1995, this working group completed "HTML 2.0", the first HTML
 specification intended to be treated as a standard against which future
-implementations should be based.[[13]](#cite_note-14)
+implementations should be based.[\[13\]](#cite_note-14)
 
 Further development under the auspices of the IETF was stalled by competing
 interests. Since 1996,
 the HTML specifications have been maintained, with input from commercial
-software vendors, by the [World Wide Web Consortium](/wiki/World_Wide_Web_Consortium "World Wide Web Consortium") (W3C).[[14]](#cite_note-raggett-15) In 2000, HTML became an international standard ([ISO](/wiki/International_Organization_for_Standardization "International Organization for Standardization")/[IEC](/wiki/International_Electrotechnical_Commission "International Electrotechnical Commission") 15445:2000). HTML 4.01 was published in late 1999, with further errata published
+software vendors, by the [World Wide Web Consortium](/wiki/World_Wide_Web_Consortium "World Wide Web Consortium") (W3C).[\[14\]](#cite_note-raggett-15) In 2000, HTML became an international standard ([ISO](/wiki/International_Organization_for_Standardization "International Organization for Standardization")/[IEC](/wiki/International_Electrotechnical_Commission "International Electrotechnical Commission") 15445:2000). HTML 4.01 was published in late 1999, with further errata published
 through 2001. In 2004, development began on HTML5 in the [Web Hypertext Application Technology Working Group](/wiki/Web_Hypertext_Application_Technology_Working_Group "Web Hypertext Application Technology Working Group") (WHATWG), which became a joint deliverable with the W3C in 2008, and was
-completed and standardized on 28 October 2014.[[15]](#cite_note-16)
+completed and standardized on 28 October 2014.[\[15\]](#cite_note-16)
 
 ### HTML version timeline
 
@@ -292,44 +292,44 @@ HTML 2.0 was published as [RFC](/wiki/RFC_(identifier) "RFC (identifier)") [186
 
 January 14, 1997
 
-HTML 3.2[[16]](#cite_note-17) was published as a [W3C Recommendation](/wiki/W3C_Recommendation "W3C Recommendation"). It was the first version developed and standardized exclusively by the
+HTML 3.2[\[16\]](#cite_note-17) was published as a [W3C Recommendation](/wiki/W3C_Recommendation "W3C Recommendation"). It was the first version developed and standardized exclusively by the
 W3C, as the IETF had closed its HTML Working Group on September 12,
-1996.[[17]](#cite_note-18)
+1996.[\[17\]](#cite_note-18)
 
-Initially code-named "Wilbur",[[18]](#cite_note-engelfriet-19) HTML 3.2 dropped math formulas entirely, reconciled overlap among various
+Initially code-named "Wilbur",[\[18\]](#cite_note-engelfriet-19) HTML 3.2 dropped math formulas entirely, reconciled overlap among various
 proprietary extensions and adopted most of [Netscape](/wiki/Netscape "Netscape")'s visual markup
-tags. Netscape's [blink element](/wiki/Blink_element "Blink element") and [Microsoft](/wiki/Microsoft "Microsoft")'s [marquee element](/wiki/Marquee_element "Marquee element") were omitted due to a mutual agreement between the two companies.[[14]](#cite_note-raggett-15) A markup for mathematical formulas similar to that of HTML was
+tags. Netscape's [blink element](/wiki/Blink_element "Blink element") and [Microsoft](/wiki/Microsoft "Microsoft")'s [marquee element](/wiki/Marquee_element "Marquee element") were omitted due to a mutual agreement between the two companies.[\[14\]](#cite_note-raggett-15) A markup for mathematical formulas similar to that of HTML was
 standardized 14 months later in [MathML](/wiki/MathML "MathML").
 
 #### HTML 4
 
 December 18, 1997
 
-HTML 4.0[[19]](#cite_note-20) was published as a W3C Recommendation. It offers three variations:
+HTML 4.0[\[19\]](#cite_note-20) was published as a W3C Recommendation. It offers three variations:
 
 - Strict, in which deprecated elements are forbidden
 - Transitional, in which deprecated elements are allowed
 - Frameset, in which mostly only [frame](/wiki/Framing_(World_Wide_Web) "Framing (World Wide Web)") related elements are allowed.
 
-Initially code-named "Cougar",[[18]](#cite_note-engelfriet-19) HTML 4.0 adopted many browser-specific element types and attributes, but also
+Initially code-named "Cougar",[\[18\]](#cite_note-engelfriet-19) HTML 4.0 adopted many browser-specific element types and attributes, but also
 sought to phase out Netscape's visual markup features by marking them as [deprecated](/wiki/Deprecation "Deprecation") in favor of
 style sheets. HTML 4 is an SGML application conforming to ISO 8879 –
-SGML.[[20]](#cite_note-21)
+SGML.[\[20\]](#cite_note-21)
 
 April 24, 1998
 
-HTML 4.0[[21]](#cite_note-22) was reissued with minor edits without incrementing the version number.
+HTML 4.0[\[21\]](#cite_note-22) was reissued with minor edits without incrementing the version number.
 
 December 24, 1999
 
-HTML 4.01[[22]](#cite_note-23) was published as a W3C Recommendation. It offers the same three variations
-as HTML 4.0 and its last errata[[23]](#cite_note-24) were published on May 12, 2001.
+HTML 4.01[\[22\]](#cite_note-23) was published as a W3C Recommendation. It offers the same three variations
+as HTML 4.0 and its last errata[\[23\]](#cite_note-24) were published on May 12, 2001.
 
 May 2000
 
-ISO/IEC 15445:2000[[24]](#cite_note-iso-html-25) ("[ISO](/wiki/International_Organization_for_Standardization "International Organization for Standardization") HTML", based on HTML 4.01 Strict) was published as an ISO/IEC
-international standard.[[25]](#cite_note-26) In the ISO, this standard is in the domain of the [ISO/IEC JTC 1/SC 34](/wiki/ISO/IEC_JTC_1/SC_34 "ISO/IEC JTC 1/SC 34") (ISO/IEC Joint Technical Committee 1, Subcommittee 34 – Document
-description and processing languages).[[24]](#cite_note-iso-html-25)
+ISO/IEC 15445:2000[\[24\]](#cite_note-iso-html-25) ("[ISO](/wiki/International_Organization_for_Standardization "International Organization for Standardization") HTML", based on HTML 4.01 Strict) was published as an ISO/IEC
+international standard.[\[25\]](#cite_note-26) In the ISO, this standard is in the domain of the [ISO/IEC JTC 1/SC 34](/wiki/ISO/IEC_JTC_1/SC_34 "ISO/IEC JTC 1/SC 34") (ISO/IEC Joint Technical Committee 1, Subcommittee 34 – Document
+description and processing languages).[\[24\]](#cite_note-iso-html-25)
 
 After HTML 4.01, there were no new versions of HTML for many years, as
 the development of the parallel, XML-based language XHTML occupied the
@@ -341,66 +341,66 @@ Main article: [HTML5](/wiki/HTML5 "HTML5")
 
 October 28, 2014
 
-HTML5[[26]](#cite_note-27) was published as a W3C Recommendation.[[27]](#cite_note-28)
+HTML5[\[26\]](#cite_note-27) was published as a W3C Recommendation.[\[27\]](#cite_note-28)
 
 November 1, 2016
 
-HTML 5.1[[28]](#cite_note-29) was published as a W3C Recommendation.[[29]](#cite_note-30)[[30]](#cite_note-31)
+HTML 5.1[\[28\]](#cite_note-29) was published as a W3C Recommendation.[\[29\]](#cite_note-30)[\[30\]](#cite_note-31)
 
 December 14, 2017
 
-HTML 5.2[[31]](#cite_note-32) was published as a W3C Recommendation.[[32]](#cite_note-33)[[33]](#cite_note-34)
+HTML 5.2[\[31\]](#cite_note-32) was published as a W3C Recommendation.[\[32\]](#cite_note-33)[\[33\]](#cite_note-34)
 
 ### HTML draft version timeline
 
 October 1991
 
-*HTML Tags*,[[7]](#cite_note-tagshtml-8) an informal CERN document listing 18 HTML tags, was first mentioned in public.
+*HTML Tags*,[\[7\]](#cite_note-tagshtml-8) an informal CERN document listing 18 HTML tags, was first mentioned in public.
 
 June 1992
 
-First informal draft of the HTML DTD,[[34]](#cite_note-35) with seven subsequent revisions (July 15, August 6, August 18, November 17,
-November 19, November 20, November 22)[[35]](#cite_note-36)[[36]](#cite_note-37)[[37]](#cite_note-html11-38)
+First informal draft of the HTML DTD,[\[34\]](#cite_note-35) with seven subsequent revisions (July 15, August 6, August 18, November 17,
+November 19, November 20, November 22)[\[35\]](#cite_note-36)[\[36\]](#cite_note-37)[\[37\]](#cite_note-html11-38)
 
 November 1992
 
 HTML DTD 1.1 (the first with a version number, based on RCS revisions, which
-start with 1.1 rather than 1.0), an informal draft[[37]](#cite_note-html11-38)
+start with 1.1 rather than 1.0), an informal draft[\[37\]](#cite_note-html11-38)
 
 June 1993
 
-Hypertext Markup Language[[38]](#cite_note-39) was published by the [IETF](/wiki/Internet_Engineering_Task_Force "Internet Engineering Task Force") IIIR Working Group as an Internet Draft (a rough proposal for a standard). It
-was replaced by a second version[[39]](#cite_note-ietfiiir-40) one month later.
+Hypertext Markup Language[\[38\]](#cite_note-39) was published by the [IETF](/wiki/Internet_Engineering_Task_Force "Internet Engineering Task Force") IIIR Working Group as an Internet Draft (a rough proposal for a standard). It
+was replaced by a second version[\[39\]](#cite_note-ietfiiir-40) one month later.
 
 November 1993
 
 [HTML+](https://www.w3.org/MarkUp/HTMLPlus/htmlplus_1.html) was published by the IETF as an Internet Draft and was a competing proposal to
-the Hypertext Markup Language draft. It expired in July 1994.[[40]](#cite_note-41)
+the Hypertext Markup Language draft. It expired in July 1994.[\[40\]](#cite_note-41)
 
 November 1994
 
-First draft (revision 00) of HTML 2.0 published by IETF itself[[41]](#cite_note-42) (called as "HTML 2.0" from revision 02[[42]](#cite_note-43)), that finally led to the publication of [RFC](/wiki/RFC_(identifier) "RFC (identifier)") [1866](https://www.rfc-editor.org/rfc/rfc1866) in November 1995.[[43]](#cite_note-rfc1866-44)
+First draft (revision 00) of HTML 2.0 published by IETF itself[\[41\]](#cite_note-42) (called as "HTML 2.0" from revision 02[\[42\]](#cite_note-43)), that finally led to the publication of [RFC](/wiki/RFC_(identifier) "RFC (identifier)") [1866](https://www.rfc-editor.org/rfc/rfc1866) in November 1995.[\[43\]](#cite_note-rfc1866-44)
 
 April 1995 (authored March 1995)
 
-HTML 3.0[[44]](#cite_note-45) was proposed as a standard to the IETF, but the proposal expired five months
-later (28 September 1995)[[45]](#cite_note-html30cover-46) without further action. It included many of the capabilities that were in
+HTML 3.0[\[44\]](#cite_note-45) was proposed as a standard to the IETF, but the proposal expired five months
+later (28 September 1995)[\[45\]](#cite_note-html30cover-46) without further action. It included many of the capabilities that were in
 Raggett's HTML+ proposal, such as support for tables, text flow around
-figures, and the display of complex mathematical formulas.[[45]](#cite_note-html30cover-46)
+figures, and the display of complex mathematical formulas.[\[45\]](#cite_note-html30cover-46)
 
 W3C began development of its own [Arena browser](/wiki/Arena_(web_browser) "Arena (web browser)") as a [test bed](/wiki/Test_bed "Test bed") for
-HTML 3 and Cascading Style Sheets,[[46]](#cite_note-47)[[47]](#cite_note-48)[[48]](#cite_note-49) but HTML 3.0 did not succeed for several reasons. The draft was considered
+HTML 3 and Cascading Style Sheets,[\[46\]](#cite_note-47)[\[47\]](#cite_note-48)[\[48\]](#cite_note-49) but HTML 3.0 did not succeed for several reasons. The draft was considered
 very large at 150 pages and the pace of browser development, as well as the
-number of interested parties, had outstripped the resources of the IETF.[[14]](#cite_note-raggett-15) Browser vendors, including Microsoft and Netscape at the time, chose to
+number of interested parties, had outstripped the resources of the IETF.[\[14\]](#cite_note-raggett-15) Browser vendors, including Microsoft and Netscape at the time, chose to
 implement different subsets of HTML 3's draft features as well as to introduce
-their own extensions to it.[[14]](#cite_note-raggett-15) (See [browser wars](/wiki/Browser_wars "Browser wars").)
+their own extensions to it.[\[14\]](#cite_note-raggett-15) (See [browser wars](/wiki/Browser_wars "Browser wars").)
 These included extensions to control stylistic aspects of documents, contrary
-to the "belief [of the academic engineering community] that such things as
+to the "belief \[of the academic engineering community\] that such things as
 text color, background texture, font size, and font face were definitely
 outside the scope of a language when their only intent was to specify how a
-document would be organized."[[14]](#cite_note-raggett-15) Dave Raggett, who has been a W3C Fellow for many years, has commented for
+document would be organized."[\[14\]](#cite_note-raggett-15) Dave Raggett, who has been a W3C Fellow for many years, has commented for
 example: "To a certain extent, Microsoft built its business on the Web by
-extending HTML features."[[14]](#cite_note-raggett-15)
+extending HTML features."[\[14\]](#cite_note-raggett-15)
 
 [![Official HTML5 logo](//upload.wikimedia.org/wikipedia/commons/thumb/6/61/HTML5_logo_and_wordmark.svg/250px-HTML5_logo_and_wordmark.svg.png)](/wiki/File:HTML5_logo_and_wordmark.svg)
 
@@ -408,11 +408,11 @@ extending HTML features."[[14]](#cite_note-raggett-15)
 
 January 2008
 
-[HTML5](/wiki/HTML5 "HTML5") was published as a [Working Draft](/wiki/World_Wide_Web_Consortium#Certification "World Wide Web Consortium") by the W3C.[[49]](#cite_note-50)
+[HTML5](/wiki/HTML5 "HTML5") was published as a [Working Draft](/wiki/World_Wide_Web_Consortium#Certification "World Wide Web Consortium") by the W3C.[\[49\]](#cite_note-50)
 
 Although its syntax closely resembles that of [SGML](/wiki/SGML "SGML"), [HTML5](/wiki/HTML5 "HTML5") has abandoned any attempt to be
 an SGML application and has explicitly defined its own "html" serialization,
-in addition to an alternative XML-based XHTML5 serialization.[[50]](#cite_note-51)
+in addition to an alternative XML-based XHTML5 serialization.[\[50\]](#cite_note-51)
 
 2011 HTML5 – Last Call
 
@@ -421,8 +421,8 @@ with clear milestones for HTML5. In May 2011, the working group advanced HTML5
 to "Last Call", an invitation to communities inside and outside W3C to confirm
 the technical soundness of the specification. The W3C developed a
 comprehensive test suite to achieve broad interoperability for the full
-specification by 2014, which was the target date for recommendation.[[51]](#cite_note-w3c2014-52) In January 2011, the WHATWG renamed its "HTML5" living standard to "HTML". The
-W3C nevertheless continued its project to release HTML5.[[52]](#cite_note-53)
+specification by 2014, which was the target date for recommendation.[\[51\]](#cite_note-w3c2014-52) In January 2011, the WHATWG renamed its "HTML5" living standard to "HTML". The
+W3C nevertheless continued its project to release HTML5.[\[52\]](#cite_note-53)
 
 2012 HTML5 – Candidate Recommendation
 
@@ -432,32 +432,32 @@ on a single definitive standard, which is considered a "snapshot" by WHATWG.
 The WHATWG organization will continue its work with HTML5 as a "Living
 Standard". The concept of a living standard is that it is never complete and
 is always being updated and improved. New features can be added but
-functionality will not be removed.[[53]](#cite_note-54)
+functionality will not be removed.[\[53\]](#cite_note-54)
 
-In December 2012, W3C designated HTML5 as a Candidate Recommendation.[[54]](#cite_note-55) The criterion for advancement to [W3C Recommendation](/wiki/W3C_recommendation#W3C_recommendation_(REC) "W3C recommendation") is "two 100% complete and fully interoperable implementations".[[55]](#cite_note-W3Crec-56)
+In December 2012, W3C designated HTML5 as a Candidate Recommendation.[\[54\]](#cite_note-55) The criterion for advancement to [W3C Recommendation](/wiki/W3C_recommendation#W3C_recommendation_(REC) "W3C recommendation") is "two 100% complete and fully interoperable implementations".[\[55\]](#cite_note-W3Crec-56)
 
 2014 HTML5 – Proposed Recommendation and Recommendation
 
-In September 2014, W3C moved HTML5 to Proposed Recommendation.[[56]](#cite_note-57)
+In September 2014, W3C moved HTML5 to Proposed Recommendation.[\[56\]](#cite_note-57)
 
-On 28 October 2014, HTML5 was released as a stable W3C Recommendation,[[57]](#cite_note-58) meaning the specification process is complete.[[58]](#cite_note-finalars-59)
+On 28 October 2014, HTML5 was released as a stable W3C Recommendation,[\[57\]](#cite_note-58) meaning the specification process is complete.[\[58\]](#cite_note-finalars-59)
 
 #### XHTML versions
 
 Main article: [XHTML](/wiki/XHTML "XHTML")
 
 XHTML is a separate language that began as a reformulation of HTML 4.01 using [XML](/wiki/XML "XML") 1.0. It is now referred to as *the XML syntax for HTML* and is no longer being developed as a separate
-standard.[[59]](#cite_note-60)
+standard.[\[59\]](#cite_note-60)
 
-- XHTML 1.0 was published as a W3C Recommendation on January 26, 2000,[[60]](#cite_note-61) and was later revised and republished on August 1, 2002. It offers the same
+- XHTML 1.0 was published as a W3C Recommendation on January 26, 2000,[\[60\]](#cite_note-61) and was later revised and republished on August 1, 2002. It offers the same
   three variations as HTML 4.0 and 4.01, reformulated in XML, with minor
   restrictions.
-- XHTML 1.1[[61]](#cite_note-62) was published as a W3C Recommendation on May 31, 2001. It is based on XHTML
+- XHTML 1.1[\[61\]](#cite_note-62) was published as a W3C Recommendation on May 31, 2001. It is based on XHTML
   1.0 Strict, but includes minor changes, can be customized, and is reformulated
   using modules in the W3C recommendation "Modularization of XHTML", which was
-  published on April 10, 2001.[[62]](#cite_note-63)
+  published on April 10, 2001.[\[62\]](#cite_note-63)
 - XHTML 2.0 was a working draft. Work on it was abandoned in 2009 in favor of
-  work on [HTML5](/wiki/HTML5 "HTML5") and [XHTML5](/wiki/XHTML#XHTML5 "XHTML").[[63]](#cite_note-64)[[64]](#cite_note-65)[[65]](#cite_note-66) XHTML 2.0 was incompatible with XHTML 1.x and, therefore, would be more
+  work on [HTML5](/wiki/HTML5 "HTML5") and [XHTML5](/wiki/XHTML#XHTML5 "XHTML").[\[63\]](#cite_note-64)[\[64\]](#cite_note-65)[\[65\]](#cite_note-66) XHTML 2.0 was incompatible with XHTML 1.x and, therefore, would be more
   accurately characterized as an XHTML-inspired new language than an update to
   XHTML 1.x.
 
@@ -466,10 +466,10 @@ standard.[[59]](#cite_note-60)
 See also: [HTML5 § W3C and WHATWG conflict](/wiki/HTML5#W3C_and_WHATWG_conflict "HTML5")
 
 On 28 May 2019, the W3C announced that WHATWG would be the sole publisher of the
-HTML and DOM standards.[[66]](#cite_note-W3C_transfer_blog-67)[[67]](#cite_note-W3C_transfer_HTML-68)[[68]](#cite_note-W3C_transfer_memo-69)[[69]](#cite_note-W3C_transfer_ZDNet-70) The W3C and WHATWG had been publishing competing standards since 2012. While the
+HTML and DOM standards.[\[66\]](#cite_note-W3C_transfer_blog-67)[\[67\]](#cite_note-W3C_transfer_HTML-68)[\[68\]](#cite_note-W3C_transfer_memo-69)[\[69\]](#cite_note-W3C_transfer_ZDNet-70) The W3C and WHATWG had been publishing competing standards since 2012. While the
 W3C standard was identical to the WHATWG in 2007 the standards have since
-progressively diverged due to different design decisions.[[70]](#cite_note-W3C_forks-71) The WHATWG "Living Standard" had been the *de facto* web standard for some
-time.[[71]](#cite_note-72)
+progressively diverged due to different design decisions.[\[70\]](#cite_note-W3C_forks-71) The WHATWG "Living Standard" had been the *de facto* web standard for some
+time.[\[71\]](#cite_note-72)
 
 ## Markup
 
@@ -500,7 +500,7 @@ and the tag `<div>` defines a division of the page used for easy styling. Betwee
 
 The Document Type Declaration `<!DOCTYPE html>` is for HTML5. If a declaration is not included, various browsers will revert to
 "[quirks mode](/wiki/Quirks_mode "Quirks mode")" for
-rendering.[[72]](#cite_note-hsivonen-73)
+rendering.[\[72\]](#cite_note-hsivonen-73)
 
 ### Elements
 
@@ -511,7 +511,7 @@ Main article: [HTML element](/wiki/HTML_element "HTML element")
 *HTML element content categories*
 
 HTML documents imply a structure of nested [HTML elements](/wiki/HTML_element "HTML element"). These are
-indicated in the document by HTML *tags*, enclosed in angle brackets.[[73]](#cite_note-74)[*[better source needed](/wiki/Wikipedia:NOTRS "Wikipedia:NOTRS")*]
+indicated in the document by HTML *tags*, enclosed in angle brackets.[\[73\]](#cite_note-74)\[*[better source needed](/wiki/Wikipedia:NOTRS "Wikipedia:NOTRS")*\]
 
 In the simple, general case, the extent of an element is indicated by a pair of
 tags: a "start tag" `<p>` and "end tag" `</p>`. The text content of the element, if any, is placed between these tags.
@@ -633,7 +633,7 @@ Structural markup indicates the purpose of text
 For example, `<h2>Golf</h2>` establishes "Golf" as a second-level [heading](/wiki/HTML_element#Basic_text "HTML element").
 Structural markup does not denote any specific rendering, but most web
 browsers have default styles for element formatting. Content may be further
-styled using [Cascading Style Sheets](/wiki/Cascading_Style_Sheets "Cascading Style Sheets") (CSS).[[74]](#cite_note-75)
+styled using [Cascading Style Sheets](/wiki/Cascading_Style_Sheets "Cascading Style Sheets") (CSS).[\[74\]](#cite_note-75)
 
 Presentational markup indicates the appearance of the text, regardless of its
 purpose
@@ -666,8 +666,8 @@ Main article: [HTML attribute](/wiki/HTML_attribute "HTML attribute")
 Most of the attributes of an element are [name–value pairs](/wiki/Name%E2%80%93value_pair "Name–value pair"), separated by `=` and written within the start tag of an
 element after the element's name. The value may be enclosed in single or double
 quotes, although values consisting of certain characters can be left unquoted in
-HTML (but not XHTML).[[75]](#cite_note-76)[[76]](#cite_note-77) Leaving attribute values unquoted is considered unsafe.[[77]](#cite_note-78) In contrast with name-value pair attributes, there are some attributes that
-affect the element simply by their presence in the start tag of the element,[[7]](#cite_note-tagshtml-8) like the `ismap` attribute for the `img` element.[[78]](#cite_note-79)
+HTML (but not XHTML).[\[75\]](#cite_note-76)[\[76\]](#cite_note-77) Leaving attribute values unquoted is considered unsafe.[\[77\]](#cite_note-78) In contrast with name-value pair attributes, there are some attributes that
+affect the element simply by their presence in the start tag of the element,[\[7\]](#cite_note-tagshtml-8) like the `ismap` attribute for the `img` element.[\[78\]](#cite_note-79)
 
 There are several common attributes that may appear in many elements :
 
@@ -713,7 +713,7 @@ This example displays as HTML (Hypertext Markup Language); in most browsers, poi
 title text "Hypertext Markup Language."
 
 Most elements take the language-related attribute `dir` to specify
-text direction, such as with "rtl" for right-to-left text in, for example, [Arabic](/wiki/Arabic_language "Arabic language"), [Persian](/wiki/Persian_language "Persian language") or [Hebrew](/wiki/Hebrew_language "Hebrew language").[[79]](#cite_note-80)
+text direction, such as with "rtl" for right-to-left text in, for example, [Arabic](/wiki/Arabic_language "Arabic language"), [Persian](/wiki/Persian_language "Persian language") or [Hebrew](/wiki/Hebrew_language "Hebrew language").[\[79\]](#cite_note-80)
 
 ### Character and entity references
 
@@ -732,7 +732,7 @@ of an element or in the value of an attribute. The double-quote character
 escaped as `&quot;` or `&#x22;` or `&#34;` when it appears within the attribute value itself.
 Equivalently, the single-quote character (`'`), when not used to
 quote an attribute value, must also be escaped as `&#x27;` or `&#39;` (or as `&apos;` in HTML5 or XHTML
-documents[[80]](#cite_note-81)[[81]](#cite_note-aposhtml-82)) when it appears within the attribute value itself. If document authors
+documents[\[80\]](#cite_note-81)[\[81\]](#cite_note-aposhtml-82)) when it appears within the attribute value itself. If document authors
 overlook the need to escape such characters, some browsers can be very forgiving
 and try to use context to guess their intent. The result is still invalid
 markup, which makes the document less accessible to other browsers and to other [user agents](/wiki/User_agent "User agent") that may try to
@@ -749,7 +749,7 @@ that are available on all keyboards and are supported in all character
 encodings. [Unicode](/wiki/Unicode "Unicode") character
 encodings such as [UTF-8](/wiki/UTF-8 "UTF-8") are compatible
 with all modern browsers and allow direct access to almost all the characters of
-the world's writing systems.[[82]](#cite_note-83)
+the world's writing systems.[\[82\]](#cite_note-83)
 
 *HTML escape sequence examples*
 
@@ -787,7 +787,7 @@ such a DTD. Browsers, on the other hand, do not implement HTML as an application
 of SGML and as consequence do not read the DTD.
 
 [HTML5](/wiki/HTML5 "HTML5") does not define a DTD; therefore,
-in HTML5 the doctype declaration is simpler and shorter:[[83]](#cite_note-84)
+in HTML5 the doctype declaration is simpler and shorter:[\[83\]](#cite_note-84)
 
 ```
 <!DOCTYPE html>
@@ -808,7 +808,7 @@ In addition, HTML 4.01 provides Transitional and Frameset DTDs, [as explained be
 type is the most inclusive, incorporating current tags as well as older or
 "deprecated" tags, with the Strict DTD excluding deprecated tags. The frameset
 has all tags necessary to make frames on a page along with the tags included in
-transitional type.[[84]](#cite_note-85)
+transitional type.[\[84\]](#cite_note-85)
 
 ## Semantic HTML
 
@@ -816,14 +816,14 @@ Main article: [Semantic HTML](/wiki/Semantic_HTML "Semantic HTML")
 
 Semantic HTML is a way of writing HTML that emphasizes the meaning of the
 encoded information over its presentation (look). HTML has included semantic
-markup from its inception,[[85]](#cite_note-86) but has also included presentational markup, such as `<font>`, `<i>` and `<center>` tags. There are also the semantically neutral [div and span](/wiki/Div_and_span "Div and span") tags. Since
+markup from its inception,[\[85\]](#cite_note-86) but has also included presentational markup, such as `<font>`, `<i>` and `<center>` tags. There are also the semantically neutral [div and span](/wiki/Div_and_span "Div and span") tags. Since
 the late 1990s, when [Cascading Style Sheets](/wiki/Cascading_Style_Sheets "Cascading Style Sheets") were beginning to work in most browsers, web authors have been encouraged to
-avoid the use of presentational HTML markup with a view to the [separation of content and presentation](/wiki/Separation_of_content_and_presentation "Separation of content and presentation").[[86]](#cite_note-87)
+avoid the use of presentational HTML markup with a view to the [separation of content and presentation](/wiki/Separation_of_content_and_presentation "Separation of content and presentation").[\[86\]](#cite_note-87)
 
 In a 2001 discussion of the [Semantic Web](/wiki/Semantic_Web "Semantic Web"), [Tim Berners-Lee](/wiki/Tim_Berners-Lee "Tim Berners-Lee") and
 others gave examples of ways in which intelligent software "agents" may one day
 automatically crawl the web and find, filter, and correlate previously
-unrelated, published facts for the benefit of human users.[[87]](#cite_note-88) Such agents are not commonplace even now, but some of the ideas of [Web 2.0](/wiki/Web_2.0 "Web 2.0"), [mashups](/wiki/Mashup_(web_application_hybrid) "Mashup (web application hybrid)") and [price comparison websites](/wiki/Price_comparison_service "Price comparison service") may be coming close[*[citation needed](/wiki/Wikipedia:Citation_needed "Wikipedia:Citation needed")*]. The main difference between these web application hybrids and Berners-Lee's
+unrelated, published facts for the benefit of human users.[\[87\]](#cite_note-88) Such agents are not commonplace even now, but some of the ideas of [Web 2.0](/wiki/Web_2.0 "Web 2.0"), [mashups](/wiki/Mashup_(web_application_hybrid) "Mashup (web application hybrid)") and [price comparison websites](/wiki/Price_comparison_service "Price comparison service") may be coming close\[*[citation needed](/wiki/Wikipedia:Citation_needed "Wikipedia:Citation needed")*\]. The main difference between these web application hybrids and Berners-Lee's
 semantic agents lies in the fact that the current [aggregation](/wiki/Feed_aggregator "Feed aggregator") and hybridization of information is usually designed by [web developers](/wiki/Web_developer "Web developer"), who
 already know the web locations and the [API semantics](/wiki/Application_programming_interface "Application programming interface") of the specific data they wish to mash, compare and combine.
 
@@ -837,13 +837,13 @@ In order for search engine spiders to be able to rate the significance of pieces
 of text they find in HTML documents, and also for those creating mashups and
 other hybrids as well as for more automated agents as they are developed, the
 semantic structures that exist in HTML need to be widely and uniformly applied
-to bring out the meaning of the published text.[[88]](#cite_note-Semantic_Web_Revisted-89)
+to bring out the meaning of the published text.[\[88\]](#cite_note-Semantic_Web_Revisted-89)
 
 Presentational markup tags are [deprecated](/wiki/Deprecation "Deprecation") in current HTML
 and [XHTML](/wiki/XHTML "XHTML") recommendations. The majority
 of presentational features from previous versions of HTML are no longer allowed
 as they lead to poorer accessibility, higher cost of site maintenance, and
-larger document sizes.[[89]](#cite_note-90)
+larger document sizes.[\[89\]](#cite_note-90)
 
 Good semantic HTML also improves the [accessibility](/wiki/Accessibility "Accessibility") of web
 documents (see also [Web Content Accessibility Guidelines](/wiki/Web_Content_Accessibility_Guidelines "Web Content Accessibility Guidelines")). For example, when a screen reader or audio browser can correctly ascertain
@@ -875,7 +875,7 @@ are more lenient with HTML.
 
 The W3C recommendations state that XHTML 1.0 documents that follow guidelines
 set forth in the recommendation's Appendix C may be labeled with either MIME
-Type.[[90]](#cite_note-91) XHTML 1.1 also states that XHTML 1.1 documents should[[91]](#cite_note-92) be labeled with either MIME type.[[92]](#cite_note-93)
+Type.[\[90\]](#cite_note-91) XHTML 1.1 also states that XHTML 1.1 documents should[\[91\]](#cite_note-92) be labeled with either MIME type.[\[92\]](#cite_note-93)
 
 ### HTML e-mail
 
@@ -896,7 +896,7 @@ because the message size is larger than plain text.
 The most common [filename extension](/wiki/Filename_extension "Filename extension") for [files](/wiki/Computer_file "Computer file") containing
 HTML is `.html`. A common abbreviation of this is `.htm`,
 which originated because some early operating systems and file systems, such as [DOS](/wiki/DOS "DOS") and the limitations imposed by [FAT](/wiki/File_Allocation_Table "File Allocation Table") data
-structure, limited file extensions to [three letters](/wiki/8.3_filename "8.3 filename").[[93]](#cite_note-94)
+structure, limited file extensions to [three letters](/wiki/8.3_filename "8.3 filename").[\[93\]](#cite_note-94)
 
 ### HTML Application
 
@@ -915,10 +915,10 @@ from local file system.
 Since its inception, HTML and its associated protocols gained acceptance
 relatively quickly. However, no clear standards existed in the early years of
 the language. Though its creators originally conceived of HTML as a semantic
-language devoid of presentation details,[[94]](#cite_note-95) practical uses pushed many presentational elements and attributes into the
+language devoid of presentation details,[\[94\]](#cite_note-95) practical uses pushed many presentational elements and attributes into the
 language, driven largely by the various browser vendors. The latest standards
 surrounding HTML reflect efforts to overcome the sometimes chaotic development
-of the language[[95]](#cite_note-96) and to create a rational foundation for building both meaningful and
+of the language[\[95\]](#cite_note-96) and to create a rational foundation for building both meaningful and
 well-presented documents. To return HTML to its role as a semantic language, the [W3C](/wiki/World_Wide_Web_Consortium "World Wide Web Consortium") has developed style languages such as [CSS](/wiki/Cascading_Style_Sheets "Cascading Style Sheets") and [XSL](/wiki/XSL "XSL") to shoulder the burden of
 presentation. In conjunction, the HTML specification has slowly reined in the
 presentational elements.
@@ -929,7 +929,7 @@ axis, and strict versus transitional (loose) versus frameset on the other axis.
 
 ### SGML-based versus XML-based HTML
 
-One difference in the latest[*[when?](/wiki/Wikipedia:Manual_of_Style/Dates_and_numbers#Chronological_items "Wikipedia:Manual of Style/Dates and numbers")*] HTML specifications lies in the distinction between the SGML-based specification
+One difference in the latest\[*[when?](/wiki/Wikipedia:Manual_of_Style/Dates_and_numbers#Chronological_items "Wikipedia:Manual of Style/Dates and numbers")*\] HTML specifications lies in the distinction between the SGML-based specification
 and the XML-based specification. The XML-based specification is usually called [XHTML](/wiki/XHTML "XHTML") to distinguish it clearly from the
 more traditional definition. However, the root element name continues to be
 "html" even in the XHTML-specified HTML. The W3C intended XHTML 1.0 to be
@@ -949,7 +949,7 @@ all elements to have an opening tag and a closing tag. XHTML, however, also
 introduces a new shortcut: an XHTML tag may be opened and closed within the same
 tag, by including a slash before the end of the tag like this: `<br/>`. The introduction of this shorthand, which is not used in the SGML declaration
 for HTML 4.01, may confuse earlier software unfamiliar with this new convention.
-A fix for this is remove the slash preceding the closing angle bracket, as such: `<br>`.[[96]](#cite_note-97)
+A fix for this is remove the slash preceding the closing angle bracket, as such: `<br>`.[\[96\]](#cite_note-97)
 
 To understand the subtle differences between HTML and XHTML, consider the
 transformation of a valid and well-formed XHTML 1.0 document that adheres to
@@ -1100,19 +1100,19 @@ document using a [graphical user interface](/wiki/Graphical_user_interface "Grap
 editor renders the document rather than showing the code, so authors do not
 require extensive knowledge of HTML.
 
-The WYSIWYG editing model has been criticized,[[97]](#cite_note-98)[[98]](#cite_note-99) primarily because of the low quality of the generated code; there are voices[*[who?](/wiki/Wikipedia:Manual_of_Style/Words_to_watch#Unsupported_attributions "Wikipedia:Manual of Style/Words to watch")*] advocating a change to the [WYSIWYM](/wiki/WYSIWYM "WYSIWYM") model (*what you see is what you mean*).
+The WYSIWYG editing model has been criticized,[\[97\]](#cite_note-98)[\[98\]](#cite_note-99) primarily because of the low quality of the generated code; there are voices\[*[who?](/wiki/Wikipedia:Manual_of_Style/Words_to_watch#Unsupported_attributions "Wikipedia:Manual of Style/Words to watch")*\] advocating a change to the [WYSIWYM](/wiki/WYSIWYM "WYSIWYM") model (*what you see is what you mean*).
 
 WYSIWYG editors remain a controversial topic because of their perceived flaws
 such as:
 
 - Relying mainly on the layout as opposed to meaning, often using markup that
-  does not convey the intended meaning but simply copies the layout.[[99]](#cite_note-100)
+  does not convey the intended meaning but simply copies the layout.[\[99\]](#cite_note-100)
 - Often producing extremely verbose and redundant code that fails to make use of
   the cascading nature of HTML and [CSS](/wiki/CSS "CSS").
 - Often producing ungrammatical markup, called [tag soup](/wiki/Tag_soup "Tag soup") or semantically
   incorrect markup (such as `<em>` for italics).
 - As a great deal of the information in HTML documents is not in the layout, the
-  model has been criticized for its "what you see is all you get"-nature.[[100]](#cite_note-101)
+  model has been criticized for its "what you see is all you get"-nature.[\[100\]](#cite_note-101)
 
 ## See also
 
@@ -1133,7 +1133,7 @@ such as:
 
 ## Notes
 
-1. **[↑](#cite_ref-3)** Even though HTML can be run in a browser, it is not viewed as a [programming language](/wiki/Programming_language "Programming language") in programming language discourse.[[2]](#cite_note-2)
+1. **[↑](#cite_ref-3)** Even though HTML can be run in a browser, it is not viewed as a [programming language](/wiki/Programming_language "Programming language") in programming language discourse.[\[2\]](#cite_note-2)
 
 ## References
 
@@ -1240,19 +1240,19 @@ such as:
 88. **[↑](#cite_ref-Semantic_Web_Revisted_89-0)** Nigel Shadbolt, Wendy Hall and Tim Berners-Lee (2006). ["The Semantic Web Revisited"](https://web.archive.org/web/20130320130521/http://eprints.soton.ac.uk/262614/1/Semantic_Web_Revisted.pdf) (PDF). IEEE Intelligent Systems.
     Archived from [the original](http://eprints.ecs.soton.ac.uk/12614/1/Semantic_Web_Revisted.pdf) (PDF) on March 20, 2013. Retrieved October 2, 2009.
 89. **[↑](#cite_ref-90)** ["HTML: The Living Standard"](https://html.spec.whatwg.org/dev/introduction.html#restrictions-on-content-models-and-on-attribute-values). *WHATWG*. Retrieved 27 September 2018.
-90. **[↑](#cite_ref-91)** ["XHTML 1.0 The Extensible HyperText Markup Language (Second Edition)"](https://www.w3.org/TR/xhtml1/#media). World Wide Web Consortium. 2002 [2000]. Retrieved December 7, 2008. "XHTML Documents which follow the guidelines set forth in Appendix C,
+90. **[↑](#cite_ref-91)** ["XHTML 1.0 The Extensible HyperText Markup Language (Second Edition)"](https://www.w3.org/TR/xhtml1/#media). World Wide Web Consortium. 2002 \[2000\]. Retrieved December 7, 2008. "XHTML Documents which follow the guidelines set forth in Appendix C,
     "HTML Compatibility Guidelines" may be labeled with the Internet Media
-    Type "text/html" [RFC2854], as they are compatible with most HTML
+    Type "text/html" \[RFC2854\], as they are compatible with most HTML
     browsers. Those documents, and any other document conforming to this
     specification, may also be labeled with the Internet Media Type
-    "application/xhtml+xml" as defined in [RFC3236]."
+    "application/xhtml+xml" as defined in \[RFC3236\]."
 91. **[↑](#cite_ref-92)** [S. Bradner](/wiki/Scott_Bradner "Scott Bradner") (March 1997). [*Key words for use in RFCs to Indicate Requirement Levels*](https://www.rfc-editor.org/rfc/rfc2119). [IETF](/wiki/Internet_Engineering_Task_Force "Internet Engineering Task Force") Network Working Group. [doi](/wiki/Doi_(identifier) "Doi (identifier)"):[10.17487/RFC2119](https://doi.org/10.17487%2FRFC2119). BCP 14. [RFC](/wiki/Request_for_Comments "Request for Comments") [2119](https://datatracker.ietf.org/doc/html/rfc2119). *Best Current Practice 14.* Updated by RFC [8174](https://www.rfc-editor.org/rfc/rfc8174). "3. SHOULD This word, or the adjective "RECOMMENDED", mean that there
     may exist valid reasons in particular circumstances to ignore a
     particular item, but the full implications must be understood and
     carefully weighed before choosing a different course."
 92. **[↑](#cite_ref-93)** ["XHTML 1.1 – Module-based XHTML — Second Edition"](https://www.w3.org/TR/xhtml11/conformance.html#strict). World Wide Web Consortium. 2007. Retrieved December 7, 2008. "XHTML 1.1 documents SHOULD be labeled with the Internet Media Type
-    text/html as defined in [RFC2854] or application/xhtml+xml as defined
-    in [RFC3236]."
+    text/html as defined in \[RFC2854\] or application/xhtml+xml as defined
+    in \[RFC3236\]."
 93. **[↑](#cite_ref-94)** ["Naming Files, Paths, and Namespaces"](https://msdn.microsoft.com/en-us/library/windows/desktop/aa365247%28v=vs.85%29.aspx?f=255&MSPPError=-2147217396). Microsoft. Retrieved 16 March 2015.
 94. **[↑](#cite_ref-95)** [HTML Design Constraints](https://www.w3.org/History/19921103-hypertext/hypertext/WWW/MarkUp/HTMLConstraints.html), W3C Archives
 95. **[↑](#cite_ref-96)** [WWW: BTB – HTML](http://ei.cs.vt.edu/~wwwbtb/book/chap13/who.html), Pris Sears

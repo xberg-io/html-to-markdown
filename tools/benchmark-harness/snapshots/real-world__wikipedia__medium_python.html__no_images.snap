@@ -144,43 +144,43 @@ From Wikipedia, the free encyclopedia
 | Python                                                                                                                                                                                                   | |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [![](//upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Python-logo-notext.svg/150px-Python-logo-notext.svg.png)](/wiki/File:Python-logo-notext.svg)                                                    | |
-| [Paradigm](/wiki/Programming_paradigm "Programming paradigm")                                                                                                                                            | [Multi-paradigm](/wiki/Multi-paradigm "Multi-paradigm"): [object-oriented](/wiki/Object-oriented_programming "Object-oriented programming"),[[1]](#cite_note-1) [procedural](/wiki/Procedural_programming "Procedural programming") ([imperative](/wiki/Imperative_programming "Imperative programming")), [functional](/wiki/Functional_programming "Functional programming"), [structured](/wiki/Structured_programming "Structured programming"), [reflective](/wiki/Reflective_programming "Reflective programming") |
+| [Paradigm](/wiki/Programming_paradigm "Programming paradigm")                                                                                                                                            | [Multi-paradigm](/wiki/Multi-paradigm "Multi-paradigm"): [object-oriented](/wiki/Object-oriented_programming "Object-oriented programming"),[\[1\]](#cite_note-1) [procedural](/wiki/Procedural_programming "Procedural programming") ([imperative](/wiki/Imperative_programming "Imperative programming")), [functional](/wiki/Functional_programming "Functional programming"), [structured](/wiki/Structured_programming "Structured programming"), [reflective](/wiki/Reflective_programming "Reflective programming") |
 | [Designed by](/wiki/Software_design "Software design")                                                                                                                                                   | [Guido van Rossum](/wiki/Guido_van_Rossum "Guido van Rossum")                                                                                                                                            |
 | [Developer](/wiki/Software_developer "Software developer")                                                                                                                                               | [Python Software Foundation](/wiki/Python_Software_Foundation "Python Software Foundation")                                                                                                              |
-| First appeared                                                                                                                                                                                           | 20 February 1991; 34 years ago[[2]](#cite_note-alt-sources-history-2)                                                                                                                                    |
+| First appeared                                                                                                                                                                                           | 20 February 1991; 34 years ago[\[2\]](#cite_note-alt-sources-history-2)                                                                                                                                  |
 |                                                                                                                                                                                                          | |
-| [Stable release](/wiki/Software_release_life_cycle "Software release life cycle")                                                                                                                        | 3.13.7[[3]](#cite_note-wikidata-94d5b2798914e50f7103b872a798e54cb7cdf1fe-v20-3) [![Edit this on Wikidata](//upload.wikimedia.org/wikipedia/en/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png)](https://www.wikidata.org/wiki/Q28865?uselang=en#P348 "Edit this on Wikidata") / 14 August 2025; 48 days ago |
+| [Stable release](/wiki/Software_release_life_cycle "Software release life cycle")                                                                                                                        | 3.13.7[\[3\]](#cite_note-wikidata-94d5b2798914e50f7103b872a798e54cb7cdf1fe-v20-3) [![Edit this on Wikidata](//upload.wikimedia.org/wikipedia/en/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png)](https://www.wikidata.org/wiki/Q28865?uselang=en#P348 "Edit this on Wikidata") / 14 August 2025; 48 days ago |
 | [Preview release](/wiki/Software_release_life_cycle#Beta "Software release life cycle")                                                                                                                  | 3.14.0rc3 / 18 August 2025; 44 days ago                                                                                                                                                                  |
-| [Typing discipline](/wiki/Type_system "Type system")                                                                                                                                                     | [duck](/wiki/Duck_typing "Duck typing"), [dynamic](/wiki/Dynamic_typing "Dynamic typing"), [strong](/wiki/Strong_and_weak_typing "Strong and weak typing");[[4]](#cite_note-4) [optional type annotations](/wiki/Optional_typing "Optional typing")[[a]](#cite_note-6) |
-| [OS](/wiki/Operating_system "Operating system")                                                                                                                                                          | [Cross-platform](/wiki/Cross-platform "Cross-platform") including e.g. for mobile/[Android](/wiki/Android_(operating_system) "Android (operating system)")[[b]](#cite_note-12)                           |
+| [Typing discipline](/wiki/Type_system "Type system")                                                                                                                                                     | [duck](/wiki/Duck_typing "Duck typing"), [dynamic](/wiki/Dynamic_typing "Dynamic typing"), [strong](/wiki/Strong_and_weak_typing "Strong and weak typing");[\[4\]](#cite_note-4) [optional type annotations](/wiki/Optional_typing "Optional typing")[\[a\]](#cite_note-6) |
+| [OS](/wiki/Operating_system "Operating system")                                                                                                                                                          | [Cross-platform](/wiki/Cross-platform "Cross-platform") including e.g. for mobile/[Android](/wiki/Android_(operating_system) "Android (operating system)")[\[b\]](#cite_note-12)                         |
 | [License](/wiki/Software_license "Software license")                                                                                                                                                     | [Python Software Foundation License](/wiki/Python_Software_Foundation_License "Python Software Foundation License")                                                                                      |
-| [Filename extensions](/wiki/Filename_extension "Filename extension")                                                                                                                                     | .py, .pyw, .pyz,[[11]](#cite_note-13) .pyi, .pyc, .pyd                                                                                                                                                   |
+| [Filename extensions](/wiki/Filename_extension "Filename extension")                                                                                                                                     | .py, .pyw, .pyz,[\[11\]](#cite_note-13) .pyi, .pyc, .pyd                                                                                                                                                 |
 | Website                                                                                                                                                                                                  | [python.org](https://www.python.org/)                                                                                                                                                                    |
 | Major [implementations](/wiki/Programming_language_implementation "Programming language implementation")                                                                                                 | |
 | [CPython](/wiki/CPython "CPython"), [PyPy](/wiki/PyPy "PyPy"), [MicroPython](/wiki/MicroPython "MicroPython"), [CircuitPython](/wiki/CircuitPython "CircuitPython"), [IronPython](/wiki/IronPython "IronPython"), [Jython](/wiki/Jython "Jython"), [Stackless Python](/wiki/Stackless_Python "Stackless Python") | |
 | [Dialects](/wiki/Programming_language#Dialects,_flavors_and_implementations "Programming language")                                                                                                      | |
-| [Cython](/wiki/Cython "Cython"), [RPython](/wiki/RPython "RPython"), [Starlark](/wiki/Starlark "Starlark")[[12]](#cite_note-14)                                                                          | |
+| [Cython](/wiki/Cython "Cython"), [RPython](/wiki/RPython "RPython"), [Starlark](/wiki/Starlark "Starlark")[\[12\]](#cite_note-14)                                                                        | |
 | Influenced by                                                                                                                                                                                            | |
-| [ABC](/wiki/ABC_(programming_language) "ABC (programming language)"),[[13]](#cite_note-faq-created-15) [Ada](/wiki/Ada_(programming_language) "Ada (programming language)"),[[14]](#cite_note-16)[*[failed verification](/wiki/Wikipedia:Verifiability "Wikipedia:Verifiability")*] [ALGOL 68](/wiki/ALGOL_68 "ALGOL 68"),[[15]](#cite_note-98-interview-17) [APL](/wiki/APL_(programming_language) "APL (programming language)"),[[16]](#cite_note-python.org-18) [C](/wiki/C_(programming_language) "C (programming language)"),[[17]](#cite_note-AutoNT-1-19) [C++](/wiki/C%2B%2B "C++"),[[18]](#cite_note-classmix-20) [CLU](/wiki/CLU_(programming_language) "CLU (programming language)"),[[19]](#cite_note-effbot-call-by-object-21) [Dylan](/wiki/Dylan_(programming_language) "Dylan (programming language)"),[[20]](#cite_note-AutoNT-2-22) [Haskell](/wiki/Haskell "Haskell"),[[21]](#cite_note-AutoNT-3-23)[[16]](#cite_note-python.org-18) [Icon](/wiki/Icon_(programming_language) "Icon (programming language)"),[[22]](#cite_note-AutoNT-4-24) [Lisp](/wiki/Lisp_(programming_language) "Lisp (programming language)"),[[23]](#cite_note-AutoNT-6-25) [Modula-3](/wiki/Modula-3 "Modula-3"),[[15]](#cite_note-98-interview-17)[[18]](#cite_note-classmix-20) [Perl](/wiki/Perl "Perl"),[[24]](#cite_note-26) [Standard ML](/wiki/Standard_ML "Standard ML")[[16]](#cite_note-python.org-18) | |
+| [ABC](/wiki/ABC_(programming_language) "ABC (programming language)"),[\[13\]](#cite_note-faq-created-15) [Ada](/wiki/Ada_(programming_language) "Ada (programming language)"),[\[14\]](#cite_note-16)\[*[failed verification](/wiki/Wikipedia:Verifiability "Wikipedia:Verifiability")*\] [ALGOL 68](/wiki/ALGOL_68 "ALGOL 68"),[\[15\]](#cite_note-98-interview-17) [APL](/wiki/APL_(programming_language) "APL (programming language)"),[\[16\]](#cite_note-python.org-18) [C](/wiki/C_(programming_language) "C (programming language)"),[\[17\]](#cite_note-AutoNT-1-19) [C++](/wiki/C%2B%2B "C++"),[\[18\]](#cite_note-classmix-20) [CLU](/wiki/CLU_(programming_language) "CLU (programming language)"),[\[19\]](#cite_note-effbot-call-by-object-21) [Dylan](/wiki/Dylan_(programming_language) "Dylan (programming language)"),[\[20\]](#cite_note-AutoNT-2-22) [Haskell](/wiki/Haskell "Haskell"),[\[21\]](#cite_note-AutoNT-3-23)[\[16\]](#cite_note-python.org-18) [Icon](/wiki/Icon_(programming_language) "Icon (programming language)"),[\[22\]](#cite_note-AutoNT-4-24) [Lisp](/wiki/Lisp_(programming_language) "Lisp (programming language)"),[\[23\]](#cite_note-AutoNT-6-25) [Modula-3](/wiki/Modula-3 "Modula-3"),[\[15\]](#cite_note-98-interview-17)[\[18\]](#cite_note-classmix-20) [Perl](/wiki/Perl "Perl"),[\[24\]](#cite_note-26) [Standard ML](/wiki/Standard_ML "Standard ML")[\[16\]](#cite_note-python.org-18) | |
 | Influenced                                                                                                                                                                                               | |
-| [Apache Groovy](/wiki/Apache_Groovy "Apache Groovy"), [Boo](/wiki/Boo_(programming_language) "Boo (programming language)"), [Cobra](/wiki/Cobra_(programming_language) "Cobra (programming language)"), [CoffeeScript](/wiki/CoffeeScript "CoffeeScript"),[[25]](#cite_note-27) [D](/wiki/D_(programming_language) "D (programming language)"), [F#](/wiki/F_Sharp_(programming_language) "F Sharp (programming language)"), [GDScript](/wiki/GDScript "GDScript"), [Go](/wiki/Go_(programming_language) "Go (programming language)"), [JavaScript](/wiki/JavaScript "JavaScript"),[[26]](#cite_note-28)[[27]](#cite_note-29) [Julia](/wiki/Julia_(programming_language) "Julia (programming language)"),[[28]](#cite_note-Julia-30) [Mojo](/wiki/Mojo_(programming_language) "Mojo (programming language)"),[[29]](#cite_note-Mojo-31) [Nim](/wiki/Nim_(programming_language) "Nim (programming language)"), [Ring](/wiki/Ring_(programming_language) "Ring (programming language)"),[[30]](#cite_note-The_Ring_programming_language_and_other_languages-32) [Ruby](/wiki/Ruby_(programming_language) "Ruby (programming language)"),[[31]](#cite_note-bini-33) [Swift](/wiki/Swift_(programming_language) "Swift (programming language)"),[[32]](#cite_note-lattner2014-34) [V](/wiki/V_(programming_language) "V (programming language)")[[33]](#cite_note-vpeople-35) | |
+| [Apache Groovy](/wiki/Apache_Groovy "Apache Groovy"), [Boo](/wiki/Boo_(programming_language) "Boo (programming language)"), [Cobra](/wiki/Cobra_(programming_language) "Cobra (programming language)"), [CoffeeScript](/wiki/CoffeeScript "CoffeeScript"),[\[25\]](#cite_note-27) [D](/wiki/D_(programming_language) "D (programming language)"), [F#](/wiki/F_Sharp_(programming_language) "F Sharp (programming language)"), [GDScript](/wiki/GDScript "GDScript"), [Go](/wiki/Go_(programming_language) "Go (programming language)"), [JavaScript](/wiki/JavaScript "JavaScript"),[\[26\]](#cite_note-28)[\[27\]](#cite_note-29) [Julia](/wiki/Julia_(programming_language) "Julia (programming language)"),[\[28\]](#cite_note-Julia-30) [Mojo](/wiki/Mojo_(programming_language) "Mojo (programming language)"),[\[29\]](#cite_note-Mojo-31) [Nim](/wiki/Nim_(programming_language) "Nim (programming language)"), [Ring](/wiki/Ring_(programming_language) "Ring (programming language)"),[\[30\]](#cite_note-The_Ring_programming_language_and_other_languages-32) [Ruby](/wiki/Ruby_(programming_language) "Ruby (programming language)"),[\[31\]](#cite_note-bini-33) [Swift](/wiki/Swift_(programming_language) "Swift (programming language)"),[\[32\]](#cite_note-lattner2014-34) [V](/wiki/V_(programming_language) "V (programming language)")[\[33\]](#cite_note-vpeople-35) | |
 | [![](//upload.wikimedia.org/wikipedia/commons/thumb/d/df/Wikibooks-logo-en-noslogan.svg/20px-Wikibooks-logo-en-noslogan.svg.png)](/wiki/File:Wikibooks-logo-en-noslogan.svg) [Python Programming](https://en.wikibooks.org/wiki/Python_Programming "wikibooks:Python Programming") at Wikibooks | |
 
-**Python** is a [high-level](/wiki/High-level_programming_language "High-level programming language"), [general-purpose programming language](/wiki/General-purpose_programming_language "General-purpose programming language"). Its design philosophy emphasizes [code readability](/wiki/Code_readability "Code readability") with the use of [significant indentation](/wiki/Significant_indentation "Significant indentation").[[34]](#cite_note-AutoNT-7-36)
+**Python** is a [high-level](/wiki/High-level_programming_language "High-level programming language"), [general-purpose programming language](/wiki/General-purpose_programming_language "General-purpose programming language"). Its design philosophy emphasizes [code readability](/wiki/Code_readability "Code readability") with the use of [significant indentation](/wiki/Significant_indentation "Significant indentation").[\[34\]](#cite_note-AutoNT-7-36)
 
 Python is [dynamically type-checked](/wiki/Type_system#DYNAMIC "Type system") and [garbage-collected](/wiki/Garbage_collection_(computer_science) "Garbage collection (computer science)"). It supports multiple [programming paradigms](/wiki/Programming_paradigm "Programming paradigm"), including [structured](/wiki/Structured_programming "Structured programming") (particularly [procedural](/wiki/Procedural_programming "Procedural programming")), [object-oriented](/wiki/Object-oriented_programming "Object-oriented programming") and [functional programming](/wiki/Functional_programming "Functional programming").
 
 [Guido van Rossum](/wiki/Guido_van_Rossum "Guido van Rossum") began working on Python in the late 1980s as a successor to the [ABC](/wiki/ABC_(programming_language) "ABC (programming language)") programming language. Python 3.0, released in 2008, was a major revision
 and not completely [backward-compatible](/wiki/Backward-compatible "Backward-compatible") with earlier versions. Recent versions, such as Python 3.13, 3.12 and older (and
 3.14), have added capabilities and keywords for typing (and more; e.g.
-increasing speed); helping with (optional) [static typing](/wiki/Static_typing "Static typing").[[35]](#cite_note-37) Currently only versions in the 3.x series are supported.
+increasing speed); helping with (optional) [static typing](/wiki/Static_typing "Static typing").[\[35\]](#cite_note-37) Currently only versions in the 3.x series are supported.
 
 Python consistently ranks as one of the most popular programming languages, and
-it has gained widespread use in the [machine learning](/wiki/Machine_learning "Machine learning") community.[[36]](#cite_note-38)[[37]](#cite_note-39)[[38]](#cite_note-tiobecurrent-40)[[39]](#cite_note-41) It is widely taught as an introductory programming language.[[40]](#cite_note-42)
+it has gained widespread use in the [machine learning](/wiki/Machine_learning "Machine learning") community.[\[36\]](#cite_note-38)[\[37\]](#cite_note-39)[\[38\]](#cite_note-tiobecurrent-40)[\[39\]](#cite_note-41) It is widely taught as an introductory programming language.[\[40\]](#cite_note-42)
 
 ## History
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=1 "Edit section: History")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=1 "Edit section: History")\]
 
 Main article: [History of Python](/wiki/History_of_Python "History of Python")
 
@@ -188,46 +188,46 @@ Main article: [History of Python](/wiki/History_of_Python "History of Python")
 
 *The designer of Python, [Guido van Rossum](/wiki/Guido_van_Rossum "Guido van Rossum"), at PyCon US 2024*
 
-Python was conceived in the late 1980s[[41]](#cite_note-venners-interview-pt-1-43) by [Guido van Rossum](/wiki/Guido_van_Rossum "Guido van Rossum") at [Centrum Wiskunde & Informatica](/wiki/Centrum_Wiskunde_%26_Informatica "Centrum Wiskunde & Informatica") (CWI) in the [Netherlands](/wiki/Netherlands "Netherlands").[[42]](#cite_note-:2-44) It was designed as a successor to the [ABC](/wiki/ABC_(programming_language) "ABC (programming language)") programming language, which was inspired by [SETL](/wiki/SETL "SETL"),[[43]](#cite_note-AutoNT-12-45) capable of [exception handling](/wiki/Exception_handling "Exception handling") and interfacing with the [Amoeba](/wiki/Amoeba_(operating_system) "Amoeba (operating system)") operating system.[[13]](#cite_note-faq-created-15) Python implementation began in December, 1989.[[44]](#cite_note-timeline-of-python-46) Van Rossum first released it in 1991 as Python 0.9.0.[[42]](#cite_note-:2-44) Van Rossum assumed sole responsibility for the project, as the lead developer,
+Python was conceived in the late 1980s[\[41\]](#cite_note-venners-interview-pt-1-43) by [Guido van Rossum](/wiki/Guido_van_Rossum "Guido van Rossum") at [Centrum Wiskunde & Informatica](/wiki/Centrum_Wiskunde_%26_Informatica "Centrum Wiskunde & Informatica") (CWI) in the [Netherlands](/wiki/Netherlands "Netherlands").[\[42\]](#cite_note-:2-44) It was designed as a successor to the [ABC](/wiki/ABC_(programming_language) "ABC (programming language)") programming language, which was inspired by [SETL](/wiki/SETL "SETL"),[\[43\]](#cite_note-AutoNT-12-45) capable of [exception handling](/wiki/Exception_handling "Exception handling") and interfacing with the [Amoeba](/wiki/Amoeba_(operating_system) "Amoeba (operating system)") operating system.[\[13\]](#cite_note-faq-created-15) Python implementation began in December, 1989.[\[44\]](#cite_note-timeline-of-python-46) Van Rossum first released it in 1991 as Python 0.9.0.[\[42\]](#cite_note-:2-44) Van Rossum assumed sole responsibility for the project, as the lead developer,
 until 12 July 2018, when he announced his "permanent vacation" from
 responsibilities as Python's "[benevolent dictator for life](/wiki/Benevolent_dictator_for_life "Benevolent dictator for life")" (BDFL); this title was bestowed on him by the Python community to reflect his
-long-term commitment as the project's chief decision-maker.[[45]](#cite_note-lj-bdfl-resignation-47) (He has since come out of retirement and is self-titled "BDFL-emeritus".) In
+long-term commitment as the project's chief decision-maker.[\[45\]](#cite_note-lj-bdfl-resignation-47) (He has since come out of retirement and is self-titled "BDFL-emeritus".) In
 January 2019, active Python core developers elected a five-member Steering
-Council to lead the project.[[46]](#cite_note-48)[[47]](#cite_note-49)
+Council to lead the project.[\[46\]](#cite_note-48)[\[47\]](#cite_note-49)
 
-The name *Python* derives from the British comedy series [Monty Python's Flying Circus](/wiki/Monty_Python%27s_Flying_Circus "Monty Python's Flying Circus").[[48]](#cite_note-:0-50) (See [§ Naming](#Naming).)
+The name *Python* derives from the British comedy series [Monty Python's Flying Circus](/wiki/Monty_Python%27s_Flying_Circus "Monty Python's Flying Circus").[\[48\]](#cite_note-:0-50) (See [§ Naming](#Naming).)
 
-Python 2.0 was released on 16 October 2000, with many major new features such as [list comprehensions](/wiki/List_comprehension "List comprehension"), [cycle-detecting](/wiki/Cycle_detection "Cycle detection") garbage collection, [reference counting](/wiki/Reference_counting "Reference counting"), and [Unicode](/wiki/Unicode "Unicode") support.[[49]](#cite_note-newin-2.0-51) Python 2.7's [end-of-life](/wiki/End-of-life_product "End-of-life product") was initially set for 2015, and then postponed to 2020 out of concern that a
+Python 2.0 was released on 16 October 2000, with many major new features such as [list comprehensions](/wiki/List_comprehension "List comprehension"), [cycle-detecting](/wiki/Cycle_detection "Cycle detection") garbage collection, [reference counting](/wiki/Reference_counting "Reference counting"), and [Unicode](/wiki/Unicode "Unicode") support.[\[49\]](#cite_note-newin-2.0-51) Python 2.7's [end-of-life](/wiki/End-of-life_product "End-of-life product") was initially set for 2015, and then postponed to 2020 out of concern that a
 large body of existing code could not easily be forward-ported to
-Python 3.[[50]](#cite_note-52)[[51]](#cite_note-53) It no longer receives security patches or updates.[[52]](#cite_note-54)[[53]](#cite_note-55) While Python 2.7 and older versions are officially unsupported, a different
+Python 3.[\[50\]](#cite_note-52)[\[51\]](#cite_note-53) It no longer receives security patches or updates.[\[52\]](#cite_note-54)[\[53\]](#cite_note-55) While Python 2.7 and older versions are officially unsupported, a different
 unofficial Python implementation, [PyPy](/wiki/PyPy "PyPy"),
 continues to support Python 2, i.e., "2.7.18+" (plus 3.10), with the plus
-signifying (at least some) "[backported](/wiki/Backporting "Backporting") security updates".[[54]](#cite_note-56)
+signifying (at least some) "[backported](/wiki/Backporting "Backporting") security updates".[\[54\]](#cite_note-56)
 
 Python 3.0 was released on 3 December 2008, and was a major revision and
 not completely [backward-compatible](/wiki/Backward-compatible "Backward-compatible") with earlier versions, with some new semantics and changed syntax.
-Python 2.7.18, released in 2020, was the last release of Python 2.[[55]](#cite_note-57) Several releases in the Python 3.x series have added new syntax to the language,
+Python 2.7.18, released in 2020, was the last release of Python 2.[\[55\]](#cite_note-57) Several releases in the Python 3.x series have added new syntax to the language,
 and made a few (considered very minor) backwards-incompatible changes.
 
 As of 14 August 2025, Python 3.13 is the latest stable release and Python 3.10 is the oldest
-supported release.[[56]](#cite_note-58) Releases receive two years of full support followed by three years of security
+supported release.[\[56\]](#cite_note-58) Releases receive two years of full support followed by three years of security
 support.
 
 ## Design philosophy and features
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=2 "Edit section: Design philosophy and features")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=2 "Edit section: Design philosophy and features")\]
 
 Python is a [multi-paradigm programming language](/wiki/Multi-paradigm_programming_language "Multi-paradigm programming language"). Object-oriented programming and structured programming are fully supported,
-and many of their features support functional programming and [aspect-oriented programming](/wiki/Aspect-oriented_programming "Aspect-oriented programming") – including [metaprogramming](/wiki/Metaprogramming "Metaprogramming")[[57]](#cite_note-AutoNT-13-59) and [metaobjects](/wiki/Metaobject "Metaobject").[[58]](#cite_note-AutoNT-14-60) Many other paradigms are supported via extensions, including [design by contract](/wiki/Design_by_contract "Design by contract")[[59]](#cite_note-AutoNT-15-61)[[60]](#cite_note-AutoNT-16-62) and [logic programming](/wiki/Logic_programming "Logic programming").[[61]](#cite_note-AutoNT-17-63) Python is often referred to as a *['glue language'](/wiki/Glue_language "Glue language")*[[62]](#cite_note-64) because it is purposely designed to be able to integrate components written in
+and many of their features support functional programming and [aspect-oriented programming](/wiki/Aspect-oriented_programming "Aspect-oriented programming") – including [metaprogramming](/wiki/Metaprogramming "Metaprogramming")[\[57\]](#cite_note-AutoNT-13-59) and [metaobjects](/wiki/Metaobject "Metaobject").[\[58\]](#cite_note-AutoNT-14-60) Many other paradigms are supported via extensions, including [design by contract](/wiki/Design_by_contract "Design by contract")[\[59\]](#cite_note-AutoNT-15-61)[\[60\]](#cite_note-AutoNT-16-62) and [logic programming](/wiki/Logic_programming "Logic programming").[\[61\]](#cite_note-AutoNT-17-63) Python is often referred to as a *['glue language'](/wiki/Glue_language "Glue language")*[\[62\]](#cite_note-64) because it is purposely designed to be able to integrate components written in
 other languages.
 
-Python uses dynamic typing and a combination of [reference counting](/wiki/Reference_counting "Reference counting") and a cycle-detecting garbage collector for [memory management](/wiki/Memory_management "Memory management").[[63]](#cite_note-Reference_counting-65) It uses dynamic [name resolution](/wiki/Name_resolution_(programming_languages) "Name resolution (programming languages)") ([late binding](/wiki/Late_binding "Late binding")), which
+Python uses dynamic typing and a combination of [reference counting](/wiki/Reference_counting "Reference counting") and a cycle-detecting garbage collector for [memory management](/wiki/Memory_management "Memory management").[\[63\]](#cite_note-Reference_counting-65) It uses dynamic [name resolution](/wiki/Name_resolution_(programming_languages) "Name resolution (programming languages)") ([late binding](/wiki/Late_binding "Late binding")), which
 binds method and variable names during program execution.
 
-Python's design offers some support for functional programming in the "[Lisp](/wiki/Lisp_(programming_language) "Lisp (programming language)") tradition". It has `filter`, `map`, and `reduce` functions; [list comprehensions](/wiki/List_comprehension "List comprehension"), [dictionaries](/wiki/Associative_array "Associative array"), [sets](/wiki/Set_(mathematics) "Set (mathematics)"), and [generator](/wiki/Generator_(computer_programming) "Generator (computer programming)") expressions.[[64]](#cite_note-AutoNT-59-66) The standard library has two modules (`itertools` and `functools`) that implement functional tools borrowed from [Haskell](/wiki/Haskell "Haskell") and [Standard ML](/wiki/Standard_ML "Standard ML").[[65]](#cite_note-AutoNT-18-67)
+Python's design offers some support for functional programming in the "[Lisp](/wiki/Lisp_(programming_language) "Lisp (programming language)") tradition". It has `filter`, `map`, and `reduce` functions; [list comprehensions](/wiki/List_comprehension "List comprehension"), [dictionaries](/wiki/Associative_array "Associative array"), [sets](/wiki/Set_(mathematics) "Set (mathematics)"), and [generator](/wiki/Generator_(computer_programming) "Generator (computer programming)") expressions.[\[64\]](#cite_note-AutoNT-59-66) The standard library has two modules (`itertools` and `functools`) that implement functional tools borrowed from [Haskell](/wiki/Haskell "Haskell") and [Standard ML](/wiki/Standard_ML "Standard ML").[\[65\]](#cite_note-AutoNT-18-67)
 
 Python's core philosophy is summarized in the [Zen of Python](/wiki/Zen_of_Python "Zen of Python") (PEP 20)
-written by [Tim Peters](/wiki/Tim_Peters_(software_engineer) "Tim Peters (software engineer)"), which includes aphorisms such as these:[[66]](#cite_note-PEP20-68)
+written by [Tim Peters](/wiki/Tim_Peters_(software_engineer) "Tim Peters (software engineer)"), which includes aphorisms such as these:[\[66\]](#cite_note-PEP20-68)
 
 - Explicit is better than implicit.
 - Simple is better than complex.
@@ -239,44 +239,44 @@ written by [Tim Peters](/wiki/Tim_Peters_(software_engineer) "Tim Peters (softwa
 - There should be one-- and preferably only one --obvious way to do it.
 
 However, Python have received criticism for violating these principles and
-adding unnecessary language bloat.[[67]](#cite_note-Python-Changes-2014-69) Responses to these criticisms note that the Zen of Python is a guideline rather
-than a rule.[[68]](#cite_note-Confusion-regarding-a-rule-in-the-Zen-of-Python-70) The addition of some new features had been controversial: Guido van Rossum
+adding unnecessary language bloat.[\[67\]](#cite_note-Python-Changes-2014-69) Responses to these criticisms note that the Zen of Python is a guideline rather
+than a rule.[\[68\]](#cite_note-Confusion-regarding-a-rule-in-the-Zen-of-Python-70) The addition of some new features had been controversial: Guido van Rossum
 resigned as *Benevolent Dictator for Life* after conflict about adding the
-assignment expression operator in Python 3.8 .[[69]](#cite_note-The-Most-Controversial-Python-Walrus-Operator-71)[[70]](#cite_note-The-Controversy-Behind-The-Walrus-Operator-in-Python-72)
+assignment expression operator in Python 3.8 .[\[69\]](#cite_note-The-Most-Controversial-Python-Walrus-Operator-71)[\[70\]](#cite_note-The-Controversy-Behind-The-Walrus-Operator-in-Python-72)
 
 Nevertheless, rather than building all functionality into its core, Python was
 designed to be highly [extensible](/wiki/Extensible "Extensible") via modules. This compact modularity has made it particularly popular as a means
 of adding programmable interfaces to existing applications. Van Rossum's vision
 of a small core language with a large standard library and easily extensible
 interpreter stemmed from his frustrations with ABC, which represented the
-opposite approach.[[41]](#cite_note-venners-interview-pt-1-43)
+opposite approach.[\[41\]](#cite_note-venners-interview-pt-1-43)
 
 Python claims to strive for a simpler, less-cluttered syntax and grammar, while
 giving developers a choice in their coding methodology. In contrast to [Perl](/wiki/Perl "Perl")'s motto "[there is more than one way to do it](/wiki/There_is_more_than_one_way_to_do_it "There is more than one way to do it")", Python advocates an approach where "there should be one – and preferably
-only one – obvious way to do it".[[66]](#cite_note-PEP20-68) In practice, however, Python provides many ways to achieve a given goal. There
+only one – obvious way to do it".[\[66\]](#cite_note-PEP20-68) In practice, however, Python provides many ways to achieve a given goal. There
 are, for example, at least three ways to format a string literal, with no
-certainty as to which one a programmer should use.[[71]](#cite_note-Python-String-Formatting-Best-Practices-73) [Alex Martelli](/wiki/Alex_Martelli "Alex Martelli") is a [Fellow](/wiki/Fellow "Fellow") at the [Python Software Foundation](/wiki/Python_Software_Foundation "Python Software Foundation") and Python book author; he wrote that "To describe something as 'clever' is *not* considered a compliment in the Python culture."[[72]](#cite_note-AutoNT-19-74)
+certainty as to which one a programmer should use.[\[71\]](#cite_note-Python-String-Formatting-Best-Practices-73) [Alex Martelli](/wiki/Alex_Martelli "Alex Martelli") is a [Fellow](/wiki/Fellow "Fellow") at the [Python Software Foundation](/wiki/Python_Software_Foundation "Python Software Foundation") and Python book author; he wrote that "To describe something as 'clever' is *not* considered a compliment in the Python culture."[\[72\]](#cite_note-AutoNT-19-74)
 
 Python's developers usually try to avoid [premature optimization](/wiki/Premature_optimization "Premature optimization"); they also reject patches to non-critical parts of the [CPython](/wiki/CPython "CPython") reference implementation
-that would offer marginal increases in speed at the cost of clarity.[[73]](#cite_note-AutoNT-20-75)[*[failed verification](/wiki/Wikipedia:Verifiability "Wikipedia:Verifiability")*] Execution speed can be improved by moving speed-critical functions to extension
+that would offer marginal increases in speed at the cost of clarity.[\[73\]](#cite_note-AutoNT-20-75)\[*[failed verification](/wiki/Wikipedia:Verifiability "Wikipedia:Verifiability")*\] Execution speed can be improved by moving speed-critical functions to extension
 modules written in languages such as [C](/wiki/C_(programming_language) "C (programming language)"),
 or by using a [just-in-time compiler](/wiki/Just-in-time_compiler "Just-in-time compiler") like [PyPy](/wiki/PyPy "PyPy"). It is also possible to [cross-compile to other languages](#Cross-compilers_to_other_languages); but this approach either fails to achieve the expected speed-up, since Python
 is a very [dynamic language](/wiki/Dynamic_language "Dynamic language"), or only a restricted subset of Python is compiled (with potential minor
-semantic changes).[[74]](#cite_note-PyJL-76)
+semantic changes).[\[74\]](#cite_note-PyJL-76)
 
 Python's developers aim for the language to be fun to use. This goal is
-reflected in the name – a tribute to the British comedy group [Monty Python](/wiki/Monty_Python "Monty Python")[[75]](#cite_note-whyname-77) – and in playful approaches to some tutorials and reference materials. For
-instance, some code examples use the terms "spam" and "eggs" (in reference to [a Monty Python sketch](/wiki/Spam_(Monty_Python) "Spam (Monty Python)")), rather than the typical terms ["foo" and "bar"](/wiki/Foobar "Foobar").[[76]](#cite_note-78)[[77]](#cite_note-pprint-doc-79)
+reflected in the name – a tribute to the British comedy group [Monty Python](/wiki/Monty_Python "Monty Python")[\[75\]](#cite_note-whyname-77) – and in playful approaches to some tutorials and reference materials. For
+instance, some code examples use the terms "spam" and "eggs" (in reference to [a Monty Python sketch](/wiki/Spam_(Monty_Python) "Spam (Monty Python)")), rather than the typical terms ["foo" and "bar"](/wiki/Foobar "Foobar").[\[76\]](#cite_note-78)[\[77\]](#cite_note-pprint-doc-79)
 
 A common [neologism](/wiki/Neologism "Neologism") in the Python
 community is *pythonic*, which has a wide range of meanings related to
 program style: Pythonic code may use Python [idioms](/wiki/Programming_idiom "Programming idiom") well; be
 natural or show fluency in the language; or conform with Python's minimalist
-philosophy and emphasis on readability.[[78]](#cite_note-80)
+philosophy and emphasis on readability.[\[78\]](#cite_note-80)
 
 ## Syntax and semantics
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=3 "Edit section: Syntax and semantics")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=3 "Edit section: Syntax and semantics")\]
 
 Main article: [Python syntax and semantics](/wiki/Python_syntax_and_semantics "Python syntax and semantics")
 
@@ -291,24 +291,24 @@ Main article: [Python syntax and semantics](/wiki/Python_syntax_and_semantics "P
 Python is meant to be an easily readable language. Its formatting is visually
 uncluttered and often uses English keywords where other languages use
 punctuation. Unlike many other languages, it does not use [curly brackets](/wiki/Curly_bracket_programming_language "Curly bracket programming language") to delimit blocks, and semicolons after statements are allowed but rarely used.
-It has fewer syntactic exceptions and special cases than [C](/wiki/C_(programming_language) "C (programming language)") or [Pascal](/wiki/Pascal_(programming_language) "Pascal (programming language)").[[79]](#cite_note-AutoNT-52-81)
+It has fewer syntactic exceptions and special cases than [C](/wiki/C_(programming_language) "C (programming language)") or [Pascal](/wiki/Pascal_(programming_language) "Pascal (programming language)").[\[79\]](#cite_note-AutoNT-52-81)
 
 ### Indentation
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=4 "Edit section: Indentation")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=4 "Edit section: Indentation")\]
 
 Further information: [Python syntax and semantics § Indentation](/wiki/Python_syntax_and_semantics#Indentation "Python syntax and semantics")
 
 Python uses [whitespace](/wiki/Whitespace_character "Whitespace character") indentation, rather than curly brackets or keywords, to delimit [blocks](/wiki/Block_(programming) "Block (programming)"). An
 increase in indentation comes after certain statements; a decrease in
-indentation signifies the end of the current block.[[80]](#cite_note-AutoNT-53-82) Thus, the program's visual structure accurately represents its semantic
-structure.[[81]](#cite_note-guttag-83) This feature is sometimes termed the [off-side rule](/wiki/Off-side_rule "Off-side rule"). Some
+indentation signifies the end of the current block.[\[80\]](#cite_note-AutoNT-53-82) Thus, the program's visual structure accurately represents its semantic
+structure.[\[81\]](#cite_note-guttag-83) This feature is sometimes termed the [off-side rule](/wiki/Off-side_rule "Off-side rule"). Some
 other languages use indentation this way; but in most, indentation has no
-semantic meaning. The recommended indent size is four spaces.[[82]](#cite_note-84)
+semantic meaning. The recommended indent size is four spaces.[\[82\]](#cite_note-84)
 
 ### Statements and control flow
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=5 "Edit section: Statements and control flow")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=5 "Edit section: Statements and control flow")\]
 
 Python's [statements](/wiki/Statement_(computer_science) "Statement (computer science)") include the following:
 
@@ -318,20 +318,20 @@ Python's [statements](/wiki/Statement_(computer_science) "Statement (computer sc
   element to a local variable for use by the attached block
 - The [`while`](/wiki/While_loop#Python "While loop") statement, which executes a block of code as long as boolean condition is true
 - The [`try`](/wiki/Exception_handling_syntax#Python "Exception handling syntax") statement, which allows exceptions raised in its attached code block to be
-  caught and handled by `except` clauses (or new syntax `except*` in Python 3.11 for exception groups[[83]](#cite_note-85)); the `try` statement also ensures that clean-up code in a `finally` block is always run regardless of how the block exits
+  caught and handled by `except` clauses (or new syntax `except*` in Python 3.11 for exception groups[\[83\]](#cite_note-85)); the `try` statement also ensures that clean-up code in a `finally` block is always run regardless of how the block exits
 - The `raise` statement, used to raise a specified exception or
   re-raise a caught exception
 - The `class` statement, which executes a block of code and attaches
   its local namespace to a [class](/wiki/Class_(computer_science) "Class (computer science)"), for use in object-oriented programming
 - The `def` statement, which defines a [function](/wiki/Function_(computing) "Function (computing)") or [method](/wiki/Method_(computing) "Method (computing)")
-- The [`with`](/wiki/Dispose_pattern#Language_constructs "Dispose pattern") statement, which encloses a code block within a context manager, allowing [resource-acquisition-is-initialization](/wiki/Resource_acquisition_is_initialization "Resource acquisition is initialization") (RAII)-like behavior and replacing a common try/finally idiom[[84]](#cite_note-86) Examples of a context include acquiring a [lock](/wiki/Lock_(computer_science) "Lock (computer science)") before some code is run, and then releasing the lock; or opening and then
+- The [`with`](/wiki/Dispose_pattern#Language_constructs "Dispose pattern") statement, which encloses a code block within a context manager, allowing [resource-acquisition-is-initialization](/wiki/Resource_acquisition_is_initialization "Resource acquisition is initialization") (RAII)-like behavior and replacing a common try/finally idiom[\[84\]](#cite_note-86) Examples of a context include acquiring a [lock](/wiki/Lock_(computer_science) "Lock (computer science)") before some code is run, and then releasing the lock; or opening and then
   closing a [file](/wiki/Computer_file "Computer file")
 - The [`break`](/wiki/Break_statement "Break statement") statement, which exits a loop
 - The `continue` statement, which skips the rest of the current
   iteration and continues with the next
 - The `del` statement, which removes a variable—deleting the
   reference from the name to the value, and producing an error if the variable
-  is referred to before it is redefined [[c]](#cite_note-87)
+  is referred to before it is redefined [\[c\]](#cite_note-87)
 - The `pass` statement, serving as a [NOP](/wiki/NOP_(code) "NOP (code)") (i.e., no operation),
   which is syntactically needed to create an empty code block
 - The [`assert`](/wiki/Assertion_(programming) "Assertion (programming)") statement, used in debugging to check for conditions that should apply
@@ -346,38 +346,38 @@ The assignment statement (`=`) binds a name as a [reference](/wiki/Pointer_(comp
 variable name is a generic reference holder without a fixed [data type](/wiki/Type_system "Type system"); however, it
 always refers to *some* object with a type. This is called [dynamic typing](/wiki/Type_system#Dynamic_type_checking_and_runtime_type_information "Type system")—in contrast to [statically-typed](/wiki/Statically-typed "Statically-typed") languages, where each variable may contain only a value of a certain type.
 
-Python does not support [tail call](/wiki/Tail_call "Tail call") optimization or [first-class continuations](/wiki/First-class_continuations "First-class continuations"); according to Van Rossum, the language never will.[[85]](#cite_note-AutoNT-55-88)[[86]](#cite_note-AutoNT-56-89) However, better support for [coroutine](/wiki/Coroutine "Coroutine")-like functionality is
-provided by extending Python's generators.[[87]](#cite_note-AutoNT-57-90) Before 2.5, generators were [lazy](/wiki/Lazy_evaluation "Lazy evaluation") [iterators](/wiki/Iterator "Iterator"); data was passed
+Python does not support [tail call](/wiki/Tail_call "Tail call") optimization or [first-class continuations](/wiki/First-class_continuations "First-class continuations"); according to Van Rossum, the language never will.[\[85\]](#cite_note-AutoNT-55-88)[\[86\]](#cite_note-AutoNT-56-89) However, better support for [coroutine](/wiki/Coroutine "Coroutine")-like functionality is
+provided by extending Python's generators.[\[87\]](#cite_note-AutoNT-57-90) Before 2.5, generators were [lazy](/wiki/Lazy_evaluation "Lazy evaluation") [iterators](/wiki/Iterator "Iterator"); data was passed
 unidirectionally out of the generator. From Python 2.5 on, it is possible
 to pass data back into a generator function; and from version 3.3, data can be
-passed through multiple stack levels.[[88]](#cite_note-AutoNT-58-91)
+passed through multiple stack levels.[\[88\]](#cite_note-AutoNT-58-91)
 
 ### Expressions
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=6 "Edit section: Expressions")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=6 "Edit section: Expressions")\]
 
 Python's [expressions](/wiki/Expression_(computer_science) "Expression (computer science)") include the following:
 
 - The `+`, `-`, and `*` operators for
   mathematical addition, subtraction, and multiplication are similar to other
   languages, but the behavior of division differs. There are two types of
-  division in Python: [floor division](/wiki/Floor_division "Floor division") (or integer division) `//`, and floating-point division `/`.[[89]](#cite_note-92) Python uses the `**` operator for exponentiation.
+  division in Python: [floor division](/wiki/Floor_division "Floor division") (or integer division) `//`, and floating-point division `/`.[\[89\]](#cite_note-92) Python uses the `**` operator for exponentiation.
 - Python uses the `+` operator for string concatenation. The language
   uses the `*` operator for duplicating a string a specified number
   of times.
-- The `@` infix operator is intended to be used by libraries such as [NumPy](/wiki/NumPy "NumPy") for [matrix multiplication](/wiki/Matrix_multiplication "Matrix multiplication").[[90]](#cite_note-PEP465-93)[[91]](#cite_note-Python3.5Changelog-94)
+- The `@` infix operator is intended to be used by libraries such as [NumPy](/wiki/NumPy "NumPy") for [matrix multiplication](/wiki/Matrix_multiplication "Matrix multiplication").[\[90\]](#cite_note-PEP465-93)[\[91\]](#cite_note-Python3.5Changelog-94)
 - The syntax `:=`, called the " walrus operator", was introduced in Python 3.8. This operator assigns values to variables as
-  part of a larger expression.[[92]](#cite_note-Python3.8Changelog-95)
+  part of a larger expression.[\[92\]](#cite_note-Python3.8Changelog-95)
 - In Python, `==` compares two objects by value. Python's `is` operator may be used to compare object identities (i.e.,
   comparison by reference), and comparisons may be chained—for example, `a <=`  
 `                        b <=`  
 `                        c`.
 - Python uses `and`, `or`, and `not` as Boolean
   operators.
-- Python has a type of expression called a *[list comprehension](/wiki/List_comprehension#Python "List comprehension")*, and a more general expression called a *generator expression*.[[64]](#cite_note-AutoNT-59-66)
+- Python has a type of expression called a *[list comprehension](/wiki/List_comprehension#Python "List comprehension")*, and a more general expression called a *generator expression*.[\[64\]](#cite_note-AutoNT-59-66)
 - [Anonymous functions](/wiki/Anonymous_function "Anonymous function") are implemented using [lambda expressions](/wiki/Lambda_(programming) "Lambda (programming)"); however, there may be only one expression in each body.
 - Conditional expressions are written as `x if c`  
-`                        else y`.[[93]](#cite_note-AutoNT-60-96) (This is different in operand order from the [`c ? x : y`](/wiki/%3F: "?:") operator common to many other languages.)
+`                        else y`.[\[93\]](#cite_note-AutoNT-60-96) (This is different in operand order from the [`c ? x : y`](/wiki/%3F: "?:") operator common to many other languages.)
 - Python makes a distinction between [lists](/wiki/List_(computer_science) "List (computer science)") and [tuples](/wiki/Tuple "Tuple"). Lists are written as `[1,`  
 `                        2, 3]`, are mutable, and cannot be used as the keys of dictionaries (since
   dictionary keys must be [immutable](/wiki/Immutable "Immutable") in Python). Tuples, written as `(1,`  
@@ -392,7 +392,7 @@ Python's [expressions](/wiki/Expression_(computer_science) "Expression (computer
 `                        5)`; this result is then assigned back to `t`—thereby effectively
   "modifying the contents" of `t` while conforming to the immutable
   nature of tuple objects. Parentheses are optional for tuples in unambiguous
-  contexts.[[94]](#cite_note-97)
+  contexts.[\[94\]](#cite_note-97)
 - Python features *sequence unpacking* where multiple expressions, each
   evaluating to something assignable (e.g., a variable or a writable property)
   are associated just as in forming tuple literal; as a whole, the results are
@@ -400,7 +400,7 @@ Python's [expressions](/wiki/Expression_(computer_science) "Expression (computer
   This statement expects an *iterable* object on the right-hand side of the
   equal sign to produce the same number of values as the writable expressions on
   the left-hand side; while iterating, the statement assigns each of the values
-  produced on the right to the corresponding expression on the left.[[95]](#cite_note-98)
+  produced on the right to the corresponding expression on the left.[\[95\]](#cite_note-98)
 - Python has a "string format" operator `%` that functions
   analogously to [`printf`](/wiki/Printf "Printf") format strings
   in the C language—e.g. `"spam=%s eggs=%d" %`  
@@ -409,7 +409,7 @@ Python's [expressions](/wiki/Expression_(computer_science) "Expression (computer
 `                        2)`. Python 3.6 added "f-strings": `spam =`  
 `                        "blah";`  
 `                        eggs =`  
-`                        2; f'spam={spam} eggs={eggs}'`.[[96]](#cite_note-pep-0498-99)
+`                        2; f'spam={spam} eggs={eggs}'`.[\[96\]](#cite_note-pep-0498-99)
 - Strings in Python can be [concatenated](/wiki/Concatenated "Concatenated") by "adding" them (using the same operator as for adding integers and floats);
   e.g., `"spam" +`  
 `                        "eggs"` returns `"spameggs"`. If strings contain numbers, they are
@@ -419,7 +419,7 @@ Python's [expressions](/wiki/Expression_(computer_science) "Expression (computer
   several ways:
   * Delimited by single or double quotation marks; single and double quotation
     marks have equivalent functionality (unlike in [Unix shells](/wiki/Unix_shell "Unix shell"), [Perl](/wiki/Perl "Perl"), and Perl-influenced
-    languages). Both marks use the backslash (`\`) as an [escape character](/wiki/Escape_character "Escape character"). [String interpolation](/wiki/String_interpolation "String interpolation") became available in Python 3.6 as "formatted string literals".[[96]](#cite_note-pep-0498-99)
+    languages). Both marks use the backslash (`\`) as an [escape character](/wiki/Escape_character "Escape character"). [String interpolation](/wiki/String_interpolation "String interpolation") became available in Python 3.6 as "formatted string literals".[\[96\]](#cite_note-pep-0498-99)
   * Triple-quoted, i.e., starting and ending with three single or double
     quotation marks; this may span multiple lines and function like [here documents](/wiki/Here_document "Here document") in
     shells, Perl, and [Ruby](/wiki/Ruby_(programming_language) "Ruby (programming language)").
@@ -447,19 +447,19 @@ statement such as `a =`
 
 ### Methods
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=7 "Edit section: Methods")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=7 "Edit section: Methods")\]
 
 [Methods](/wiki/Method_(computer_programming) "Method (computer programming)") of objects are functions attached to the object's class; the syntax for normal
 methods and functions, `instance.method(argument)`, is [syntactic sugar](/wiki/Syntactic_sugar "Syntactic sugar") for `Class.method(instance,`  
 `                      argument)`. Python methods have an explicit [`self`](/wiki/This_(computer_programming) "This (computer programming)") parameter to access [instance data](/wiki/Instance_data "Instance data"), in contrast to the implicit self (or `this`) parameter in some
-object-oriented programming languages (e.g., [C++](/wiki/C%2B%2B "C++"), [Java](/wiki/Java_(programming_language) "Java (programming language)"), [Objective-C](/wiki/Objective-C "Objective-C"), [Ruby](/wiki/Ruby_(programming_language) "Ruby (programming language)")).[[97]](#cite_note-AutoNT-61-100) Python also provides methods, often called *dunder methods* (because their
+object-oriented programming languages (e.g., [C++](/wiki/C%2B%2B "C++"), [Java](/wiki/Java_(programming_language) "Java (programming language)"), [Objective-C](/wiki/Objective-C "Objective-C"), [Ruby](/wiki/Ruby_(programming_language) "Ruby (programming language)")).[\[97\]](#cite_note-AutoNT-61-100) Python also provides methods, often called *dunder methods* (because their
 names begin and end with double underscores); these methods allow user-defined
 classes to modify how they are handled by native operations including length,
-comparison, [arithmetic](/wiki/Arithmetic_operations "Arithmetic operations"), and type conversion.[[98]](#cite_note-101)
+comparison, [arithmetic](/wiki/Arithmetic_operations "Arithmetic operations"), and type conversion.[\[98\]](#cite_note-101)
 
 ### Typing
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=8 "Edit section: Typing")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=8 "Edit section: Typing")\]
 
 [![](//upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Python_3.13_Standrd_Type_Hierarchy-en.svg/250px-Python_3.13_Standrd_Type_Hierarchy-en.svg.png)](/wiki/File:Python_3.13_Standrd_Type_Hierarchy-en.svg)
 
@@ -474,11 +474,11 @@ string) rather than quietly attempting to interpret them.
 Python allows programmers to define their own types using [classes](/wiki/Class_(computer_science) "Class (computer science)"), most often for [object-oriented programming](/wiki/Object-oriented_programming "Object-oriented programming"). New [instances](/wiki/Object_(computer_science) "Object (computer science)") of classes are constructed by calling the class, for example, `SpamClass()` or `EggsClass()`); the classes are instances of the [metaclass](/wiki/Metaclass "Metaclass") `type` (which is an instance of itself), thereby allowing
 metaprogramming and [reflection](/wiki/Reflective_programming "Reflective programming").
 
-Before version 3.0, Python had two kinds of classes, both using the same syntax: *old-style* and *new-style*.[[99]](#cite_note-classy-102) Current Python versions support the semantics of only the new style.
+Before version 3.0, Python had two kinds of classes, both using the same syntax: *old-style* and *new-style*.[\[99\]](#cite_note-classy-102) Current Python versions support the semantics of only the new style.
 
-Python supports [optional type annotations](/wiki/Optional_typing "Optional typing").[[5]](#cite_note-type_hint-PEP-5)[[100]](#cite_note-103) These annotations are not enforced by the language, but may be used by external
-tools such as **mypy** to catch errors. Python includes a module `typing` including several type names for type annotations.[[101]](#cite_note-104)[[102]](#cite_note-105) Mypy also supports a Python compiler called mypyc, which leverages type
-annotations for optimization.[[103]](#cite_note-106)
+Python supports [optional type annotations](/wiki/Optional_typing "Optional typing").[\[5\]](#cite_note-type_hint-PEP-5)[\[100\]](#cite_note-103) These annotations are not enforced by the language, but may be used by external
+tools such as **mypy** to catch errors. Python includes a module `typing` including several type names for type annotations.[\[101\]](#cite_note-104)[\[102\]](#cite_note-105) Mypy also supports a Python compiler called mypyc, which leverages type
+annotations for optimization.[\[103\]](#cite_note-106)
 
 *Summary of Python 3's built\-in types*
 
@@ -490,29 +490,29 @@ annotations for optimization.[[103]](#cite_note-106)
 | `complex`                  | immutable                                               | [Complex number](/wiki/Complex_number "Complex number") with real and imaginary parts                                                                                                                    | `3+2.7j` `3 +`   `                            2.7j`                                                                                                                                     |
 | `dict`                     | mutable                                                 | [Associative array](/wiki/Associative_array "Associative array") (or dictionary) of key and value pairs; can contain mixed types (keys and values); keys must be a hashable type                         | `{'key1': 1.0, 3: False}` `{}`                                                                                                                                                          |
 | `types.EllipsisType`       | immutable                                               | An [ellipsis](/wiki/Ellipsis_(programming_operator) "Ellipsis (programming operator)") placeholder to be used as an index in [NumPy](/wiki/NumPy "NumPy") arrays                                         | `...` `Ellipsis`                                                                                                                                                                        |
-| `float`                    | immutable                                               | [Double-precision](/wiki/Double-precision "Double-precision") [floating-point number](/wiki/Floating-point_number "Floating-point number"). The precision is machine-dependent, but in practice it is generally implemented as a 64-bit [IEEE 754](/wiki/IEEE_754 "IEEE 754") number with 53 bits of precision.[[104]](#cite_note-107) | `1.33333`                                                                                                                                                                               |
+| `float`                    | immutable                                               | [Double-precision](/wiki/Double-precision "Double-precision") [floating-point number](/wiki/Floating-point_number "Floating-point number"). The precision is machine-dependent, but in practice it is generally implemented as a 64-bit [IEEE 754](/wiki/IEEE_754 "IEEE 754") number with 53 bits of precision.[\[104\]](#cite_note-107) | `1.33333`                                                                                                                                                                               |
 | `frozenset`                | immutable                                               | Unordered [set](/wiki/Set_(computer_science) "Set (computer science)"), contains no duplicates; can contain mixed types, if hashable                                                                     | `frozenset([4.0,`   `                              'string',`   `                              True])`                                                                                  |
-| `int`                      | immutable                                               | [Integer](/wiki/Integer_(computer_science) "Integer (computer science)") of unlimited magnitude[[105]](#cite_note-pep0237-108)                                                                           | `42`                                                                                                                                                                                    |
+| `int`                      | immutable                                               | [Integer](/wiki/Integer_(computer_science) "Integer (computer science)") of unlimited magnitude[\[105\]](#cite_note-pep0237-108)                                                                         | `42`                                                                                                                                                                                    |
 | `list`                     | mutable                                                 | [List](/wiki/List_(computer_science) "List (computer science)"), can contain mixed types                                                                                                                 | `[4.0, 'string', True]` `[]`                                                                                                                                                            |
 | `types.NoneType`           | immutable                                               | An object representing the absence of a value, often called [null](/wiki/Null_pointer "Null pointer") in other languages                                                                                 | `None`                                                                                                                                                                                  |
 | `types.NotImplementedType` | immutable                                               | A placeholder that can be returned from [overloaded operators](/wiki/Operator_overloading "Operator overloading") to indicate unsupported operand types.                                                 | `NotImplemented`                                                                                                                                                                        |
-| `range`                    | immutable                                               | An *immutable sequence* of numbers, commonly used for iterating a specific number of times in `for` loops[[106]](#cite_note-109)                                                                         | `range(−1, 10)` `range(10,`   `                            −5, −2)`                                                                                                                     |
+| `range`                    | immutable                                               | An *immutable sequence* of numbers, commonly used for iterating a specific number of times in `for` loops[\[106\]](#cite_note-109)                                                                       | `range(−1, 10)` `range(10,`   `                            −5, −2)`                                                                                                                     |
 | `set`                      | mutable                                                 | Unordered [set](/wiki/Set_(computer_science) "Set (computer science)"), contains no duplicates; can contain mixed types, if hashable                                                                     | `{4.0, 'string', True}` `set()`                                                                                                                                                         |
 | `str`                      | immutable                                               | A [character string](/wiki/Character_string "Character string"): sequence of Unicode codepoints                                                                                                          | `'Wikipedia'` `"Wikipedia"` `"""Spanning multiple lines"""`                                                                                                                             |
 | `tuple`                    | immutable                                               | [Tuple](/wiki/Tuple "Tuple"), can contain mixed types                                                                                                                                                    | `(4.0, 'string', True)` `('single element',)` `()`                                                                                                                                      |
 
 ### Arithmetic operations
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=9 "Edit section: Arithmetic operations")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=9 "Edit section: Arithmetic operations")\]
 
 Python includes conventional symbols for arithmetic operators (`+`, `-`, `*`, `/`), the floor-division operator `//`, and the [modulo operator](/wiki/Modulo_operation "Modulo operation") `%`. (With the modulo operator, a remainder can be negative, e.g., `4 % -3 == -2`.) Python also offers the `**` symbol
 for [exponentiation](/wiki/Exponentiation "Exponentiation"),
 e.g. `5**3 == 125` and `9**0.5 == 3.0`; it also offers the
-matrix‑multiplication operator `@` .[[107]](#cite_note-110) These operators work as in traditional mathematics; with the same [precedence rules](/wiki/Order_of_operations "Order of operations"), the [infix](/wiki/Infix_notation "Infix notation") operators `+` and `-` can also be [unary](/wiki/Unary_operation "Unary operation"), to represent
+matrix‑multiplication operator `@` .[\[107\]](#cite_note-110) These operators work as in traditional mathematics; with the same [precedence rules](/wiki/Order_of_operations "Order of operations"), the [infix](/wiki/Infix_notation "Infix notation") operators `+` and `-` can also be [unary](/wiki/Unary_operation "Unary operation"), to represent
 positive and negative numbers respectively.
 
 Division between integers produces floating-point results. The behavior of
-division has changed significantly over time:[[108]](#cite_note-pep0238-111)
+division has changed significantly over time:[\[108\]](#cite_note-pep0238-111)
 
 - The current version of Python (i.e., since 3.0) changed the `/` operator to always represent floating-point division, e.g., `5/2`  
 `                        == 2.5`.
@@ -523,7 +523,7 @@ division has changed significantly over time:[[108]](#cite_note-pep0238-111)
 
 In Python terms, the `/` operator represents *true division* (or
 simply *division*), while the `//` operator represents *floor division.* Before version 3.0, the `/` operator
-represents *classic division*.[[108]](#cite_note-pep0238-111)
+represents *classic division*.[\[108\]](#cite_note-pep0238-111)
 
 [Rounding](/wiki/Rounding "Rounding") towards negative
 infinity, though a different method than in most languages, adds consistency to
@@ -531,29 +531,29 @@ Python. For instance, this rounding implies that the equation `(a +`
 `                      b)//b == a//b +`  
 `                      1` is always true. The rounding also implies that the equation `b*(a//b) + a%b ==`  
 `                      a` is valid for both positive and negative values of `a`. As expected,
-the result of `a%b` lies in the [half-open interval](/wiki/Half-open_interval "Half-open interval") [0, *b*), where `b` is a positive integer; however, maintaining
+the result of `a%b` lies in the [half-open interval](/wiki/Half-open_interval "Half-open interval") \[0, *b*), where `b` is a positive integer; however, maintaining
 the validity of the equation requires that the result must lie in the interval
-(*b*, 0] when `b` is negative.[[109]](#cite_note-AutoNT-62-112)
+(*b*, 0\] when `b` is negative.[\[109\]](#cite_note-AutoNT-62-112)
 
 Python provides a `round` function for rounding a float to the
 nearest integer. For [tie-breaking](/wiki/Rounding#Tie-breaking "Rounding"),
-Python 3 uses the *round to even* method: `round(1.5)` and `round(2.5)` both produce `2`.[[110]](#cite_note-AutoNT-64-113) Python versions before 3 used the [round-away-from-zero](/wiki/Rounding#Rounding_away_from_zero "Rounding") method: `round(0.5)` is `1.0`, and `round(-0.5)` is `−1.0`.[[111]](#cite_note-AutoNT-63-114)
+Python 3 uses the *round to even* method: `round(1.5)` and `round(2.5)` both produce `2`.[\[110\]](#cite_note-AutoNT-64-113) Python versions before 3 used the [round-away-from-zero](/wiki/Rounding#Rounding_away_from_zero "Rounding") method: `round(0.5)` is `1.0`, and `round(-0.5)` is `−1.0`.[\[111\]](#cite_note-AutoNT-63-114)
 
 Python allows Boolean expressions that contain multiple equality relations to be
-consistent with general usage in mathematics. For example, the expression `a < b < c` tests whether `a` is less than `b` and `b` is less than `c`.[[112]](#cite_note-AutoNT-65-115) C-derived languages interpret this expression differently: in C, the expression
+consistent with general usage in mathematics. For example, the expression `a < b < c` tests whether `a` is less than `b` and `b` is less than `c`.[\[112\]](#cite_note-AutoNT-65-115) C-derived languages interpret this expression differently: in C, the expression
 would first evaluate `a < b`, resulting in 0 or 1, and that result
-would then be compared with `c`.[[113]](#cite_note-CPL-116)
+would then be compared with `c`.[\[113\]](#cite_note-CPL-116)
 
-Python uses [arbitrary-precision arithmetic](/wiki/Arbitrary-precision_arithmetic "Arbitrary-precision arithmetic") for all integer operations. The `Decimal` type/class in the `decimal` module provides [decimal floating-point numbers](/wiki/Decimal_floating_point "Decimal floating point") to a pre-defined arbitrary precision with several rounding modes.[[114]](#cite_note-AutoNT-88-117) The `Fraction` class in the `fractions` module provides
-arbitrary precision for [rational numbers](/wiki/Rational_number "Rational number").[[115]](#cite_note-118)
+Python uses [arbitrary-precision arithmetic](/wiki/Arbitrary-precision_arithmetic "Arbitrary-precision arithmetic") for all integer operations. The `Decimal` type/class in the `decimal` module provides [decimal floating-point numbers](/wiki/Decimal_floating_point "Decimal floating point") to a pre-defined arbitrary precision with several rounding modes.[\[114\]](#cite_note-AutoNT-88-117) The `Fraction` class in the `fractions` module provides
+arbitrary precision for [rational numbers](/wiki/Rational_number "Rational number").[\[115\]](#cite_note-118)
 
 Due to Python's extensive mathematics library and the third-party library [NumPy](/wiki/NumPy "NumPy"), the language is frequently used
 for scientific scripting in tasks such as numerical data processing and
-manipulation.[[116]](#cite_note-119)[[117]](#cite_note-120)
+manipulation.[\[116\]](#cite_note-119)[\[117\]](#cite_note-120)
 
 ### Function syntax
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=10 "Edit section: Function syntax")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=10 "Edit section: Function syntax")\]
 
 [Functions](/wiki/Function_(computer_programming) "Function (computer programming)") are created in Python by using the `def` keyword. A function is
 defined similarly to how it is called, by first providing the function name and
@@ -578,7 +578,7 @@ header.
 
 ## Code examples
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=11 "Edit section: Code examples")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=11 "Edit section: Code examples")\]
 
 ["Hello, World!" program](/wiki/%22Hello,_World!%22_program "\"Hello, World!\" program"):
 
@@ -604,20 +604,20 @@ print(factorial)
 
 ## Libraries
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=12 "Edit section: Libraries")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=12 "Edit section: Libraries")\]
 
-Python's large standard library[[118]](#cite_note-AutoNT-86-121) is commonly cited as one of its greatest strengths. For Internet-facing
+Python's large standard library[\[118\]](#cite_note-AutoNT-86-121) is commonly cited as one of its greatest strengths. For Internet-facing
 applications, many standard formats and protocols such as [MIME](/wiki/MIME "MIME") and [HTTP](/wiki/HTTP "HTTP") are supported. The language includes
-modules for creating [graphical user interfaces](/wiki/Graphical_user_interface "Graphical user interface"), connecting to [relational databases](/wiki/Relational_database "Relational database"), [generating pseudorandom numbers](/wiki/Pseudorandom_number_generator "Pseudorandom number generator"), arithmetic with arbitrary-precision decimals,[[114]](#cite_note-AutoNT-88-117) manipulating [regular expressions](/wiki/Regular_expression "Regular expression"), and [unit testing](/wiki/Unit_testing "Unit testing").
+modules for creating [graphical user interfaces](/wiki/Graphical_user_interface "Graphical user interface"), connecting to [relational databases](/wiki/Relational_database "Relational database"), [generating pseudorandom numbers](/wiki/Pseudorandom_number_generator "Pseudorandom number generator"), arithmetic with arbitrary-precision decimals,[\[114\]](#cite_note-AutoNT-88-117) manipulating [regular expressions](/wiki/Regular_expression "Regular expression"), and [unit testing](/wiki/Unit_testing "Unit testing").
 
 Some parts of the standard library are covered by specifications—for example,
-the [Web Server Gateway Interface](/wiki/Web_Server_Gateway_Interface "Web Server Gateway Interface") (WSGI) implementation `wsgiref` follows PEP 333[[119]](#cite_note-AutoNT-89-122)—but most parts are specified by their code, internal documentation, and [test suites](/wiki/Test_suite "Test suite"). However, because
+the [Web Server Gateway Interface](/wiki/Web_Server_Gateway_Interface "Web Server Gateway Interface") (WSGI) implementation `wsgiref` follows PEP 333[\[119\]](#cite_note-AutoNT-89-122)—but most parts are specified by their code, internal documentation, and [test suites](/wiki/Test_suite "Test suite"). However, because
 most of the standard library is cross-platform Python code, only a few modules
 must be altered or rewritten for variant implementations.
 
 As of 13 March 2025,
 the [Python Package Index](/wiki/Python_Package_Index "Python Package Index") (PyPI), the official repository for third-party Python software, contains over
-614,339[[120]](#cite_note-PyPI-123) packages. These have a wide range of functionality, including the following:
+614,339[\[120\]](#cite_note-PyPI-123) packages. These have a wide range of functionality, including the following:
 
 - [Automation](/wiki/Automation "Automation")
 - [Data analytics](/wiki/Data_analytics "Data analytics")
@@ -638,48 +638,48 @@ the [Python Package Index](/wiki/Python_Package_Index "Python Package Index") (P
 
 ## Development environments
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=13 "Edit section: Development environments")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=13 "Edit section: Development environments")\]
 
 See also: [Comparison of integrated development environments § Python](/wiki/Comparison_of_integrated_development_environments#Python "Comparison of integrated development environments")
 
-Most[*[which?](/wiki/Wikipedia:Avoid_weasel_words "Wikipedia:Avoid weasel words")*] Python implementations (including CPython) include a [read–eval–print loop](/wiki/Read%E2%80%93eval%E2%80%93print_loop "Read–eval–print loop") (REPL); this permits the environment to function as a [command line interpreter](/wiki/Command_line_interpreter "Command line interpreter"), with which users enter statements sequentially and receive results
-immediately.[[121]](#cite_note-124)
+Most\[*[which?](/wiki/Wikipedia:Avoid_weasel_words "Wikipedia:Avoid weasel words")*\] Python implementations (including CPython) include a [read–eval–print loop](/wiki/Read%E2%80%93eval%E2%80%93print_loop "Read–eval–print loop") (REPL); this permits the environment to function as a [command line interpreter](/wiki/Command_line_interpreter "Command line interpreter"), with which users enter statements sequentially and receive results
+immediately.[\[121\]](#cite_note-124)
 
-Python is also bundled with an [integrated development environment (IDE)](/wiki/Integrated_development_environment "Integrated development environment") called [IDLE](/wiki/IDLE "IDLE"),[[122]](#cite_note-idle-125) which is oriented toward beginners.[*[citation needed](/wiki/Wikipedia:Citation_needed "Wikipedia:Citation needed")*]
+Python is also bundled with an [integrated development environment (IDE)](/wiki/Integrated_development_environment "Integrated development environment") called [IDLE](/wiki/IDLE "IDLE"),[\[122\]](#cite_note-idle-125) which is oriented toward beginners.\[*[citation needed](/wiki/Wikipedia:Citation_needed "Wikipedia:Citation needed")*\]
 
 Other shells, including [IDLE](/wiki/IDLE "IDLE") and [IPython](/wiki/IPython "IPython"), add additional capabilities
-such as improved auto-completion, session-state retention, and [syntax highlighting](/wiki/Syntax_highlighting "Syntax highlighting").[[122]](#cite_note-idle-125)[[123]](#cite_note-126)
+such as improved auto-completion, session-state retention, and [syntax highlighting](/wiki/Syntax_highlighting "Syntax highlighting").[\[122\]](#cite_note-idle-125)[\[123\]](#cite_note-126)
 
-Standard desktop IDEs include [PyCharm](/wiki/PyCharm "PyCharm"), [Spyder](/wiki/Spyder_(software) "Spyder (software)"), and [Visual Studio Code](/wiki/Visual_Studio_Code "Visual Studio Code");[*[citation needed](/wiki/Wikipedia:Citation_needed "Wikipedia:Citation needed")*] there are also [web browser](/wiki/Web_browser "Web browser")-based IDEs, such
+Standard desktop IDEs include [PyCharm](/wiki/PyCharm "PyCharm"), [Spyder](/wiki/Spyder_(software) "Spyder (software)"), and [Visual Studio Code](/wiki/Visual_Studio_Code "Visual Studio Code");\[*[citation needed](/wiki/Wikipedia:Citation_needed "Wikipedia:Citation needed")*\] there are also [web browser](/wiki/Web_browser "Web browser")-based IDEs, such
 as the following environments:
 
 - [Jupyter Notebooks](/wiki/Project_Jupyter "Project Jupyter"),
-  an open-source interactive computing platform;[[124]](#cite_note-127)
+  an open-source interactive computing platform;[\[124\]](#cite_note-127)
 - [PythonAnywhere](/wiki/PythonAnywhere "PythonAnywhere"), a
   browser-based IDE and hosting environment; and
-- Canopy, a commercial IDE from [Enthought](/wiki/Enthought "Enthought") that emphasizes [scientific computing](/wiki/Scientific_computing "Scientific computing").[[125]](#cite_note-128)[[126]](#cite_note-129)
+- Canopy, a commercial IDE from [Enthought](/wiki/Enthought "Enthought") that emphasizes [scientific computing](/wiki/Scientific_computing "Scientific computing").[\[125\]](#cite_note-128)[\[126\]](#cite_note-129)
 
 ## Implementations
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=14 "Edit section: Implementations")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=14 "Edit section: Implementations")\]
 
 See also: [List of Python software § Python implementations](/wiki/List_of_Python_software#Python_implementations "List of Python software")
 
 ### Reference implementation
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=15 "Edit section: Reference implementation")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=15 "Edit section: Reference implementation")\]
 
-[CPython](/wiki/CPython "CPython") is the [reference implementation](/wiki/Reference_implementation "Reference implementation") of Python. This implementation is written in C, meeting the [C11](/wiki/C11_(C_standard_revision) "C11 (C standard revision)") standard[[127]](#cite_note-130) since version 3.11. Older versions use the [C89](/wiki/C89_(C_version) "C89 (C version)") standard with several select [C99](/wiki/C99 "C99") features,
+[CPython](/wiki/CPython "CPython") is the [reference implementation](/wiki/Reference_implementation "Reference implementation") of Python. This implementation is written in C, meeting the [C11](/wiki/C11_(C_standard_revision) "C11 (C standard revision)") standard[\[127\]](#cite_note-130) since version 3.11. Older versions use the [C89](/wiki/C89_(C_version) "C89 (C version)") standard with several select [C99](/wiki/C99 "C99") features,
 but third-party extensions are not limited to older C versions—e.g., they can be
-implemented using C11 or C++.[[128]](#cite_note-131)[[129]](#cite_note-AutoNT-66-132) CPython [compiles](/wiki/Compiler "Compiler") Python programs
-into an intermediate [bytecode](/wiki/Bytecode "Bytecode"),[[130]](#cite_note-AutoNT-67-133) which is then executed by a [virtual machine](/wiki/Virtual_machine "Virtual machine").[[131]](#cite_note-AutoNT-68-134) CPython is distributed with a large standard library written in a combination of
+implemented using C11 or C++.[\[128\]](#cite_note-131)[\[129\]](#cite_note-AutoNT-66-132) CPython [compiles](/wiki/Compiler "Compiler") Python programs
+into an intermediate [bytecode](/wiki/Bytecode "Bytecode"),[\[130\]](#cite_note-AutoNT-67-133) which is then executed by a [virtual machine](/wiki/Virtual_machine "Virtual machine").[\[131\]](#cite_note-AutoNT-68-134) CPython is distributed with a large standard library written in a combination of
 C and native Python.
 
 CPython is available for many platforms, including Windows and most modern [Unix-like](/wiki/Unix-like "Unix-like") systems, including
 macOS (and [Apple M1](/wiki/Apple_M1 "Apple M1") Macs, since
 Python 3.9.1, using an experimental installer). Starting with
-Python 3.9, the Python installer intentionally fails to install on [Windows 7](/wiki/Windows_7 "Windows 7") and 8;[[132]](#cite_note-135)[[133]](#cite_note-136) [Windows XP](/wiki/Windows_XP "Windows XP") was supported until
-Python 3.5, with unofficial support for [VMS](/wiki/OpenVMS "OpenVMS").[[134]](#cite_note-137) Platform portability was one of Python's earliest priorities.[[135]](#cite_note-AutoNT-69-138) During development of Python 1 and 2, even [OS/2](/wiki/OS/2 "OS/2") and [Solaris](/wiki/Solaris_(operating_system) "Solaris (operating system)") were supported;[[136]](#cite_note-139) since that time, support has been dropped for many platforms.
+Python 3.9, the Python installer intentionally fails to install on [Windows 7](/wiki/Windows_7 "Windows 7") and 8;[\[132\]](#cite_note-135)[\[133\]](#cite_note-136) [Windows XP](/wiki/Windows_XP "Windows XP") was supported until
+Python 3.5, with unofficial support for [VMS](/wiki/OpenVMS "OpenVMS").[\[134\]](#cite_note-137) Platform portability was one of Python's earliest priorities.[\[135\]](#cite_note-AutoNT-69-138) During development of Python 1 and 2, even [OS/2](/wiki/OS/2 "OS/2") and [Solaris](/wiki/Solaris_(operating_system) "Solaris (operating system)") were supported;[\[136\]](#cite_note-139) since that time, support has been dropped for many platforms.
 
 All current Python versions (since 3.7) support only operating systems that
 feature multithreading, by now supporting not nearly as many operating systems
@@ -687,7 +687,7 @@ feature multithreading, by now supporting not nearly as many operating systems
 
 ### Other implementations
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=16 "Edit section: Other implementations")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=16 "Edit section: Other implementations")\]
 
 All alternative implementations have at least slightly different semantics. For
 example, an alternative may include unordered dictionaries, in contrast to other
@@ -696,42 +696,42 @@ does not support the full C Python API. Alternative implementations include the
 following:
 
 - [PyPy](/wiki/PyPy "PyPy") is a fast, compliant interpreter of
-  Python 2.7 and 3.10.[[137]](#cite_note-AutoNT-70-140)[[138]](#cite_note-141) PyPy's [just-in-time compiler](/wiki/Just-in-time_compiler "Just-in-time compiler") often improves speed significantly relative to CPython, but PyPy does not
-  support some libraries written in C.[[139]](#cite_note-AutoNT-71-142) PyPy offers support for the [RISC-V](/wiki/RISC-V "RISC-V") instruction-set architecture.
+  Python 2.7 and 3.10.[\[137\]](#cite_note-AutoNT-70-140)[\[138\]](#cite_note-141) PyPy's [just-in-time compiler](/wiki/Just-in-time_compiler "Just-in-time compiler") often improves speed significantly relative to CPython, but PyPy does not
+  support some libraries written in C.[\[139\]](#cite_note-AutoNT-71-142) PyPy offers support for the [RISC-V](/wiki/RISC-V "RISC-V") instruction-set architecture.
 - Codon is an implementation with an [ahead-of-time (AOT) compiler](/wiki/Ahead-of-time_compilation "Ahead-of-time compilation"), which compiles a statically-typed Python-like language whose "syntax and
   semantics are nearly identical to Python's, there are some notable
-  differences"[[140]](#cite_note-143) For example, Codon uses 64-bit machine integers for speed, not arbitrarily as
+  differences"[\[140\]](#cite_note-143) For example, Codon uses 64-bit machine integers for speed, not arbitrarily as
   with Python; Codon developers claim that speedups over CPython are usually on
   the order of ten to a hundred times. Codon compiles to machine code (via [LLVM](/wiki/LLVM "LLVM")) and supports native
-  multithreading.[[141]](#cite_note-144) Codon can also compile to Python extension modules that can be imported and
+  multithreading.[\[141\]](#cite_note-144) Codon can also compile to Python extension modules that can be imported and
   used from Python.
 - [MicroPython](/wiki/MicroPython "MicroPython") and [CircuitPython](/wiki/CircuitPython "CircuitPython") are
   Python 3 variants that are optimized for [microcontrollers](/wiki/Microcontroller "Microcontroller"),
-  including the [Lego Mindstorms EV3](/wiki/Lego_Mindstorms_EV3 "Lego Mindstorms EV3").[[142]](#cite_note-145)
+  including the [Lego Mindstorms EV3](/wiki/Lego_Mindstorms_EV3 "Lego Mindstorms EV3").[\[142\]](#cite_note-145)
 - Pyston is a variant of the Python runtime that uses just-in-time compilation
-  to speed up execution of Python programs.[[143]](#cite_note-146)
+  to speed up execution of Python programs.[\[143\]](#cite_note-146)
 - Cinder is a performance-oriented fork of CPython 3.8 that features a number of
   optimizations, including bytecode inline caching, eager evaluation of
-  coroutines, a method-at-a-time [JIT](/wiki/Just-in-time_compilation "Just-in-time compilation"), and an experimental bytecode compiler.[[144]](#cite_note-147)
-- The Snek[[145]](#cite_note-148)[[146]](#cite_note-149)[[147]](#cite_note-150) embedded computing language "is Python-inspired, but it is not Python. It is
+  coroutines, a method-at-a-time [JIT](/wiki/Just-in-time_compilation "Just-in-time compilation"), and an experimental bytecode compiler.[\[144\]](#cite_note-147)
+- The Snek[\[145\]](#cite_note-148)[\[146\]](#cite_note-149)[\[147\]](#cite_note-150) embedded computing language "is Python-inspired, but it is not Python. It is
   possible to write Snek programs that run under a full Python system, but most
-  Python programs will not run under Snek."[[148]](#cite_note-151) Snek is compatible with 8-bit [AVR microcontrollers](/wiki/AVR_microcontrollers "AVR microcontrollers") such as [ATmega 328P](/wiki/ATmega "ATmega")-based Arduino, as well as larger microcontrollers that are compatible with [MicroPython](/wiki/MicroPython "MicroPython"). Snek is an
+  Python programs will not run under Snek."[\[148\]](#cite_note-151) Snek is compatible with 8-bit [AVR microcontrollers](/wiki/AVR_microcontrollers "AVR microcontrollers") such as [ATmega 328P](/wiki/ATmega "ATmega")-based Arduino, as well as larger microcontrollers that are compatible with [MicroPython](/wiki/MicroPython "MicroPython"). Snek is an
   imperative language that (unlike Python) omits [object-oriented programming](/wiki/Object-oriented_programming "Object-oriented programming"). Snek supports only one numeric data type, which features 32-bit [single precision](/wiki/Single-precision "Single-precision") (resembling [JavaScript](/wiki/JavaScript "JavaScript") numbers, though
   smaller).
 
 ### Unsupported implementations
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=17 "Edit section: Unsupported implementations")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=17 "Edit section: Unsupported implementations")\]
 
 [Stackless Python](/wiki/Stackless_Python "Stackless Python") is a significant fork of CPython that implements [microthreads](/wiki/Microthread "Microthread"). This
 implementation uses the [call stack](/wiki/Call_stack "Call stack") differently, thus
 allowing massively concurrent programs. PyPy also offers a stackless
-version.[[149]](#cite_note-AutoNT-73-152)
+version.[\[149\]](#cite_note-AutoNT-73-152)
 
 Just-in-time Python compilers have been developed, but are now unsupported:
 
 - Google began a project named [Unladen Swallow](/wiki/Unladen_Swallow "Unladen Swallow") in
-  2009: this project aimed to speed up the Python interpreter five-fold by using [LLVM](/wiki/LLVM "LLVM"), and improve [multithreading](/wiki/Multithreading_(computer_architecture) "Multithreading (computer architecture)") capability for scaling to thousands of cores,[[150]](#cite_note-AutoNT-74-153) while typical implementations are limited by the [global interpreter lock](/wiki/Global_interpreter_lock "Global interpreter lock").
+  2009: this project aimed to speed up the Python interpreter five-fold by using [LLVM](/wiki/LLVM "LLVM"), and improve [multithreading](/wiki/Multithreading_(computer_architecture) "Multithreading (computer architecture)") capability for scaling to thousands of cores,[\[150\]](#cite_note-AutoNT-74-153) while typical implementations are limited by the [global interpreter lock](/wiki/Global_interpreter_lock "Global interpreter lock").
 - [Psyco](/wiki/Psyco "Psyco") is a discontinued [just-in-time](/wiki/Just-in-time_compilation "Just-in-time compilation") [specializing](/wiki/Run-time_algorithm_specialization "Run-time algorithm specialization") compiler, which integrates with CPython and transforms bytecode to machine
   code at runtime. The emitted code is specialized for certain [data types](/wiki/Data_type "Data type") and is faster than
   standard Python code. Psyco does not support Python 2.7 or later.
@@ -741,26 +741,26 @@ Just-in-time Python compilers have been developed, but are now unsupported:
   modules for integration with the [Symbian](/wiki/Symbian "Symbian") operating system. The
   Nokia [N900](/wiki/N900 "N900") also
   supports Python through the [GTK](/wiki/GTK "GTK") widget
-  library, allowing programs to be written and run on the target device.[[151]](#cite_note-154)
+  library, allowing programs to be written and run on the target device.[\[151\]](#cite_note-154)
 
 ### Cross-compilers to other languages
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=18 "Edit section: Cross-compilers to other languages")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=18 "Edit section: Cross-compilers to other languages")\]
 
 There are several compilers/[transpilers](/wiki/Transpiler "Transpiler") to high-level object languages; the source language is unrestricted Python, a
 subset of Python, or a language similar to Python:
 
-- Brython[[152]](#cite_note-155) and Transcrypt[[153]](#cite_note-156)[[154]](#cite_note-157) compile Python to [JavaScript](/wiki/JavaScript "JavaScript").
+- Brython[\[152\]](#cite_note-155) and Transcrypt[\[153\]](#cite_note-156)[\[154\]](#cite_note-157) compile Python to [JavaScript](/wiki/JavaScript "JavaScript").
 - [Cython](/wiki/Cython "Cython") compiles a superset of Python
   to C. The resulting code can be used with Python via direct C-level API calls
   into the Python interpreter.
 - PyJL compiles/transpiles a subset of Python to "human-readable, maintainable,
-  and high-performance Julia source code".[[74]](#cite_note-PyJL-76) Despite the developers' performance claims, this is not possible for *arbitrary* Python code; that is, compiling to a faster language or
+  and high-performance Julia source code".[\[74\]](#cite_note-PyJL-76) Despite the developers' performance claims, this is not possible for *arbitrary* Python code; that is, compiling to a faster language or
   machine code is known to be impossible in the general case. The semantics of
   Python might potentially be changed, but in many cases speedup is possible
   with few or no changes in the Python code. The faster Julia source code can
   then be used from Python or compiled to machine code.
-- [Nuitka](/wiki/Nuitka "Nuitka") compiles Python into C.[[155]](#cite_note-158) This compiler works with Python 3.4 to 3.12 (and 2.6 and 2.7) for Python's
+- [Nuitka](/wiki/Nuitka "Nuitka") compiles Python into C.[\[155\]](#cite_note-158) This compiler works with Python 3.4 to 3.12 (and 2.6 and 2.7) for Python's
   main supported platforms (and Windows 7 or even Windows XP) and for Android.
   The compiler developers claim full support for Python 3.10, partial support
   for Python 3.11 and 3.12, and experimental support for Python 3.13. Nuitka
@@ -770,10 +770,10 @@ subset of Python, or a language similar to Python:
   from Python; the compiler translates a subset of Python and NumPy code into
   fast machine code. This tool is enabled by adding a decorator to the relevant
   Python code.
-- Pythran compiles a subset of Python 3 to C++ ([C++11](/wiki/C%2B%2B11 "C++11")).[[156]](#cite_note-Guelton_Brunet_Amini_Merlini_2015_p=014001-159)
+- Pythran compiles a subset of Python 3 to C++ ([C++11](/wiki/C%2B%2B11 "C++11")).[\[156\]](#cite_note-Guelton_Brunet_Amini_Merlini_2015_p=014001-159)
 - [RPython](/wiki/RPython "RPython") can be
   compiled to C, and it is used to build the PyPy interpreter for Python.
-- The Python → 11l → C++ transpiler[[157]](#cite_note-160) compiles a subset of Python 3 to C++ ([C++17](/wiki/C%2B%2B17 "C++17")).
+- The Python → 11l → C++ transpiler[\[157\]](#cite_note-160) compiles a subset of Python 3 to C++ ([C++17](/wiki/C%2B%2B17 "C++17")).
 
 There are also specialized compilers:
 
@@ -782,22 +782,22 @@ There are also specialized compilers:
 Some older projects existed, as well as compilers not designed for use with
 Python 3.x and related syntax:
 
-- Google's Grumpy [transpiles](/wiki/Transpile "Transpile") Python 2 to [Go](/wiki/Go_(programming_language) "Go (programming language)").[[158]](#cite_note-161)[[159]](#cite_note-162)[[160]](#cite_note-163) The latest release was in 2017.
+- Google's Grumpy [transpiles](/wiki/Transpile "Transpile") Python 2 to [Go](/wiki/Go_(programming_language) "Go (programming language)").[\[158\]](#cite_note-161)[\[159\]](#cite_note-162)[\[160\]](#cite_note-163) The latest release was in 2017.
 - [IronPython](/wiki/IronPython "IronPython") allows running
-  Python 2.7 programs with the .NET [Common Language Runtime](/wiki/Common_Language_Runtime "Common Language Runtime").[[161]](#cite_note-164) An [alpha](/wiki/Software_release_life_cycle#Alpha "Software release life cycle") version (released in 2021), is available for "Python 3.4, although
-  features and behaviors from later versions may be included."[[162]](#cite_note-165)
+  Python 2.7 programs with the .NET [Common Language Runtime](/wiki/Common_Language_Runtime "Common Language Runtime").[\[161\]](#cite_note-164) An [alpha](/wiki/Software_release_life_cycle#Alpha "Software release life cycle") version (released in 2021), is available for "Python 3.4, although
+  features and behaviors from later versions may be included."[\[162\]](#cite_note-165)
 - [Jython](/wiki/Jython "Jython") compiles Python 2.7 to
-  Java bytecode, allowing the use of Java libraries from a Python program.[[163]](#cite_note-166)
+  Java bytecode, allowing the use of Java libraries from a Python program.[\[163\]](#cite_note-166)
 - [Pyrex](/wiki/Pyrex_(programming_language) "Pyrex (programming language)") (last released in 2010) and [Shed Skin](/wiki/Shed_Skin "Shed Skin") (last released in
   2013) compile to C and C++ respectively.
 
 ### Performance
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=19 "Edit section: Performance")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=19 "Edit section: Performance")\]
 
 A performance comparison among various Python implementations, using a
-non-numerical (combinatorial) workload, was presented at EuroSciPy '13.[[164]](#cite_note-167) In addition, Python's performance relative to other programming languages is
-benchmarked by [The Computer Language Benchmarks Game](/wiki/The_Computer_Language_Benchmarks_Game "The Computer Language Benchmarks Game").[[165]](#cite_note-168)
+non-numerical (combinatorial) workload, was presented at EuroSciPy '13.[\[164\]](#cite_note-167) In addition, Python's performance relative to other programming languages is
+benchmarked by [The Computer Language Benchmarks Game](/wiki/The_Computer_Language_Benchmarks_Game "The Computer Language Benchmarks Game").[\[165\]](#cite_note-168)
 
 There are several approaches to optimizing Python performance, given the
 inherent slowness of an [interpreted language](/wiki/Interpreted_language "Interpreted language"). These approaches include the following strategies or tools:
@@ -808,23 +808,23 @@ inherent slowness of an [interpreted language](/wiki/Interpreted_language "Inter
   is compiled into machine code sometime before execution. An example of this
   approach is Cython, which compiles Python into C.
 - Concurrency and parallelism: Multiple tasks can be run simultaneously. Python
-  contains modules such as `multiprocessing` to support this form of
+  contains modules such as \`multiprocessing\` to support this form of
   parallelism. Moreover, this approach helps to overcome limitations of the [Global Interpreter Lock](/wiki/Global_interpreter_lock "Global interpreter lock") (GIL) in CPU tasks.
 - Efficient data structures: Performance can also be improved by using data
   types such as `Set` for membership tests, or `deque` from `collections` for [queue](/wiki/Queueing_theory "Queueing theory") operations.
 
 ## Language Development
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=20 "Edit section: Language Development")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=20 "Edit section: Language Development")\]
 
 Python's development is conducted largely through the *Python Enhancement Proposal* (PEP) process; this process is the primary
 mechanism for proposing major new features, collecting community input on
-issues, and documenting Python design decisions.[[166]](#cite_note-PepCite000-169) Python coding style is covered in PEP 8.[[167]](#cite_note-170) Outstanding PEPs are reviewed and commented on by the Python community and the
-steering council.[[166]](#cite_note-PepCite000-169)
+issues, and documenting Python design decisions.[\[166\]](#cite_note-PepCite000-169) Python coding style is covered in PEP 8.[\[167\]](#cite_note-170) Outstanding PEPs are reviewed and commented on by the Python community and the
+steering council.[\[166\]](#cite_note-PepCite000-169)
 
 Enhancement of the language corresponds with development of the CPython
 reference implementation. The mailing list python-dev is the primary forum for
-the language's development. Specific issues were originally discussed in the [Roundup](/wiki/Roundup_(issue_tracker) "Roundup (issue tracker)") [bug tracker](/wiki/Bug_tracker "Bug tracker") hosted by the foundation.[[168]](#cite_note-AutoNT-21-171) In 2022, all issues and discussions were migrated to [GitHub](/wiki/GitHub "GitHub").[[169]](#cite_note-172) Development originally took place on a [self-hosted](/wiki/Self-hosting_(web_services) "Self-hosting (web services)") source-code repository running [Mercurial](/wiki/Mercurial "Mercurial"), until Python moved to [GitHub](/wiki/GitHub "GitHub") in January 2017.[[170]](#cite_note-py_dev_guide-173)
+the language's development. Specific issues were originally discussed in the [Roundup](/wiki/Roundup_(issue_tracker) "Roundup (issue tracker)") [bug tracker](/wiki/Bug_tracker "Bug tracker") hosted by the foundation.[\[168\]](#cite_note-AutoNT-21-171) In 2022, all issues and discussions were migrated to [GitHub](/wiki/GitHub "GitHub").[\[169\]](#cite_note-172) Development originally took place on a [self-hosted](/wiki/Self-hosting_(web_services) "Self-hosting (web services)") source-code repository running [Mercurial](/wiki/Mercurial "Mercurial"), until Python moved to [GitHub](/wiki/GitHub "GitHub") in January 2017.[\[170\]](#cite_note-py_dev_guide-173)
 
 CPython's public releases have three types, distinguished by which part of the
 version number is incremented:
@@ -833,39 +833,39 @@ version number is incremented:
   must be manually [ported](/wiki/Ported "Ported"). The
   first part of the version number is incremented. These releases happen
   infrequently—version 3.0 was released 8 years after 2.0. According to Guido
-  van Rossum, a version 4.0 will probably never exist.[[171]](#cite_note-174)
+  van Rossum, a version 4.0 will probably never exist.[\[171\]](#cite_note-174)
 - *Major or "feature" releases* are largely compatible with the previous
   version but introduce new features. The second part of the version number is
   incremented. Starting with Python 3.9, these releases are expected to
-  occur annually.[[172]](#cite_note-175)[[173]](#cite_note-176) Each major version is supported by bug fixes for several years after its
-  release.[[174]](#cite_note-release-schedule-177)
-- *Bug fix releases*,[[175]](#cite_note-AutoNT-22-178) which introduce no new features, occur approximately every three months; these
+  occur annually.[\[172\]](#cite_note-175)[\[173\]](#cite_note-176) Each major version is supported by bug fixes for several years after its
+  release.[\[174\]](#cite_note-release-schedule-177)
+- *Bug fix releases*,[\[175\]](#cite_note-AutoNT-22-178) which introduce no new features, occur approximately every three months; these
   releases are made when a sufficient number of bugs have been fixed [upstream](/wiki/Upstream_(software_development) "Upstream (software development)") since the last release. Security vulnerabilities are also patched in these
-  releases. The third and final part of the version number is incremented.[[175]](#cite_note-AutoNT-22-178)
+  releases. The third and final part of the version number is incremented.[\[175\]](#cite_note-AutoNT-22-178)
 
 Many [alpha, beta, and release-candidates](/wiki/Beta_release "Beta release") are also released as previews and for testing before final releases. Although
 there is a rough schedule for releases, they are often delayed if the code is
 not ready yet. Python's development team monitors the state of the code by
-running a large [unit test](/wiki/Unit_test "Unit test") suite during development.[[176]](#cite_note-AutoNT-23-179)
+running a large [unit test](/wiki/Unit_test "Unit test") suite during development.[\[176\]](#cite_note-AutoNT-23-179)
 
 The major [academic conference](/wiki/Academic_conference "Academic conference") on Python is [PyCon](/wiki/PyCon "PyCon").
 There are also special Python mentoring programs, such as [PyLadies](/wiki/PyLadies "PyLadies").
 
 ## API documentation generators
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=21 "Edit section: API documentation generators")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=21 "Edit section: API documentation generators")\]
 
 Tools that can generate documentation for Python [API](/wiki/API "API") include [pydoc](/wiki/Pydoc "Pydoc") (available as part of the standard
-library); [Sphinx](/wiki/Sphinx_(documentation_generator) "Sphinx (documentation generator)"); and [Pdoc](/wiki/Pdoc "Pdoc") and its forks, [Doxygen](/wiki/Doxygen "Doxygen") and [Graphviz](/wiki/Graphviz "Graphviz").[[177]](#cite_note-180)
+library); [Sphinx](/wiki/Sphinx_(documentation_generator) "Sphinx (documentation generator)"); and [Pdoc](/wiki/Pdoc "Pdoc") and its forks, [Doxygen](/wiki/Doxygen "Doxygen") and [Graphviz](/wiki/Graphviz "Graphviz").[\[177\]](#cite_note-180)
 
 ## Naming
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=22 "Edit section: Naming")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=22 "Edit section: Naming")\]
 
 Python's name is inspired by the British comedy group [Monty Python](/wiki/Monty_Python "Monty Python"), whom Python
 creator Guido van Rossum enjoyed while developing the language. Monty Python
-references appear frequently in Python code and culture;[[178]](#cite_note-tutorial-chapter1-181) for example, the [metasyntactic variables](/wiki/Metasyntactic_variable "Metasyntactic variable") often used in Python literature are [*spam* and *eggs*](/wiki/Spam_(Monty_Python) "Spam (Monty Python)"), rather than the traditional [*foo* and *bar*](/wiki/Foobar "Foobar").[[178]](#cite_note-tutorial-chapter1-181)[[179]](#cite_note-AutoNT-26-182) The official Python documentation also contains various references to Monty
-Python routines.[[180]](#cite_note-183)[[181]](#cite_note-184) Python users are sometimes referred to as "Pythonistas".[[182]](#cite_note-introducing_python-185)
+references appear frequently in Python code and culture;[\[178\]](#cite_note-tutorial-chapter1-181) for example, the [metasyntactic variables](/wiki/Metasyntactic_variable "Metasyntactic variable") often used in Python literature are [*spam* and *eggs*](/wiki/Spam_(Monty_Python) "Spam (Monty Python)"), rather than the traditional [*foo* and *bar*](/wiki/Foobar "Foobar").[\[178\]](#cite_note-tutorial-chapter1-181)[\[179\]](#cite_note-AutoNT-26-182) The official Python documentation also contains various references to Monty
+Python routines.[\[180\]](#cite_note-183)[\[181\]](#cite_note-184) Python users are sometimes referred to as "Pythonistas".[\[182\]](#cite_note-introducing_python-185)
 
 The [affix](/wiki/Affix "Affix") *Py* is often used when
 naming Python applications or libraries. Some examples include the following:
@@ -881,30 +881,30 @@ naming Python applications or libraries. Some examples include the following:
 
 ## Popularity
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=23 "Edit section: Popularity")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=23 "Edit section: Popularity")\]
 
 Since 2003, Python has consistently ranked in the top ten of the most popular
-programming languages in the [TIOBE Programming Community Index](/wiki/TIOBE_Programming_Community_Index "TIOBE Programming Community Index"); as of December 2022, Python was the most popular language.[[38]](#cite_note-tiobecurrent-40) Python was selected as Programming Language of the Year (for "the highest rise
+programming languages in the [TIOBE Programming Community Index](/wiki/TIOBE_Programming_Community_Index "TIOBE Programming Community Index"); as of December 2022, Python was the most popular language.[\[38\]](#cite_note-tiobecurrent-40) Python was selected as Programming Language of the Year (for "the highest rise
 in ratings in a year") in 2007, 2010, 2018, 2020, 2021, and 2024 —the only
-language to have done so six times as of 2025[[183]](#cite_note-186)). In the TIOBE Index, monthly rankings are based on the volume of searches for
+language to have done so six times as of 2025[\[183\]](#cite_note-186)). In the TIOBE Index, monthly rankings are based on the volume of searches for
 programming languages on Google, Amazon, Wikipedia, Bing, and 20 other
 platforms. According to the accompanying graph, Python has shown a marked upward
 trend since the early 2000s, eventually passing more established languages such
 as C, C++, and Java. This trend can be attributed to Python's readable syntax,
 comprehensive standard library, and application in data science and machine
-learning fields.[[184]](#cite_note-187)
+learning fields.[\[184\]](#cite_note-187)
 
 [![](//upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Tiobeindex.png/250px-Tiobeindex.png)](/wiki/File:Tiobeindex.png)
 
 *TIOBE Index Chart showing Python's popularity compared to other programming
 languages*
 
-Large organizations that use Python include [Wikipedia](/wiki/Wikipedia "Wikipedia"), [Google](/wiki/Google "Google"),[[185]](#cite_note-quotes-about-python-188) [Yahoo!](/wiki/Yahoo! "Yahoo!"),[[186]](#cite_note-AutoNT-29-189) [CERN](/wiki/CERN "CERN"),[[187]](#cite_note-AutoNT-30-190) [NASA](/wiki/NASA "NASA"),[[188]](#cite_note-AutoNT-31-191) [Facebook](/wiki/Facebook "Facebook"),[[189]](#cite_note-192) [Amazon](/wiki/Amazon_(company) "Amazon (company)"), [Instagram](/wiki/Instagram "Instagram"),[[190]](#cite_note-193) [Spotify](/wiki/Spotify "Spotify"),[[191]](#cite_note-194) and some smaller entities such as [Industrial Light & Magic](/wiki/Industrial_Light_%26_Magic "Industrial Light & Magic")[[192]](#cite_note-AutoNT-32-195) and [ITA](/wiki/ITA_Software "ITA Software").[[193]](#cite_note-AutoNT-33-196) The social news networking site [Reddit](/wiki/Reddit "Reddit") was developed mostly in
-Python.[[194]](#cite_note-197) Organizations that partly use Python include [Discord](/wiki/Discord "Discord")[[195]](#cite_note-198) and [Baidu](/wiki/Baidu "Baidu").[[196]](#cite_note-199)
+Large organizations that use Python include [Wikipedia](/wiki/Wikipedia "Wikipedia"), [Google](/wiki/Google "Google"),[\[185\]](#cite_note-quotes-about-python-188) [Yahoo!](/wiki/Yahoo! "Yahoo!"),[\[186\]](#cite_note-AutoNT-29-189) [CERN](/wiki/CERN "CERN"),[\[187\]](#cite_note-AutoNT-30-190) [NASA](/wiki/NASA "NASA"),[\[188\]](#cite_note-AutoNT-31-191) [Facebook](/wiki/Facebook "Facebook"),[\[189\]](#cite_note-192) [Amazon](/wiki/Amazon_(company) "Amazon (company)"), [Instagram](/wiki/Instagram "Instagram"),[\[190\]](#cite_note-193) [Spotify](/wiki/Spotify "Spotify"),[\[191\]](#cite_note-194) and some smaller entities such as [Industrial Light & Magic](/wiki/Industrial_Light_%26_Magic "Industrial Light & Magic")[\[192\]](#cite_note-AutoNT-32-195) and [ITA](/wiki/ITA_Software "ITA Software").[\[193\]](#cite_note-AutoNT-33-196) The social news networking site [Reddit](/wiki/Reddit "Reddit") was developed mostly in
+Python.[\[194\]](#cite_note-197) Organizations that partly use Python include [Discord](/wiki/Discord "Discord")[\[195\]](#cite_note-198) and [Baidu](/wiki/Baidu "Baidu").[\[196\]](#cite_note-199)
 
 ## Types of use
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=24 "Edit section: Types of use")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=24 "Edit section: Types of use")\]
 
 Further information: [List of Python software](/wiki/List_of_Python_software "List of Python software")
 
@@ -922,19 +922,19 @@ Python has many uses, including the following:
 - Operating systems
 - [Information security](/wiki/Information_security "Information security")
 
-Python can serve as a scripting language for web applications, e.g., via the [mod_wsgi](/wiki/Mod_wsgi "Mod wsgi") module for the [Apache web server](/wiki/Apache_webserver "Apache webserver").[[197]](#cite_note-AutoNT-35-200) With [Web Server Gateway Interface](/wiki/Web_Server_Gateway_Interface "Web Server Gateway Interface"), a standard API has evolved to facilitate these applications. [Web frameworks](/wiki/Web_framework "Web framework") such as [Django](/wiki/Django_(web_framework) "Django (web framework)"), [Pylons](/wiki/Pylons_(web_framework) "Pylons (web framework)"), [Pyramid](/wiki/Pyramid_(web_framework) "Pyramid (web framework)"), [TurboGears](/wiki/TurboGears "TurboGears"), [web2py](/wiki/Web2py "Web2py"), [Tornado](/wiki/Tornado_(web_server) "Tornado (web server)"), [Flask](/wiki/Flask_(web_framework) "Flask (web framework)"),
+Python can serve as a scripting language for web applications, e.g., via the [mod_wsgi](/wiki/Mod_wsgi "Mod wsgi") module for the [Apache web server](/wiki/Apache_webserver "Apache webserver").[\[197\]](#cite_note-AutoNT-35-200) With [Web Server Gateway Interface](/wiki/Web_Server_Gateway_Interface "Web Server Gateway Interface"), a standard API has evolved to facilitate these applications. [Web frameworks](/wiki/Web_framework "Web framework") such as [Django](/wiki/Django_(web_framework) "Django (web framework)"), [Pylons](/wiki/Pylons_(web_framework) "Pylons (web framework)"), [Pyramid](/wiki/Pyramid_(web_framework) "Pyramid (web framework)"), [TurboGears](/wiki/TurboGears "TurboGears"), [web2py](/wiki/Web2py "Web2py"), [Tornado](/wiki/Tornado_(web_server) "Tornado (web server)"), [Flask](/wiki/Flask_(web_framework) "Flask (web framework)"),
 Bottle, and [Zope](/wiki/Zope "Zope") support developers in the
 design and maintenance of complex applications. Pyjs and [IronPython](/wiki/IronPython "IronPython") can be used to
 develop the client-side of Ajax-based applications. [SQLAlchemy](/wiki/SQLAlchemy "SQLAlchemy") can be used as a [data mapper](/wiki/Data_mapper_pattern "Data mapper pattern") to a relational database. [Twisted](/wiki/Twisted_(software) "Twisted (software)") is a
 framework to program communication between computers; this framework is used by [Dropbox](/wiki/Dropbox "Dropbox"), for example.
 
 Libraries such as [NumPy](/wiki/NumPy "NumPy"), [SciPy](/wiki/SciPy "SciPy") and [Matplotlib](/wiki/Matplotlib "Matplotlib") allow the effective
-use of Python in scientific computing,[[198]](#cite_note-cise-201)[[199]](#cite_note-millman-202) with specialized libraries such as [Biopython](/wiki/Biopython "Biopython") and [Astropy](/wiki/Astropy "Astropy") providing domain-specific
-functionality. [SageMath](/wiki/SageMath "SageMath") is a [computer algebra system](/wiki/Computer_algebra_system "Computer algebra system") with a [notebook interface](/wiki/Notebook_interface "Notebook interface") that is programmable in Python; the SageMath library covers many aspects of [mathematics](/wiki/Mathematics "Mathematics"), including [algebra](/wiki/Algebra "Algebra"), [combinatorics](/wiki/Combinatorics "Combinatorics"), [numerical mathematics](/wiki/Numerical_mathematics "Numerical mathematics"), [number theory](/wiki/Number_theory "Number theory"), and [calculus](/wiki/Calculus "Calculus").[[200]](#cite_note-ICSE-203) [OpenCV](/wiki/OpenCV "OpenCV") has Python bindings with a rich
-set of features for [computer vision](/wiki/Computer_vision "Computer vision") and [image processing](/wiki/Image_processing "Image processing").[[201]](#cite_note-204)
+use of Python in scientific computing,[\[198\]](#cite_note-cise-201)[\[199\]](#cite_note-millman-202) with specialized libraries such as [Biopython](/wiki/Biopython "Biopython") and [Astropy](/wiki/Astropy "Astropy") providing domain-specific
+functionality. [SageMath](/wiki/SageMath "SageMath") is a [computer algebra system](/wiki/Computer_algebra_system "Computer algebra system") with a [notebook interface](/wiki/Notebook_interface "Notebook interface") that is programmable in Python; the SageMath library covers many aspects of [mathematics](/wiki/Mathematics "Mathematics"), including [algebra](/wiki/Algebra "Algebra"), [combinatorics](/wiki/Combinatorics "Combinatorics"), [numerical mathematics](/wiki/Numerical_mathematics "Numerical mathematics"), [number theory](/wiki/Number_theory "Number theory"), and [calculus](/wiki/Calculus "Calculus").[\[200\]](#cite_note-ICSE-203) [OpenCV](/wiki/OpenCV "OpenCV") has Python bindings with a rich
+set of features for [computer vision](/wiki/Computer_vision "Computer vision") and [image processing](/wiki/Image_processing "Image processing").[\[201\]](#cite_note-204)
 
 Python is commonly used in artificial-intelligence and machine-learning
-projects, with support from libraries such as [TensorFlow](/wiki/TensorFlow "TensorFlow"), [Keras](/wiki/Keras "Keras"), [Pytorch](/wiki/Pytorch "Pytorch"), [scikit-learn](/wiki/Scikit-learn "Scikit-learn") and [ProbLog](/wiki/ProbLog "ProbLog") (a logic language).[[202]](#cite_note-whitepaper2015-205)[[203]](#cite_note-206)[[204]](#cite_note-207)[[205]](#cite_note-208)[[206]](#cite_note-ProbLogConcepts-209) As a scripting language with a [modular architecture](/wiki/Modular_programming "Modular programming"), simple syntax, and rich text processing tools, Python is often used for [natural language processing](/wiki/Natural_language_processing "Natural language processing").[[207]](#cite_note-AutoNT-47-210)
+projects, with support from libraries such as [TensorFlow](/wiki/TensorFlow "TensorFlow"), [Keras](/wiki/Keras "Keras"), [Pytorch](/wiki/Pytorch "Pytorch"), [scikit-learn](/wiki/Scikit-learn "Scikit-learn") and [ProbLog](/wiki/ProbLog "ProbLog") (a logic language).[\[202\]](#cite_note-whitepaper2015-205)[\[203\]](#cite_note-206)[\[204\]](#cite_note-207)[\[205\]](#cite_note-208)[\[206\]](#cite_note-ProbLogConcepts-209) As a scripting language with a [modular architecture](/wiki/Modular_programming "Modular programming"), simple syntax, and rich text processing tools, Python is often used for [natural language processing](/wiki/Natural_language_processing "Natural language processing").[\[207\]](#cite_note-AutoNT-47-210)
 
 The combination of Python and [Prolog](/wiki/Prolog "Prolog") has proven useful for AI
 applications, with Prolog providing knowledge representation and reasoning
@@ -942,12 +942,12 @@ capabilities. The Janus system, in particular, exploits similarities between
 these two languages, in part because of their dynamic typing and their simple,
 recursive data structures. This combination is typically applied natural
 language processing, visual query answering, geospatial reasoning, and handling
-semantic web data.[[208]](#cite_note-211)[[209]](#cite_note-212) The Natlog system, implemented in Python, uses [Definite Clause Grammars](/wiki/Definite_clause_grammar "Definite clause grammar") (DCGs) to create prompts for two types of generators: text-to-text generators
+semantic web data.[\[208\]](#cite_note-211)[\[209\]](#cite_note-212) The Natlog system, implemented in Python, uses [Definite Clause Grammars](/wiki/Definite_clause_grammar "Definite clause grammar") (DCGs) to create prompts for two types of generators: text-to-text generators
 such as GPT3, and text-to-image generators such as DALL-E or Stable
-Diffusion.[[210]](#cite_note-213)
+Diffusion.[\[210\]](#cite_note-213)
 
 Python can be used for graphical user interfaces (GUIs), by using libraries such
-as [Tkinter](/wiki/Tkinter "Tkinter").[[211]](#cite_note-214) Similarly, for the [One Laptop per Child](/wiki/One_Laptop_per_Child "One Laptop per Child") XO computer, most of the [Sugar](/wiki/Sugar_(software) "Sugar (software)") desktop environment is written in Python (as of 2008).[[212]](#cite_note-215)
+as [Tkinter](/wiki/Tkinter "Tkinter").[\[211\]](#cite_note-214) Similarly, for the [One Laptop per Child](/wiki/One_Laptop_per_Child "One Laptop per Child") XO computer, most of the [Sugar](/wiki/Sugar_(software) "Sugar (software)") desktop environment is written in Python (as of 2008).[\[212\]](#cite_note-215)
 
 Python is embedded in many software products (and some hardware products) as a
 scripting language. These products include the following:
@@ -956,79 +956,79 @@ scripting language. These products include the following:
 - 3D parametric modelers such as [FreeCAD](/wiki/FreeCAD "FreeCAD"),
 - 3D animation packages such as [3ds Max](/wiki/3ds_Max "3ds Max"), [Blender](/wiki/Blender_(software) "Blender (software)"), [Cinema 4D](/wiki/Cinema_4D "Cinema 4D"), [Lightwave](/wiki/LightWave_3D "LightWave 3D"), [Houdini](/wiki/Houdini_(software) "Houdini (software)"), [Maya](/wiki/Maya_(software) "Maya (software)"), [modo](/wiki/Modo_(software) "Modo (software)"), [MotionBuilder](/wiki/MotionBuilder "MotionBuilder"), [Softimage](/wiki/Autodesk_Softimage "Autodesk Softimage"),
 - the visual effects compositor [Nuke](/wiki/Nuke_(software) "Nuke (software)"),
-- 2D imaging programs such as [GIMP](/wiki/GIMP "GIMP"),[[213]](#cite_note-216) [Inkscape](/wiki/Inkscape "Inkscape"), [Scribus](/wiki/Scribus "Scribus") and [Paint Shop Pro](/wiki/Paint_Shop_Pro "Paint Shop Pro"),[[214]](#cite_note-AutoNT-38-217) and
+- 2D imaging programs such as [GIMP](/wiki/GIMP "GIMP"),[\[213\]](#cite_note-216) [Inkscape](/wiki/Inkscape "Inkscape"), [Scribus](/wiki/Scribus "Scribus") and [Paint Shop Pro](/wiki/Paint_Shop_Pro "Paint Shop Pro"),[\[214\]](#cite_note-AutoNT-38-217) and
 - [musical notation](/wiki/Musical_notation "Musical notation") programs such as [scorewriter](/wiki/Scorewriter "Scorewriter") and [capella](/wiki/Capella_(notation_program) "Capella (notation program)").
 
 Similarly, [GNU Debugger](/wiki/GNU_Debugger "GNU Debugger") uses Python
 as a [pretty printer](/wiki/Pretty_printer "Pretty printer") to show complex structures such as C++ containers. [Esri](/wiki/Esri "Esri") promotes Python as the best choice
-for writing scripts in [ArcGIS](/wiki/ArcGIS "ArcGIS").[[215]](#cite_note-AutoNT-39-218) Python has also been used in several video games,[[216]](#cite_note-AutoNT-40-219)[[217]](#cite_note-AutoNT-41-220) and it has been adopted as first of the three [programming languages](/wiki/Programming_language "Programming language") available in [Google App Engine](/wiki/Google_App_Engine "Google App Engine") (the other two being [Java](/wiki/Java_(software_platform) "Java (software platform)") and [Go](/wiki/Go_(programming_language) "Go (programming language)")).[[218]](#cite_note-AutoNT-42-221) [LibreOffice](/wiki/LibreOffice "LibreOffice") includes Python,
+for writing scripts in [ArcGIS](/wiki/ArcGIS "ArcGIS").[\[215\]](#cite_note-AutoNT-39-218) Python has also been used in several video games,[\[216\]](#cite_note-AutoNT-40-219)[\[217\]](#cite_note-AutoNT-41-220) and it has been adopted as first of the three [programming languages](/wiki/Programming_language "Programming language") available in [Google App Engine](/wiki/Google_App_Engine "Google App Engine") (the other two being [Java](/wiki/Java_(software_platform) "Java (software platform)") and [Go](/wiki/Go_(programming_language) "Go (programming language)")).[\[218\]](#cite_note-AutoNT-42-221) [LibreOffice](/wiki/LibreOffice "LibreOffice") includes Python,
 and its developers plan to replace Java with Python; LibreOffice's Python
-Scripting Provider is a core feature[[219]](#cite_note-222) since version 4.0 (from 7 February 2013).
+Scripting Provider is a core feature[\[219\]](#cite_note-222) since version 4.0 (from 7 February 2013).
 
 Among hardware products, the [Raspberry Pi](/wiki/Raspberry_Pi "Raspberry Pi") [single-board computer](/wiki/Single-board_computer "Single-board computer") project has adopted Python as its main user-programming language.
 
 Many operating systems include Python as a standard component. Python ships with
-most [Linux distributions](/wiki/Linux_distribution "Linux distribution"),[[220]](#cite_note-223) [AmigaOS 4](/wiki/AmigaOS_4 "AmigaOS 4") (using
+most [Linux distributions](/wiki/Linux_distribution "Linux distribution"),[\[220\]](#cite_note-223) [AmigaOS 4](/wiki/AmigaOS_4 "AmigaOS 4") (using
 Python 2.7), [FreeBSD](/wiki/FreeBSD "FreeBSD") (as a
 package), [NetBSD](/wiki/NetBSD "NetBSD"), and [OpenBSD](/wiki/OpenBSD "OpenBSD") (as a package); it can be
 used from the command line (terminal). Many Linux distributions use installers
 written in Python: [Ubuntu](/wiki/Ubuntu "Ubuntu") uses the [Ubiquity](/wiki/Ubiquity_(software) "Ubiquity (software)") installer, while [Red Hat Linux](/wiki/Red_Hat_Linux "Red Hat Linux") and [Fedora Linux](/wiki/Fedora_Linux "Fedora Linux") use the [Anaconda](/wiki/Anaconda_(installer) "Anaconda (installer)") installer. [Gentoo Linux](/wiki/Gentoo_Linux "Gentoo Linux") uses Python
-in its [package management system](/wiki/Package_management_system "Package management system"), [Portage](/wiki/Portage_(software) "Portage (software)").[[221]](#cite_note-AutoNT-51-224)
+in its [package management system](/wiki/Package_management_system "Package management system"), [Portage](/wiki/Portage_(software) "Portage (software)").[\[221\]](#cite_note-AutoNT-51-224)
 
 Python is used extensively in the information security industry, including in
-exploit development.[[222]](#cite_note-AutoNT-49-225)[[223]](#cite_note-AutoNT-50-226)
+exploit development.[\[222\]](#cite_note-AutoNT-49-225)[\[223\]](#cite_note-AutoNT-50-226)
 
 ## Limitations
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=25 "Edit section: Limitations")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=25 "Edit section: Limitations")\]
 
-- The energy usage of Python is much worse than C by a factor of 75.88.[[224]](#cite_note-:1-227)
-- Python lacks do while loops.[[225]](#cite_note-228)
-- The throughput of Python is worse than C by a factor of 71.9.[[224]](#cite_note-:1-227)
-- The average memory usage of Python is worse than C by a factor of 2.4.[[224]](#cite_note-:1-227)
+- The energy usage of Python is much worse than C by a factor of 75.88.[\[224\]](#cite_note-:1-227)
+- Python lacks do while loops.[\[225\]](#cite_note-228)
+- The throughput of Python is worse than C by a factor of 71.9.[\[224\]](#cite_note-:1-227)
+- The average memory usage of Python is worse than C by a factor of 2.4.[\[224\]](#cite_note-:1-227)
 - Creating an executable with Python requires bundling the entire Python
   interpreter into the executable, which causes binary sizes of small executable
-  to be massive.[[226]](#cite_note-229)
+  to be massive.[\[226\]](#cite_note-229)
 - Significant whitespace causes Python scripts to be difficult to minify. The
-  most compact minification can transform each indent level into a tab.[[227]](#cite_note-230) However, this always takes up at least as much or more than braces.
+  most compact minification can transform each indent level into a tab.[\[227\]](#cite_note-230) However, this always takes up at least as much or more than braces.
 
 ## Languages influenced by Python
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=26 "Edit section: Languages influenced by Python")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=26 "Edit section: Languages influenced by Python")\]
 
 Python's design and philosophy have influenced many other programming languages:
 
-- [Boo](/wiki/Boo_(programming_language) "Boo (programming language)") uses indentation, a similar syntax, and a similar object model.[[228]](#cite_note-AutoNT-90-231)
+- [Boo](/wiki/Boo_(programming_language) "Boo (programming language)") uses indentation, a similar syntax, and a similar object model.[\[228\]](#cite_note-AutoNT-90-231)
 - [Cobra](/wiki/Cobra_(programming_language) "Cobra (programming language)") uses indentation and a similar syntax; its *Acknowledgements* document
-  lists Python first among influencing languages.[[229]](#cite_note-AutoNT-91-232)
+  lists Python first among influencing languages.[\[229\]](#cite_note-AutoNT-91-232)
 - [CoffeeScript](/wiki/CoffeeScript "CoffeeScript"), a
   programming language that cross-compiles to JavaScript, has a Python-inspired
   syntax.
-- [ECMAScript](/wiki/ECMAScript "ECMAScript")–[JavaScript](/wiki/JavaScript "JavaScript") borrowed iterators and [generators](/wiki/Generator_(computer_science) "Generator (computer science)") from Python.[[230]](#cite_note-AutoNT-93-233)
+- [ECMAScript](/wiki/ECMAScript "ECMAScript")–[JavaScript](/wiki/JavaScript "JavaScript") borrowed iterators and [generators](/wiki/Generator_(computer_science) "Generator (computer science)") from Python.[\[230\]](#cite_note-AutoNT-93-233)
 - [GDScript](/wiki/GDScript "GDScript"), a
   Python-like scripting language that is built in to the [Godot](/wiki/Godot_(game_engine) "Godot (game engine)") game
-  engine.[[231]](#cite_note-234)
-- [Go](/wiki/Go_(programming_language) "Go (programming language)") is designed for "speed of working in a dynamic language like Python";[[232]](#cite_note-AutoNT-94-235) Go shares Python's syntax for slicing arrays.
-- [Groovy](/wiki/Groovy_(programming_language) "Groovy (programming language)") was motivated by a desire to incorporate the Python design philosophy into [Java](/wiki/Java_(programming_language) "Java (programming language)").[[233]](#cite_note-AutoNT-95-236)
-- [Julia](/wiki/Julia_(programming_language) "Julia (programming language)") was designed to be "as usable for general programming as Python".[[28]](#cite_note-Julia-30)
-- [Mojo](/wiki/Mojo_(programming_language) "Mojo (programming language)") is a non-strict[[29]](#cite_note-Mojo-31)[[234]](#cite_note-237) superset of Python (e.g., omitting classes, and adding [struct](/wiki/Struct "Struct")).[[235]](#cite_note-238)
-- [Nim](/wiki/Nim_(programming_language) "Nim (programming language)") uses indentation and a similar syntax.[[236]](#cite_note-239)
+  engine.[\[231\]](#cite_note-234)
+- [Go](/wiki/Go_(programming_language) "Go (programming language)") is designed for "speed of working in a dynamic language like Python";[\[232\]](#cite_note-AutoNT-94-235) Go shares Python's syntax for slicing arrays.
+- [Groovy](/wiki/Groovy_(programming_language) "Groovy (programming language)") was motivated by a desire to incorporate the Python design philosophy into [Java](/wiki/Java_(programming_language) "Java (programming language)").[\[233\]](#cite_note-AutoNT-95-236)
+- [Julia](/wiki/Julia_(programming_language) "Julia (programming language)") was designed to be "as usable for general programming as Python".[\[28\]](#cite_note-Julia-30)
+- [Mojo](/wiki/Mojo_(programming_language) "Mojo (programming language)") is a non-strict[\[29\]](#cite_note-Mojo-31)[\[234\]](#cite_note-237) superset of Python (e.g., omitting classes, and adding [struct](/wiki/Struct "Struct")).[\[235\]](#cite_note-238)
+- [Nim](/wiki/Nim_(programming_language) "Nim (programming language)") uses indentation and a similar syntax.[\[236\]](#cite_note-239)
 - [Ruby](/wiki/Ruby_(programming_language) "Ruby (programming language)")'s creator, [Yukihiro Matsumoto](/wiki/Yukihiro_Matsumoto "Yukihiro Matsumoto"), said that "I wanted a scripting language that was more powerful than Perl,
   and more object-oriented than Python. That's why I decided to design my own
-  language."[[237]](#cite_note-linuxdevcenter-240)
+  language."[\[237\]](#cite_note-linuxdevcenter-240)
 - [Swift](/wiki/Swift_(programming_language) "Swift (programming language)"), a programming language developed by Apple, has some Python-inspired
-  syntax.[[238]](#cite_note-241)
+  syntax.[\[238\]](#cite_note-241)
 - [Kotlin](/wiki/Kotlin_(programming_language) "Kotlin (programming language)") blends Python and Java features, which minimizes boilerplate code and enhances
-  developer efficiency.[[239]](#cite_note-242)
+  developer efficiency.[\[239\]](#cite_note-242)
 
 Python's development practices have also been emulated by other languages. For
 example, Python requires a document that describes the rationale and context for
 any language change; this document is known as a *Python Enhancement Proposal* or PEP. This practice is also used by the
-developers of [Tcl](/wiki/Tcl "Tcl"),[[240]](#cite_note-AutoNT-99-243) [Erlang](/wiki/Erlang_(programming_language) "Erlang (programming language)"),[[241]](#cite_note-AutoNT-100-244) and Swift.[[242]](#cite_note-245)
+developers of [Tcl](/wiki/Tcl "Tcl"),[\[240\]](#cite_note-AutoNT-99-243) [Erlang](/wiki/Erlang_(programming_language) "Erlang (programming language)"),[\[241\]](#cite_note-AutoNT-100-244) and Swift.[\[242\]](#cite_note-245)
 
 ## See also
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=27 "Edit section: See also")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=27 "Edit section: See also")\]
 
 - [![icon](//upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Octicons-terminal.svg/40px-Octicons-terminal.svg.png)](/wiki/File:Octicons-terminal.svg)[Computer programming portal](/wiki/Portal:Computer_programming "Portal:Computer programming")
 - ![](//upload.wikimedia.org/wikipedia/commons/thumb/3/31/Free_and_open-source_software_logo_%282009%29.svg/40px-Free_and_open-source_software_logo_%282009%29.svg.png)[Free and open-source software portal](/wiki/Portal:Free_and_open-source_software "Portal:Free and open-source software")
@@ -1039,27 +1039,27 @@ developers of [Tcl](/wiki/Tcl "Tcl"),[[240]](#cite_note-AutoNT-99-243) [Erlang](
 
 ## External links
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=28 "Edit section: External links")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=28 "Edit section: External links")\]
 
 - [Python documentation](https://docs.python.org/3/)
 
 ## Notes
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=29 "Edit section: Notes")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=29 "Edit section: Notes")\]
 
 1. **[↑](#cite_ref-6)** since 3.5, but those hints are ignored, except with unofficial
-   tools[[5]](#cite_note-type_hint-PEP-5)
+   tools[\[5\]](#cite_note-type_hint-PEP-5)
 2. **[↑](#cite_ref-12)**
-   - **Tier 1**: 64-bit [Linux](/wiki/Linux "Linux"), [macOS](/wiki/MacOS "MacOS"); 64- and 32-bit [Windows](/wiki/Windows "Windows") 10+[[6]](#cite_note-7)
+   - **Tier 1**: 64-bit [Linux](/wiki/Linux "Linux"), [macOS](/wiki/MacOS "MacOS"); 64- and 32-bit [Windows](/wiki/Windows "Windows") 10+[\[6\]](#cite_note-7)
    - **Tier 2**: E.g. 32-bit [WebAssembly](/wiki/WebAssembly "WebAssembly") (WASI)
-   - **Tier 3**: 64-bit [Android](/wiki/Android_(operating_system) "Android (operating system)"),[[7]](#cite_note-8) [iOS](/wiki/IOS "IOS"), [FreeBSD](/wiki/FreeBSD "FreeBSD"), and (32-bit) [Raspberry Pi OS](/wiki/Raspberry_Pi_OS "Raspberry Pi OS")  
-     Unofficial (or has been known to work): Other [Unix-like](/wiki/Unix-like "Unix-like")/[BSD](/wiki/BSD "BSD") variants) and a few other platforms[[8]](#cite_note-9)[[9]](#cite_note-10)[[10]](#cite_note-11)
+   - **Tier 3**: 64-bit [Android](/wiki/Android_(operating_system) "Android (operating system)"),[\[7\]](#cite_note-8) [iOS](/wiki/IOS "IOS"), [FreeBSD](/wiki/FreeBSD "FreeBSD"), and (32-bit) [Raspberry Pi OS](/wiki/Raspberry_Pi_OS "Raspberry Pi OS")  
+     Unofficial (or has been known to work): Other [Unix-like](/wiki/Unix-like "Unix-like")/[BSD](/wiki/BSD "BSD") variants) and a few other platforms[\[8\]](#cite_note-9)[\[9\]](#cite_note-10)[\[10\]](#cite_note-11)
 3. **[↑](#cite_ref-87)** `del` in Python does not behave the same way `delete` in languages such as [C++](/wiki/C%2B%2B "C++") does, where such a word is
    used to call the [destructor](/wiki/Destructor_(computer_programming) "Destructor (computer programming)") and deallocate heap memory.
 
 ## References
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=30 "Edit section: References")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=30 "Edit section: References")\]
 
 1. **[↑](#cite_ref-1)** ["General Python FAQ – Python 3 documentation"](https://docs.python.org/3/faq/general.html#what-is-python). *docs.python.org*. Retrieved 7 July 2024.
 2. **[↑](#cite_ref-alt-sources-history_2-0)** ["Python 0.9.1 part 01/21"](https://www.tuhs.org/Usenet/alt.sources/1991-February/001749.html). alt.sources archives. [Archived](https://web.archive.org/web/20210811171015/https://www.tuhs.org/Usenet/alt.sources/1991-February/001749.html) from the original on 11 August 2021. Retrieved 11 August 2021.
@@ -1099,7 +1099,7 @@ developers of [Tcl](/wiki/Tcl "Tcl"),[[240]](#cite_note-AutoNT-99-243) [Erlang](
 20. **[↑](#cite_ref-AutoNT-2_22-0)** Simionato, Michele. ["The Python 2.3 Method Resolution Order"](https://www.python.org/download/releases/2.3/mro/). Python Software Foundation. [Archived](https://web.archive.org/web/20200820231854/https://www.python.org/download/releases/2.3/mro/) from the original on 20 August 2020. Retrieved 29 July 2014. "The C3 method itself has nothing to do with Python, since it was
     invented by people working on Dylan and it is described in a paper
     intended for lispers"
-21. **[↑](#cite_ref-AutoNT-3_23-0)** Kuchling, A. M. ["Functional Programming HOWTO"](https://docs.python.org/howto/functional.html). *Python v2.7.2 documentation*. Python Software Foundation. [Archived](https://web.archive.org/web/20121024163217/http://docs.python.org/howto/functional.html) from the original on 24 October 2012. Retrieved 9 February 2012. "List comprehensions and generator expressions [...] are a concise
+21. **[↑](#cite_ref-AutoNT-3_23-0)** Kuchling, A. M. ["Functional Programming HOWTO"](https://docs.python.org/howto/functional.html). *Python v2.7.2 documentation*. Python Software Foundation. [Archived](https://web.archive.org/web/20121024163217/http://docs.python.org/howto/functional.html) from the original on 24 October 2012. Retrieved 9 February 2012. "List comprehensions and generator expressions \[...\] are a concise
     notation for such operations, borrowed from the functional programming
     language Haskell."
 22. **[↑](#cite_ref-AutoNT-4_24-0)** Schemenauer, Neil; Peters, Tim; Hetland, Magnus Lie (18 May 2001). ["PEP 255 – Simple Generators"](https://www.python.org/dev/peps/pep-0255/). *Python Enhancement Proposals*. Python Software Foundation. [Archived](https://web.archive.org/web/20200605012926/https://www.python.org/dev/peps/pep-0255/) from the original on 5 June 2020. Retrieved 9 February 2012.
@@ -1112,7 +1112,7 @@ developers of [Tcl](/wiki/Tcl "Tcl"),[[240]](#cite_note-AutoNT-99-243) [Erlang](
 26. **[↑](#cite_ref-28)** ["Perl and Python influences in JavaScript"](https://www.2ality.com/2013/02/javascript-influences.html). *www.2ality.com*. 24 February 2013. [Archived](https://web.archive.org/web/20181226141121/http://2ality.com/2013/02/javascript-influences.html%0A) from the original on 26 December 2018. Retrieved 15 May 2015.
 27. **[↑](#cite_ref-29)** Rauschmayer, Axel. ["Chapter 3: The Nature of JavaScript; Influences"](https://speakingjs.com/es5/ch03.html). *O'Reilly, Speaking JavaScript*. [Archived](https://web.archive.org/web/20181226141123/http://speakingjs.com/es5/ch03.html%0A) from the original on 26 December 2018. Retrieved 15 May 2015.
 28. ^ [***a***](#cite_ref-Julia_30-0) [***b***](#cite_ref-Julia_30-1) ["Why We Created Julia"](https://julialang.org/blog/2012/02/why-we-created-julia). *Julia website*. February 2012. [Archived](https://web.archive.org/web/20200502144010/https://julialang.org/blog/2012/02/why-we-created-julia/) from the original on 2 May 2020. Retrieved 5 June 2014. "We want something as usable for general programming as Python
-    [...]"
+    \[...\]"
 29. ^ [***a***](#cite_ref-Mojo_31-0) [***b***](#cite_ref-Mojo_31-1) Krill, Paul (4 May 2023). ["Mojo language marries Python and MLIR for AI development"](https://www.infoworld.com/article/3695588/mojo-language-marries-python-and-mlir-for-ai-development.html). *InfoWorld*. [Archived](https://web.archive.org/web/20230505064554/https://www.infoworld.com/article/3695588/mojo-language-marries-python-and-mlir-for-ai-development.html) from the original on 5 May 2023. Retrieved 5 May 2023.
 30. **[↑](#cite_ref-The_Ring_programming_language_and_other_languages_32-0)** Ring Team (4 December 2017). ["Ring and other languages"](https://ring-lang.sourceforge.net/doc1.6/introduction.html#ring-and-other-languages). *ring-lang.net*. [ring-lang](/w/index.php?title=Ring-lang&action=edit&redlink=1 "Ring-lang (page does not exist)"). [Archived](https://web.archive.org/web/20181225175312/http://ring-lang.sourceforge.net/doc1.6/introduction.html#ring-and-other-languages) from the original on 25 December 2018. Retrieved 4 December 2017.
 31. **[↑](#cite_ref-bini_33-0)** Bini, Ola (2007). [*Practical JRuby on Rails Web 2.0 Projects: bringing Ruby on Rails to the Java platform*](https://archive.org/details/practicaljrubyon0000bini/page/3). Berkeley: APress. p. [3](https://archive.org/details/practicaljrubyon0000bini/page/3). [ISBN](/wiki/ISBN_(identifier) "ISBN (identifier)") [978-1-59059-881-8](/wiki/Special:BookSources/978-1-59059-881-8 "Special:BookSources/978-1-59059-881-8").
@@ -1236,7 +1236,7 @@ developers of [Tcl](/wiki/Tcl "Tcl"),[[240]](#cite_note-AutoNT-99-243) [Erlang](
      2012. Retrieved 19 April 2011.
 132. **[↑](#cite_ref-135)** ["Changelog – Python 3.9.0 documentation"](https://docs.python.org/release/3.9.0/whatsnew/changelog.html#changelog). *docs.python.org*. [Archived](https://web.archive.org/web/20210207001142/https://docs.python.org/release/3.9.0/whatsnew/changelog.html#changelog) from the original on 7 February 2021. Retrieved 8 February 2021.
 133. **[↑](#cite_ref-136)** ["Download Python"](https://www.python.org/downloads/release/python-391). *Python.org*. [Archived](https://web.archive.org/web/20201208045225/https://www.python.org/downloads/release/python-391/) from the original on 8 December 2020. Retrieved 13 December 2020.
-134. **[↑](#cite_ref-137)** ["history [vmspython]"](https://www.vmspython.org/doku.php?id=history). *www.vmspython.org*. [Archived](https://web.archive.org/web/20201202194743/https://www.vmspython.org/doku.php?id=history) from the original on 2 December 2020. Retrieved 4 December 2020.
+134. **[↑](#cite_ref-137)** ["history \[vmspython\]"](https://www.vmspython.org/doku.php?id=history). *www.vmspython.org*. [Archived](https://web.archive.org/web/20201202194743/https://www.vmspython.org/doku.php?id=history) from the original on 2 December 2020. Retrieved 4 December 2020.
 135. **[↑](#cite_ref-AutoNT-69_138-0)** ["An Interview with Guido van Rossum"](http://www.oreilly.com/pub/a/oreilly/frank/rossum_1099.html). Oreilly.com. [Archived](https://web.archive.org/web/20140716222652/http://oreilly.com/pub/a/oreilly/frank/rossum_1099.html) from the original on 16 July 2014. Retrieved 24 November 2008.
 136. **[↑](#cite_ref-139)** ["Download Python for Other Platforms"](https://www.python.org/download/other/). *Python.org*. [Archived](https://web.archive.org/web/20201127015815/https://www.python.org/download/other/) from the original on 27 November 2020. Retrieved 4 December 2020.
 137. **[↑](#cite_ref-AutoNT-70_140-0)** ["PyPy compatibility"](https://pypy.org/compat.html). Pypy.org. [Archived](https://web.archive.org/web/20200606041845/https://www.pypy.org/compat.html) from the original on 6 June 2020. Retrieved 3 December 2012.
@@ -1275,12 +1275,12 @@ developers of [Tcl](/wiki/Tcl "Tcl"),[[240]](#cite_note-AutoNT-99-243) [Erlang](
 166. ^ [***a***](#cite_ref-PepCite000_169-0) [***b***](#cite_ref-PepCite000_169-1) Warsaw, Barry; Hylton, Jeremy; Goodger, David (13 June 2000). ["PEP 1 – PEP Purpose and Guidelines"](https://www.python.org/dev/peps/pep-0001/). *Python Enhancement Proposals*. Python Software Foundation. [Archived](https://web.archive.org/web/20200606042011/https://www.python.org/dev/peps/pep-0001/) from the original on 6 June 2020. Retrieved 19 April 2011.
 167. **[↑](#cite_ref-170)** ["PEP 8 – Style Guide for Python Code"](https://www.python.org/dev/peps/pep-0008/). *Python.org*. [Archived](https://web.archive.org/web/20190417223549/https://www.python.org/dev/peps/pep-0008/) from the original on 17 April 2019. Retrieved 26 March 2019.
 168. **[↑](#cite_ref-AutoNT-21_171-0)** Cannon, Brett. ["Guido, Some Guys, and a Mailing List: How Python is Developed"](https://web.archive.org/web/20090601134342/http://www.python.org/dev/intro/). *python.org*. Python Software Foundation. Archived from [the original](https://www.python.org/dev/intro/) on 1 June 2009. Retrieved 27 June 2009.
-169. **[↑](#cite_ref-172)** Edge, Jake (23 February 2022). ["Moving Python's bugs to GitHub [LWN.net]"](https://lwn.net/Articles/885854/). [Archived](https://web.archive.org/web/20221002183818/https://lwn.net/Articles/885854/) from the original on 2 October 2022. Retrieved 2 October 2022.
+169. **[↑](#cite_ref-172)** Edge, Jake (23 February 2022). ["Moving Python's bugs to GitHub \[LWN.net\]"](https://lwn.net/Articles/885854/). [Archived](https://web.archive.org/web/20221002183818/https://lwn.net/Articles/885854/) from the original on 2 October 2022. Retrieved 2 October 2022.
 170. **[↑](#cite_ref-py_dev_guide_173-0)** ["Python Developer's Guide – Python Developer's Guide"](https://devguide.python.org/). *devguide.python.org*. [Archived](https://web.archive.org/web/20201109032501/https://devguide.python.org/) from the original on 9 November 2020. Retrieved 17 December 2019.
 171. **[↑](#cite_ref-174)** Hughes, Owen (24 May 2021). ["Programming languages: Why Python 4.0 might never arrive, according to its creator"](https://www.techrepublic.com/article/programming-languages-why-python-4-0-will-probably-never-arrive-according-to-its-creator/). *TechRepublic*. [Archived](https://web.archive.org/web/20220714201302/https://www.techrepublic.com/article/programming-languages-why-python-4-0-will-probably-never-arrive-according-to-its-creator/) from the original on 14 July 2022. Retrieved 16 May 2022.
 172. **[↑](#cite_ref-175)** ["PEP 602 – Annual Release Cycle for Python"](https://www.python.org/dev/peps/pep-0602/). *Python.org*. [Archived](https://web.archive.org/web/20200614202755/https://www.python.org/dev/peps/pep-0602/) from the original on 14 June 2020. Retrieved 6 November 2019.
-173. **[↑](#cite_ref-176)** Edge, Jake (23 October 2019). ["Changing the Python release cadence [LWN.net]"](https://lwn.net/Articles/802777/). *lwn.net*. [Archived](https://web.archive.org/web/20191106170153/https://lwn.net/Articles/802777/) from the original on 6 November 2019. Retrieved 6 November 2019.
-174. **[↑](#cite_ref-release-schedule_177-0)** Norwitz, Neal (8 April 2002). ["[Python-Dev] Release Schedules (was Stability & change)"](https://mail.python.org/pipermail/python-dev/2002-April/022739.html). [Archived](https://web.archive.org/web/20181215122750/https://mail.python.org/pipermail/python-dev/2002-April/022739.html) from the original on 15 December 2018. Retrieved 27 June 2009.
+173. **[↑](#cite_ref-176)** Edge, Jake (23 October 2019). ["Changing the Python release cadence \[LWN.net\]"](https://lwn.net/Articles/802777/). *lwn.net*. [Archived](https://web.archive.org/web/20191106170153/https://lwn.net/Articles/802777/) from the original on 6 November 2019. Retrieved 6 November 2019.
+174. **[↑](#cite_ref-release-schedule_177-0)** Norwitz, Neal (8 April 2002). ["\[Python-Dev\] Release Schedules (was Stability & change)"](https://mail.python.org/pipermail/python-dev/2002-April/022739.html). [Archived](https://web.archive.org/web/20181215122750/https://mail.python.org/pipermail/python-dev/2002-April/022739.html) from the original on 15 December 2018. Retrieved 27 June 2009.
 175. ^ [***a***](#cite_ref-AutoNT-22_178-0) [***b***](#cite_ref-AutoNT-22_178-1) Aahz; Baxter, Anthony (15 March 2001). ["PEP 6 – Bug Fix Releases"](https://www.python.org/dev/peps/pep-0006/). *Python Enhancement Proposals*. Python Software Foundation. [Archived](https://web.archive.org/web/20200605001318/https://www.python.org/dev/peps/pep-0006/) from the original on 5 June 2020. Retrieved 27 June 2009.
 176. **[↑](#cite_ref-AutoNT-23_179-0)** ["Python Buildbot"](https://www.python.org/dev/buildbot/). *Python Developer's Guide*. Python Software Foundation. [Archived](https://web.archive.org/web/20200605001322/https://www.python.org/dev/buildbot/) from the original on 5 June 2020. Retrieved 24 September 2011.
 177. **[↑](#cite_ref-180)** ["Documentation Tools"](https://wiki.python.org/moin/DocumentationTools). *Python.org*. [Archived](https://web.archive.org/web/20201111173635/https://wiki.python.org/moin/DocumentationTools) from the original on 11 November 2020. Retrieved 22 March 2021.
@@ -1344,18 +1344,18 @@ developers of [Tcl](/wiki/Tcl "Tcl"),[[240]](#cite_note-AutoNT-99-243) [Erlang](
 224. ^ [***a***](#cite_ref-:1_227-0) [***b***](#cite_ref-:1_227-1) [***c***](#cite_ref-:1_227-2) Pereira, Rui; Couto, Marco; Ribeiro, Francisco; Rua, Rui; Cunha,
      Jácome; Fernandes, João Paulo; Saraiva, João (23 October 2017). ["Energy efficiency across programming languages: How do energy, time, and memory relate?"](https://doi.org/10.1145/3136014.3136031). [*Proceedings of the 10th ACM SIGPLAN International Conference on Software Language Engineering*](http://repositorio.inesctec.pt/handle/123456789/5492). SLE 2017. New York, NY, USA: Association for Computing Machinery.
      pp. 256–267\. [doi](/wiki/Doi_(identifier) "Doi (identifier)"):[10.1145/3136014.3136031](https://doi.org/10.1145%2F3136014.3136031). [ISBN](/wiki/ISBN_(identifier) "ISBN (identifier)") [978-1-4503-5525-4](/wiki/Special:BookSources/978-1-4503-5525-4 "Special:BookSources/978-1-4503-5525-4").
-225. **[↑](#cite_ref-228)** ["[Python-ideas] PEP 315: do-while"](https://mail.python.org/pipermail/python-ideas/2013-June/021610.html). 26 June 2013.
+225. **[↑](#cite_ref-228)** ["\[Python-ideas\] PEP 315: do-while"](https://mail.python.org/pipermail/python-ideas/2013-June/021610.html). 26 June 2013.
 226. **[↑](#cite_ref-229)** ["What PyInstaller Does and How It Does It"](https://pyinstaller.org/en/stable/operating-mode.html).
 227. **[↑](#cite_ref-230)** ["Feature Request: Whitespace Minification and Line Merging Options #130"](https://github.com/dflook/python-minifier/issues/130). *[GitHub](/wiki/GitHub "GitHub")*.
 228. **[↑](#cite_ref-AutoNT-90_231-0)** ["Gotchas for Python Users"](https://web.archive.org/web/20081211062108/http://boo.codehaus.org/Gotchas+for+Python+Users). *boo.codehaus.org*. Codehaus Foundation. Archived from [the original](http://boo.codehaus.org/Gotchas+for+Python+Users) on 11 December 2008. Retrieved 24 November 2008.
 229. **[↑](#cite_ref-AutoNT-91_232-0)** Esterbrook, Charles. ["Acknowledgements"](https://web.archive.org/web/20080208141002/http://cobra-language.com/docs/acknowledgements/). *cobra-language.com*. Cobra Language. Archived from [the original](http://cobra-language.com/docs/acknowledgements/) on 8 February 2008. Retrieved 7 April 2010.
-230. **[↑](#cite_ref-AutoNT-93_233-0)** ["Proposals: iterators and generators [ES4 Wiki]"](https://web.archive.org/web/20071020082650/http://wiki.ecmascript.org/doku.php?id=proposals:iterators_and_generators). wiki.ecmascript.org. Archived from [the original](http://wiki.ecmascript.org/doku.php?id=proposals:iterators_and_generators) on 20 October 2007. Retrieved 24 November 2008.
+230. **[↑](#cite_ref-AutoNT-93_233-0)** ["Proposals: iterators and generators \[ES4 Wiki\]"](https://web.archive.org/web/20071020082650/http://wiki.ecmascript.org/doku.php?id=proposals:iterators_and_generators). wiki.ecmascript.org. Archived from [the original](http://wiki.ecmascript.org/doku.php?id=proposals:iterators_and_generators) on 20 October 2007. Retrieved 24 November 2008.
 231. **[↑](#cite_ref-234)** ["Frequently asked questions"](https://docs.godotengine.org/en/stable/about/faq.html). *Godot Engine documentation*. [Archived](https://web.archive.org/web/20210428053339/https://docs.godotengine.org/en/stable/about/faq.html) from the original on 28 April 2021. Retrieved 10 May 2021.
 232. **[↑](#cite_ref-AutoNT-94_235-0)** Kincaid, Jason (10 November 2009). ["Google's Go: A New Programming Language That's Python Meets C++"](https://techcrunch.com/2009/11/10/google-go-language/). *TechCrunch*. [Archived](https://web.archive.org/web/20100118014358/http://www.techcrunch.com/2009/11/10/google-go-language/) from the original on 18 January 2010. Retrieved 29 January 2010.
 233. **[↑](#cite_ref-AutoNT-95_236-0)** Strachan, James (29 August 2003). ["Groovy – the birth of a new dynamic language for the Java platform"](https://web.archive.org/web/20070405085722/http://radio.weblogs.com/0112098/2003/08/29.html). Archived from [the original](http://radio.weblogs.com/0112098/2003/08/29.html) on 5 April 2007. Retrieved 11 June 2007.
-234. **[↑](#cite_ref-237)** ["Modular Docs – Why Mojo"](https://docs.modular.com/mojo/why-mojo.html). *docs.modular.com*. [Archived](https://web.archive.org/web/20230505083518/https://docs.modular.com/mojo/why-mojo.html) from the original on 5 May 2023. Retrieved 5 May 2023. "Mojo as a member of the Python family [..] Embracing Python massively
+234. **[↑](#cite_ref-237)** ["Modular Docs – Why Mojo"](https://docs.modular.com/mojo/why-mojo.html). *docs.modular.com*. [Archived](https://web.archive.org/web/20230505083518/https://docs.modular.com/mojo/why-mojo.html) from the original on 5 May 2023. Retrieved 5 May 2023. "Mojo as a member of the Python family \[..\] Embracing Python massively
      simplifies our design efforts, because most of the syntax is already
-     specified. [..] we decided that the right long-term goal for Mojo is
+     specified. \[..\] we decided that the right long-term goal for Mojo is
      to provide a superset of Python (i.e. be compatible with existing
      programs) and to embrace the CPython immediately for long-tail
      ecosystem enablement. To a Python programmer, we expect and hope that
@@ -1371,7 +1371,7 @@ developers of [Tcl](/wiki/Tcl "Tcl"),[[240]](#cite_note-AutoNT-99-243) [Erlang](
      implemented much of the basic language structure, with only a few
      people knowing of its existence. A few other (amazing) people started
      contributing in earnest late in 2011, and it became a major focus for
-     the Apple Developer Tools group in July 2013 [...] drawing ideas from
+     the Apple Developer Tools group in July 2013 \[...\] drawing ideas from
      Objective-C, Rust, Haskell, Ruby, Python, C#, CLU, and far too many
      others to list."
 239. **[↑](#cite_ref-242)** Jalan, Nishant Aanjaney (10 November 2022). ["Programming in Kotlin"](https://medium.com/codex/programming-in-kotlin-934bdb3659cf). *CodeX*. Retrieved 29 April 2024.
@@ -1382,7 +1382,7 @@ developers of [Tcl](/wiki/Tcl "Tcl"),[[240]](#cite_note-AutoNT-99-243) [Erlang](
 
 ### Sources
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=31 "Edit section: Sources")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=31 "Edit section: Sources")\]
 
 - ["Python for Artificial Intelligence"](https://web.archive.org/web/20121101045354/http://wiki.python.org/moin/PythonForArtificialIntelligence). Python Wiki. 19 July 2012. Archived from [the original](https://wiki.python.org/moin/PythonForArtificialIntelligence) on 1 November 2012. Retrieved 3 December 2012.
 - Paine, Jocelyn, ed. (August 2005). ["AI in Python"](https://web.archive.org/web/20120326105810/http://www.ainewsletter.com/newsletters/aix_0508.htm#python_ai_ai). *AI Expert Newsletter*. Amzi!. Archived from [the original](http://www.ainewsletter.com/newsletters/aix_0508.htm#python_ai_ai) on 26 March 2012. Retrieved 11 February 2012.
@@ -1392,7 +1392,7 @@ developers of [Tcl](/wiki/Tcl "Tcl"),[[240]](#cite_note-AutoNT-99-243) [Erlang](
 
 ## Further reading
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=32 "Edit section: Further reading")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=32 "Edit section: Further reading")\]
 
 - Downey, Allen (July 2024). [*Think Python: How to Think Like a Computer Scientist*](https://allendowney.github.io/ThinkPython/) (3rd ed.). O'Reilly Media. [ISBN](/wiki/ISBN_(identifier) "ISBN (identifier)") [978-1098155438](/wiki/Special:BookSources/978-1098155438 "Special:BookSources/978-1098155438").
 - Lutz, Mark (2013). *Learning Python* (5th ed.). O'Reilly Media. [ISBN](/wiki/ISBN_(identifier) "ISBN (identifier)") [978-0-596-15806-4](/wiki/Special:BookSources/978-0-596-15806-4 "Special:BookSources/978-0-596-15806-4").
@@ -1402,7 +1402,7 @@ developers of [Tcl](/wiki/Tcl "Tcl"),[[240]](#cite_note-AutoNT-99-243) [Erlang](
 
 ## External links
 
-[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=33 "Edit section: External links")]
+\[[edit](/w/index.php?title=Python_(programming_language)&action=edit&section=33 "Edit section: External links")\]
 
 **Python** at Wikipedia's [sister projects](/wiki/Wikipedia:Wikimedia_sister_projects "Wikipedia:Wikimedia sister projects")
 

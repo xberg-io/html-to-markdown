@@ -42,7 +42,7 @@ LISP programmers can represent pipes by lists and filters by
 
 list processing procedures. Pipelines are built using procedural composition.
 
-For example, assume the following LISP procedures are defined[[1]](#_ftn1). In each
+For example, assume the following LISP procedures are defined[\[1\]](#_ftn1). In each
 
 case the nums parameter represents a list of integers:
 
@@ -87,7 +87,7 @@ replace existing filters with improved versions.
 
 There's even a pipeline design pattern:
 
-**Pipes and Filters** [POSA]
+**Pipes and Filters** \[POSA\]
 
 **Other Names**
 
@@ -252,4 +252,4 @@ pipes.
 
 ---
 
-[[1]](#_ftnref1) See Programming Note 8뿯½ in Appendix 1..
+[\[1\]](#_ftnref1) See Programming Note 8뿯½ in Appendix 1..
