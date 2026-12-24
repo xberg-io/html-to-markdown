@@ -31,6 +31,14 @@ const INDENT_END: char = 'e';
 #[derive(Debug, Clone)]
 pub struct Marks(String);
 
+/// `text` without the two characters that stand around a mark: no page may spell one.
+pub fn strip_mark_characters(text: &str) -> Cow<'_, str> {
+    if !text.contains([OPEN, CLOSE]) {
+        return Cow::Borrowed(text);
+    }
+    Cow::Owned(text.replace([OPEN, CLOSE], ""))
+}
+
 impl Marks {
     /// `text` without the marks of this conversion.
     pub fn strip<'t>(&self, text: &'t str) -> Cow<'t, str> {
@@ -103,6 +111,20 @@ impl CodeBlocks {
         self.marks.strip(text)
     }
 
+    /// Whether `at` is inside the run of a fence of the converter, after its first mark. A run
+    /// that starts there is no code span of its own.
+    pub fn is_inside_fence(&self, text: &str, at: usize) -> bool {
+        let Some(rest) = text.get(at..) else {
+            return false;
+        };
+        let run = rest.len() - rest.trim_start_matches(['`', '~']).len();
+        let after = &rest[run..];
+        after.starts_with(&self.marks.0)
+            && self
+                .find(after)
+                .is_some_and(|(_, _, kind, length)| kind == FENCE && length > run)
+    }
+
     /// The first mark in `text`: its place, the length of the mark, its kind and its number.
     fn find(&self, text: &str) -> Option<(usize, usize, char, usize)> {
         let at = text.find(&self.marks.0)?;
@@ -115,10 +137,7 @@ impl CodeBlocks {
     }
 
     /// Repair the blocks of `output` from the byte `from` on, and take the marks out.
-    ///
-    /// With `escape_tildes`, a line of tildes that the writer of code blocks did not write is
-    /// escaped: nested marks can spell one, and it would be read as a fence.
-    pub fn repair(&self, output: &mut String, from: usize, options: &ConversionOptions, escape_tildes: bool) {
+    pub fn repair(&self, output: &mut String, from: usize, options: &ConversionOptions) {
         if !output[from..].contains(&self.marks.0) {
             return;
         }
@@ -133,7 +152,6 @@ impl CodeBlocks {
             in_html: false,
             djot: options.output_format == OutputFormat::Djot,
             tildes: options.code_block_style == CodeBlockStyle::Tildes,
-            escape_tildes,
         };
         repair.run();
         *output = repair.out;
@@ -155,7 +173,6 @@ struct Repair<'a> {
     in_html: bool,
     djot: bool,
     tildes: bool,
-    escape_tildes: bool,
 }
 
 impl<'a> Repair<'a> {
@@ -240,7 +257,6 @@ impl<'a> Repair<'a> {
             return;
         }
         let blank_above = is_blank(self.above());
-        let indent = indent_at(text, quotes);
         let columns = item_columns(past_quotes(text));
         if blank_above || !columns.is_empty() {
             // ~keep An item holds a line that is indented to its column inside its own quote.
@@ -250,17 +266,7 @@ impl<'a> Repair<'a> {
         self.lists.extend(columns.into_iter().map(|column| (quotes, column)));
         let shown = without_containers(text);
         self.in_html |= shown.starts_with('<') && !(shown.starts_with("<!--") && shown.contains("-->"));
-        // ~keep A run of tildes with a mark behind it is the writer's own fence.
-        let run = shown.bytes().take_while(|&byte| byte == b'~').count();
-        let is_stray = run >= MIN_FENCE && !shown[run..].starts_with(&self.blocks.marks.0);
-        if self.escape_tildes && is_stray && !self.in_html && indent < CODE_INDENT {
-            let start = text.len() - shown.len();
-            self.out.push_str(&part[..start]);
-            self.out.push('\\');
-            self.out.push_str(&part[start..]);
-        } else {
-            self.out.push_str(part);
-        }
+        self.out.push_str(part);
     }
 
     /// Take the line that is written back, if it holds only the margin of a closing fence.
@@ -665,7 +671,7 @@ mod tests {
     use super::*;
 
     fn repaired(blocks: &CodeBlocks, mut output: String) -> String {
-        blocks.repair(&mut output, 0, &ConversionOptions::default(), true);
+        blocks.repair(&mut output, 0, &ConversionOptions::default());
         output
     }
 
@@ -727,5 +733,13 @@ mod tests {
             repaired(&blocks, format!("> > a\nlazy\n> >     {start}code{end}\n")),
             "> > a\nlazy\n> >\n> > ```\n> > code\n> > ```\n"
         );
+    }
+
+    #[test]
+    fn only_a_place_past_the_start_of_a_fence_is_inside_it() {
+        let blocks = CodeBlocks::new("page");
+        let text = format!("x```{}\n", blocks.fence_mark(3));
+        assert!(!blocks.is_inside_fence(&text, 1));
+        assert!(blocks.is_inside_fence(&text, 2));
     }
 }

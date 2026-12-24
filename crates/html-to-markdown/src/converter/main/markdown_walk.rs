@@ -215,15 +215,23 @@ impl Join {
         // ~keep Both places are read before a space changes the bytes that they compare. A space
         // ~keep for the earlier place stands before the later one, which moves with it.
         let start = self.start.holds(output);
+        // ~keep A place that a handler moved can now be inside a fence: a space there splits it.
+        let in_fence = |output: &str, at: usize| {
+            ctx.code_blocks
+                .as_deref()
+                .is_some_and(|blocks| blocks.is_inside_fence(output, at))
+        };
         let trimmed = self.trimmed.at < self.start.at && self.trimmed.holds(output);
         let length = output.len();
-        if trimmed {
+        if trimmed && !in_fence(output, self.trimmed.at) {
             separate_code_spans(output, self.trimmed.at);
         }
         if start {
             let moved = output.len() - length;
             let at = self.start.at + moved;
-            separate_code_spans(output, at);
+            if !in_fence(output, at) {
+                separate_code_spans(output, at);
+            }
         }
     }
 }

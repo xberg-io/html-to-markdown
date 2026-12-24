@@ -56,7 +56,7 @@ pub use block::{
     is_block_level_name, is_heading_underline, is_rule, leading_indent, line_opens_block, opens_block,
 };
 pub use djot::{hold_djot_code_spans, separate_djot_code_spans};
-pub use fences::{CodeBlocks, Marks};
+pub use fences::{CodeBlocks, Marks, strip_mark_characters};
 #[cfg(feature = "visitor")]
 pub use unmarked_visitor::without_marks;
 
@@ -246,7 +246,16 @@ pub fn escape_unwritten_text(value: &str, options: &crate::options::ConversionOp
         options.escape_underscores,
         options.escape_ascii,
     );
-    neutralize_attribute_markup(&escaped, options.output_format).into_owned()
+    let mut out = neutralize_attribute_markup(&escaped, options.output_format).into_owned();
+    // ~keep The value can be written as running text, where its tildes can join others to a fence.
+    let runs = fence_tildes(&out, 0);
+    let escapes: Vec<usize> = runs
+        .into_iter()
+        .flatten()
+        .filter(|&at| !is_escaped(out.as_bytes(), at))
+        .collect();
+    insert_backslashes(&mut out, &escapes);
+    out
 }
 
 /// [`escape_unwritten_text`] for a value written on one line, such as a link label taken from
@@ -441,15 +450,20 @@ fn escape_label_brackets(text: &str) -> Cow<'_, str> {
 /// ~keep The escape of a character reads no other character. A later step trims, joins and wraps
 /// ~keep what is written, so whatever a decision reads can be gone or new when a reader sees it.
 /// ~keep `tildes` is set where the converter writes `~~~` fences, which page text must not close.
+/// ~keep Elsewhere a run of `~` is escaped when it can open a fence: three or more, or fewer at
+/// ~keep an edge of the text, where they can touch the tildes of the text or the mark beside it.
 pub fn escape_page_markup(buffer: &mut String, from: usize, format: OutputFormat, tildes: bool) -> bool {
     let djot = format == OutputFormat::Djot;
     let mut escapes = Vec::new();
     let mut backslashes = 0usize;
+    let fences = fence_tildes(buffer, from);
+    let mut fences = fences.iter().peekable();
     for (index, &byte) in buffer.as_bytes().iter().enumerate().skip(from) {
+        while fences.next_if(|run| run.end <= index).is_some() {}
         let marker = match byte {
             b'<' | b'`' | b'[' | b']' => true,
             b'{' | b'}' => djot,
-            b'~' => djot || tildes,
+            b'~' => djot || tildes || fences.peek().is_some_and(|run| run.contains(&index)),
             _ => false,
         };
         if marker && backslashes.is_multiple_of(2) {
@@ -458,6 +472,25 @@ pub fn escape_page_markup(buffer: &mut String, from: usize, format: OutputFormat
         backslashes = if byte == b'\\' { backslashes + 1 } else { 0 };
     }
     insert_backslashes(buffer, &escapes)
+}
+
+/// The runs of `~` in the text from `from` on that can be part of a `~~~` fence: three or more,
+/// or any that only white space separates from an edge of the text.
+fn fence_tildes(buffer: &str, from: usize) -> Vec<std::ops::Range<usize>> {
+    let text = &buffer[from..];
+    let core_start = text.len() - text.trim_start().len();
+    let core_end = text.trim_end().len();
+    let bytes = text.as_bytes();
+    let mut runs = Vec::new();
+    let mut at = 0;
+    while let Some(found) = bytes[at..].iter().position(|&byte| byte == b'~') {
+        let start = at + found;
+        at = start + bytes[start..].iter().take_while(|&&byte| byte == b'~').count();
+        if at - start >= 3 || start == core_start || at == core_end {
+            runs.push(from + start..from + at);
+        }
+    }
+    runs
 }
 
 /// Keep the code span that starts at `at` apart from a backtick before it: two runs that touch

@@ -465,7 +465,7 @@ fn detect_language(tag: &crate::dom::HTMLTag<'_>, parser: &crate::dom::Parser<'_
 /// leading `=` makes a djot raw block, so either turns the code into markup. A fence that does not
 /// start a line is read as running text, where `<`, brackets and braces are markup too.
 pub fn is_fence_language(language: &str) -> bool {
-    !language.contains(['`', '<', '>', '[', ']', '{', '}']) && !language.starts_with('=')
+    !language.contains(['`', '~', '<', '>', '[', ']', '{', '}']) && !language.starts_with('=')
 }
 
 fn language_from_class(tag: &crate::dom::HTMLTag<'_>) -> Option<String> {
@@ -763,7 +763,7 @@ fn format_fenced_code_block(
     }
     if let Some(language) = language {
         output.push_str(language);
-    } else if !options.code_language.is_empty() {
+    } else if is_fence_language(&options.code_language) {
         output.push_str(&options.code_language);
     }
     output.push('\n');

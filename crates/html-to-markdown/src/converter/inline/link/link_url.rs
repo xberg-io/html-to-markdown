@@ -302,14 +302,15 @@ pub fn escape_markdown_title(text: &str, format: crate::options::OutputFormat) -
 }
 
 /// Percent-encode `<`, which could open raw HTML or an autolink where a destination is not read
-/// as one. In `CommonMark` brackets and backticks stay: a destination is read as one piece, so
-/// they pair with nothing, and URLs such as `?a[]=1` and `http://[::1]/` need them. Djot reads
-/// inline syntax inside a destination, so there every backtick, which would pair with a code span
-/// after it, and the brackets of a destination that spells a link are encoded too.
+/// as one, and every backtick: a reader that rejects the link, or an outer label that escapes it,
+/// leaves the destination as text, where a backtick pairs with the code span after it. A reader
+/// takes `%60` as the same URL. Brackets stay in `CommonMark`, as URLs such as `?a[]=1` and
+/// `http://[::1]/` need them. Djot reads inline syntax inside a destination, so there the brackets
+/// of a destination that spells a link are encoded too.
 fn neutralize_destination(dest: &str, format: crate::options::OutputFormat) -> std::borrow::Cow<'_, str> {
     let djot = format == crate::options::OutputFormat::Djot;
     let links = djot && dest.contains("](");
-    let encode = |c: char| c == '<' || (djot && c == '`') || (links && matches!(c, '[' | ']'));
+    let encode = |c: char| matches!(c, '<' | '`') || (links && matches!(c, '[' | ']'));
     if !dest.contains(encode) {
         return std::borrow::Cow::Borrowed(dest);
     }

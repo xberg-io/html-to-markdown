@@ -118,7 +118,7 @@ pub fn run_with_policy(
         mut body, code_blocks, ..
     } = scanner::scan_with_policy(html, options, effective_base, policy)?;
     if let Some(blocks) = code_blocks {
-        blocks.repair(&mut body, 0, options, options.preserve_tags.is_empty());
+        blocks.repair(&mut body, 0, options);
     }
 
     // ~keep Prepend YAML frontmatter when metadata extraction is requested.

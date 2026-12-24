@@ -329,7 +329,10 @@ fn repair_line_starts(words: &[&str], starts: &mut Vec<usize>, end: &mut usize, 
     let mut index = starts.len() - 1;
     while index < starts.len() {
         let line_end = starts.get(index + 1).copied().unwrap_or(*end);
-        if !words_open_block(words, starts[index], line_end) || (index == 0 && first_line_may_open) {
+        // ~keep A tag alone on a lazy line opens an HTML block in cmark, also inside a code span
+        // ~keep that started on a line above. The first line is where the text put it.
+        let opens_tag = index > 0 && words.get(starts[index]).is_some_and(|word| starts_with_tag(word));
+        if !(opens_tag || words_open_block(words, starts[index], line_end)) || (index == 0 && first_line_may_open) {
             index += 1;
             continue;
         }
@@ -340,6 +343,19 @@ fn repair_line_starts(words: &[&str], starts: &mut Vec<usize>, end: &mut usize, 
             index = move_opening_word(words, starts, *end, index, line_end);
         }
     }
+}
+
+/// Whether `word` starts like a tag, a comment or a declaration. An autolink does not.
+fn starts_with_tag(word: &str) -> bool {
+    let Some(rest) = word.strip_prefix('<') else {
+        return false;
+    };
+    if rest.starts_with(['!', '?']) {
+        return true;
+    }
+    let name = rest.strip_prefix('/').unwrap_or(rest);
+    let after = name.trim_start_matches(|c: char| c.is_ascii_alphanumeric() || c == '-');
+    name.starts_with(|c: char| c.is_ascii_alphabetic()) && (after.is_empty() || after.starts_with(['/', '>']))
 }
 
 fn words_open_block(words: &[&str], start: usize, end: usize) -> bool {

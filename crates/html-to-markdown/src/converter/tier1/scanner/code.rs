@@ -280,7 +280,8 @@ fn try_emit_autolink(
 /// ~keep again.
 fn normalize_label_in_place(dest: &mut String, trim_start: usize, marker: &'static str, indent: Option<&str>) {
     use crate::converter::utility::content::{
-        assemble_label, collapse_whitespace_into, indent_continuation_lines, protect_adjacent_hard_breaks,
+        assemble_label, collapse_whitespace_into, find_hard_break, indent_continuation_lines,
+        protect_adjacent_hard_breaks,
     };
     let label = &dest[trim_start..];
     let is_normal = !label.contains(['\t', '\n', '\r'])
@@ -293,7 +294,7 @@ fn normalize_label_in_place(dest: &mut String, trim_start: usize, marker: &'stat
     let mut markers = Vec::new();
     let mut rest = label;
     loop {
-        let (text, next) = match rest.find(marker) {
+        let (text, next) = match find_hard_break(rest, marker) {
             Some(pos) => (&rest[..pos], Some(&rest[pos + marker.len()..])),
             None => (rest, None),
         };

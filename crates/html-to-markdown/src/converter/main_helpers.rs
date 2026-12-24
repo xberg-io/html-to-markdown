@@ -80,7 +80,12 @@ pub fn strip_trailing_backslash_breaks(output: &mut String, block_start: usize) 
     // ~keep that lands mid-UTF-8-character, which slicing would also panic on.
     let block_start = crate::converter::utility::content::floor_char_boundary(output, block_start.min(output.len()));
     let mut stripped_breaks = 0usize;
-    while output.len() > block_start && output[block_start..].ends_with("\\\n") {
+    // ~keep An even run of backslashes before the line end is text of the page, not a break.
+    while output.len() > block_start
+        && output[block_start..]
+            .strip_suffix('\n')
+            .is_some_and(ends_with_break_backslash)
+    {
         let mut new_len = output.len() - "\\\n".len();
         // ~keep A marker on a line of its own in a list item follows the item's indent
         // ~keep (issue #681); left behind, the indent hid the marker before it from this loop.

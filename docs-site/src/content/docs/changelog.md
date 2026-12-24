@@ -38,14 +38,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Output change:** with `code_block_style = Indented`, a `<pre>` is written with a fence where the indent would
   not make it code: after a line of a paragraph, inside an inline element, under a list item that would hold it
   as text, and always in Djot, which has no indented code blocks.
-- **Output change:** struck text inside struck text takes one pair of `~~`, and a line of three or more `~` that
-  no code block wrote is escaped, unless a visitor or `preserve_tags` is set.
+- **Output change:** struck text inside struck text takes one pair of `~~`. In page text, a run of three or more
+  `~`, or a shorter run at an edge of a text, is written with backslashes, so it opens no fence.
+- **Output change:** a backtick in a destination is percent-encoded, a code block language holding `~` is dropped,
+  and with `wrap` an `Indented` code block is written with a fence.
+- A backslash of the page before a line end is no longer taken for a hard break, `wrap` starts no line with a tag,
+  and U+FDD0 and U+FDD1 are removed from the input.
 - With `code_block_style` set to `Indented` or `Tildes`, a `<pre>` in a heading or a link is written as a backtick
   code span. It was written as live markup.
 - Djot front matter writes `<`, backtick, `[`, `]`, `{`, `}` and `~` as YAML escapes.
 - In Djot, `{}` is written between a code span and an escape or `{=` that follows it. Some Djot readers ignore a
   backslash in that position.
-- In Djot, every backtick in a destination is percent-encoded, `[` and `^` from separate elements no longer make a
+- In Djot, `[` and `^` from separate elements no longer make a
   footnote, a line of `~~~` in text no longer switches off the separation of code spans, and `wrap` no longer breaks
   a line inside a code span.
 - A hard break at the end of `<audio>` or `<video>` fallback content no longer leaves a lone backslash, which undid

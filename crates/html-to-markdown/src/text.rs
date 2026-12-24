@@ -714,6 +714,10 @@ pub fn decode_character_reference(
             return Some((end, replacement, None));
         }
         let ch = char::from_u32(u32::try_from(value).ok()?)?;
+        // ~keep These two stand around the marks of the code blocks.
+        if matches!(ch, '\u{FDD0}' | '\u{FDD1}') {
+            return Some((end, '\u{FFFD}', None));
+        }
         if matches!(ch, '\0'..='\u{1F}') && !matches!(ch, '\t' | '\n' | '\u{000C}' | '\r') {
             return None;
         }

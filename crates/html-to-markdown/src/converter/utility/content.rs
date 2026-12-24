@@ -37,7 +37,10 @@ pub fn chomp_inline(text: &str) -> (&str, &str, &str) {
         return ("", "", "");
     }
 
-    let has_trailing_linebreak = text.ends_with("  \n") || text.ends_with("\\\n");
+    let ends_with_backslash_break = text
+        .strip_suffix('\n')
+        .is_some_and(crate::converter::main_helpers::ends_with_break_backslash);
+    let has_trailing_linebreak = text.ends_with("  \n") || ends_with_backslash_break;
 
     if text.trim().is_empty() && !has_trailing_linebreak {
         // ~keep A whitespace-only body (e.g. `<i> </i>`) is ONE space in the source, not
@@ -641,11 +644,21 @@ fn label_capacity(segments: &[String], markers: &[&str], leading: &str, trailing
         + trailing.len()
 }
 
+/// The first hard break that `marker` spells in `text`.
+///
+/// ~keep A backslash and a line end break a line only after an even run of other backslashes:
+/// ~keep `\\` and a line end are a backslash of the page before a soft line end.
+pub fn find_hard_break(text: &str, marker: &str) -> Option<usize> {
+    text.match_indices(marker).map(|(at, _)| at).find(|&at| {
+        !marker.starts_with('\\') || crate::converter::main_helpers::ends_with_break_backslash(&text[..=at])
+    })
+}
+
 /// Find the earliest occurrence of either hard-break marker in `text`, if any.
 fn find_earliest_hard_break_marker(text: &str) -> Option<(usize, &'static str)> {
     HARD_BREAK_MARKERS
         .iter()
-        .filter_map(|marker| text.find(marker).map(|pos| (pos, *marker)))
+        .filter_map(|marker| find_hard_break(text, marker).map(|pos| (pos, *marker)))
         .min_by_key(|(pos, _)| *pos)
 }
 

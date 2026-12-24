@@ -162,12 +162,7 @@ pub fn convert_html_impl(
     append_references(&mut output, reference_collector, options.output_format);
     if let Some(blocks) = &code_blocks {
         // ~keep First, so no later step reflows code whose block a handler broke.
-        blocks.repair(
-            &mut output,
-            frontmatter.len(),
-            options,
-            leaves_tildes_to_the_writer(options),
-        );
+        blocks.repair(&mut output, frontmatter.len(), options);
     }
     let output = finalize_output(&dom, parser, options, output, &frontmatter, accessible_names);
     // ~keep The walk records the document tree compactly and materializes it in `finish`. Release
@@ -190,16 +185,6 @@ fn holds_pre(dom: &crate::dom::VDom<'_>) -> bool {
     dom.nodes()
         .iter()
         .any(|node| matches!(node, crate::dom::Node::Tag(tag) if tag.name().as_utf8_str().eq_ignore_ascii_case("pre")))
-}
-
-/// Whether every block of tildes in the output is one that the converter wrote, so that the
-/// repair pass may escape any other line of tildes.
-fn leaves_tildes_to_the_writer(options: &ConversionOptions) -> bool {
-    #[cfg(feature = "visitor")]
-    if options.visitor.is_some() {
-        return false;
-    }
-    options.preserve_tags.is_empty()
 }
 
 /// Have the walk mark the code blocks it writes, and keep the marks from a visitor.

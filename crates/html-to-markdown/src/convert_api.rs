@@ -276,8 +276,9 @@ fn convert_inner<F: OutputForm>(
     mut options: ConversionOptions,
     policy: AccessibleNamePolicy,
 ) -> Result<F::Output> {
-    // ~keep Djot has no indented code block: its indent would leave the code as running text.
-    if options.output_format == crate::options::OutputFormat::Djot
+    // ~keep Djot has no indented code block: its indent would leave the code as running text. The
+    // ~keep wrapper takes the indent of code in a list item, with the same result.
+    if (options.output_format == crate::options::OutputFormat::Djot || options.wrap)
         && options.code_block_style == crate::options::CodeBlockStyle::Indented
     {
         options.code_block_style = crate::options::CodeBlockStyle::Backticks;
@@ -368,7 +369,12 @@ fn prepare_conversion<'a>(html: &'a str, options: &ConversionOptions) -> Result<
         head_repair_limit,
         document_base_href,
     } = after_repair;
-    let normalized_html = page.or(repaired_page).map_or(normalized_input, Cow::Owned);
+    let mut normalized_html = page.or(repaired_page).map_or(normalized_input, Cow::Owned);
+    // ~keep A repair writes a character reference as its character.
+    if normalized_html.contains(['\u{FDD0}', '\u{FDD1}']) {
+        let stripped = crate::converter::utility::escaping::strip_mark_characters(&normalized_html).into_owned();
+        normalized_html = Cow::Owned(stripped);
+    }
     let effective_base = options
         .base_url
         .as_deref()
@@ -828,7 +834,12 @@ fn normalize_input(html: &str) -> Result<Cow<'_, str>> {
         Cow::Borrowed(borrowed) => {
             let borrowed = borrowed.strip_prefix('\u{FEFF}').unwrap_or(borrowed);
             validate_input(borrowed)?;
-            let sanitized = strip_nul_bytes(borrowed);
+            let sanitized = match strip_nul_bytes(borrowed) {
+                Cow::Borrowed(b) => crate::converter::utility::escaping::strip_mark_characters(b),
+                Cow::Owned(o) => {
+                    Cow::Owned(crate::converter::utility::escaping::strip_mark_characters(&o).into_owned())
+                }
+            };
             let line_normalized = match sanitized {
                 Cow::Borrowed(b) => normalize_line_endings(b),
                 Cow::Owned(o) => Cow::Owned(normalize_line_endings(&o).into_owned()),
@@ -839,6 +850,9 @@ fn normalize_input(html: &str) -> Result<Cow<'_, str>> {
             validate_input(&owned)?;
             if owned.contains('\0') {
                 owned = owned.replace('\0', "");
+            }
+            if owned.contains(['\u{FDD0}', '\u{FDD1}']) {
+                owned = crate::converter::utility::escaping::strip_mark_characters(&owned).into_owned();
             }
             if owned.contains('\r') {
                 owned = owned.replace("\r\n", "\n").replace('\r', "\n");

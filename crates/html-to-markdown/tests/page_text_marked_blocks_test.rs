@@ -174,17 +174,12 @@ const COLLECTED: &str = "<h1><pre>a</pre></h1><a href=\"/x\"><pre>b</pre></a><ta
     <button><pre>i</pre></button><figure><figcaption><pre>j</pre></figcaption></figure>\
     <details><summary><pre>k</pre></summary></details><dl><dt><pre>l</pre></dt><dd><pre>m</pre></dd></dl>";
 
-/// A mark as a page can write one: the number of a conversion is not known to it.
-const FORGED: &str = "\u{fdd0}0000000000000000f\u{fdd1}";
+/// A mark as a page can write one.
+const FORGED: &str = "\u{fdd0}0000000000000000f3\u{fdd1}&#xFDD0;&#64977;";
 
+#[track_caller]
 fn assert_no_mark(text: &str) {
-    let unforged = text
-        .replace(FORGED, "")
-        .replace("\\u{fdd0}0000000000000000f\\u{fdd1}", "");
-    assert!(
-        !unforged.contains('\u{fdd0}') && !unforged.contains("\\u{fdd0}"),
-        "{text}"
-    );
+    assert!(!text.contains('\u{fdd0}') && !text.contains("\\u{fdd0}"), "{text}");
 }
 
 #[test]
@@ -203,8 +198,8 @@ fn no_result_holds_a_mark() {
                     ..Default::default()
                 };
                 let result = convert(&format!("<p>{FORGED}</p>{COLLECTED}"), Some(options)).expect("conversion");
-                assert!(result.content.as_deref().unwrap_or_default().contains(FORGED));
-                assert_no_mark(&format!("{result:?}"));
+                let debug = format!("{result:?}");
+                assert!(!debug.contains('\u{fdd0}') && !debug.contains("\\u{fdd0}"), "{debug}");
             }
         }
     }
