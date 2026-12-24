@@ -182,6 +182,27 @@ impl<'a> Repair<'a> {
         text.rsplit('\n').next().unwrap_or("")
     }
 
+    /// Whether nothing stands before a line with `depth` quote marks in the block that holds it.
+    fn starts_block(&self, depth: usize) -> bool {
+        is_blank(self.above()) || self.starts_quote(depth)
+    }
+
+    /// Whether a line with `depth` quote marks opens a quote, in which nothing stands before it.
+    ///
+    /// ~keep A line with fewer marks can continue the paragraph of a deeper quote lazily, so every
+    /// ~keep line back to the last blank one must have fewer.
+    fn starts_quote(&self, depth: usize) -> bool {
+        for line in self.out.strip_suffix('\n').unwrap_or(&self.out).rsplit('\n') {
+            if quotes(line) >= depth {
+                return false;
+            }
+            if is_blank(line) {
+                break;
+            }
+        }
+        depth > 0
+    }
+
     /// Read `part`, which starts a line of running text. Returns what is left to read.
     fn text(&mut self, part: &'a str) -> Option<&'a str> {
         let Some((at, length, kind, id)) = self.blocks.find(part) else {
@@ -398,8 +419,11 @@ impl<'a> Repair<'a> {
         // ~keep Not every list item interrupts a paragraph, so one must not follow a line of text.
         let starts_item = is_blank(self.above()) || item_column(past_quotes(self.above())).is_some();
         let in_item = item.is_some() && !text_before && starts_item && trailing_spaces(&before) > CODE_INDENT;
-        let after_blank =
-            !text_before && item.is_none() && indent >= holder + CODE_INDENT && is_blank(self.above()) && !self.in_html;
+        let after_blank = !text_before
+            && item.is_none()
+            && indent >= holder + CODE_INDENT
+            && self.starts_block(quotes)
+            && !self.in_html;
         // ~keep Every line of the block must be code: in the same quote and four columns deeper
         // ~keep than what holds it.
         let needed = item.filter(|_| in_item).unwrap_or(holder) + CODE_INDENT;
@@ -688,5 +712,20 @@ mod tests {
         assert_eq!(item_columns("- 1. * a"), [2, 5, 7]);
         assert_eq!(item_columns("-      a"), [2]);
         assert_eq!(item_columns("-a"), Vec::<usize>::new());
+    }
+
+    #[test]
+    fn a_line_that_opens_a_quote_can_start_an_indented_block() {
+        let blocks = CodeBlocks::new("page");
+        let (start, end) = blocks.indented_marks("code");
+        assert_eq!(
+            repaired(&blocks, format!("> a\n> >     {start}code{end}\n")),
+            "> a\n> >     code\n"
+        );
+        let (start, end) = blocks.indented_marks("code");
+        assert_eq!(
+            repaired(&blocks, format!("> > a\nlazy\n> >     {start}code{end}\n")),
+            "> > a\nlazy\n> >\n> > ```\n> > code\n> > ```\n"
+        );
     }
 }
