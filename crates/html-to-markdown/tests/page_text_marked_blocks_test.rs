@@ -177,6 +177,7 @@ const COLLECTED: &str = "<h1><pre>a</pre></h1><a href=\"/x\"><pre>b</pre></a><ta
 /// A mark as a page can write one.
 const FORGED: &str = "\u{fdd0}0000000000000000f3\u{fdd1}&#xFDD0;&#64977;";
 
+#[cfg(feature = "visitor")]
 #[track_caller]
 fn assert_no_mark(text: &str) {
     assert!(!text.contains('\u{fdd0}') && !text.contains("\\u{fdd0}"), "{text}");

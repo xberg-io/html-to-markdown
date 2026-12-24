@@ -33,7 +33,7 @@ fn should_escape_text_that_would_start_a_markdown_block() {
         ("<p>- t</p>", "\\- t\n"),
         ("<p># t</p>", "\\# t\n"),
         ("<p>&gt; t</p>", "\\> t\n"),
-        ("<p>~~~</p>", "\\~~~\n"),
+        ("<p>~~~</p>", "\\~\\~\\~\n"),
     ] {
         assert_all_tiers(html, expected);
     }
