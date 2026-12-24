@@ -106,7 +106,8 @@ pub fn build_dom_context(dom: &crate::dom::VDom, parser: &crate::dom::Parser, _i
         blank_passthrough_renders: std::cell::RefCell::new(std::collections::HashSet::new()),
         authored_break_cache: std::cell::RefCell::new(std::collections::HashMap::new()),
         omitted_break_owners: std::cell::RefCell::new(std::collections::HashSet::new()),
-        pre_holders: std::collections::HashSet::new(),
+        first_list_item: None,
+        holders_of_lists: std::collections::HashSet::new(),
     };
 
     // ~keep Node ids index `dom.nodes()`, so the arena length is an exact upper bound on them.
@@ -129,13 +130,13 @@ pub fn build_dom_context(dom: &crate::dom::VDom, parser: &crate::dom::Parser, _i
     ctx
 }
 
-/// Record `ancestor` and every element above it as holding a `pre`.
+/// Record `ancestor` and every element above it as holding a list.
 ///
-/// ~keep It stops at the first element that is recorded already, so all calls together read each
-/// ~keep element once.
-fn record_pre_holders(mut ancestor: Option<u32>, ctx: &mut DomContext) {
+/// ~keep It stops at the first one that is recorded already, so the lists of a deep page do not
+/// ~keep each walk all of it.
+fn record_holders_of_lists(mut ancestor: Option<u32>, ctx: &mut DomContext) {
     while let Some(id) = ancestor {
-        if !ctx.pre_holders.insert(id) {
+        if !ctx.holders_of_lists.insert(id) {
             return;
         }
         ancestor = ctx.parent_of(id);
@@ -177,8 +178,11 @@ pub fn record_node_hierarchy(
                 ctx.set_line_end_owner(id, Some(LineEndOwner::Del));
             }
 
-            if name.eq_ignore_ascii_case("pre") {
-                record_pre_holders(parent, ctx);
+            if name.eq_ignore_ascii_case("li") {
+                ctx.first_list_item = Some(ctx.first_list_item.map_or(id, |first| first.min(id)));
+            }
+            if name.eq_ignore_ascii_case("ul") || name.eq_ignore_ascii_case("ol") {
+                record_holders_of_lists(parent, ctx);
             }
 
             let normalized = normalized_tag_name(tag.name().as_utf8_str()).into_owned();

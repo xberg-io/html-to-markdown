@@ -32,14 +32,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   blocks and the links and images the converter writes are unchanged.
 - A space is written between a backtick and a code span that follows it, so their runs cannot merge. Two adjacent
   code elements whose content ends in a backslash or holds a backtick could turn into live HTML.
-- An element that writes a mark on the line of its content (`b`, `em`, `var`, `abbr`, `summary` and the like) no
-  longer breaks the fence of a `<pre>` inside it: the mark is written on a line of its own, or not at all
-  (indented style, table captions). A mark beside the fence left the code as live markup.
+- The code of a `<pre>` can no longer leave its code block. An element around it could write a mark or text on the
+  line of the fence, or trim the indent, which left the code as live markup. A last pass gives every fence lines of
+  its own.
+- **Output change:** with `code_block_style = Indented`, a `<pre>` is written with a fence when the indent could be
+  lost or read as part of a list: inside an inline element, a table or a definition list, after a list, with
+  `convert_as_inline`, and always in Djot, which has no indented code blocks.
 - With `code_block_style` set to `Indented` or `Tildes`, a `<pre>` in a heading or a link is written as a backtick
   code span. It was written as live markup.
 - Djot front matter writes `<`, backtick, `[`, `]`, `{`, `}` and `~` as YAML escapes.
 - In Djot, `{}` is written between a code span and an escape or `{=` that follows it. Some Djot readers ignore a
   backslash in that position.
+- Three or more backticks in a destination are percent-encoded, which a reader renders the same. A code block
+  language holding `~`, `"` or `)` is dropped.
+- In Djot, every backtick in a destination is percent-encoded, `[` and `^` from separate elements no longer make a
+  footnote, a line of `~~~` in text no longer switches off the separation of code spans, and `wrap` no longer breaks
+  a line inside a code span.
 - A hard break at the end of `<audio>` or `<video>` fallback content no longer leaves a lone backslash, which undid
   the escape of the text after it.
 

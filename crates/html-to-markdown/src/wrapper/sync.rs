@@ -5,8 +5,9 @@ use super::utils::{
     parse_blockquote_line, parse_list_item, push_paragraph_line, wrap_blockquote_paragraph, wrap_indented_line,
     wrap_list_item,
 };
-use crate::converter::utility::escaping::{code_fence, is_heading_underline, opens_block};
+use crate::converter::utility::escaping::{code_fence, hold_djot_code_spans, is_heading_underline, opens_block};
 use crate::options::ConversionOptions;
+use crate::options::OutputFormat;
 
 /// Whether `trimmed` closes a fenced code block opened by a run of `length` `marker` characters.
 fn closes_fence(trimmed: &str, marker: u8, length: usize) -> bool {
@@ -377,11 +378,19 @@ pub fn wrap_markdown(markdown: &str, options: &ConversionOptions) -> String {
         return markdown.to_string();
     }
 
-    let mut wrapper = MarkdownWrapper::new(markdown.len(), options.wrap_width);
-    for line in markdown.lines() {
+    let held = (options.output_format == OutputFormat::Djot)
+        .then(|| hold_djot_code_spans(markdown))
+        .flatten();
+    let text = held.as_ref().map_or(markdown, |(text, _)| text.as_str());
+    let mut wrapper = MarkdownWrapper::new(text.len(), options.wrap_width);
+    for line in text.lines() {
         wrapper.process_line(line);
     }
-    wrapper.finish()
+    let result = wrapper.finish();
+    match held {
+        Some((_, [space, tab])) => result.replace(space, " ").replace(tab, "\t"),
+        None => result,
+    }
 }
 
 #[cfg(test)]

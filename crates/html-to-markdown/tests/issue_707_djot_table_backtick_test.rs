@@ -85,15 +85,15 @@ fn should_escape_a_backtick_in_a_djot_table_link_title() {
 }
 
 #[test]
-fn should_escape_a_backtick_in_a_djot_table_link_destination() {
+fn should_percent_encode_a_backtick_in_a_djot_table_link_destination() {
     let output = djot("<table><tr><td><a href=\"x`y\">a</a></td><td>z</td></tr></table>");
 
-    assert_eq!(output, "| [a](x\\`y) | z |\n|---------|---|\n");
+    assert_eq!(output, "| [a](x%60y) | z |\n|----------|---|\n");
 }
 
 #[test]
-fn should_leave_a_djot_link_destination_outside_a_table_unchanged() {
-    assert_eq!(djot("<a href=\"x`y\">a</a>"), "[a](x`y)\n");
+fn should_percent_encode_a_backtick_in_a_djot_link_destination_outside_a_table() {
+    assert_eq!(djot("<a href=\"x`y\">a</a>"), "[a](x%60y)\n");
 }
 
 #[test]

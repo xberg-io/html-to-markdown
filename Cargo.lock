@@ -1487,6 +1487,7 @@ dependencies = [
  "html-escape",
  "html5ever",
  "image",
+ "jotdown",
  "memchr",
  "once_cell",
  "phf",
@@ -1981,6 +1982,12 @@ dependencies = [
  "getrandom 0.4.4",
  "libc",
 ]
+
+[[package]]
+name = "jotdown"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "206bf4773a58f2a051a24fb77cb6c5eeaa84403c0dc5d072ec460ed1648db594"
 
 [[package]]
 name = "js-sys"

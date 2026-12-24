@@ -304,13 +304,14 @@ pub fn escape_markdown_title(text: &str, format: crate::options::OutputFormat) -
 /// Percent-encode `<`, which could open raw HTML or an autolink where a destination is not read
 /// as one. In `CommonMark` brackets and backticks stay: a destination is read as one piece, so
 /// they pair with nothing, and URLs such as `?a[]=1` and `http://[::1]/` need them. Djot reads
-/// inline syntax inside a destination, so there the brackets of a destination that spells a link,
-/// and the backticks of one that spells a raw span, are encoded too.
+/// inline syntax inside a destination, so there every backtick, which would pair with a code span
+/// after it, and the brackets of a destination that spells a link are encoded too.
 fn neutralize_destination(dest: &str, format: crate::options::OutputFormat) -> std::borrow::Cow<'_, str> {
     let djot = format == crate::options::OutputFormat::Djot;
     let links = djot && dest.contains("](");
-    let raw = djot && dest.contains("{=");
-    let encode = |c: char| c == '<' || (links && matches!(c, '[' | ']')) || (raw && c == '`');
+    // ~keep Three can be read as a fence by the pass that repairs fences.
+    let ticks = djot || dest.contains("```");
+    let encode = |c: char| c == '<' || (ticks && c == '`') || (links && matches!(c, '[' | ']'));
     if !dest.contains(encode) {
         return std::borrow::Cow::Borrowed(dest);
     }
@@ -353,8 +354,8 @@ fn needs_angle_brackets(dest: &str) -> bool {
 
 /// Append the URL of a reference definition: bare, or in the form a reader takes as a
 /// destination when a bare one is none.
-pub fn append_definition_destination(output: &mut String, dest: &str) {
-    let dest = neutralize_destination(dest, crate::options::OutputFormat::Markdown);
+pub fn append_definition_destination(output: &mut String, dest: &str, format: crate::options::OutputFormat) {
+    let dest = neutralize_destination(dest, format);
     if dest.is_empty() {
         output.push_str("<>");
     } else if needs_angle_brackets(&dest) {

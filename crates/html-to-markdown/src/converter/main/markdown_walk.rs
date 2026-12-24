@@ -11,7 +11,7 @@ use super::{
     normalized_node_tag_name, separate_from_block,
 };
 use crate::converter::main_dispatch::{Dispatched, close_capture, close_tag, dispatch_tag};
-use crate::converter::utility::escaping::{keep_fences_on_their_lines, marks_a_line, separate_code_spans};
+use crate::converter::utility::escaping::separate_code_spans;
 use crate::converter::walk::{Child, Close, HookSite, Open, Scratch, Walker, drive};
 use crate::options::OutputFormat;
 
@@ -367,15 +367,6 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
             Entered::Complete => {
                 leave_node(node_handle, self.parser, output, scope, first_writer_start);
                 end_unopened(scope, media_state, output, media_start, metadata_start, bang);
-                keep_marked_fence(
-                    &node_handle,
-                    output,
-                    join.trimmed.at,
-                    scope,
-                    options,
-                    self.root.dom_ctx,
-                    self.parser,
-                );
                 join.check(output, scope, options);
                 return None;
             }
@@ -463,15 +454,6 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
         }
         frame.scope.release_bang(output, frame.bang);
         let options = frame.options.as_deref().unwrap_or(self.root.options);
-        keep_marked_fence(
-            &frame.node,
-            output,
-            frame.join.trimmed.at,
-            &frame.scope,
-            options,
-            self.root.dom_ctx,
-            self.parser,
-        );
         frame.join.check(output, &frame.scope, options);
         if let Some(mut buffer) = captured {
             buffer.0.0.clear();
@@ -801,16 +783,7 @@ fn enter_tag<'a>(
             })
         }
         Begun::Open(capture) => {
-            // ~keep A mark takes the indent of an indented code block, so the element writes none.
-            let dispatched = if handler.options.code_block_style == crate::options::CodeBlockStyle::Indented
-                && marks_a_line(tag_name.as_ref())
-                && dom_ctx.pre_holders.contains(&node_handle.get_inner())
-            {
-                children.extend(tag.children().top().iter().copied());
-                Dispatched::Opened(Open::children_only())
-            } else {
-                dispatch_tag(tag_name.as_ref(), node_handle, parser, output, handler, children)
-            };
+            let dispatched = dispatch_tag(tag_name.as_ref(), node_handle, parser, output, handler, children);
             match dispatched {
                 Dispatched::Complete { stop } => {
                     finish_tag(capture, tag_name.as_ref(), tag, output, handler, stop);
@@ -829,37 +802,6 @@ fn enter_tag<'a>(
                 }),
             }
         }
-    }
-}
-
-/// Keep the fence of a code block on its own line when an element around it writes a mark there.
-///
-/// ~keep `from` is the place in `output` where the element starts. A fence with a mark beside it
-/// ~keep is no fence, and the code is read as markup (GHSA-cj6q-7rch-8p8w).
-fn keep_marked_fence(
-    node_handle: &crate::dom::NodeHandle,
-    output: &mut String,
-    from: usize,
-    ctx: &Context,
-    options: &crate::options::ConversionOptions,
-    dom_ctx: &DomContext,
-    parser: &crate::dom::Parser,
-) {
-    if ctx.in_code
-        || ctx.in_code_block
-        || ctx.in_table_cell
-        || ctx.in_heading
-        || ctx.in_link
-        || options.output_format == OutputFormat::Plain
-        || !dom_ctx.pre_holders.contains(&node_handle.get_inner())
-    {
-        return;
-    }
-    if dom_ctx
-        .tag_info(node_handle.get_inner(), parser)
-        .is_some_and(|info| marks_a_line(&info.name))
-    {
-        keep_fences_on_their_lines(output, from);
     }
 }
 

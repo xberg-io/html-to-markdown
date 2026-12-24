@@ -154,8 +154,7 @@ fn test_commonmark_compliance() {
             }
             // ~keep Example 486 has an empty destination. Without a document base, #756
             // ~keep intentionally keeps its text only; issue_link_image_regressions covers both bases.
-            // ~keep 518 and 519 spell `](` in page text, which is written `]\(` (GHSA-cj6q-7rch-8p8w).
-            let passing_examples = [482, 483, 484, 496, 498, 501, 512, 514, 516, 517, 521, 522];
+            let passing_examples = [482, 483, 484, 496, 498, 501, 512, 514, 516, 517, 518, 519, 521, 522];
             if !passing_examples.contains(&test.example) {
                 skipped += 1;
                 continue;
@@ -215,7 +214,7 @@ fn test_commonmark_compliance() {
 
         // ~keep Every page bracket and `<` is written escaped (GHSA-cj6q-7rch-8p8w): these examples
         // ~keep differ from the spec text only there, so their renderings are compared.
-        let escaped = [512, 514, 602, 607, 608, 609, 610].contains(&test.example);
+        let escaped = [512, 514, 518, 519, 602, 607, 608, 609, 610].contains(&test.example);
         match result {
             Ok(output) if escaped && render(&output) == render(&test.markdown) => passed += 1,
             Ok(output) => {

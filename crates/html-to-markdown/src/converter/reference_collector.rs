@@ -56,7 +56,7 @@ impl ReferenceCollector {
             out.push('[');
             out.push_str(&num.to_string());
             out.push_str("]: ");
-            crate::converter::inline::link::append_definition_destination(&mut out, url);
+            crate::converter::inline::link::append_definition_destination(&mut out, url, format);
             if let Some(t) = title {
                 out.push_str(" \"");
                 out.push_str(&crate::converter::inline::link::escape_markdown_title(t, format));

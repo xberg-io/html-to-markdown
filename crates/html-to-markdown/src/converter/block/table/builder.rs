@@ -394,10 +394,7 @@ fn render_data_child(
             |info| Cow::Borrowed(info.name.as_str()),
         );
     match tag_name.as_ref() {
-        "caption" => {
-            let holds_pre = env.handler.dom_ctx.pre_holders.contains(&child_handle.get_inner());
-            render_caption(child_tag, output, env, holds_pre);
-        }
+        "caption" => render_caption(child_tag, output, env),
         "thead" | "tbody" | "tfoot" => {
             let is_header = tag_name.as_ref() == "thead";
             for row_handle in child_tag.children().top() {
@@ -422,7 +419,7 @@ fn render_data_child(
     }
 }
 
-fn render_caption(tag: &crate::dom::HTMLTag<'_>, output: &mut String, env: DataEnv<'_>, holds_pre: bool) {
+fn render_caption(tag: &crate::dom::HTMLTag<'_>, output: &mut String, env: DataEnv<'_>) {
     // ~keep The table's grid capture records the caption's structure, so the render pass must not
     // ~keep collect it again: a formula would become both an annotation and a node.
     let caption_ctx = super::super::super::Context {
@@ -447,11 +444,7 @@ fn render_caption(tag: &crate::dom::HTMLTag<'_>, output: &mut String, env: DataE
         );
     }
     let text = crate::converter::main_helpers::trim_rendered(&text, env.handler.options, env.handler.ctx.in_code);
-    // ~keep A mark beside a code block stands on the line of its fence, which then is no fence.
-    if holds_pre && !text.is_empty() {
-        output.push_str(text);
-        output.push_str("\n\n");
-    } else if !text.is_empty() {
+    if !text.is_empty() {
         output.push(env.handler.options.strong_em_symbol);
         output.push_str(&text.replace('-', r"\-"));
         output.push(env.handler.options.strong_em_symbol);

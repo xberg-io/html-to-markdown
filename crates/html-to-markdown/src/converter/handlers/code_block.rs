@@ -462,9 +462,10 @@ fn detect_language(tag: &crate::dom::HTMLTag<'_>, parser: &crate::dom::Parser<'_
 
 /// Whether `language` can follow a code fence. A backtick there undoes a backtick fence, and a
 /// leading `=` makes a djot raw block, so either turns the code into markup. A fence that does not
-/// start a line is read as running text, where `<`, brackets and braces are markup too.
+/// start a line is read as running text, where `<`, brackets and braces are markup too. The pass
+/// that repairs such a fence knows it by what follows it, which a quote, `)` or `~` would hide.
 pub fn is_fence_language(language: &str) -> bool {
-    !language.contains(['`', '<', '>', '[', ']', '{', '}']) && !language.starts_with('=')
+    !language.contains(['`', '~', '<', '>', '[', ']', '{', '}', '"', ')']) && !language.starts_with('=')
 }
 
 fn language_from_class(tag: &crate::dom::HTMLTag<'_>) -> Option<String> {
@@ -924,6 +925,61 @@ pub fn open_pre(
     }
 }
 
+/// Whether an indented code block for the `pre` at `node_handle` stays a code block.
+///
+/// ~keep Every element around it must be a block that keeps the indent of its content. An indent
+/// ~keep after a list item can continue that item, and what stands between them can write nothing,
+/// ~keep so the block is indented only where no list comes before it: in an item that holds no
+/// ~keep list, or in a page with no item before it. Right after a list a comment ends the list.
+fn keeps_indent(
+    node_handle: &crate::dom::NodeHandle,
+    parser: &crate::dom::Parser,
+    dom_context: &crate::converter::DomContext,
+) -> bool {
+    let name_of = |id: u32| dom_context.tag_info(id, parser).map(|info| info.name.as_str());
+    let id = node_handle.get_inner();
+    let mut ancestor = dom_context.parent_of(id);
+    let mut item = None;
+    while let Some(outer) = ancestor {
+        let blocks = [
+            "html",
+            "body",
+            "div",
+            "section",
+            "article",
+            "main",
+            "aside",
+            "nav",
+            "header",
+            "footer",
+            "blockquote",
+            "ul",
+            "ol",
+            "li",
+            "figure",
+            "menu",
+            "dl",
+            "dd",
+        ];
+        let Some(name) = name_of(outer).filter(|name| blocks.contains(name)) else {
+            return false;
+        };
+        if name == "li" {
+            item = item.or(Some(outer));
+        }
+        ancestor = dom_context.parent_of(outer);
+    }
+    let list_before = match item {
+        Some(item) => dom_context.holders_of_lists.contains(&item),
+        None => dom_context.first_list_item.is_some_and(|first| first < id),
+    };
+    !list_before
+        || matches!(
+            crate::converter::utility::siblings::previous_content_block(node_handle, parser, dom_context),
+            Some("ul" | "ol")
+        )
+}
+
 pub fn close_pre(end: &PreEnd, captured: &str, handler: HandlerContext<'_>) {
     if captured.is_empty() {
         return;
@@ -933,6 +989,23 @@ pub fn close_pre(end: &PreEnd, captured: &str, handler: HandlerContext<'_>) {
     };
     #[cfg(not(feature = "visitor"))]
     let _ = tag;
+    // ~keep The indent of an indented code block is white space, which an element around it can
+    // ~keep trim, and the code is then live markup. Such a block gets a fence (GHSA-cj6q-7rch-8p8w).
+    let fenced;
+    let handler = if handler.options.code_block_style == crate::options::CodeBlockStyle::Indented
+        && !keeps_indent(handler.node_handle, handler.parser, handler.dom_context)
+    {
+        fenced = ConversionOptions {
+            code_block_style: crate::options::CodeBlockStyle::Backticks,
+            ..handler.options.clone()
+        };
+        HandlerContext {
+            options: &fenced,
+            ..handler
+        }
+    } else {
+        handler
+    };
     let content = captured.to_owned();
     let language = &end.language;
     let cell_break_offsets = &end.offsets;

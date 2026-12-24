@@ -81,10 +81,10 @@ const LITERAL_CONTROLS: [(&str, &str, &str, &str, &str); 14] = [
     ),
     (
         "<p><b>a</b><i><pre>\n</pre></i>b</p>",
-        "**a***\n```\n*\n\n*\n```\n*b\n",
-        "**a***\n```\n*\n\n*\n```\n*b\n",
-        "**a***\n```\n*\n\n*\n```\n*b\n",
-        "**a***\n```\n*\n\n*\n```\n*b\n",
+        "**a***\n```*\n\n*\n```\n*b\n",
+        "**a***\n```*\n\n*\n```\n*b\n",
+        "**a***\n```*\n\n*\n```\n*b\n",
+        "**a***\n```*\n\n*\n```\n*b\n",
     ),
     (
         "<p><b>a</b><i>&nbsp;</i>b</p>",

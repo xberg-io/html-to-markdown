@@ -48,11 +48,7 @@ pub fn handle_caption(
             }
         }
         let text = crate::converter::main_helpers::trim_rendered(&text, handler.options, handler.ctx.in_code);
-        // ~keep A mark beside a code block stands on the line of its fence, which then is no fence.
-        if handler.dom_ctx.pre_holders.contains(&node_handle.get_inner()) && !text.is_empty() {
-            output.push_str(text);
-            output.push_str("\n\n");
-        } else if !text.is_empty() {
+        if !text.is_empty() {
             let escaped_text = text.replace('-', r"\-");
             output.push(handler.options.strong_em_symbol);
             output.push_str(&escaped_text);

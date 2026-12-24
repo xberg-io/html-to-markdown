@@ -351,10 +351,16 @@ fn should_keep_continue_nonblank_custom_and_preserved_html_rendering() {
     for options in active_flow_options() {
         let strong = strong_marker(&options);
         let hard = hard_marker(&options);
+        // ~keep A Djot fence does not interrupt a paragraph.
+        let gap = if options.output_format == OutputFormat::Djot {
+            "\n"
+        } else {
+            ""
+        };
         for (action, expected) in [
             (
                 Action::Continue,
-                format!("a{strong}\n```\n{strong}\n\n{strong}\n```\n{strong}z\n"),
+                format!("a{strong}\n{gap}```{strong}\n\n{strong}\n```\n{strong}z\n"),
             ),
             (Action::Custom("V"), format!("a{hard}{strong}V{strong}z\n")),
             (

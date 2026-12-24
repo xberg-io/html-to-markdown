@@ -278,6 +278,13 @@ fn finalize_output(
     if options.output_format == OutputFormat::Plain {
         output = extract_plain_text(dom, parser, options, accessible_names);
     } else {
+        let has_pre = dom.nodes().iter().any(
+            |node| matches!(node, crate::dom::Node::Tag(tag) if tag.name().as_utf8_str().eq_ignore_ascii_case("pre")),
+        );
+        if has_pre {
+            // ~keep First, so no later step reflows code whose fence a handler broke.
+            crate::converter::utility::escaping::keep_fences_on_their_lines(&mut output, frontmatter.len(), options);
+        }
         trim_line_end_whitespace(&mut output, options.code_block_style);
         collapse_excess_blank_lines(&mut output, options.code_block_style);
     }

@@ -13,6 +13,7 @@ use crate::converter::Context;
 
 mod block;
 mod djot;
+mod fences;
 
 /// Whether the element writes a mark before or after its content on the same line.
 pub fn marks_a_line(tag_name: &str) -> bool {
@@ -44,84 +45,6 @@ pub fn marks_a_line(tag_name: &str) -> bool {
     )
 }
 
-/// Break each line, from the one that holds `from` on, so that nothing stands before a code fence
-/// or right after a closing one.
-///
-/// Page backticks are escaped, so an unescaped run of three or more is the converter's own.
-pub fn keep_fences_on_their_lines(buffer: &mut String, from: usize) {
-    let mut from = from.min(buffer.len());
-    while !buffer.is_char_boundary(from) {
-        from -= 1;
-    }
-    let line_start = buffer[..from].rfind('\n').map_or(0, |at| at + 1);
-    let tail = buffer.split_off(line_start);
-    for line in tail.split_inclusive('\n') {
-        push_with_its_fence_apart(buffer, line);
-    }
-}
-
-/// The length of the indent, the quote markers and the list markers that `before` starts with.
-fn block_prefix_length(before: &str) -> usize {
-    let mut rest = before;
-    loop {
-        let trimmed = rest.trim_start_matches([' ', '\t', '>']);
-        let digits = trimmed.bytes().take_while(u8::is_ascii_digit).count();
-        let marker = if trimmed.starts_with(['-', '*', '+']) {
-            1
-        } else if digits > 0 && trimmed[digits..].starts_with(['.', ')']) {
-            digits + 1
-        } else {
-            0
-        };
-        match trimmed.get(marker..) {
-            Some(after) if marker > 0 && after.starts_with([' ', '\t']) => rest = after,
-            _ => return before.len() - trimmed.len(),
-        }
-    }
-}
-
-fn push_with_its_fence_apart(buffer: &mut String, line: &str) {
-    let text = line.strip_suffix('\n').unwrap_or(line);
-    let bytes = text.as_bytes();
-    let run = bytes.windows(3).enumerate().find_map(|(at, window)| {
-        let fence = (window == b"```" || window == b"~~~") && !is_escaped(bytes, at);
-        fence.then(|| {
-            (
-                at,
-                at + bytes[at..].iter().take_while(|&&byte| byte == window[0]).count(),
-            )
-        })
-    });
-    let Some((start, end)) = run else {
-        buffer.push_str(line);
-        return;
-    };
-    let before = &text[..start];
-    // ~keep The indent, the quote markers and the column of a list item go before each part.
-    let prefix_length = block_prefix_length(before);
-    let prefix: String = before[..prefix_length]
-        .chars()
-        .map(|c| if c == '>' || c == '\t' { c } else { ' ' })
-        .collect();
-    buffer.push_str(before);
-    if prefix_length < before.len() {
-        buffer.push('\n');
-        buffer.push_str(&prefix);
-    }
-    let rest = &text[end..];
-    if !rest.is_empty() && rest.bytes().all(|byte| byte.is_ascii_punctuation()) {
-        buffer.push_str(&text[start..end]);
-        buffer.push('\n');
-        buffer.push_str(&prefix);
-        buffer.push_str(rest);
-    } else {
-        buffer.push_str(&text[start..]);
-    }
-    if line.ends_with('\n') {
-        buffer.push('\n');
-    }
-}
-
 #[cfg(test)]
 use block::block_opener_offset;
 use block::escape_block_openers_on_continuation_lines;
@@ -130,7 +53,8 @@ pub use block::{
     escape_djot_continuation_line_start, escape_djot_list_item_start, escape_paragraph_start, first_ordered_marker_len,
     is_block_level_name, is_heading_underline, is_rule, leading_indent, line_opens_block, opens_block,
 };
-pub use djot::separate_djot_code_spans;
+pub use djot::{hold_djot_code_spans, separate_djot_code_spans};
+pub use fences::keep_fences_on_their_lines;
 
 /// Whether `text` ends in a `!` that no backslash escapes: a link written after it reads as an
 /// image (issue #1017).

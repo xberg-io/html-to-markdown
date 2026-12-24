@@ -518,14 +518,8 @@ impl TableWalk {
             CellKind::Caption => {
                 let text = active.text.trim();
                 if !text.is_empty() {
-                    // ~keep A mark beside a code block stands on the line of its fence, which then
-                    // ~keep is no fence.
-                    let holds_pre = site.dom_context.pre_holders.contains(&active.spec.node.get_inner());
                     if matches!(self.mode, Mode::Flat) {
                         append_flat(&mut self.text, text, site.options.br_in_tables);
-                    } else if holds_pre {
-                        self.text.push_str(text);
-                        self.text.push_str("\n\n");
                     } else {
                         self.text.push(site.options.strong_em_symbol);
                         self.text.push_str(&text.replace('-', r"\-"));
