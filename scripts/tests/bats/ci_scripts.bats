@@ -155,7 +155,7 @@ script() {
   xberg_stub_trace cargo
   script scripts/ci/wasm/test-wasm-rust.sh
   xberg_assert_status 0
-  xberg_assert_trace 'cargo test'
+  xberg_assert_trace 'cargo test --no-fail-fast'
   xberg_stub_exit cargo 44
   script scripts/ci/wasm/test-wasm-rust.sh
   xberg_assert_status 44

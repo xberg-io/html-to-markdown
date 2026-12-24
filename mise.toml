@@ -169,7 +169,7 @@ run = "cargo fmt --all --check"
 
 [tasks."rust:e2e:test"]
 description = "Run Rust E2E tests in e2e/rust directory"
-run = "cargo test --manifest-path e2e/rust/Cargo.toml"
+run = "cargo test --no-fail-fast --manifest-path e2e/rust/Cargo.toml"
 
 # ---- Node --------------------------------------------------------------------------------------
 
