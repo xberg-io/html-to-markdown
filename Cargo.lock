@@ -1389,7 +1389,7 @@ checksum = "d45ed4d99334da2a2f221504e8ffc8ad09baf2a452b154465a976bfde697b004"
 
 [[package]]
 name = "html-to-markdown-bench"
-version = "4.1.1"
+version = "4.2.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -1407,7 +1407,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-cli"
-version = "4.1.1"
+version = "4.2.0"
 dependencies = [
  "assert_cmd",
  "base64",
@@ -1429,7 +1429,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-ffi"
-version = "4.1.1"
+version = "4.2.0"
 dependencies = [
  "cbindgen",
  "html-to-markdown-rs",
@@ -1441,7 +1441,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-node"
-version = "4.1.1"
+version = "4.2.0"
 dependencies = [
  "html-to-markdown-rs",
  "napi",
@@ -1453,7 +1453,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-php"
-version = "4.1.1"
+version = "4.2.0"
 dependencies = [
  "ext-php-rs",
  "html-to-markdown-rs",
@@ -1463,7 +1463,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-py"
-version = "4.1.1"
+version = "4.2.0"
 dependencies = [
  "async-trait",
  "html-to-markdown-rs",
@@ -1476,7 +1476,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-rs"
-version = "4.1.1"
+version = "4.2.0"
 dependencies = [
  "ahash",
  "astral-html",
@@ -1507,7 +1507,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-rs-dart"
-version = "4.1.1"
+version = "4.2.0"
 dependencies = [
  "async-trait",
  "flutter_rust_bridge",
@@ -1519,7 +1519,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-rs-jni"
-version = "4.1.1"
+version = "4.2.0"
 dependencies = [
  "async-trait",
  "base64",
@@ -1533,7 +1533,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-rs-swift"
-version = "4.1.1"
+version = "4.2.0"
 dependencies = [
  "html-to-markdown-ffi",
  "html-to-markdown-rs",
@@ -1548,7 +1548,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-wasm"
-version = "4.1.1"
+version = "4.2.0"
 dependencies = [
  "futures-util",
  "getrandom 0.2.17",

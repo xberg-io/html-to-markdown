@@ -10,7 +10,7 @@
     }
   ],
   "name": "@xberg-io/html-to-markdown",
-  "version": "4.1.1",
+  "version": "4.2.0",
   "description": "High-performance HTML to Markdown converter",
   "license": "MIT",
   "repository": {
@@ -35,13 +35,13 @@
     "*.node"
   ],
   "optionalDependencies": {
-    "@xberg-io/html-to-markdown-darwin-arm64": "4.1.1",
-    "@xberg-io/html-to-markdown-linux-arm64-gnu": "4.1.1",
-    "@xberg-io/html-to-markdown-linux-arm64-musl": "4.1.1",
-    "@xberg-io/html-to-markdown-linux-x64-gnu": "4.1.1",
-    "@xberg-io/html-to-markdown-linux-x64-musl": "4.1.1",
-    "@xberg-io/html-to-markdown-win32-arm64-msvc": "4.1.1",
-    "@xberg-io/html-to-markdown-win32-x64-msvc": "4.1.1"
+    "@xberg-io/html-to-markdown-darwin-arm64": "4.2.0",
+    "@xberg-io/html-to-markdown-linux-arm64-gnu": "4.2.0",
+    "@xberg-io/html-to-markdown-linux-arm64-musl": "4.2.0",
+    "@xberg-io/html-to-markdown-linux-x64-gnu": "4.2.0",
+    "@xberg-io/html-to-markdown-linux-x64-musl": "4.2.0",
+    "@xberg-io/html-to-markdown-win32-arm64-msvc": "4.2.0",
+    "@xberg-io/html-to-markdown-win32-x64-msvc": "4.2.0"
   },
   "napi": {
     "packageName": "@xberg-io/html-to-markdown",

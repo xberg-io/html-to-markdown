@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-23
+
+### Changed
+
+- **Breaking (Elixir):** `ConversionResult`, `HtmlMetadata`, `DocumentMetadata` and `TableGrid` are now returned as
+  their `%HtmlToMarkdown.*{}` structs instead of plain maps. `result.content` and map patterns still work;
+  `result[:content]`, `Enum` functions and `==` against a plain map do not.
+- **Breaking (Elixir):** the `preprocessing` field of `%ConversionOptions{}` now defaults to `:"$alef_default"`, which
+  selects the core default, instead of `nil`.
+- Dart: `createHtmlVisitor` no longer requires every callback. An omitted one uses the Rust default.
+- Swift: a visitor reply that cannot be decoded now logs a warning and uses the default instead of crashing.
+- Regenerate every binding, stub, docs and e2e suite on alef 1.0.2.
+
+### Added
+
+- Python: `ConversionResult` and the other native classes that have `from_json` also have `to_json()`.
+- Node: `conversionOptionsDefault`, `preprocessingOptionsDefault`, `nodeContextWithOwnedAttributes` and
+  `nodeContextIntoOwned` are exported.
+
 ### Fixed
 
 - A literal `!` before a link no longer turns the link into an image. The `!` is now written as `\!` whenever it

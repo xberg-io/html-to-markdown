@@ -4,7 +4,7 @@
 version = 1
 ai_rulez_version = '5.20.0'
 scope = 'all'
-tree = 'sha256:4081a1351574f489d763d54664b77f0354fcf9378ea0fdc5f23a0e9f7b48d29e'
+tree = 'sha256:ccd5663e91589721f0f5b52c6e445ed5cf1ed0b8188cf59a48fdb48db1f20c5f'
 
 [[include]]
 name = 'xberg-bindings'
@@ -213,37 +213,37 @@ digest = 'sha256:e1b07fab8f2d2b4e451704aa3e3dc7f229553ff64efc80060bc128a107837e6
 name = 'html-to-markdown'
 source = 'skills/html-to-markdown'
 commit = ''
-digest = 'sha256:952d408601a0a1054d046c299ad830856abf6034991103850d5dcf26dd3e18cc'
+digest = 'sha256:8c3eadde13c679053345bad364a2a11619c42ec436e6766de9296d357b4d2d63'
 
 [[served]]
 name = 'html-to-markdown-converting-html'
 source = 'skills/html-to-markdown-converting-html'
 commit = ''
-digest = 'sha256:031c59b5805c31d94d08a4d84ad08e033ec135ae5e1b19ecef29a6635d5fb9d1'
+digest = 'sha256:de416ccb2a422f3c2ae95a55efec8db76e63bb3253ac9de49977a73e0a161af7'
 
 [[served]]
 name = 'html-to-markdown-extracting-metadata'
 source = 'skills/html-to-markdown-extracting-metadata'
 commit = ''
-digest = 'sha256:5407acb16bcca4acd46f8e259f3ac5fd63406465f383411898d3872bf556a5c7'
+digest = 'sha256:b7b4262516091998bd885198c7531d393ada7a38a0bb86b293ebefd0c43a637b'
 
 [[served]]
 name = 'html-to-markdown-extracting-tables'
 source = 'skills/html-to-markdown-extracting-tables'
 commit = ''
-digest = 'sha256:031853404171391859ab1dc8c1d67a89d2357bf16690d782782c967a9406b3a7'
+digest = 'sha256:a852218085d71eca0d345bf30e947696749b70bf4a9629d4ec9469bfe3225066'
 
 [[served]]
 name = 'html-to-markdown-fetching-and-converting-urls'
 source = 'skills/html-to-markdown-fetching-and-converting-urls'
 commit = ''
-digest = 'sha256:ec0f689875fdea22ccb46f982fbca81240905b0d010de8d7526051bbacf1f1cd'
+digest = 'sha256:cf4289a7a9ed28320c752fdcf91d817a8004dc78315630ae0d1398f524f0d401'
 
 [[served]]
 name = 'html-to-markdown-using-the-mcp-server'
 source = 'skills/html-to-markdown-using-the-mcp-server'
 commit = ''
-digest = 'sha256:1ea576b9c7f6d1676e91081993435b8f6c3697fa4f2359c6c0b1154bf910ed7f'
+digest = 'sha256:76c8a0718118564c868266c42e7bc303be67260d2943bf49d5deec77f5b0739e'
 
 [[served]]
 name = 'incremental-approach'
@@ -291,145 +291,145 @@ digest = 'sha256:2700d984ba10baa2e16ed19b48cc8fd5f7351776f2ce03f6712394d3912f91c
 name = 'plugin.hermes.package.src.html_to_markdown_hermes_plugin.skills.html-to-markdown'
 source = 'plugin/.hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown'
 commit = ''
-digest = 'sha256:ff566ef008582f4be2ae4dc376cc57980092d4bbe93f24bb99d535f498b8e76c'
+digest = 'sha256:ad8f6666fe44bcd213dd49afaf866e90582c15e4c003c3789ea817ba21a211ad'
 
 [[served]]
 name = 'plugin.hermes.package.src.html_to_markdown_hermes_plugin.skills.html-to-markdown-converting-html'
 source = 'plugin/.hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-converting-html'
 commit = ''
-digest = 'sha256:256c7e51676b9c6d0c9b8936e36af34c60618e5f4ffef024794c87915c765fb6'
+digest = 'sha256:eb81b5b5da29580465b0a9c1a0c486315f85bccd79ad10fab6179caa3c6f4e85'
 
 [[served]]
 name = 'plugin.hermes.package.src.html_to_markdown_hermes_plugin.skills.html-to-markdown-extracting-metadata'
 source = 'plugin/.hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-extracting-metadata'
 commit = ''
-digest = 'sha256:45fbbb61df105d0605eff33c6cfbd52172da60512b4455134c659cd1488db417'
+digest = 'sha256:daa910cfa49115cc6c0d70ec7638ee4699f921e9df1c20a8509595d497771097'
 
 [[served]]
 name = 'plugin.hermes.package.src.html_to_markdown_hermes_plugin.skills.html-to-markdown-extracting-tables'
 source = 'plugin/.hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-extracting-tables'
 commit = ''
-digest = 'sha256:d858cf813fc83759a0a532132576d73f273b8eecd5821fe66fed5b40bd36e426'
+digest = 'sha256:af3c5f710e7a4d873babcd5ce4ec0df1e1549a4e83bfeadb47a1a728afd0a32c'
 
 [[served]]
 name = 'plugin.hermes.package.src.html_to_markdown_hermes_plugin.skills.html-to-markdown-fetching-and-converting-urls'
 source = 'plugin/.hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-fetching-and-converting-urls'
 commit = ''
-digest = 'sha256:b5d7cdd1702e705ebb4dca07af26c590b31186e26b96a5c994bae0b6069c5f06'
+digest = 'sha256:999ecea03ecc7092a6278f6f21d4187b33111513f1e2f4d5afb10ecfc16418a6'
 
 [[served]]
 name = 'plugin.hermes.package.src.html_to_markdown_hermes_plugin.skills.html-to-markdown-using-the-mcp-server'
 source = 'plugin/.hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-using-the-mcp-server'
 commit = ''
-digest = 'sha256:6afba87318546ac062d9580c966f4be355836d4cb47abadfac7a2de226a06759'
+digest = 'sha256:05220a5b2ac155a1e4686d3c2adcddf673f75faa1d39575175a6c4431aa723b0'
 
 [[served]]
 name = 'plugin.hermes.plugins.html-to-markdown.skills.html-to-markdown'
 source = 'plugin/.hermes/plugins/html-to-markdown/skills/html-to-markdown'
 commit = ''
-digest = 'sha256:c9e865ba70e621a4fe66a1b6a7ce4b45cfb6048832df94187f6909035334649b'
+digest = 'sha256:589b42572d7f3fb21a663804ce08e2f0b0c79edbddba85d81a06bc56c1a07452'
 
 [[served]]
 name = 'plugin.hermes.plugins.html-to-markdown.skills.html-to-markdown-converting-html'
 source = 'plugin/.hermes/plugins/html-to-markdown/skills/html-to-markdown-converting-html'
 commit = ''
-digest = 'sha256:9219fad0a613f69f812c2e7db92a8a259a14d4eae1d62c5a641d5e4551dfa824'
+digest = 'sha256:79d3684355a26fde3b2934b2a6d20f27cd1a750e73be1c8b1638ae4a9b33d22c'
 
 [[served]]
 name = 'plugin.hermes.plugins.html-to-markdown.skills.html-to-markdown-extracting-metadata'
 source = 'plugin/.hermes/plugins/html-to-markdown/skills/html-to-markdown-extracting-metadata'
 commit = ''
-digest = 'sha256:b81a353a7f7d140087d459763abf14548f428771c0f7c3ebaa2ac3daaa105f73'
+digest = 'sha256:d70e720da55f2dc18241eb425c5d6db29a94228ba6888b1f622fc11fb251d639'
 
 [[served]]
 name = 'plugin.hermes.plugins.html-to-markdown.skills.html-to-markdown-extracting-tables'
 source = 'plugin/.hermes/plugins/html-to-markdown/skills/html-to-markdown-extracting-tables'
 commit = ''
-digest = 'sha256:2e3052207d33167b3ea800d1e73228e75e1beade65f9164c6dfe2cc553974c6f'
+digest = 'sha256:e9051b86043436c30fdc9e9accc387e1e7fb3680753abda6671626f9925fdb82'
 
 [[served]]
 name = 'plugin.hermes.plugins.html-to-markdown.skills.html-to-markdown-fetching-and-converting-urls'
 source = 'plugin/.hermes/plugins/html-to-markdown/skills/html-to-markdown-fetching-and-converting-urls'
 commit = ''
-digest = 'sha256:e69c4812ab398c5260b2789f557d9645938bf6e5b1eacf55c2958ce08dca536a'
+digest = 'sha256:d54c2ca1b03f9e3f0a8d211ff52c10fc207c806b7cf5b9a86e07f0aae9122c01'
 
 [[served]]
 name = 'plugin.hermes.plugins.html-to-markdown.skills.html-to-markdown-using-the-mcp-server'
 source = 'plugin/.hermes/plugins/html-to-markdown/skills/html-to-markdown-using-the-mcp-server'
 commit = ''
-digest = 'sha256:c0bbc00977490306cf26765d9b80af50f2002b072ee9ff377affa51cc8b9362b'
+digest = 'sha256:759a78bff6364ebd008758745b0e4d9699c6b36f69780d6ad22efef30b6c316e'
 
 [[served]]
 name = 'plugin.opencode.skills.html-to-markdown'
 source = 'plugin/.opencode/skills/html-to-markdown'
 commit = ''
-digest = 'sha256:89a0d3a9731ac0d52ec65cdbff495714faa4d9030e9f830e80841acb89be68f0'
+digest = 'sha256:ccb625d900362a21729f52c115cecd064bf157c8a0768fe02cf5caf05fffac23'
 
 [[served]]
 name = 'plugin.opencode.skills.html-to-markdown-converting-html'
 source = 'plugin/.opencode/skills/html-to-markdown-converting-html'
 commit = ''
-digest = 'sha256:9299bb2892418a7620fd60be23152eb13e3c6ec6b95dd6216ab56d71a43e7e24'
+digest = 'sha256:22786415bcab6eda49d6f65096aab6254c5dc75bc6d17235dfcfb69f4d9cfe01'
 
 [[served]]
 name = 'plugin.opencode.skills.html-to-markdown-extracting-metadata'
 source = 'plugin/.opencode/skills/html-to-markdown-extracting-metadata'
 commit = ''
-digest = 'sha256:ade1e1aa9b20a6005b722477c2bb9b6590e9835ebd25c4ffa14e28c9a01775f1'
+digest = 'sha256:8441ea376c0fa2c3b2e27faba1069c0587b28e05a93e160baa52f0648fc64fb5'
 
 [[served]]
 name = 'plugin.opencode.skills.html-to-markdown-extracting-tables'
 source = 'plugin/.opencode/skills/html-to-markdown-extracting-tables'
 commit = ''
-digest = 'sha256:5c62f292edaa12a6d5e3649a01906a5a8fdd639d4539266694067cdbdb26b984'
+digest = 'sha256:09967d765539d605b41c33a978b0ed1363e72f62e8795c2412867306202cc502'
 
 [[served]]
 name = 'plugin.opencode.skills.html-to-markdown-fetching-and-converting-urls'
 source = 'plugin/.opencode/skills/html-to-markdown-fetching-and-converting-urls'
 commit = ''
-digest = 'sha256:5005a74eaa6cd453d333fc07b4dc3ecc1e961dec6f94049ec8326c333f124998'
+digest = 'sha256:9a6f98e99a2852b77603ed7e0f9fa4a44ba43b684077a197ebe40a23d8f08eb5'
 
 [[served]]
 name = 'plugin.opencode.skills.html-to-markdown-using-the-mcp-server'
 source = 'plugin/.opencode/skills/html-to-markdown-using-the-mcp-server'
 commit = ''
-digest = 'sha256:dc7a8b37d8601399b43fa89b915d47cfbdbbfe97472943371ed928b92c4c9e53'
+digest = 'sha256:2d1cf9619c272b307a8035ab4c93b78d91bdf1fa5decaced10f379c89768001c'
 
 [[served]]
 name = 'plugin.skills.html-to-markdown'
 source = 'plugin/skills/html-to-markdown'
 commit = ''
-digest = 'sha256:ee8b0d47ded6d685269eef5dae653ef594a6e2bbe7f13f1a0b3414d3614635b7'
+digest = 'sha256:c37b9f44af106184cb88d4f2d03800a1cb1bc7b2af9c75d7781d4bc9bc55f55a'
 
 [[served]]
 name = 'plugin.skills.html-to-markdown-converting-html'
 source = 'plugin/skills/html-to-markdown-converting-html'
 commit = ''
-digest = 'sha256:328c50c601dcda1ebf5dd11daec1db8c399e842dda5a7bf847f69e0c91234bfd'
+digest = 'sha256:a49a3986f65f779b7153575cfd7a5160869ceafa7c2c80b62750102ef8f5f284'
 
 [[served]]
 name = 'plugin.skills.html-to-markdown-extracting-metadata'
 source = 'plugin/skills/html-to-markdown-extracting-metadata'
 commit = ''
-digest = 'sha256:c678fa2116f2fd551a744e5d6b8b6281b6eb0e1e01daf9f1e8b1381566cea8f6'
+digest = 'sha256:b2abe3b5c8a3e59b9a94ed79bc2462926d092555ecedca7d395cb360a3f979fa'
 
 [[served]]
 name = 'plugin.skills.html-to-markdown-extracting-tables'
 source = 'plugin/skills/html-to-markdown-extracting-tables'
 commit = ''
-digest = 'sha256:07d2f3e27c3755d99d443ba935949a35683e99e5c6c1fa469016b475f4b41a48'
+digest = 'sha256:4e6e81cc59d813555641f4807ab0784b0bf926d0d934cfced574ed0690b93067'
 
 [[served]]
 name = 'plugin.skills.html-to-markdown-fetching-and-converting-urls'
 source = 'plugin/skills/html-to-markdown-fetching-and-converting-urls'
 commit = ''
-digest = 'sha256:51e9d3e327bf2fba2b69e7bcdd75751bc97e7bb99c91221a05c2dad8efdb4259'
+digest = 'sha256:30beb98f3b4f398b073ac95241f68858d01e0b5a3f566d79c1c218879eb433b2'
 
 [[served]]
 name = 'plugin.skills.html-to-markdown-using-the-mcp-server'
 source = 'plugin/skills/html-to-markdown-using-the-mcp-server'
 commit = ''
-digest = 'sha256:683e605671d85cb739faab67ea328fde7b2568c9d7fc20a4bfbcfd9155e75332'
+digest = 'sha256:4e551586564f11711ca0aee53d854bdfd4a0f611f380c3ce877b1b2e8e358ff0'
 
 [[served]]
 name = 'poly-lint-format'

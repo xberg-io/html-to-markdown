@@ -33,7 +33,7 @@ let package = Package(
     // sibling RustBridge target below and link against this binary.
     .binaryTarget(
       name: "RustBridgeBinary",
-      url: "https://github.com/xberg-io/html-to-markdown/releases/download/v4.1.1/HtmlToMarkdown-rs.artifactbundle.zip",
+      url: "https://github.com/xberg-io/html-to-markdown/releases/download/v4.2.0/HtmlToMarkdown-rs.artifactbundle.zip",
       checksum: "01931b51710f83f7b4ce12074b31bd4ace37a3d688a8dcd727703c8167dc62a7"
     ),
     // RustBridge: Swift wrapper module owning the swift-bridge generated
