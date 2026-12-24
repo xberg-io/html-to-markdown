@@ -32,8 +32,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   blocks and the links and images the converter writes are unchanged.
 - A space is written between a backtick and a code span that follows it, so their runs cannot merge. Two adjacent
   code elements whose content ends in a backslash or holds a backtick could turn into live HTML.
-- An element that writes a mark on the line of its content (`b`, `em`, `var`, `abbr`, `summary` and the like) now
-  writes no mark around a `<pre>`. The mark broke the fence and left the code as live markup.
+- An element that writes a mark on the line of its content (`b`, `em`, `var`, `abbr`, `summary` and the like) no
+  longer breaks the fence of a `<pre>` inside it: the mark is written on a line of its own, or not at all
+  (indented style, table captions). A mark beside the fence left the code as live markup.
+- With `code_block_style` set to `Indented` or `Tildes`, a `<pre>` in a heading or a link is written as a backtick
+  code span. It was written as live markup.
 - Djot front matter writes `<`, backtick, `[`, `]`, `{`, `}` and `~` as YAML escapes.
 - In Djot, `{}` is written between a code span and an escape or `{=` that follows it. Some Djot readers ignore a
   backslash in that position.
