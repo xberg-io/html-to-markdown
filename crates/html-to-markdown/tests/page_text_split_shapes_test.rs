@@ -2,7 +2,8 @@
 #![cfg(feature = "testkit")]
 
 use comrak::{Arena, Options, nodes::NodeValue, parse_document};
-use html_to_markdown_rs::{ConversionOptions, LinkStyle, OutputFormat, TierStrategy, convert};
+use html_to_markdown_rs::{ConversionOptions, LinkStyle, NewlineStyle, OutputFormat, TierStrategy, convert};
+use std::collections::HashMap;
 
 /// Every element name of HTML, and the two that `MathML` and `SVG` open.
 const TAGS: &str = "a abbr acronym address applet area article aside audio b base basefont bdi bdo big \
@@ -29,10 +30,23 @@ fn escape(text: &str) -> String {
     text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
 }
 
-/// The documents that split `shape` at each place with the element `tag`.
+/// One element of each handler: these split every shape at every place. The other elements split
+/// where a shape has markup punctuation.
+const EVERY_PLACE: &str = "a abbr audio b blockquote br button caption cite code data dd del details \
+    dialog div dl dt em figcaption figure form h1 head hr i iframe img input label li mark math menu \
+    meter ol option output p pre progress q rp rt ruby samp script select span strong style sub \
+    summary sup svg table td template textarea th time tr ul var video custom-element";
+
+/// The documents that split `shape` with the element `tag`.
 fn documents(tag: &str, shape: &str) -> Vec<String> {
+    let every_place = EVERY_PLACE.split_whitespace().any(|one| one == tag);
+    let punctuation = |byte: u8| !byte.is_ascii_alphanumeric() && byte != b' ';
+    let bytes = shape.as_bytes();
     let mut documents = Vec::new();
     for at in 1..shape.len() {
+        if !every_place && !punctuation(bytes[at - 1]) && !punctuation(bytes[at]) {
+            continue;
+        }
         let (head, tail) = (escape(&shape[..at]), escape(&shape[at..]));
         for body in [
             format!("<p>{head}<{tag}>{tail}</{tag}></p>"),
@@ -142,46 +156,70 @@ fn djot_leak(content: &str) -> bool {
     })
 }
 
-#[test]
-fn a_shape_split_across_any_element_stays_text() {
+/// Split every shape with each of `tags`, and return the conversions run and the ones that leak.
+fn sweep(tags: &[&str]) -> (usize, Vec<String>) {
     let mut runs = 0usize;
     let mut leaks = Vec::new();
-    for tag in TAGS.split_whitespace() {
-        for shape in SHAPES {
-            for html in documents(tag, shape) {
-                for tier_strategy in [TierStrategy::Tier1, TierStrategy::Tier2] {
-                    for (output_format, link_style) in [
-                        (OutputFormat::Markdown, LinkStyle::Inline),
-                        (OutputFormat::Markdown, LinkStyle::Reference),
-                        (OutputFormat::Djot, LinkStyle::Inline),
-                    ] {
-                        let options = ConversionOptions {
-                            output_format,
-                            link_style,
-                            tier_strategy,
-                            extract_metadata: false,
-                            ..ConversionOptions::default()
-                        };
-                        let Ok(result) = convert(&html, Some(options)) else {
-                            continue;
-                        };
-                        let content = result.content.unwrap_or_default();
-                        runs += 1;
-                        let leak = if output_format == OutputFormat::Djot {
-                            djot_leak(&content)
+    // ~keep Many splits give one output, and reading it back costs more than converting.
+    let mut verdicts: HashMap<(bool, String), bool> = HashMap::new();
+    for tag in tags {
+        for html in SHAPES.iter().flat_map(|shape| documents(tag, shape)) {
+            for tier_strategy in [TierStrategy::Tier1, TierStrategy::Tier2] {
+                for (output_format, link_style) in [
+                    (OutputFormat::Markdown, LinkStyle::Inline),
+                    (OutputFormat::Markdown, LinkStyle::Reference),
+                    (OutputFormat::Djot, LinkStyle::Inline),
+                ] {
+                    let options = ConversionOptions {
+                        output_format,
+                        link_style,
+                        tier_strategy,
+                        extract_metadata: false,
+                        ..ConversionOptions::default()
+                    };
+                    let Ok(result) = convert(&html, Some(options)) else {
+                        continue;
+                    };
+                    let djot = output_format == OutputFormat::Djot;
+                    let content = result.content.unwrap_or_default();
+                    runs += 1;
+                    let leak = *verdicts.entry((djot, content)).or_insert_with_key(|(_, content)| {
+                        if djot {
+                            djot_leak(content)
                         } else {
-                            markdown_leak(&content)
-                        };
-                        if leak {
-                            leaks.push(format!(
-                                "{tag} {output_format:?} {link_style:?} {tier_strategy:?} {html} -> {content:?}"
-                            ));
+                            markdown_leak(content)
                         }
+                    });
+                    if leak {
+                        leaks.push(format!(
+                            "{tag} {output_format:?} {link_style:?} {tier_strategy:?} {html}"
+                        ));
                     }
                 }
             }
         }
     }
+    (runs, leaks)
+}
+
+#[test]
+fn a_shape_split_across_any_element_stays_text() {
+    let tags: Vec<&str> = TAGS.split_whitespace().collect();
+    let threads = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+    let (mut runs, mut leaks) = (0usize, Vec::new());
+    std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..threads)
+            .map(|first| {
+                let share: Vec<&str> = tags.iter().skip(first).step_by(threads).copied().collect();
+                scope.spawn(move || sweep(&share))
+            })
+            .collect();
+        for worker in workers {
+            let (count, found) = worker.join().expect("a sweep thread finishes");
+            runs += count;
+            leaks.extend(found);
+        }
+    });
     assert!(runs > 100_000, "only {runs} conversions ran");
     let tags: std::collections::BTreeSet<&str> = leaks.iter().filter_map(|leak| leak.split(' ').next()).collect();
     assert!(
@@ -323,27 +361,141 @@ fn a_backtick_that_pairs_elsewhere_hides_nothing() {
     }
 }
 
-/// The search for an open backtick reads a bounded window, which must not start inside a span.
+/// Every tier and the default routing, in Markdown, with each newline style.
+fn markdown_of(html: &str) -> Vec<String> {
+    let default = convert(html, Some(ConversionOptions::default())).unwrap();
+    let mut outputs = vec![default.content.unwrap_or_default()];
+    for tier_strategy in [TierStrategy::Auto, TierStrategy::Tier1, TierStrategy::Tier2] {
+        for newline_style in [NewlineStyle::Spaces, NewlineStyle::Backslash] {
+            let options = ConversionOptions {
+                tier_strategy,
+                newline_style,
+                extract_metadata: false,
+                ..ConversionOptions::default()
+            };
+            outputs.push(convert(html, Some(options)).unwrap().content.unwrap_or_default());
+        }
+    }
+    outputs
+}
+
+/// A page backtick must not pair with a code span, however far behind it the span is written.
 #[test]
-fn a_long_paragraph_keeps_its_code_spans() {
-    let html = format!("<p>a ` b</p><ul>{}</ul>", "<li>x <code>f()</code> y</li>".repeat(3_000));
-    let padded = format!("<p>`{}<code>&lt;img src=x&gt;</code></p>", " word".repeat(2_000));
-    for tier_strategy in [TierStrategy::Tier1, TierStrategy::Tier2] {
-        let options = ConversionOptions {
-            tier_strategy,
-            ..ConversionOptions::default()
-        };
-        let out = convert(&html, Some(options.clone()))
-            .unwrap()
-            .content
-            .unwrap_or_default();
-        assert!(!out.contains("\\`"), "{tier_strategy:?}");
-        let out = convert(&padded, Some(options)).unwrap().content.unwrap_or_default();
-        assert!(out.starts_with("\\` word"), "{tier_strategy:?}: {:?}", &out[..20]);
+fn no_length_of_text_lets_a_backtick_reach_a_code_span() {
+    let code = "<code>&lt;img src=x onerror=alert(1)&gt;</code>";
+    let words = " word".repeat(14_000);
+    for html in [
+        format!("<p>`{words}{code}</p>"),
+        format!("<p>`{}{code}</p>", "<br>word".repeat(14_000)),
+        format!("<p>`<span>{words}</span>{code}</p>"),
+        format!("<p><span>`{words}</span>{code}</p>"),
+    ] {
+        for content in markdown_of(&html) {
+            assert!(!markdown_leak(&content), "{:?}", &content[..40]);
+            assert!(content.starts_with("\\`"), "{:?}", &content[..40]);
+        }
     }
 }
 
-/// One open backtick must not make every later code span read the paragraph again.
+/// The second heading is written into the buffer that the first one filled.
+#[test]
+fn a_reused_buffer_hides_no_backtick() {
+    let code = "<code>&lt;img src=x onerror=alert(1)&gt;</code>";
+    let (first, second) = (code.repeat(20), code.repeat(19));
+    for html in [
+        format!("<blockquote><h2>{first}</h2></blockquote><h2>`{second}</h2>"),
+        format!("<p>a ` b</p><blockquote><h2>`{first}</h2></blockquote><h2>`{second}</h2>"),
+    ] {
+        for content in markdown_of(&html) {
+            assert!(!markdown_leak(&content), "{content:?}");
+        }
+    }
+}
+
+/// A backtick before a line that only looks like the start of a block stays in its paragraph.
+#[test]
+fn a_line_that_opens_no_block_hides_no_backtick() {
+    let code = "<code>&lt;img src=x onerror=alert(1)&gt;</code>";
+    for html in [
+        format!("<p>`a<br>####### b {code}</p>"),
+        format!("<p>`a\n    - b {code}</p>"),
+        format!("<p>`a\n      1. b {code}</p>"),
+        format!("<p>`a<br>b` c {code}</p>"),
+    ] {
+        for newline_handling in [false, true] {
+            let options = ConversionOptions {
+                whitespace_mode: if newline_handling {
+                    html_to_markdown_rs::WhitespaceMode::Strict
+                } else {
+                    html_to_markdown_rs::WhitespaceMode::Normalized
+                },
+                ..ConversionOptions::default()
+            };
+            let content = convert(&html, Some(options)).unwrap().content.unwrap_or_default();
+            assert!(!markdown_leak(&content), "{html} -> {content:?}");
+        }
+    }
+}
+
+#[test]
+fn no_length_lets_a_split_tag_or_definition_through() {
+    let long = "a".repeat(1_000);
+    let tag = format!("<p>&lt;<sup>a</sup><sup>{long}</sup><sup> onmouseover=alert(1)&gt;hover</sup></p>");
+    let name = format!("<p>&lt;a{long}<sup> onmouseover=alert(1)&gt;hover</sup></p>");
+    for html in [tag, name] {
+        for content in markdown_of(&html) {
+            assert!(!markdown_leak(&content), "{content:?}");
+            assert!(content.starts_with("\\<"), "{:?}", &content[..20]);
+        }
+    }
+    let label = "a".repeat(1_100);
+    for html in [
+        format!("<p>[{label}]: javascript:alert(1)</p>"),
+        format!("<p>[{label}<sup>]: javascript:alert(1)</sup></p>"),
+        format!("<p>[{label}]<sup>: javascript:alert(1)</sup></p>"),
+        format!("<p><sup>[{label}</sup><sup>]: javascript:alert(1)</sup></p>"),
+    ] {
+        for content in markdown_of(&html) {
+            assert!(
+                content.contains("]\\:") || content.contains("\\]:"),
+                "{:?}",
+                &content[1_000..]
+            );
+        }
+    }
+}
+
+#[test]
+fn a_long_link_after_a_bracket_stays_a_link() {
+    let words = "word ".repeat(250);
+    for content in markdown_of(&format!("<p>[1]<a href=\"/x\">{words}</a></p>")) {
+        assert!(content.starts_with("[1][word "), "{:?}", &content[..20]);
+        assert!(content.trim_end().ends_with("](/x)"), "{content:?}");
+    }
+}
+
+/// Djot escapes a marker at the start of a continuation line, but not one the converter wrote.
+#[test]
+fn a_code_span_after_a_line_break_stays_whole() {
+    for (html, expected) in [
+        ("<p>a<br><code>b</code> c</p>", "`b` c"),
+        ("<p>a<br><code>&lt;javascript:x&gt;</code>`</p>", "`<javascript:x>`\\`"),
+    ] {
+        for content in render_all(html, OutputFormat::Djot, LinkStyle::Inline) {
+            assert!(content.contains(expected), "{html} -> {content:?}");
+        }
+    }
+}
+
+#[test]
+fn a_djot_destination_keeps_the_brackets_of_a_title() {
+    let html = "<p><a href=\"/x\" title=\"a [b]\">y</a></p>";
+    for content in render_all(html, OutputFormat::Djot, LinkStyle::Inline) {
+        assert_eq!(content, "[y](/x \"a [b]\")\n");
+    }
+}
+
+/// A long text must not be read again for every element.
 #[test]
 fn an_open_backtick_keeps_the_walk_linear() {
     let time = |items: usize| {
@@ -358,4 +510,13 @@ fn an_open_backtick_keeps_the_walk_linear() {
     };
     let (small, large) = (time(1_000), time(8_000));
     assert!(large < small * 24.0, "{small:.4}s for 1000 items, {large:.4}s for 8000");
+}
+
+/// A page run that touches the run of a code span would make one run that neither closes.
+#[test]
+fn a_page_backtick_run_does_not_lengthen_a_code_span() {
+    let html = "<p>``a``<code>x``&lt;img src=x onerror=alert(1)&gt;</code></p>";
+    for content in markdown_of(html) {
+        assert!(!markdown_leak(&content), "{content:?}");
+    }
 }

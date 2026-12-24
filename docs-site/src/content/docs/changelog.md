@@ -9,6 +9,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Attribute values can no longer become markup in Markdown or Djot output (GHSA-cj6q-7rch-8p8w). In text taken
+  from an attribute (link labels from `aria-label`, `title` or hidden content, media labels, `abbr` titles, image
+  `alt`, SVG labels) and in link and image titles, every `<`, backtick, `[` and `]` (and `{` in Djot and titles) is
+  now written with a backslash (a title in Djot output keeps `[` and `]` unless it spells a link or holds `)`), so
+  output such as `[see \[1\]](url)` replaces `[see [1]](url)` and renders the same.
+- In destinations `<` is percent-encoded; Djot output also encodes the brackets of a destination that spells a link.
+  Reference definitions now write an empty or unbalanced destination in a form a reader accepts. A line end in a
+  title is written as a space. `<...>` autolinks are written only around a real autolink. A code block language
+  that could open markup is dropped.
+- Metadata front matter writes `<` as the YAML escape `\x3C` (and `[`, `]` as `\x5B`, `\x5D` in a value that
+  spells a link), so the front matter holds no markup and YAML reads the same values.
+- A `<script>` now ends where a browser ends it. After `<!--` and `<script`, a `</script>` is script text, and
+  text that stays inside the script no longer appears in the output.
+- **Output change:** page text that spells a link or an image is now escaped by default, without `escape_misc`
+  (GHSA-cj6q-7rch-8p8w). A backslash is written in `](`, `][` and `![` (`[click]\(url)`, `[1]\[2]`, `!\[note]`),
+  before a `<` that starts a tag or an autolink or whose word ends its element (`\<https://example.com>`,
+  `\<a@example.com>`), in a `[label]:` reference definition of any length (`[label]\: url`) and, in Djot, before a
+  `{` that can start an attribute set or raw syntax (`\{.class}`, `\{=html}`), also when elements split these
+  shapes. A page backtick that no run on its line closes is written as ``\` ``. A space is written where a page
+  backtick run would touch that of a code span. Apart from that space the rendered text is the same. Other prose,
+  code spans, code blocks and the links and images the converter writes are unchanged.
+- In Djot, page text can no longer attach attributes, such as event handlers, to the element before it.
+
+### Fixed
+
+- In Djot output a code span or code block after a line break is no longer escaped, which broke it.
+
 ## [4.2.0] - 2026-12-24
 
 ### Changed

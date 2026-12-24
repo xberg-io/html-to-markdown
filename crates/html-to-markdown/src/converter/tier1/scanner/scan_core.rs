@@ -180,8 +180,12 @@ impl<'a> Tier1Scanner<'a> {
     }
 
     fn emit_literal_lt(&mut self) -> Result<(), BailReason> {
-        // ~keep An element right after this `<` can complete it, which Tier-2 checks.
-        if self.bytes.get(self.pos + 1) == Some(&b'<') {
+        // ~keep Before anything but white space the `<` can open markup, which Tier-2 decides.
+        if self
+            .bytes
+            .get(self.pos + 1)
+            .is_some_and(|byte| !byte.is_ascii_whitespace())
+        {
             return Err(BailReason::LiteralLt { offset: self.pos });
         }
         self.state.start_body(self.pos);

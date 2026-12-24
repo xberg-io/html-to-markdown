@@ -255,7 +255,7 @@ fn format_graphic_markdown(src: &str, alt: &str, title: Option<&str>, format: Gr
     );
     if let Some(title_text) = title {
         buf.push_str(" \"");
-        buf.push_str(&escape_markdown_title(title_text));
+        buf.push_str(&escape_markdown_title(title_text, format.output_format));
         buf.push('"');
     }
     buf.push(')');

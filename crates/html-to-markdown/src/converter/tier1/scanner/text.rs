@@ -805,16 +805,11 @@ fn flush_text(state: &mut Tier1State, request: TextFlush<'_>) -> Result<(), Bail
         format: output_format,
         definitions: !in_cell_or_heading,
     };
-    let escaped = crate::converter::utility::escaping::escape_page_link_shapes(dest, from, page);
+    // ~keep A `<` of its own starts no markup: the scanner passes one only before white space.
+    let escaped = !literal_less_than && crate::converter::utility::escaping::escape_page_link_shapes(dest, from, page);
     let length = dest.len();
-    crate::converter::utility::escaping::escape_join(dest, from, output_format, page.definitions, None);
-    // ~keep Tier-2 escapes a page backtick that a later code span would pair with.
-    // ~keep Writing the text can move what stands before it, so the text itself says whether it
-    // ~keep can hold one.
-    let open_backtick =
-        (has_entities || raw.contains('`')) && crate::converter::utility::escaping::has_open_backtick(dest, from);
-    // ~keep A `<` that ends the text can open markup with what a later element writes.
-    if escaped || open_backtick || dest.len() != length || (!literal_less_than && dest.ends_with('<')) {
+    crate::converter::utility::escaping::escape_join(dest, from, output_format, page.definitions);
+    if escaped || dest.len() != length {
         return Err(BailReason::Classifier);
     }
     Ok(())

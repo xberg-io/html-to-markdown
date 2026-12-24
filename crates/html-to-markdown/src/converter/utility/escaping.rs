@@ -4,7 +4,7 @@
 //! functions evolve independently of the extraction helpers that remain there.
 
 use std::borrow::Cow;
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::collections::HashMap;
 
 use crate::options::OutputFormat;
@@ -410,39 +410,31 @@ pub struct PageText {
     pub definitions: bool,
 }
 
-/// Escape what makes a link, an image, an autolink, a reference definition or, in Djot, raw
-/// syntax or an attribute set out of page text, without `escape_misc`. `from` is where the new
-/// text starts in `buffer`. Returns whether it escaped anything.
+/// Escape what makes a link, an image, an autolink, a reference definition, a tag or, in Djot,
+/// raw syntax or an attribute set out of page text, without `escape_misc`, and every page
+/// backtick that no run on its line closes. `from` is where the new text starts in `buffer`.
+/// Returns whether it escaped anything.
 ///
 /// A code span that the text holds is left as it is.
 ///
-/// ~keep Another element can write the rest of a shape, so a Djot `{` that the text ends in is
-/// ~keep escaped here, and [`escape_join`] checks the rest where the walk starts each node. A link
+/// ~keep Every decision is made here, from the text being written: a later element can write the
+/// ~keep rest of a shape anywhere after it, so whatever the text leaves open is escaped. A link
 /// ~keep the converter writes does not pass through here.
 pub fn escape_page_link_shapes(buffer: &mut String, from: usize, page: PageText) -> bool {
     let djot = page.format == OutputFormat::Djot;
+    let length = buffer.len();
+    escape_adjacent_backticks(buffer, from);
     let bytes = buffer.as_bytes();
-    let (spans, _) = pair_backticks(bytes, from);
-    // ~keep Read once: a search from each `<` for its `>` would be quadratic.
-    let last_close = bytes[from..]
-        .iter()
-        .rposition(|&byte| byte == b'>')
-        .map(|index| from + index);
-    let mut escapes = Vec::new();
+    let (spans, unpaired) = pair_backticks(bytes, from);
+    let mut escapes = unpaired;
     for at in from..bytes.len() {
         let before = at.checked_sub(1).map(|index| bytes[index]);
         let found = match bytes[at] {
             b'(' | b'[' if before == Some(b']') && !is_escaped(bytes, at - 1) => Some(at),
             b'[' if before == Some(b'!') && !is_escaped(bytes, at - 1) => Some(at),
             b':' if page.definitions && before == Some(b']') && ends_definition_label(bytes, at - 1) => Some(at),
-            b'<' if opens_autolink(&bytes[at + 1..], djot) => Some(at),
-            // ~keep A Djot autolink holds no space, and elements can complete one from here even
-            // ~keep when they merge or rewrite what they write, which a join does not see.
-            b'<' if djot && reaches_the_end(&bytes[at + 1..]) => Some(at),
-            // ~keep A dropped element can leave a space and a `>` after a tag name that ends here.
-            b'<' if ends_in_tag_name(&bytes[at + 1..]) => Some(at),
-            // ~keep A tag that the text does not end can get its `>` from the next element.
-            b'<' if last_close.is_none_or(|close| close < at) && opens_raw_html_tag(bytes, at) => Some(at),
+            b'<' if can_go_on(&bytes[at + 1..]) => Some(at),
+            b'<' if opens_autolink(&bytes[at + 1..], djot) || opens_raw_html_tag(bytes, at) => Some(at),
             b'{' if djot && opens_attributes(&bytes[at + 1..]) => Some(at),
             b'=' if djot && follows_fence(bytes, at) => Some(at),
             _ => None,
@@ -455,22 +447,34 @@ pub fn escape_page_link_shapes(buffer: &mut String, from: usize, page: PageText)
             escapes.push(index);
         }
     }
-    let length = buffer.len();
+    escapes.sort_unstable();
     insert_backslashes(buffer, &escapes);
-    escape_adjacent_backticks(buffer, from);
     buffer.len() != length
 }
 
-/// Whether no white space, `<` or `>` ends the word that `rest` starts.
-fn reaches_the_end(rest: &[u8]) -> bool {
-    rest.iter().all(|&byte| byte > b' ' && !matches!(byte, b'<' | b'>'))
+/// Whether what is written after `rest`, the text after a `<`, can make markup of it: no white
+/// space, `<` or `>` ends its word. A number stays, as in `1<2`: no tag or scheme starts so.
+fn can_go_on(rest: &[u8]) -> bool {
+    let number = rest.first().is_some_and(u8::is_ascii_digit)
+        && rest.iter().all(|&byte| byte.is_ascii_digit() || b".,%".contains(&byte));
+    !number && rest.iter().all(|&byte| byte > b' ' && !matches!(byte, b'<' | b'>'))
 }
 
-/// Whether `rest`, the text after a `<`, is a tag name that the text does not end.
-fn ends_in_tag_name(rest: &[u8]) -> bool {
-    let name = rest.strip_prefix(b"/").unwrap_or(rest);
-    name.first().is_some_and(u8::is_ascii_alphabetic)
-        && name.iter().all(|&byte| byte.is_ascii_alphanumeric() || byte == b'-')
+/// Escape a `[` that starts the page text from `from` on, when the page text before it ends in
+/// `!`, and record whether this text does.
+///
+/// ~keep Two elements can split an image, `!<sup>[a]</sup>`, and each writes into its own buffer.
+/// ~keep So the text remembers the `!`, and no written output is read back.
+pub fn escape_bracket_after_bang(ctx: &Context, buffer: &mut String, from: usize) {
+    let Some(text) = buffer.get(from..).filter(|text| !text.trim().is_empty()) else {
+        return;
+    };
+    let ends_in_bang = ends_with_unescaped_bang(text);
+    let split_image = ctx.page_bang.get() && text.starts_with('[') && !buffer[..from].ends_with('\n');
+    ctx.page_bang.set(ends_in_bang);
+    if split_image && !is_escaped(buffer.as_bytes(), from) {
+        buffer.insert(from, '\\');
+    }
 }
 
 /// Escape a backtick run at `from` that would lengthen the run that closes a code span before it.
@@ -484,170 +488,26 @@ fn escape_adjacent_backticks(buffer: &mut String, from: usize) {
     insert_backslashes(buffer, &escapes);
 }
 
-/// Record in `ctx` that the page text from `from` on holds a backtick that nothing closes.
-pub fn note_open_backtick(ctx: &Context, buffer: &str, from: usize) {
-    if has_open_backtick(buffer, from) {
-        let mut state = ctx.page_backtick.get();
-        state.found = true;
-        ctx.page_backtick.set(state);
-    }
-}
-
-/// Whether the text from `from` on holds a backtick that nothing closes.
-pub fn has_open_backtick(buffer: &str, from: usize) -> bool {
-    buffer
-        .get(from..)
-        .is_some_and(|text| text.contains('`') && !pair_backticks(text.as_bytes(), 0).1.is_empty())
-}
-
-/// How far back the check for an open backtick reads.
-const MAX_PARAGRAPH_SCAN: usize = 64 * 1024;
-
-/// The length of the text before a settled place that tells whether it is still the same place.
-const SETTLED_TAIL: usize = 16;
-
-/// What the joins know about the backticks that the page wrote and nothing closes.
-///
-/// ~keep Every backtick before the settled place of a buffer is paired or escaped, so the next
-/// ~keep join reads from there. Without it each code span would read the whole paragraph again.
-#[derive(Clone, Copy, Default)]
-pub struct PageBacktick {
-    found: bool,
-    buffer: usize,
-    settled: usize,
-    tail: [u8; SETTLED_TAIL],
-}
-
-impl PageBacktick {
-    fn tail_of(bytes: &[u8], at: usize) -> [u8; SETTLED_TAIL] {
-        let mut tail = [0; SETTLED_TAIL];
-        let before = &bytes[at.saturating_sub(SETTLED_TAIL)..at];
-        tail[..before.len()].copy_from_slice(before);
-        tail
-    }
-
-    fn settled_in(&self, buffer: usize, bytes: &[u8]) -> Option<usize> {
-        let holds = self.buffer == buffer
-            && self.settled > 0
-            && self.settled <= bytes.len()
-            && Self::tail_of(bytes, self.settled) == self.tail;
-        holds.then_some(self.settled)
-    }
-}
-
-/// Escape the backticks before `at` that nothing closes, when the text from `at` on holds a
-/// backtick: the page wrote them, and they would pair with a code span written after them.
-fn escape_open_backticks(buffer: &mut String, at: usize, format: OutputFormat, page: &Cell<PageBacktick>) {
-    let mut state = page.get();
-    if !state.found {
-        return;
-    }
-    let address = std::ptr::from_ref::<String>(buffer) as usize;
-    let bytes = buffer.as_bytes();
-    // ~keep Only a backtick of the same paragraph can pair, and the walk asks at every element,
-    // ~keep so the search for one is bounded.
-    let appended = &bytes[at..bytes.len().min(at + MAX_PARAGRAPH_SCAN)];
-    let end = appended.windows(2).position(|pair| pair == b"\n\n");
-    let Some(first) = appended[..end.unwrap_or(appended.len())]
-        .iter()
-        .position(|&byte| byte == b'`')
-    else {
-        return;
-    };
-    let settled = state.settled_in(address, bytes);
-    if settled.is_some_and(|settled| at <= settled) {
-        return;
-    }
-    let mut open = open_backticks(&bytes[..at], settled);
-    // ~keep A code span ends with its block. Djot lets no list item or heading interrupt a
-    // ~keep paragraph, so there a backslash too many is the safe side.
-    if format == OutputFormat::Markdown && !open.is_empty() {
-        let block = last_block_start(bytes, open[0], at + first);
-        open.retain(|&backtick| backtick >= block);
-    }
-    let length = buffer.len();
-    insert_backslashes(buffer, &open);
-    state.buffer = address;
-    state.settled = at + (buffer.len() - length);
-    state.tail = PageBacktick::tail_of(buffer.as_bytes(), state.settled);
-    page.set(state);
-}
-
-/// The backticks of the runs that nothing closes in the paragraph that `bytes` ends in.
-fn open_backticks(bytes: &[u8], settled: Option<usize>) -> Vec<usize> {
-    let mut floor = settled.unwrap_or_else(|| bytes.len().saturating_sub(MAX_PARAGRAPH_SCAN));
-    // ~keep A code span of the converter stays on its line, so the pairing starts at a line
-    // ~keep start. A longer line stays as it is: a start inside a span would pair wrongly.
-    if settled.is_none() && floor > 0 {
-        match bytes[floor..].iter().position(|&byte| byte == b'\n') {
-            Some(newline) => floor += newline + 1,
-            None => return Vec::new(),
-        }
-    }
-    if let Some(start) = bytes[floor..].windows(2).rposition(|pair| pair == b"\n\n") {
-        floor += start;
-    }
-    if !bytes[floor..].contains(&b'`') {
-        return Vec::new();
-    }
-    pair_backticks(bytes, floor).1
-}
-
-/// The start of the last line, up to the one that holds `end`, that opens a list item or a
-/// heading: no code span before it reaches into it.
-fn last_block_start(bytes: &[u8], from: usize, end: usize) -> usize {
-    // ~keep A block that starts before `from` drops no backtick.
-    let floor = from.min(end);
-    let mut line_end = end;
-    while let Some(newline) = bytes[floor..line_end].iter().rposition(|&byte| byte == b'\n') {
-        let start = floor + newline + 1;
-        if opens_interrupting_block(&bytes[start..]) {
-            return start;
-        }
-        line_end = start - 1;
-    }
-    0
-}
-
-/// Whether `line` starts a list item or a heading, which interrupts a `CommonMark` paragraph.
-fn opens_interrupting_block(line: &[u8]) -> bool {
-    let indent = line.iter().take_while(|&&byte| matches!(byte, b' ' | b'>')).count();
-    let rest = &line[indent..];
-    let hashes = rest.iter().take_while(|&&byte| byte == b'#').count();
-    [b"- ", b"* ", b"+ "].iter().any(|marker| rest.starts_with(*marker))
-        || rest.starts_with(b"1. ")
-        || (hashes > 0 && rest.get(hashes) == Some(&b' '))
-}
-
-/// Escape a shape that starts before `at` and that the text written from `at` on completes.
-///
-/// `page_backtick` is what is known of the backticks that the page wrote, or `None` where the
-/// caller handles them.
-pub fn escape_join(
-    buffer: &mut String,
-    at: usize,
-    format: OutputFormat,
-    definitions: bool,
-    page_backtick: Option<&Cell<PageBacktick>>,
-) {
+/// Escape a shape of two neighbouring characters that the write at `at` put together. It reads
+/// no further back than the character before `at`, apart from the label of a definition.
+pub fn escape_join(buffer: &mut String, at: usize, format: OutputFormat, definitions: bool) {
     if at == 0 || at >= buffer.len() || !buffer.is_char_boundary(at) {
         return;
     }
-    let length = buffer.len();
-    if let Some(page) = page_backtick {
-        escape_open_backticks(buffer, at, format, page);
-    }
-    // ~keep Those escapes all stand before `at`.
-    let at = at + (buffer.len() - length);
     let bytes = buffer.as_bytes();
     let (before, next) = (bytes[at - 1], bytes[at]);
     let open = !is_escaped(bytes, at - 1);
+    // ~keep Two runs of backticks that touch are one longer run, which closes where neither did.
+    // ~keep The converter merges its own adjacent spans, so one of these runs is the page's.
+    if before == b'`' && next == b'`' && open {
+        buffer.insert(at, ' ');
+        return;
+    }
     let joined = match (before, next) {
         (b']', b'(') if open => Some(at),
-        (b']' | b'!', b'[') if open && !opens_written_link(bytes, at) => Some(at),
+        (b']', b':') if definitions && ends_definition_label(bytes, at - 1) => Some(at),
         _ => None,
     };
-    let definition = definitions.then(|| definition_colon(bytes, at)).flatten();
     let fence = (format == OutputFormat::Djot)
         .then(|| {
             let spaces = bytes[at..]
@@ -660,10 +520,7 @@ pub fn escape_join(
     let raw = (format == OutputFormat::Djot && before == b'`' && open)
         .then(|| raw_format_end(bytes, at))
         .flatten();
-    let mut escapes: Vec<usize> = [completed_angle(bytes, at, format), joined, definition, fence, raw]
-        .into_iter()
-        .flatten()
-        .collect();
+    let mut escapes: Vec<usize> = [joined, fence, raw].into_iter().flatten().collect();
     escapes.sort_unstable();
     escapes.dedup();
     insert_backslashes(buffer, &escapes);
@@ -675,55 +532,6 @@ fn raw_format_end(bytes: &[u8], at: usize) -> Option<usize> {
     let name = bytes[at..].strip_prefix(b"{=")?;
     let length = name.iter().take_while(|byte| byte.is_ascii_alphanumeric()).count();
     (length > 0 && name.get(length) == Some(&b'}')).then_some(at + 2 + length)
-}
-
-/// The `:` that makes a definition of a label which the text from `at` on closes.
-fn definition_colon(bytes: &[u8], at: usize) -> Option<usize> {
-    let end = bytes.len().min(at + MAX_LABEL_LEN);
-    let close = (at..end).find(|&index| matches!(bytes[index], b'[' | b']') && !is_escaped(bytes, index));
-    let colon = match close {
-        // ~keep The label closes before `at`, and the `:` opens the element.
-        _ if bytes[at] == b':' && bytes[at - 1] == b']' => at,
-        Some(close) if bytes[close] == b']' && bytes.get(close + 1) == Some(&b':') => close + 1,
-        _ => return None,
-    };
-    (ends_definition_label(bytes, colon - 1) && !is_escaped(bytes, colon)).then_some(colon)
-}
-
-/// Whether the `[` at `at` opens a link, a footnote or a checkbox that the converter writes.
-fn opens_written_link(bytes: &[u8], at: usize) -> bool {
-    if matches!(bytes.get(at + 1), Some(b'^')) || matches!(bytes.get(at + 1..at + 3), Some(b" ]" | b"x]")) {
-        return true;
-    }
-    let mut depth = 0usize;
-    for index in at..bytes.len().min(at + MAX_LABEL_LEN) {
-        match bytes[index] {
-            b'[' if !is_escaped(bytes, index) => depth += 1,
-            b']' if !is_escaped(bytes, index) => {
-                depth -= 1;
-                if depth == 0 {
-                    return matches!(bytes.get(index + 1), Some(b'(' | b'['));
-                }
-            }
-            _ => {}
-        }
-    }
-    false
-}
-
-/// The `<` before `at` that only the text from `at` on makes a tag or an autolink: no white
-/// space, `<` or `>` stands between the two.
-fn completed_angle(bytes: &[u8], at: usize, format: OutputFormat) -> Option<usize> {
-    let floor = at.saturating_sub(MAX_LABEL_LEN);
-    let open = (floor..at)
-        .rev()
-        .find(|&index| bytes[index] <= b' ' || matches!(bytes[index], b'<' | b'>'))?;
-    let djot = format == OutputFormat::Djot;
-    let completes = bytes[open] == b'<'
-        && !is_escaped(bytes, open)
-        && !opens_raw_html_tag(&bytes[..at], open)
-        && (opens_raw_html_tag(bytes, open) || opens_autolink(&bytes[open + 1..], djot));
-    completes.then_some(open)
 }
 
 /// Whether `rest`, the text after a `{`, can start a Djot attribute set: a class, an id, a
@@ -743,36 +551,32 @@ fn opens_attributes(rest: &[u8]) -> bool {
     }
 }
 
-/// The code spans of one line each in the text from `from` on, and each backtick of the runs
-/// that nothing closes.
+/// The code spans of the text from `from` on, and each backtick of the runs that no run of the
+/// same length on the same line closes.
+///
+/// ~keep A later block can start at any line, so a run never pairs across one.
 fn pair_backticks(bytes: &[u8], from: usize) -> (Vec<(usize, usize)>, Vec<usize>) {
     let mut runs = Vec::new();
-    let mut at = from;
+    let (mut at, mut line) = (from, 0usize);
     while at < bytes.len() {
         let length = bytes[at..].iter().take_while(|&&byte| byte == b'`').count();
-        if length >= 3 && opens_fence(bytes, at, length) {
-            at = fence_end(bytes, at + length, length);
-            continue;
-        }
         if length > 0 {
-            runs.push((at, length));
+            runs.push((at, line, length));
         }
+        line += usize::from(bytes[at] == b'\n');
         at += length.max(1);
     }
     let mut closers = vec![None; runs.len()];
     let mut next_of_length = HashMap::new();
-    for (index, &(_, length)) in runs.iter().enumerate().rev() {
-        closers[index] = next_of_length.insert(length, index);
+    for (index, &(_, line, length)) in runs.iter().enumerate().rev() {
+        closers[index] = next_of_length.insert((line, length), index);
     }
     let (mut spans, mut unpaired, mut index) = (Vec::new(), Vec::new(), 0);
     while index < runs.len() {
-        let (start, length) = runs[index];
+        let (start, _, length) = runs[index];
         // ~keep A backslash makes the first backtick of an opening run text.
         if let Some(close) = closers[index].filter(|_| !is_escaped(bytes, start)) {
-            let end = runs[close].0 + length;
-            if !bytes[start..end].contains(&b'\n') {
-                spans.push((start, end));
-            }
+            spans.push((start, runs[close].0 + length));
             index = close + 1;
         } else {
             unpaired.extend(start + usize::from(is_escaped(bytes, start))..start + length);
@@ -780,30 +584,6 @@ fn pair_backticks(bytes: &[u8], from: usize) -> (Vec<(usize, usize)>, Vec<usize>
         }
     }
     (spans, unpaired)
-}
-
-/// Whether the run of `length` backticks at `at` opens a fenced code block: it starts its line
-/// and no other backtick follows on it.
-fn opens_fence(bytes: &[u8], at: usize, length: usize) -> bool {
-    starts_a_line(bytes, at)
-        && !bytes[at + length..]
-            .iter()
-            .take_while(|&&byte| byte != b'\n')
-            .any(|&byte| byte == b'`')
-}
-
-/// The end of the fenced block whose opening run of `length` backticks ends at `from`, or the
-/// end of the text when nothing closes it.
-fn fence_end(bytes: &[u8], from: usize, length: usize) -> usize {
-    let mut at = from;
-    while at < bytes.len() {
-        let run = bytes[at..].iter().take_while(|&&byte| byte == b'`').count();
-        if run >= length && starts_a_line(bytes, at) {
-            return at + run;
-        }
-        at += run.max(1);
-    }
-    bytes.len()
 }
 
 /// Write a backslash before each position of `escapes`, which ascend. Returns whether any did.
@@ -846,11 +626,13 @@ fn ends_definition_label(bytes: &[u8], close: usize) -> bool {
     if is_escaped(bytes, close) {
         return false;
     }
-    let floor = close.saturating_sub(MAX_LABEL_LEN);
-    (floor..close)
+    // ~keep No cap on the length: Djot has none. The search stops at the bracket before, so all
+    // ~keep the searches of a text are linear. A buffer that holds no bracket before can be the
+    // ~keep end of a label that another element opened.
+    (0..close)
         .rev()
         .find(|&index| matches!(bytes[index], b'[' | b']') && !is_escaped(bytes, index))
-        .is_some_and(|open| bytes[open] == b'[' && starts_a_line(bytes, open))
+        .is_none_or(|open| bytes[open] == b'[' && starts_a_line(bytes, open))
 }
 
 /// Whether `rest`, the text after a `<`, starts an autolink.

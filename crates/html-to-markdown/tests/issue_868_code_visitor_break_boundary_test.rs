@@ -247,10 +247,8 @@ mod observed {
             let expected =
                 if options.output_format == OutputFormat::Markdown && options.newline_style == NewlineStyle::Spaces {
                     "a`x`  \n`y`z\n"
-                } else if options.output_format == OutputFormat::Markdown {
-                    "a`x`\\\n`y`z\n"
                 } else {
-                    "a`x`\\\n\\`y`z\n"
+                    "a`x`\\\n`y`z\n"
                 };
             let fast = options.tier_strategy == TierStrategy::Tier1;
             assert_case(

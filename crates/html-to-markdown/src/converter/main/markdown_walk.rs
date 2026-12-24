@@ -219,18 +219,12 @@ impl Join {
         let trimmed = self.trimmed.at < self.start.at && self.trimmed.holds(output);
         let length = output.len();
         if trimmed {
-            escape_join(
-                output,
-                self.trimmed.at,
-                options.output_format,
-                definitions,
-                Some(&ctx.page_backtick),
-            );
+            escape_join(output, self.trimmed.at, options.output_format, definitions);
         }
         if start {
             let moved = output.len() - length;
             let at = self.start.at + moved;
-            escape_join(output, at, options.output_format, definitions, Some(&ctx.page_backtick));
+            escape_join(output, at, options.output_format, definitions);
         }
     }
 }

@@ -47,7 +47,7 @@ impl ReferenceCollector {
     /// Produce the reference definitions section.
     ///
     /// Returns an empty string when no references were collected.
-    pub fn finish(&self) -> String {
+    pub fn finish(&self, format: crate::options::OutputFormat) -> String {
         if self.entries.is_empty() {
             return String::new();
         }
@@ -59,7 +59,7 @@ impl ReferenceCollector {
             crate::converter::inline::link::append_definition_destination(&mut out, url);
             if let Some(t) = title {
                 out.push_str(" \"");
-                out.push_str(&crate::converter::inline::link::escape_markdown_title(t));
+                out.push_str(&crate::converter::inline::link::escape_markdown_title(t, format));
                 out.push('"');
             }
             out.push('\n');
@@ -79,6 +79,9 @@ mod tests {
         // leave the reference definition (and everything after it) unterminated.
         let mut collector = ReferenceCollector::new();
         collector.get_or_insert("https://example.com", Some("foo\\"));
-        assert_eq!(collector.finish(), "[1]: https://example.com \"foo\\\\\"\n");
+        assert_eq!(
+            collector.finish(crate::options::OutputFormat::Markdown),
+            "[1]: https://example.com \"foo\\\\\"\n"
+        );
     }
 }

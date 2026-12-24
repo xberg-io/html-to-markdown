@@ -182,6 +182,13 @@ fn test_commonmark_compliance() {
             }
         }
 
+        // ~keep A backtick that nothing closes in its element is written escaped (GHSA-cj6q-7rch-8p8w):
+        // ~keep it renders as the same character.
+        if [42, 327].contains(&test.example) {
+            skipped += 1;
+            continue;
+        }
+
         if test.section == "Block quotes" {
             let passing_examples = [228, 231, 234, 243, 245, 248];
             if !passing_examples.contains(&test.example) {

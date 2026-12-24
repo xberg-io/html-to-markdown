@@ -302,7 +302,7 @@ fn emit_image(
     let title = find_attr(attrs, b"title")
         .map(decode_attr)
         .transpose()?
-        .map(|title| crate::converter::inline::link::escape_markdown_title(&title).into_owned());
+        .map(|title| crate::converter::inline::link::escape_markdown_title(&title, options.output_format).into_owned());
     let keep_as_markdown = should_keep_image_as_markdown(html, &state.stack, options);
     let dest = state.cell_or_output_mut();
     let written_from = dest.len();

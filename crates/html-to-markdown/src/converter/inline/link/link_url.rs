@@ -275,7 +275,7 @@ pub fn escape_entity_ampersands(text: &str) -> Cow<'_, str> {
 /// becomes `&amp;` (no backslash or quote involved), and any literal `\`/`"` already in the
 /// title is still escaped afterward.
 #[must_use]
-pub fn escape_markdown_title(text: &str) -> std::borrow::Cow<'_, str> {
+pub fn escape_markdown_title(text: &str, format: crate::options::OutputFormat) -> std::borrow::Cow<'_, str> {
     let mut text = escape_entity_ampersands(text);
     // ~keep A line end in a title can end the paragraph, the heading or the table row that
     // ~keep holds the link, and the rest of the value is then markup.
@@ -289,7 +289,16 @@ pub fn escape_markdown_title(text: &str) -> std::borrow::Cow<'_, str> {
     let escaped = text.replace('\\', "\\\\").replace('"', "\\\"");
     // ~keep A backtick or `<` of a title can pair with one outside the link, or stand bare where
     // ~keep a reader rejects the link. The format is not known here, so `{` is always escaped.
-    std::borrow::Cow::Owned(neutralize_attribute_markup(&escaped, crate::options::OutputFormat::Djot).into_owned())
+    // ~keep Djot has no title: it is part of the destination, where a backslash before a bracket
+    // ~keep stays. There the brackets are escaped only if they can spell a link, or if a `)` can
+    // ~keep end the destination early.
+    let brackets_stay =
+        format == crate::options::OutputFormat::Djot && !escaped.contains("](") && !escaped.contains(')');
+    let mut neutralized = neutralize_attribute_markup(&escaped, crate::options::OutputFormat::Djot).into_owned();
+    if brackets_stay {
+        neutralized = neutralized.replace("\\[", "[").replace("\\]", "]");
+    }
+    std::borrow::Cow::Owned(neutralized)
 }
 
 /// Percent-encode `<`, which could open raw HTML or an autolink where a destination is not read
@@ -545,7 +554,7 @@ pub fn append_markdown_link_in_context(
 
     if let Some(title_text) = title {
         output.push_str(" \"");
-        let escaped = escape_markdown_title(title_text);
+        let escaped = escape_markdown_title(title_text, options.output_format);
         output.push_str(&crate::converter::utility::escaping::escape_djot_table_cell_literal(
             &escaped,
             options.output_format,
@@ -554,7 +563,7 @@ pub fn append_markdown_link_in_context(
         output.push('"');
     } else if options.default_title && raw_text == href {
         output.push_str(" \"");
-        let escaped = escape_markdown_title(href);
+        let escaped = escape_markdown_title(href, options.output_format);
         output.push_str(&crate::converter::utility::escaping::escape_djot_table_cell_literal(
             &escaped,
             options.output_format,

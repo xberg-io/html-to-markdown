@@ -500,6 +500,11 @@ pub fn escape_djot_continuation_line_start(buffer: &mut String, from: usize, aft
         return;
     };
 
+    // ~keep Backticks that stand before the new text open a code span or a fence of the converter.
+    if marker == b'`' && run_start < from {
+        return;
+    }
+
     let mut position = run_start;
     let mut count = 0usize;
     while position < buffer.len() {

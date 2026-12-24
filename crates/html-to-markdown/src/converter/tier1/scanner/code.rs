@@ -11,7 +11,6 @@ fn close_code(
     // Open emitted nothing; content from `frame.content_start` to buf
     // end is the raw code content.  Choose num_backticks + delimiter
     // spaces from that slice, then truncate and re-emit wrapped.
-    hand_over_open_angle(state, frame.content_start)?;
     let buf = state.cell_or_output_mut();
     let content_start = clamp_to_char_boundary(buf, frame.content_start);
     if content_start >= buf.len() {
@@ -469,31 +468,11 @@ fn hand_over_shapes_of_bare_label(
     // ~keep The text is checked already; only what the `[` kept apart or off the line start is new.
     let written = dest.len();
     let defines = definitions && dest[from..].contains("]:");
-    crate::converter::utility::escaping::escape_join(dest, from, options.output_format, definitions, None);
+    crate::converter::utility::escaping::escape_join(dest, from, options.output_format, definitions);
     if dest.len() == written && !defines {
         Ok(())
     } else {
         Err(BailReason::Classifier)
-    }
-}
-
-/// The longest word before a code span that is searched for a `<`.
-const MAX_ANGLE_WORD: usize = 999;
-
-/// Tier-2 escapes a `<` that a code span can complete, so hand such a page over.
-fn hand_over_open_angle(state: &mut Tier1State, code_start: usize) -> Result<(), BailReason> {
-    let dest = state.cell_or_output_mut();
-    let code_start = clamp_to_char_boundary(dest, code_start);
-    let opens_angle = dest[..code_start]
-        .bytes()
-        .rev()
-        .take(MAX_ANGLE_WORD)
-        .take_while(|byte| !byte.is_ascii_whitespace())
-        .any(|byte| byte == b'<');
-    if opens_angle {
-        Err(BailReason::Classifier)
-    } else {
-        Ok(())
     }
 }
 
@@ -557,7 +536,7 @@ fn emit_markdown_link_close(
         title.is_some(),
     );
     if let Some(title) = title {
-        let escaped_title = crate::converter::inline::link::escape_markdown_title(title);
+        let escaped_title = crate::converter::inline::link::escape_markdown_title(title, options.output_format);
         dest.push_str(" \"");
         dest.push_str(&escaped_title);
         dest.push('"');

@@ -751,7 +751,7 @@ pub fn push_running_text(output: &mut String, final_text: &str, site: TextSite<'
                 definitions: !ctx.in_heading && !ctx.in_table_cell,
             },
         );
-        crate::converter::utility::escaping::note_open_backtick(ctx, output, text_start);
+        crate::converter::utility::escaping::escape_bracket_after_bang(ctx, output, text_start);
     }
 }
 

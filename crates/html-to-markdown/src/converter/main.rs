@@ -149,7 +149,7 @@ pub fn convert_html_impl(
     // ~keep reference to the same collector, and Rc::try_unwrap requires exactly one reference.
     drop(ctx);
 
-    append_references(&mut output, reference_collector);
+    append_references(&mut output, reference_collector, options.output_format);
     let output = finalize_output(&dom, parser, options, output, &frontmatter, accessible_names);
     // ~keep The walk records the document tree compactly and materializes it in `finish`. Release
     // ~keep the DOM, its context and the preprocessed page first, so the materialized nodes never
@@ -252,12 +252,13 @@ fn append_references(
     reference_collector: Option<
         std::rc::Rc<std::cell::RefCell<crate::converter::reference_collector::ReferenceCollector>>,
     >,
+    format: OutputFormat,
 ) {
     let Some(rc) = reference_collector else { return };
     let Ok(collector) = std::rc::Rc::try_unwrap(rc) else {
         return;
     };
-    let ref_section = collector.into_inner().finish();
+    let ref_section = collector.into_inner().finish(format);
     if ref_section.is_empty() {
         return;
     }

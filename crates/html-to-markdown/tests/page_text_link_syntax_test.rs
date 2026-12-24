@@ -94,7 +94,7 @@ fn page_text_spells_no_raw_djot() {
     for (html, expected) in [
         ("<p>`&lt;img src=x&gt;`{=html}</p>", "`\\<img src=x>`\\{=html}\n"),
         ("<p><code>&lt;b&gt;</code>{<span>=html}</span></p>", "`<b>`\\{=html}\n"),
-        ("<p>``` =html</p>", "``` \\=html\n"),
+        ("<p>``` =html</p>", "\\`\\`\\` \\=html\n"),
     ] {
         assert_converts(html, OutputFormat::Djot, expected);
     }

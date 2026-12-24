@@ -79,7 +79,7 @@ fn should_strip_a_hidden_element_that_follows_a_stray_open_angle_bracket() {
     // ~keep Was `"x\n"`: the removed span started at the stray `<` and ended at the first
     // ~keep `>`, so it deleted `<<div hidden>` and left the hidden `x` visible. The stray `<`
     // ~keep is text and must survive; the hidden element must not.
-    assert_eq!(convert("<<div hidden>x</div>"), "<\n");
+    assert_eq!(convert("<<div hidden>x</div>"), "\\<\n");
 }
 
 #[test]

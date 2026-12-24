@@ -229,13 +229,7 @@ fn push_checked(output: &mut String, piece: &str, options: &crate::options::Conv
 
 fn check_seam(output: &mut String, start: usize, options: &crate::options::ConversionOptions, ctx: &Context) {
     if !ctx.in_code && options.output_format != crate::options::OutputFormat::Plain {
-        crate::converter::utility::escaping::escape_join(
-            output,
-            start,
-            options.output_format,
-            false,
-            Some(&ctx.page_backtick),
-        );
+        crate::converter::utility::escaping::escape_join(output, start, options.output_format, false);
     }
 }
 

@@ -775,7 +775,7 @@ pub fn handle_math(
                 definitions: true,
             },
         );
-        crate::converter::utility::escaping::note_open_backtick(ctx, output, text_start);
+        crate::converter::utility::escaping::escape_bracket_after_bang(ctx, output, text_start);
     }
 
     if is_display_block && !ctx.in_paragraph && !ctx.convert_as_inline {

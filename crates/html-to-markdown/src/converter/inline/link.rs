@@ -403,8 +403,14 @@ mod tests {
         // ~keep audit #24 finding 8: a title ending in a literal `\` must not let a following `\"`
         // (backslash escaping the delimiter's quote) read as an escaped quote instead of the
         // closing delimiter.
-        assert_eq!(escape_markdown_title("foo\\"), "foo\\\\");
-        assert_eq!(escape_markdown_title("say \"hi\"\\"), "say \\\"hi\\\"\\\\");
+        assert_eq!(
+            escape_markdown_title("foo\\", crate::options::OutputFormat::Markdown),
+            "foo\\\\"
+        );
+        assert_eq!(
+            escape_markdown_title("say \"hi\"\\", crate::options::OutputFormat::Markdown),
+            "say \\\"hi\\\"\\\\"
+        );
     }
 
     #[test]
