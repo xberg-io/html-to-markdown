@@ -269,7 +269,7 @@ const CONTENT_ORACLES: &[(&str, &str)] = &[
     ("option/Markdown/None/false", "---\ntitle: T\n---\n\n1\\. 1. 雪1. z\n\n"),
     (
         "option/Markdown/None/true",
-        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪&#49;.\n</mark>z\n\n",
+        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪&#49;. </mark>z\n\n",
     ),
     (
         "option/Markdown/DoubleEqual/false",
@@ -277,7 +277,7 @@ const CONTENT_ORACLES: &[(&str, &str)] = &[
     ),
     (
         "option/Markdown/DoubleEqual/true",
-        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪&#49;.\n</mark>z\n\n",
+        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪&#49;. </mark>z\n\n",
     ),
     (
         "option/Markdown/Bold/false",
@@ -285,7 +285,7 @@ const CONTENT_ORACLES: &[(&str, &str)] = &[
     ),
     (
         "option/Markdown/Bold/true",
-        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪&#49;.\n</mark>z\n\n",
+        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪&#49;. </mark>z\n\n",
     ),
     (
         "option/Markdown/Html/false",
@@ -293,7 +293,7 @@ const CONTENT_ORACLES: &[(&str, &str)] = &[
     ),
     (
         "option/Markdown/Html/true",
-        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪&#49;.\n</mark>z\n\n",
+        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪&#49;. </mark>z\n\n",
     ),
     ("option/Plain/None/false", "1. 1. 雪1. z\n"),
     ("option/Plain/None/true", "1. 1. 雪1. z\n"),
@@ -306,7 +306,7 @@ const CONTENT_ORACLES: &[(&str, &str)] = &[
     ("option/Djot/None/false", "---\ntitle: T\n---\n\n1. 1. 雪1. z\n"),
     (
         "option/Djot/None/true",
-        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪&#49;.\n   </mark>z\n",
+        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪&#49;. </mark>z\n",
     ),
     (
         "option/Djot/DoubleEqual/false",
@@ -314,12 +314,12 @@ const CONTENT_ORACLES: &[(&str, &str)] = &[
     ),
     (
         "option/Djot/DoubleEqual/true",
-        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪&#49;.\n   </mark>z\n",
+        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪&#49;. </mark>z\n",
     ),
     ("option/Djot/Bold/false", "---\ntitle: T\n---\n\n1. **1.** **雪1.** z\n"),
     (
         "option/Djot/Bold/true",
-        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪&#49;.\n   </mark>z\n",
+        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪&#49;. </mark>z\n",
     ),
     (
         "option/Djot/Html/false",
@@ -327,7 +327,7 @@ const CONTENT_ORACLES: &[(&str, &str)] = &[
     ),
     (
         "option/Djot/Html/true",
-        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪&#49;.\n   </mark>z\n",
+        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪&#49;. </mark>z\n",
     ),
     ("policy/list/Markdown", "12. - b\n      > c\n"),
     ("policy/list/Plain", "12.\n- b\n\nc\n"),

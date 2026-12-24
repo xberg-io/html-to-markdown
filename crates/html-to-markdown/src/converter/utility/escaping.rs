@@ -249,12 +249,12 @@ pub fn escape_unwritten_text(value: &str, options: &crate::options::ConversionOp
     let mut out = neutralize_attribute_markup(&escaped, options.output_format).into_owned();
     // ~keep The value can be written as running text, where its tildes can join others to a fence.
     let runs = fence_tildes(&out, 0);
-    let escapes: Vec<usize> = runs
+    let tilde_positions: Vec<usize> = runs
         .into_iter()
         .flatten()
         .filter(|&at| !is_escaped(out.as_bytes(), at))
         .collect();
-    insert_backslashes(&mut out, &escapes);
+    insert_backslashes(&mut out, &tilde_positions);
     out
 }
 
