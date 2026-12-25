@@ -22,12 +22,13 @@ use crate::converter::append_inline_suffix;
 use crate::converter::block::heading::{find_single_heading_child, heading_allows_inline_images, push_heading};
 use crate::converter::inline::HandlerContext;
 use crate::converter::inline::link::{MarkdownLink, append_markdown_link_in_context, has_uri_scheme, is_autolink_text};
+use crate::converter::main_helpers::ends_with_break_backslash;
 use crate::converter::media::inline_data_treatment;
 use crate::converter::text_node::is_fresh_block_start;
 use crate::converter::utility::content::{
-    collect_link_label_text, indent_continuation_lines, keeps_source_white_space, link_accessible_name,
-    link_label_edges, link_text_content, link_text_edges, normalize_link_label, normalized_tag_name,
-    push_inline_prefix,
+    collect_link_label_text, floor_char_boundary, indent_continuation_lines, keeps_source_white_space,
+    link_accessible_name, link_label_edges, link_text_content, link_text_edges, normalize_link_label,
+    normalized_tag_name, push_inline_prefix,
 };
 use crate::converter::utility::escaping::{
     ChildStart, escape_attribute_text, escape_link_label, escape_unwritten_text,
@@ -624,6 +625,11 @@ struct LabelWalk {
     content: String,
     /// The end of `content` before the child that the walk visits now.
     child_start: ChildStart,
+    /// The end of `content` before that child, ahead of its trailing white space and breaks.
+    child_solid_end: usize,
+    /// The bytes of `content` from `child_tail_start` to its end before that child.
+    child_tail: String,
+    child_tail_start: usize,
     after_image: bool,
 }
 
@@ -637,12 +643,19 @@ impl LabelWalk {
             strict: keeps_source_white_space(options, context),
             content: String::new(),
             child_start: ChildStart::default(),
+            child_solid_end: 0,
+            child_tail: String::new(),
+            child_tail_start: 0,
             after_image: false,
         }
     }
 
     fn before_child(&mut self) -> Child {
         self.child_start = ChildStart::new(&self.content, self.content.len());
+        self.child_solid_end = solid_end(&self.content);
+        self.child_tail_start = floor_char_boundary(&self.content, self.child_solid_end.saturating_sub(SEAM_CONTEXT));
+        self.child_tail.clear();
+        self.child_tail.push_str(&self.content[self.child_tail_start..]);
         Child::Walk {
             depth: None,
             buffer: Some(std::mem::take(&mut self.content)),
@@ -653,8 +666,13 @@ impl LabelWalk {
     /// `child` wrote to `own`, the content of the label.
     fn after_child(&mut self, child: crate::dom::NodeHandle, own: Option<String>, element: &HookSite<'_>) {
         self.content = own.unwrap_or_default();
-        let child_start = self.child_start.in_text(&self.content);
-        if !self.convert_as_inline || self.content.len() == child_start {
+        if !self.convert_as_inline {
+            return;
+        }
+        let Some(child_start) = self.seam() else {
+            return;
+        };
+        if self.content.len() <= child_start {
             return;
         }
         let is_image = element
@@ -674,6 +692,27 @@ impl LabelWalk {
         self.after_image = is_image;
     }
 
+    /// Where the text of the last child meets the text before it. `None` when the child rewrote
+    /// that text, as a merge of two marks does: no place there is known to be safe for a space.
+    ///
+    /// ~keep A block trims the white space and the break before it, so the end of `content` before
+    /// ~keep the child can lie inside what the child wrote. A space there splits an escape from its
+    /// ~keep `<` or a code fence in two, and page text is read as markup (GHSA-cj6q-7rch-8p8w).
+    fn seam(&self) -> Option<usize> {
+        let recorded = self.child_start.at();
+        let start = self.child_start.in_text(&self.content);
+        // ~keep An escaped `!` moved the text by one byte; the text before it is otherwise kept.
+        if start != recorded {
+            return Some(start);
+        }
+        let tail = self.content.get(self.child_tail_start..)?;
+        if tail.starts_with(&self.child_tail) {
+            return Some(start);
+        }
+        let kept = &self.child_tail[..self.child_solid_end - self.child_tail_start];
+        tail.starts_with(kept).then_some(self.child_solid_end)
+    }
+
     /// The content of the label as the walk wrote it. The caller removes the white space at its
     /// two ends.
     fn into_content(self, data: &LinkData, options: &ConversionOptions) -> String {
@@ -683,6 +722,20 @@ impl LabelWalk {
             self.content
         }
     }
+}
+
+/// How many bytes before the trailing white space of a label tell whether a child rewrote it.
+const SEAM_CONTEXT: usize = 4;
+
+/// The length of `text` without the white space and the hard breaks that it ends in.
+///
+/// ~keep The backslash of a break goes with its line end; an even run of backslashes is text.
+fn solid_end(text: &str) -> usize {
+    let mut end = text.trim_end().len();
+    while text[end..].starts_with('\n') && ends_with_break_backslash(&text[..end]) {
+        end = text[..end - 1].trim_end().len();
+    }
+    end
 }
 
 /// Whether two texts touch at the byte offset `at` of `content`: no white space on either side.

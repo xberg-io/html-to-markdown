@@ -115,6 +115,76 @@ fn a_backslash_before_a_line_end_is_not_a_hard_break() {
 }
 
 #[test]
+fn a_space_between_blocks_of_a_label_splits_nothing() {
+    let labels = [
+        format!("a<br><p>{TAG}</p>"),
+        format!("a<br><br><p>{TAG}</p>"),
+        format!("<br><p>{TAG} `</p>q"),
+        format!("ab<br><br><br><p>{TAG}</p>"),
+        format!("a<br><div>{TAG}</div>"),
+        format!("a<br><h2>{TAG}</h2>"),
+        format!("a<br><pre>{TAG}</pre>"),
+        format!("a<br><pre><code>{TAG}</code></pre>b"),
+        format!("<br><pre>{TAG}</pre>"),
+        format!("a<br><br><pre>{TAG}</pre>"),
+        format!("<code>c</code><br><pre>{TAG}</pre>"),
+        format!("<b>c</b><br><blockquote>{TAG}</blockquote>"),
+        format!("a<br><span><p>{TAG}</p></span>"),
+        format!("a<br><button><p>{TAG}</p></button>"),
+        format!("a<br><ruby><p>{TAG}</p></ruby>"),
+        format!("a<br><img src=i alt=\"{TAG}\"><p>b</p>"),
+        format!("a<br><details><summary>{TAG}</summary></details>"),
+        format!("a    <figure><figcaption>{TAG} `</figcaption></figure><pre>{TAG}</pre>"),
+        format!("a<br><table><tr><td>{TAG}</td></tr></table>"),
+    ];
+    for whitespace_mode in [WhitespaceMode::Normalized, WhitespaceMode::Strict] {
+        for newline_style in [NewlineStyle::Spaces, NewlineStyle::Backslash] {
+            for code_block_style in [
+                CodeBlockStyle::Indented,
+                CodeBlockStyle::Backticks,
+                CodeBlockStyle::Tildes,
+            ] {
+                let options = ConversionOptions {
+                    whitespace_mode,
+                    newline_style,
+                    code_block_style,
+                    ..options()
+                };
+                for label in &labels {
+                    for html in [
+                        format!("<a href=u>{label}</a>"),
+                        format!("<h2><a href=u>{label}</a></h2>"),
+                        format!("<a href=u><span><a href=v>{label}</a></span></a>"),
+                        format!("<b><a href=u>{label}</a></b>"),
+                        format!("<ul><li><a href=u>{label}</a></li></ul>"),
+                        format!("<blockquote><a href=u>{label}</a></blockquote>"),
+                        format!("<dl><dt><a href=u>{label}</a></dt></dl>"),
+                        format!("<table><tr><td><a href=u>{label}</a></td></tr></table>"),
+                        format!("<details><summary><a href=u>{label}</a></summary></details>"),
+                    ] {
+                        assert_stays_text(&html, &options);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_block_after_a_break_in_a_label_stays_a_word_of_its_own() {
+    let options = ConversionOptions {
+        whitespace_mode: WhitespaceMode::Strict,
+        newline_style: NewlineStyle::Backslash,
+        ..options()
+    };
+    let content = convert("<a href=u>a<br><p>zz</p></a>", Some(options))
+        .expect("conversion succeeds")
+        .content
+        .unwrap_or_default();
+    assert_eq!(content, "[a zz](u)\n");
+}
+
+#[test]
 fn wrap_starts_no_line_with_a_tag() {
     let options = ConversionOptions {
         wrap: true,

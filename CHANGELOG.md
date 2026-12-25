@@ -52,6 +52,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a line inside a code span.
 - A hard break at the end of `<audio>` or `<video>` fallback content no longer leaves a lone backslash, which undid
   the escape of the text after it.
+- A block after a line break in a link label (`<a>a<br><p>...`) no longer gets a space written inside its own
+  text. With `whitespace_mode = Strict` that space split a backslash from its `<`, or a code fence in two, and
+  page text was read as markup.
 
 ### Fixed
 
