@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-25
+
 ### Security
 
 - Attribute values can no longer become markup in Markdown or Djot output (GHSA-cj6q-7rch-8p8w). In text taken
@@ -56,12 +58,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   text. With `whitespace_mode = Strict` that space split a backslash from its `<`, or a code fence in two, and
   page text was read as markup.
 
-### Fixed
-
-- In Djot output a code span or code block after a line break is no longer escaped, which broke it.
-
-## [4.2.0] - 2026-12-24
-
 ### Changed
 
 - **Breaking (Elixir):** `ConversionResult`, `HtmlMetadata`, `DocumentMetadata` and `TableGrid` are now returned as
@@ -93,6 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   counts columns covered by a `rowspan` from an earlier row. Markdown now puts every cell in the column that
   `result.tables` gives it: a `rowspan` ends with its row group, `rowspan="0"` covers the rest of the group, and
   empty rows and rows a visitor skips count towards a `rowspan` (#1019).
+- In Djot output a code span or code block after a line break is no longer escaped, which broke it.
 
 ## [4.1.1] - 2026-12-21
 
