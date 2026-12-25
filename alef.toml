@@ -1581,6 +1581,7 @@ version = "^4.2.0"
 [crates.e2e.registry.packages.zig]
 name = "html_to_markdown"
 version = "4.2.0"
+hash = "html_to_markdown_rs-4.2.0-QtXyW-pBxwGNJYj38u2vxhRWJKQjUyMpZT642zLaTbhc"
 
 [crates.e2e.registry.packages.php_ext]
 name = "xberg-io/html-to-markdown"

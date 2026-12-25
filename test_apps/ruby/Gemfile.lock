@@ -9,7 +9,7 @@ GEM
       logger
     faraday-net_http (3.5.0)
       net-http (~> 0.5)
-    html-to-markdown (4.1.1)
+    html-to-markdown (4.2.0)
       rb_sys (>= 0.9.130, < 0.10)
       sorbet-runtime (~> 0.6)
     json (3.3.2)
@@ -66,7 +66,7 @@ GEM
       lint_roller (~> 1.1)
       rubocop (~> 1.92)
     ruby-progressbar (1.13.0)
-    sorbet-runtime (0.6.13807)
+    sorbet-runtime (0.6.13817)
     timeout (0.6.1)
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
@@ -79,7 +79,7 @@ PLATFORMS
 
 DEPENDENCIES
   faraday (~> 2.0)
-  html-to-markdown (~> 4.1.1)
+  html-to-markdown (~> 4.2.0)
   rspec (~> 3.13)
   rubocop (~> 1.86)
   rubocop-rspec (~> 3.9)
@@ -90,7 +90,7 @@ CHECKSUMS
   diff-lcs (1.6.2) sha256=9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962
   faraday (2.17.0) sha256=03133b59bf91442cc161eca7300b5c923024d2f67100b651baf584ce3d6c081d
   faraday-net_http (3.5.0) sha256=2e7094c34e38754ee048cc3df47376f8657005d9375f8473bce1c3b526a22e36
-  html-to-markdown (4.1.1) sha256=f90a8ccd41428a895453750446c0f470646d6c09d3d38f65fa79153de8af2efa
+  html-to-markdown (4.2.0) sha256=de5a7da932b5ec3b7484af271a6188197ba5387d3c85d1cb7454eeae7616c1f9
   json (3.3.2) sha256=c0bb984ea82012f44b89384d10769b0898030c1068acc5f1cd1b4f2d7ff17759
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
   lint_roller (1.1.0) sha256=2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87
@@ -115,7 +115,7 @@ CHECKSUMS
   rubocop-ast (1.54.0) sha256=11f7cadec54e593e905b1bb78f2b28bdd4b8e13b34cb82fe49c876e3dd5008c1
   rubocop-rspec (3.11.0) sha256=3be37ecf0330634f4e53e0491ed71424daf004e33120bb6c7c5e17d67267c091
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
-  sorbet-runtime (0.6.13807) sha256=757f7b5c3960770d0762696497fc3ffedf2c4c9e8bf741698d163e8b0dd7d886
+  sorbet-runtime (0.6.13817) sha256=926676bd1eb78f0c2ae7b32a25e4d93d010192f7ece5e6c2ba39357d850f650f
   timeout (0.6.1) sha256=78f57368a7e7bbadec56971f78a3f5ecbcfb59b7fcbb0a3ed6ddc08a5094accb
   unicode-display_width (3.3.0) sha256=4b7aa66a4b11db50f6f7e98411215cd0dd10eaecb665d36eec5bcacb3fa0b613
   unicode-emoji (4.3.0) sha256=11c02fa73290378c066bb0562cd4c87d8e1b706fbbe0059ca12746a4244de8ce

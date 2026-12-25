@@ -6,6 +6,7 @@
     .dependencies = .{
         .html_to_markdown = .{
             .url = "https://github.com/xberg-io/html-to-markdown/releases/download/v4.2.0/html-to-markdown-rs-zig-v4.2.0.tar.gz",
+            .hash = "html_to_markdown_rs-4.2.0-QtXyW-pBxwGNJYj38u2vxhRWJKQjUyMpZT642zLaTbhc",
         },
     },
     .paths = .{
