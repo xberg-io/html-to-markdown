@@ -24,6 +24,8 @@ minimumReleaseAgeExclude:
 minimumReleaseAge: 0
 
 overrides:
+  # ~keep textlint-plugin-mdx 1.1.0 ships a self-contained bundle that never loads typescript.
+  "textlint-plugin-mdx>typescript:peer": "7"
   # ~keep GHSA-qxr8-q827-836c / GHSA-c859-jr93-m5j4: textlint 16.2.0 still requires glob 13.
   "textlint>glob": ">=14.0.9 <15"
   # ~keep GHSA-fx2h-pf6j-xcff / GHSA-v6wh-96g9-6wx3: vite <=8.0.15 fs.deny bypass + NTLMv2 leak

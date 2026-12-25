@@ -182,6 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  textlint-plugin-mdx>typescript:peer: '7'
   textlint>glob: '>=14.0.9 <15'
   vite: '>=8.2.1 <9'
   postcss: '>=8.5.26 <9'
@@ -1842,7 +1843,7 @@ packages:
   textlint-plugin-mdx@1.1.0:
     resolution: {integrity: sha512-iEeQO5wW7X0TKChILS45FoPW/e9wrQp8gypAmNTg4DdgYgU3gWT+MbSIshvujD2roCFYVyh2TouZBlsckOYVAA==}
     peerDependencies:
-      typescript: ^5.0.0
+      typescript: '7'
 
   textlint-rule-common-misspellings@1.0.1:
     resolution: {integrity: sha512-f5KWhQFJzJBUX3RirAS25aSkAaaOHeSHtBeb7d49O+vxnAX3dZBS5DB/e5M1kR4tifW4qae64oqWZygoGYWkjQ==}
