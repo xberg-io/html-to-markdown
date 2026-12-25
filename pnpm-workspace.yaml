@@ -23,6 +23,12 @@ minimumReleaseAgeExclude:
 
 minimumReleaseAge: 0
 
+updateConfig:
+  # ~keep The platform packages carry the workspace version, which `pnpm up --latest` would replace with the
+  # last published one.
+  ignoreDependencies:
+    - "@xberg-io/html-to-markdown-*"
+
 overrides:
   # ~keep textlint-plugin-mdx 1.1.0 ships a self-contained bundle that never loads typescript.
   "textlint-plugin-mdx>typescript:peer": "7"
