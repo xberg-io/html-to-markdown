@@ -184,3 +184,126 @@ fn should_leave_real_blocks_and_code_unchanged() {
         assert!(output.contains("[1. Intro](/a)"), "{output}");
     }
 }
+
+/// Elements around a marker: each writes marks, or none because `strip_tags` names it.
+const WRAPPERS: [&str; 14] = [
+    "b", "strong", "em", "i", "s", "del", "var", "dfn", "code", "kbd", "samp", "q", "a", "span",
+];
+
+/// Markers that the marks around them can complete, and one of each kind of block.
+const WRAPPED_MARKERS: [&str; 10] = ["-", "--", "---", "- - -", "- x", "# x", "> x", "1. x", "::: x", "| x"];
+
+fn render_stripped(html: &str, format: OutputFormat, stripped: &str) -> String {
+    let options = ConversionOptions {
+        output_format: format,
+        strip_tags: vec![stripped.to_string()],
+        ..Default::default()
+    };
+    convert(html, Some(options)).unwrap().content.unwrap_or_default()
+}
+
+#[test]
+fn should_add_no_block_where_an_element_stands_around_a_marker() {
+    let mut cases = 0;
+    let mut failures = Vec::new();
+    for (format, blocks) in [
+        (OutputFormat::Djot, djot_blocks as fn(&str) -> Vec<&'static str>),
+        (OutputFormat::Markdown, markdown_blocks),
+    ] {
+        for (tag, marker) in WRAPPERS
+            .iter()
+            .flat_map(|tag| WRAPPED_MARKERS.map(|marker| (tag, marker)))
+        {
+            let marker = marker.replace('>', "&gt;");
+            for (container, shape) in [("<p>{}</p>", "m"), ("<div>{}</div>", "br")] {
+                let inner = if shape == "br" {
+                    format!("a<br>{marker}")
+                } else {
+                    marker.clone()
+                };
+                let neutral = if shape == "br" { "a<br>Z" } else { "Z" };
+                let attributes = if *tag == "a" { " href=\"u\"" } else { "" };
+                let html = container.replace("{}", &format!("<{tag}{attributes}>{inner}</{tag}>"));
+                let plain = container.replace("{}", &format!("<{tag}{attributes}>{neutral}</{tag}>"));
+                for stripped in ["", tag] {
+                    let output = render_stripped(&html, format, stripped);
+                    let expected = render_stripped(&plain, format, stripped);
+                    cases += 1;
+                    if blocks(&output) != blocks(&expected) {
+                        failures.push(format!("{html:?} strip={stripped:?} -> {output:?}"));
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(cases, 2 * WRAPPERS.len() * WRAPPED_MARKERS.len() * 2 * 2);
+    assert!(
+        failures.is_empty(),
+        "{} of {cases} failed:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+}
+
+#[test]
+fn should_add_no_block_where_a_source_line_end_follows_an_object_or_indentation() {
+    let objects = [
+        "",
+        r#"<video src="v"></video>"#,
+        r#"<audio src="a"></audio>"#,
+        r#"<iframe src="f"></iframe>"#,
+        r#"<img src="i" alt="i">"#,
+        "<input>",
+        "<svg></svg>",
+        "<math></math>",
+    ];
+    let separators = [
+        "".to_string(),
+        "\n".to_string(),
+        format!("\n{}", " ".repeat(70)),
+        " ".repeat(300),
+    ];
+    let mut cases = 0;
+    let mut failures = Vec::new();
+    for (format, blocks) in [
+        (OutputFormat::Djot, djot_blocks as fn(&str) -> Vec<&'static str>),
+        (OutputFormat::Markdown, markdown_blocks),
+    ] {
+        for (object, separator) in objects
+            .iter()
+            .flat_map(|object| separators.iter().map(move |gap| (object, gap)))
+        {
+            for marker in ["# x", "- x", "2. x", "&gt; x", "---"] {
+                let html = format!("<div>{object}{separator}<span>{marker}</span></div>");
+                let neutral = format!("<div>{object}{separator}<span>Z</span></div>");
+                let output = render(&html, format, TierStrategy::Auto, false);
+                let expected = render(&neutral, format, TierStrategy::Auto, false);
+                cases += 1;
+                if blocks(&output) != blocks(&expected) {
+                    failures.push(format!("{html:?} -> {output:?}, expected the shape of {expected:?}"));
+                }
+            }
+        }
+    }
+    assert_eq!(cases, 2 * objects.len() * separators.len() * 5);
+    assert!(
+        failures.is_empty(),
+        "{} of {cases} failed:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+}
+
+#[test]
+fn should_escape_dashes_that_djot_strong_marks_complete_to_a_break() {
+    for (html, expected) in [
+        ("<p><b>-</b></p>", "*\\-*\n"),
+        ("<p><strong>- - -</strong></p>", "*\\- \\- \\-*\n"),
+    ] {
+        assert_eq!(
+            render(html, OutputFormat::Djot, TierStrategy::Auto, false),
+            expected,
+            "{html}"
+        );
+    }
+}

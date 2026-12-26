@@ -39,11 +39,21 @@ fn near_line_start(output: &str, at: usize) -> Option<usize> {
         .or_else(|| (floor == 0).then_some(0))
 }
 
+/// What a line is to the text above it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LineStart {
+    /// The line starts a block.
+    Block,
+    /// The line continues a paragraph: a `<br>` or text of the same node stands above it.
+    Continuation,
+    /// The page does not tell, so both kinds of marker are escaped.
+    Either,
+}
+
 /// What stands before the first line of a piece of text on the line that the reader sees.
 struct LineLead {
     before: String,
-    /// Whether the line starts a block, rather than continuing a paragraph.
-    fresh: bool,
+    start: LineStart,
     /// Whether the text is inside marks such as emphasis, which stand before it on the line.
     marked: bool,
     /// Whether the text is inside an inline element.
@@ -54,7 +64,7 @@ impl LineLead {
     const fn block_start() -> Self {
         Self {
             before: String::new(),
-            fresh: true,
+            start: LineStart::Block,
             marked: false,
             inline: false,
         }
@@ -132,10 +142,10 @@ fn is_table_delimiter_row(rest: &str) -> bool {
 
 /// ~keep The wrapper gives a line that looks like a block a place of its own, which turns a
 /// ~keep continuation line into the start of a block: in wrapped output `wrapped` is set.
-fn openers(rest: &str, format: OutputFormat, fresh: bool, wrapped: bool) -> Vec<usize> {
+fn openers(rest: &str, format: OutputFormat, start: LineStart, wrapped: bool) -> Vec<usize> {
     match format {
         OutputFormat::Djot => {
-            let offsets = djot_openers(rest, fresh || wrapped);
+            let offsets = djot_openers(rest, start != LineStart::Continuation || wrapped);
             // ~keep The wrapper can leave a run of dashes beside a `*` delimiter alone on a
             // ~keep line, and `*--` is a thematic break.
             let dashes = rest.len() - rest.trim_start_matches('-').len();
@@ -146,11 +156,14 @@ fn openers(rest: &str, format: OutputFormat, fresh: bool, wrapped: bool) -> Vec<
             }
         }
         OutputFormat::Markdown => {
-            let offset = if fresh {
-                fresh_block_opener_offset(rest)
-            } else {
+            let interrupting = || {
                 block_opener_offset(rest)
                     .or_else(|| ((wrapped && rest.starts_with('|')) || is_table_delimiter_row(rest)).then_some(0))
+            };
+            let offset = match start {
+                LineStart::Block => fresh_block_opener_offset(rest),
+                LineStart::Continuation => interrupting(),
+                LineStart::Either => fresh_block_opener_offset(rest).or_else(interrupting),
             };
             offset.into_iter().collect()
         }
@@ -173,10 +186,15 @@ fn escape_lines(
     let mut previous_blank = false;
     for (index, raw) in buffer[from..].split_inclusive('\n').enumerate() {
         let line = raw.trim_end_matches(['\n', '\r']);
-        let (before, fresh, marked) = match (index, lead) {
-            (0, Some(lead)) => (lead.before.as_str(), lead.fresh, lead.marked),
-            (0, None) => ("", false, false),
-            _ => ("", previous_blank, false),
+        let following = if previous_blank {
+            LineStart::Block
+        } else {
+            LineStart::Continuation
+        };
+        let (before, start, marked) = match (index, lead) {
+            (0, Some(lead)) => (lead.before.as_str(), lead.start, lead.marked),
+            (0, None) => ("", LineStart::Continuation, false),
+            _ => ("", following, false),
         };
         let inline = index == 0 && lead.is_some_and(|lead| lead.inline);
         if index > 0 || lead.is_some() {
@@ -192,7 +210,7 @@ fn escape_lines(
             // ~keep its delimiters after what it reads as a heading marker.
             if !marked || rest.starts_with('#') {
                 positions.extend(
-                    openers(rest, format, fresh, wrapped)
+                    openers(rest, format, start, wrapped)
                         .into_iter()
                         .map(|at| indent + at)
                         .filter(|&at| at >= before.len() && at < before.len() + line.len())
@@ -206,8 +224,40 @@ fn escape_lines(
     super::insert_backslashes(buffer, &positions);
 }
 
+/// Whether `text` is dashes and white space, which the `*` marks of Djot complete to a thematic
+/// break: `*-*`.
+fn is_dash_only(text: &str) -> bool {
+    text.contains('-')
+        && text
+            .chars()
+            .all(|c| matches!(c, '-' | '\r' | '\n') || is_loose_space(c))
+}
+
+fn escape_dashes(buffer: &mut String, from: usize) {
+    let positions: Vec<usize> = buffer[from..].match_indices('-').map(|(at, _)| from + at).collect();
+    super::insert_backslashes(buffer, &positions);
+}
+
+/// Whether an element around the text of `site` writes `*` beside it.
+fn is_between_stars(site: TextSite<'_>) -> bool {
+    let ancestors = std::iter::successors(site.dom_ctx.parent_of(site.node_handle.get_inner()), |&id| {
+        site.dom_ctx.parent_of(id)
+    });
+    ancestors.take(CONTEXT_NODES).any(|id| {
+        site.dom_ctx.tag_info(id, site.parser).is_some_and(|info| {
+            let name = info.name.as_str();
+            matches!(name, "caption" | "figcaption" | "legend" | "summary")
+                || (matches!(name, "b" | "strong") && !site.ctx.strip_tags.contains(name))
+        })
+    })
+}
+
 /// `text`, written where no text node is, with every line kept from opening a block.
 pub fn escape_written_text(mut text: String, format: OutputFormat) -> String {
+    if format == OutputFormat::Djot && is_dash_only(&text) {
+        escape_dashes(&mut text, 0);
+        return text;
+    }
     escape_lines(&mut text, 0, Some(&LineLead::block_start()), "", format, false);
     text
 }
@@ -215,6 +265,10 @@ pub fn escape_written_text(mut text: String, format: OutputFormat) -> String {
 /// Escape the openers in running text that `site` has just written at `output[from..]`.
 pub fn escape_running_line_starts(output: &mut String, from: usize, site: TextSite<'_>) {
     let format = site.options.output_format;
+    if format == OutputFormat::Djot && is_dash_only(&output[from..]) && is_between_stars(site) {
+        escape_dashes(output, from);
+        return;
+    }
     // ~keep A wrapped line can start at any word, and a `:::` line closes a div.
     if site.options.wrap && format == OutputFormat::Djot {
         let fences: Vec<usize> = output[from..]
@@ -261,12 +315,16 @@ fn line_lead(output: &String, from: usize, site: TextSite<'_>) -> Option<LineLea
         let before = &output[..from];
         let line_start = near_line_start(output, from)?;
         let in_block = std::ptr::from_ref(output) as usize == site.ctx.block_output_ptr;
-        (in_block && without_containers(&before[line_start..]).is_empty()).then(|| LineLead {
-            fresh: before[..line_start]
-                .lines()
-                .next_back()
-                .is_none_or(|line| line.trim().is_empty()),
-            ..LineLead::block_start()
+        (in_block && without_containers(&before[line_start..]).is_empty()).then(|| {
+            let above = before[..line_start].lines().next_back();
+            LineLead {
+                start: if above.is_none_or(|line| line.trim().is_empty()) {
+                    LineStart::Block
+                } else {
+                    LineStart::Continuation
+                },
+                ..LineLead::block_start()
+            }
         })
     })
 }
@@ -276,8 +334,10 @@ enum Piece<'a> {
     Text(Cow<'a, str>),
     Break,
     BlockEdge,
-    /// Content that always writes something, such as an image.
+    /// An inline object, such as an image. Some, such as a hidden input, write nothing.
     Object,
+    /// An element that writes a block of its own where it writes anything.
+    Media,
     /// An element that writes marks around its content.
     Marked(&'a [NodeHandle]),
     /// An element that writes only its content.
@@ -328,7 +388,9 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
                 Piece::Break
             } else if is_block_edge(name) {
                 Piece::BlockEdge
-            } else if matches!(name, "audio" | "iframe" | "img" | "input" | "math" | "svg" | "video") {
+            } else if matches!(name, "audio" | "iframe" | "video") {
+                Piece::Media
+            } else if matches!(name, "img" | "input" | "math" | "svg") {
                 Piece::Object
             } else if writes_marks(name, tag) && !site.ctx.strip_tags.contains(name) {
                 Piece::Marked(children)
@@ -359,15 +421,34 @@ fn family(id: u32, site: TextSite<'_>) -> Option<(Option<u32>, &[NodeHandle], us
 struct Behind<'a> {
     pieces: Vec<Cow<'a, str>>,
     bytes: usize,
-    broken: bool,
+    /// A `<br>` stands between the text and what is read.
+    br: bool,
+    /// A line end of the source does.
+    newline: bool,
+    /// The text node that holds that line end holds text above it.
+    text_above: bool,
     nodes: usize,
 }
 
 impl<'a> Behind<'a> {
-    fn lead(&self, fresh: bool, marked: bool, inline: bool) -> LineLead {
+    const fn is_broken(&self) -> bool {
+        self.br || self.newline
+    }
+
+    /// What stands before the text when text stands above it, if it is on a line of its own.
+    fn lead_below_text(&self, marked: bool, inline: bool) -> Option<LineLead> {
+        let start = if self.br || self.text_above {
+            LineStart::Continuation
+        } else {
+            LineStart::Either
+        };
+        self.is_broken().then(|| self.lead(start, marked, inline))
+    }
+
+    fn lead(&self, start: LineStart, marked: bool, inline: bool) -> LineLead {
         LineLead {
             before: self.pieces.iter().rev().map(AsRef::as_ref).collect(),
-            fresh,
+            start,
             marked,
             inline,
         }
@@ -375,13 +456,14 @@ impl<'a> Behind<'a> {
 
     /// Read `text`, and return `false` once nothing further back can matter.
     fn text(&mut self, text: Cow<'a, str>) -> bool {
-        if self.broken {
+        if self.is_broken() {
             return text.trim().is_empty();
         }
         let kept = match text.rfind('\n') {
             Some(at) => {
-                self.broken = true;
+                self.newline = true;
                 if !text[..at].trim().is_empty() {
+                    self.text_above = true;
                     self.pieces.push(Cow::Owned(text[at + 1..].to_string()));
                     return false;
                 }
@@ -389,6 +471,13 @@ impl<'a> Behind<'a> {
             }
             None => text,
         };
+        // ~keep Indentation of any length says no more than one space, and takes no budget.
+        if kept.trim().is_empty() {
+            if !kept.is_empty() {
+                self.pieces.push(Cow::Borrowed(" "));
+            }
+            return true;
+        }
         self.bytes += kept.len();
         self.pieces.push(kept);
         self.bytes <= CONTEXT_BYTES
@@ -415,9 +504,10 @@ impl<'a> Behind<'a> {
                         return Err(Stop::Content);
                     }
                 }
-                Piece::Break => self.broken = true,
+                Piece::Break => self.br = true,
                 Piece::BlockEdge => return Err(Stop::BlockStart),
-                Piece::Object => return Err(Stop::Content),
+                Piece::Object => return Err(Stop::Object),
+                Piece::Media => return Err(Stop::Media),
                 Piece::Marked(children) => stack.push((children.iter(), true)),
                 Piece::Transparent(children) => stack.push((children.iter(), marked)),
                 Piece::Nothing => {}
@@ -431,6 +521,8 @@ impl<'a> Behind<'a> {
 enum Stop {
     BlockStart,
     Content,
+    Object,
+    Media,
 }
 
 /// What stands before the text of `site` on its line, or `None` when marks or a long run of
@@ -445,19 +537,25 @@ fn look_behind(site: TextSite<'_>) -> Option<LineLead> {
         for handle in siblings[..at].iter().rev() {
             match behind.sibling(handle, site) {
                 Ok(()) => {}
-                Err(Stop::BlockStart) => return Some(behind.lead(true, marked, inline)),
-                Err(Stop::Content) => return behind.broken.then(|| behind.lead(false, marked, inline)),
+                Err(Stop::BlockStart) => return Some(behind.lead(LineStart::Block, marked, inline)),
+                Err(Stop::Content) => return behind.lead_below_text(marked, inline),
+                Err(Stop::Object) => {
+                    return behind
+                        .is_broken()
+                        .then(|| behind.lead(LineStart::Either, marked, inline));
+                }
+                Err(Stop::Media) => return Some(behind.lead(LineStart::Either, marked, inline)),
             }
         }
         let Some(parent) = parent else {
-            return Some(behind.lead(true, marked, inline));
+            return Some(behind.lead(LineStart::Block, marked, inline));
         };
         let Some(info) = site.dom_ctx.tag_info(parent, site.parser) else {
-            return Some(behind.lead(true, marked, inline));
+            return Some(behind.lead(LineStart::Block, marked, inline));
         };
         let name = info.name.as_str();
         if is_block_edge(name) {
-            return Some(behind.lead(true, marked, inline));
+            return Some(behind.lead(LineStart::Block, marked, inline));
         }
         inline = true;
         // ~keep Ancestors count against the same budget, so deep nesting stays linear.
@@ -465,12 +563,15 @@ fn look_behind(site: TextSite<'_>) -> Option<LineLead> {
         if behind.nodes > CONTEXT_NODES {
             return None;
         }
-        if is_emphasis(name) {
-            marked = true;
-        } else if let Some(Node::Tag(tag)) = NodeHandle::new(parent).get(site.parser)
-            && writes_marks(name, tag)
-        {
-            return behind.broken.then(|| behind.lead(false, marked, inline));
+        if !site.ctx.strip_tags.contains(name) {
+            if is_emphasis(name) {
+                // ~keep The opening mark protects only the line that it stands on.
+                marked |= !behind.is_broken();
+            } else if let Some(Node::Tag(tag)) = NodeHandle::new(parent).get(site.parser)
+                && writes_marks(name, tag)
+            {
+                return behind.lead_below_text(marked, inline);
+            }
         }
         id = parent;
     }
@@ -506,7 +607,7 @@ fn look_ahead(site: TextSite<'_>) -> String {
                         return after;
                     }
                 }
-                Piece::Break | Piece::BlockEdge => return after,
+                Piece::Break | Piece::BlockEdge | Piece::Media => return after,
                 Piece::Object => {
                     after.push('x');
                     return after;
@@ -530,7 +631,8 @@ fn look_ahead(site: TextSite<'_>) -> String {
         if nodes > CONTEXT_NODES {
             break;
         }
-        if is_emphasis(name) || matches!(name, "a" | "code" | "kbd" | "q" | "samp") {
+        let marks = is_emphasis(name) || matches!(name, "a" | "code" | "kbd" | "q" | "samp");
+        if marks && !site.ctx.strip_tags.contains(name) {
             after.push('x');
             break;
         }
@@ -542,6 +644,10 @@ fn look_ahead(site: TextSite<'_>) -> String {
 /// Whether the fast route must give the page up: the text it wrote at `output[from..]` can open
 /// a block, and only the full route reads enough of the page to decide.
 pub fn may_open_block(output: &str, from: usize, format: OutputFormat, inside_inline: bool) -> bool {
+    // ~keep Only the full route knows whether `*` marks stand beside these dashes.
+    if format == OutputFormat::Djot && is_dash_only(&output[from..]) {
+        return true;
+    }
     let near = near_line_start(output, from);
     let line_start = near.unwrap_or_default();
     // ~keep A line that starts further back holds text, so its first piece opens nothing.
@@ -553,12 +659,16 @@ pub fn may_open_block(output: &str, from: usize, format: OutputFormat, inside_in
     // ~keep A line after a hard break continues its paragraph; any other line may start a block.
     let mut after_break = output[..line_start].ends_with("  \n") || output[..line_start].ends_with("\\\n");
     output[from..].split('\n').enumerate().any(|(index, line)| {
-        let states: &[bool] = if after_break { &[false] } else { &[true, false] };
+        let states: &[LineStart] = if after_break {
+            &[LineStart::Continuation]
+        } else {
+            &[LineStart::Block, LineStart::Continuation]
+        };
         after_break = line.ends_with("  ") || line.ends_with('\\');
         let could_open = |rest: &str| {
             states
                 .iter()
-                .any(|&fresh| !openers(rest, format, fresh, false).is_empty())
+                .any(|&start| !openers(rest, format, start, false).is_empty())
         };
         let whole = if index == 0 {
             Cow::Owned(format!("{before}{line}"))
