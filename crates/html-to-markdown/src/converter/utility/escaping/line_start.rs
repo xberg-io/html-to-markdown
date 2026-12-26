@@ -17,6 +17,28 @@ const CONTEXT_BYTES: usize = 64;
 /// The most nodes read on either side of a text, so that many empty elements stay linear.
 const CONTEXT_NODES: usize = 256;
 
+/// The most bytes of output read back to find where the current line starts. A line with no start
+/// this near holds text already, and reading further would make long lines quadratic.
+const LINE_PREFIX_BYTES: usize = 256;
+
+/// The white space that can stand before a marker inside an inline element: the element's handler
+/// moves or drops the Unicode spaces at its edges, which then no longer hold the marker back.
+fn is_loose_space(c: char) -> bool {
+    matches!(c, ' ' | '\t') || (!c.is_ascii() && c.is_whitespace())
+}
+
+/// Where the line that ends at `output[..at]` starts, if that is near enough to matter.
+fn near_line_start(output: &str, at: usize) -> Option<usize> {
+    let mut floor = at.saturating_sub(LINE_PREFIX_BYTES);
+    while !output.is_char_boundary(floor) {
+        floor -= 1;
+    }
+    output[floor..at]
+        .rfind('\n')
+        .map(|newline| floor + newline + 1)
+        .or((floor == 0).then_some(0))
+}
+
 /// What stands before the first line of a piece of text on the line that the reader sees.
 struct LineLead {
     before: String,
@@ -24,6 +46,8 @@ struct LineLead {
     fresh: bool,
     /// Whether the text is inside marks such as emphasis, which stand before it on the line.
     marked: bool,
+    /// Whether the text is inside an inline element.
+    inline: bool,
 }
 
 impl LineLead {
@@ -32,6 +56,7 @@ impl LineLead {
             before: String::new(),
             fresh: true,
             marked: false,
+            inline: false,
         }
     }
 }
@@ -109,7 +134,17 @@ fn is_table_delimiter_row(rest: &str) -> bool {
 /// ~keep continuation line into the start of a block: in wrapped output `wrapped` is set.
 fn openers(rest: &str, format: OutputFormat, fresh: bool, wrapped: bool) -> Vec<usize> {
     match format {
-        OutputFormat::Djot => djot_openers(rest, fresh || wrapped),
+        OutputFormat::Djot => {
+            let offsets = djot_openers(rest, fresh || wrapped);
+            // ~keep The wrapper can leave a run of dashes beside a `*` delimiter alone on a
+            // ~keep line, and `*--` is a thematic break.
+            let dashes = rest.len() - rest.trim_start_matches('-').len();
+            if wrapped && offsets.is_empty() && dashes > 1 && rest[dashes..].starts_with([' ', '\t']) {
+                (0..dashes).collect()
+            } else {
+                offsets
+            }
+        }
         OutputFormat::Markdown => {
             let offset = if fresh {
                 fresh_block_opener_offset(rest)
@@ -143,6 +178,7 @@ fn escape_lines(
             (0, None) => ("", false, false),
             _ => ("", previous_blank, false),
         };
+        let inline = index == 0 && lead.is_some_and(|lead| lead.inline);
         if index > 0 || lead.is_some() {
             let tail = if raw.ends_with('\n') { "" } else { after };
             let whole = if before.is_empty() && tail.is_empty() {
@@ -150,7 +186,7 @@ fn escape_lines(
             } else {
                 Cow::Owned(format!("{before}{line}{tail}"))
             };
-            let rest = whole.trim_start_matches([' ', '\t']);
+            let rest = whole.trim_start_matches(|c| matches!(c, ' ' | '\t') || (inline && is_loose_space(c)));
             let indent = whole.len() - rest.len();
             // ~keep Inside marks only a `#` can reach the start of the line: the wrapper writes
             // ~keep its delimiters after what it reads as a heading marker.
@@ -207,7 +243,7 @@ pub fn escape_running_line_starts(output: &mut String, from: usize, site: TextSi
 /// Whether the first line of `text` can be a block marker or a part of one.
 fn may_hold_marker(text: &str) -> bool {
     let line = text.split('\n').next().unwrap_or_default();
-    let rest = line.trim_start_matches([' ', '\t']).trim_end();
+    let rest = line.trim_start_matches(is_loose_space).trim_end();
     let Some(first) = rest.chars().next() else {
         return false;
     };
@@ -223,7 +259,7 @@ fn line_lead(output: &String, from: usize, site: TextSite<'_>) -> Option<LineLea
         // ~keep Content that the page holds but the output does not, such as an excluded
         // ~keep element, leaves the text at the start of its line all the same.
         let before = &output[..from];
-        let line_start = before.rfind('\n').map_or(0, |at| at + 1);
+        let line_start = near_line_start(output, from)?;
         let in_block = std::ptr::from_ref(output) as usize == site.ctx.block_output_ptr;
         (in_block && without_containers(&before[line_start..]).is_empty()).then(|| LineLead {
             fresh: before[..line_start]
@@ -328,11 +364,12 @@ struct Behind<'a> {
 }
 
 impl<'a> Behind<'a> {
-    fn lead(&self, fresh: bool, marked: bool) -> LineLead {
+    fn lead(&self, fresh: bool, marked: bool, inline: bool) -> LineLead {
         LineLead {
             before: self.pieces.iter().rev().map(AsRef::as_ref).collect(),
             fresh,
             marked,
+            inline,
         }
     }
 
@@ -395,32 +432,39 @@ enum Stop {
 fn look_behind(site: TextSite<'_>) -> Option<LineLead> {
     let mut behind = Behind::default();
     let mut marked = false;
+    let mut inline = false;
     let mut id = site.node_handle.get_inner();
     loop {
         let (parent, siblings, at) = family(id, site)?;
         for handle in siblings[..at].iter().rev() {
             match behind.sibling(handle, site) {
                 Ok(()) => {}
-                Err(Stop::BlockStart) => return Some(behind.lead(true, marked)),
-                Err(Stop::Content) => return behind.broken.then(|| behind.lead(false, marked)),
+                Err(Stop::BlockStart) => return Some(behind.lead(true, marked, inline)),
+                Err(Stop::Content) => return behind.broken.then(|| behind.lead(false, marked, inline)),
             }
         }
         let Some(parent) = parent else {
-            return Some(behind.lead(true, marked));
+            return Some(behind.lead(true, marked, inline));
         };
         let Some(info) = site.dom_ctx.tag_info(parent, site.parser) else {
-            return Some(behind.lead(true, marked));
+            return Some(behind.lead(true, marked, inline));
         };
         let name = info.name.as_str();
         if is_block_edge(name) {
-            return Some(behind.lead(true, marked));
+            return Some(behind.lead(true, marked, inline));
+        }
+        inline = true;
+        // ~keep Ancestors count against the same budget, so deep nesting stays linear.
+        behind.nodes += 1;
+        if behind.nodes > CONTEXT_NODES {
+            return None;
         }
         if is_emphasis(name) {
             marked = true;
         } else if let Some(Node::Tag(tag)) = NodeHandle::new(parent).get(site.parser)
             && writes_marks(name, tag)
         {
-            return behind.broken.then(|| behind.lead(false, marked));
+            return behind.broken.then(|| behind.lead(false, marked, inline));
         }
         id = parent;
     }
@@ -471,6 +515,10 @@ fn look_ahead(site: TextSite<'_>) -> String {
         if is_block_edge(name) {
             break;
         }
+        nodes += 1;
+        if nodes > CONTEXT_NODES {
+            break;
+        }
         if is_emphasis(name) || matches!(name, "a" | "code" | "kbd" | "q" | "samp") {
             after.push('x');
             break;
@@ -483,8 +531,10 @@ fn look_ahead(site: TextSite<'_>) -> String {
 /// Whether the fast route must give the page up: the text it wrote at `output[from..]` can open
 /// a block, and only the full route reads enough of the page to decide.
 pub fn may_open_block(output: &str, from: usize, format: OutputFormat, inside_inline: bool) -> bool {
-    let line_start = output[..from].rfind('\n').map_or(0, |at| at + 1);
-    let before = without_containers(&output[line_start..from]);
+    let near = near_line_start(output, from);
+    let line_start = near.unwrap_or_default();
+    // ~keep A line that starts further back holds text, so its first piece opens nothing.
+    let before = near.map_or("x", |start| without_containers(&output[start..from]));
     // ~keep A wrapper writes its marks after a `#` marker, so the marker starts the line.
     if inside_inline && output[from..].trim_start().starts_with('#') {
         return true;
@@ -504,7 +554,7 @@ pub fn may_open_block(output: &str, from: usize, format: OutputFormat, inside_in
         } else {
             Cow::Borrowed(line)
         };
-        let rest = whole.trim_start_matches([' ', '\t']);
+        let rest = whole.trim_start_matches(|c| matches!(c, ' ' | '\t') || (inside_inline && is_loose_space(c)));
         could_open(rest) || (!rest.is_empty() && could_open(&format!("{} ", rest.trim_end())))
     })
 }
