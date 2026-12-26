@@ -297,28 +297,28 @@ importers:
   e2e/node:
     devDependencies:
       '@types/node':
-        specifier: ^26.6.12
+        specifier: ^26.6.6
         version: 26.6.12
       '@xberg-io/html-to-markdown':
         specifier: workspace:*
         version: link:../../crates/html-to-markdown-node
       vitest:
-        specifier: ^5.1.2
+        specifier: ^5.0.5
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12))
 
   e2e/wasm:
     devDependencies:
       '@types/node':
-        specifier: ^26.6.12
+        specifier: ^26.6.6
         version: 26.6.12
       '@xberg-io/html-to-markdown-wasm':
         specifier: link:../../crates/html-to-markdown-wasm
         version: link:../../crates/html-to-markdown-wasm
       rollup:
-        specifier: ^5.2.1
+        specifier: ^5.0.0
         version: 5.2.1
       vitest:
-        specifier: ^5.1.2
+        specifier: ^5.0.5
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12))
 
 packages:
