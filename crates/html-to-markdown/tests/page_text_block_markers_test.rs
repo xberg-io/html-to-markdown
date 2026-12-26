@@ -307,3 +307,88 @@ fn should_escape_dashes_that_djot_strong_marks_complete_to_a_break() {
         );
     }
 }
+
+/// Every tag-like string literal of the converter sources, so that no element is hand-picked.
+fn converter_element_names() -> std::collections::BTreeSet<String> {
+    let mut names = std::collections::BTreeSet::new();
+    let mut pending = vec![std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/converter")];
+    while let Some(path) = pending.pop() {
+        if path.is_dir() {
+            pending.extend(std::fs::read_dir(&path).unwrap().map(|entry| entry.unwrap().path()));
+            continue;
+        }
+        let source = std::fs::read_to_string(&path).unwrap();
+        names.extend(
+            source
+                .split('"')
+                .filter(|literal| {
+                    literal.len() <= 16
+                        && literal.starts_with(|c: char| c.is_ascii_lowercase())
+                        && literal.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+                })
+                .map(str::to_string),
+        );
+    }
+    names
+}
+
+fn around_elements(element: &str, text: &str) -> [String; 6] {
+    let open = if element == "a" { r#"a href="u""# } else { element };
+    let wrapped = format!("<{open}>{text}</{element}>");
+    [
+        format!("<p>{wrapped}</p>"),
+        format!("<ul><li>{wrapped}</li></ul>"),
+        format!("<div>a\n\n{wrapped}</div>"),
+        format!("<div><{open}>a</{element}>\n<span>{text}</span></div>"),
+        format!("<div><{open}>a</{element}>\n\n<span>{text}</span></div>"),
+        format!("<p>{wrapped}{wrapped}</p>"),
+    ]
+}
+
+#[test]
+fn should_add_no_block_for_marker_text_in_or_beside_any_element() {
+    let elements = converter_element_names();
+    assert!(elements.contains("var") && elements.contains("meter") && elements.contains("figcaption"));
+    let markers = [
+        "-", "--", "- - -", "*", "**", "_", "___", "#", "- x", "&gt; x", "1. x", ":::", "| x |",
+    ];
+    let mut failures = Vec::new();
+    for element in &elements {
+        for marker in markers {
+            for (html, neutral) in around_elements(element, marker)
+                .iter()
+                .zip(around_elements(element, "Z"))
+            {
+                for format in [OutputFormat::Djot, OutputFormat::Markdown] {
+                    let blocks = if format == OutputFormat::Djot {
+                        djot_blocks
+                    } else {
+                        markdown_blocks
+                    };
+                    let output = render(html, format, TierStrategy::Auto, false);
+                    let expected = blocks(&render(&neutral, format, TierStrategy::Auto, false));
+                    if blocks(&output) != expected {
+                        failures.push(format!("{format:?} {html:?} -> {output:?}"));
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} failures, first {:#?}",
+        failures.len(),
+        &failures[..failures.len().min(40)]
+    );
+}
+
+#[test]
+fn should_escape_markers_that_stand_below_a_blank_source_line() {
+    let below = |marker: &str| {
+        let html = format!("<div>a\n\n<span>{marker}</span></div>");
+        render(&html, OutputFormat::Djot, TierStrategy::Auto, false)
+    };
+    assert_eq!(below("# x"), "a\n\n\\# x\n");
+    assert_eq!(below("- x"), "a\n\n\\- x\n");
+    assert_eq!(below("&gt; x"), "a\n\n\\> x\n");
+}
