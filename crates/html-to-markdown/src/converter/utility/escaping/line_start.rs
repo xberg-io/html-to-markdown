@@ -304,7 +304,12 @@ fn escape_mark_run(output: &mut String, from: usize, site: TextSite<'_>) -> bool
     // ~keep Text of the page before this one on the line keeps the line from being a thematic
     // ~keep break: if it is marks too, it was the first run of the line and was escaped. Wrapping
     // ~keep can move what an inline element writes to a line of its own. `None` is such text.
-    let follows_text = lead.as_ref().is_none_or(|lead| !lead.before.trim().is_empty());
+    // ~keep A source line end that the page does not settle can be written as a space, which
+    // ~keep leaves the text on the line of what is already written.
+    let follows_text = lead.as_ref().is_none_or(|lead| {
+        !lead.before.trim().is_empty()
+            || (lead.start == LineStart::Either && !is_at_line_start(output, from, &lead.before))
+    });
     if follows_text && (!site.options.wrap || parent.is_none_or(is_plain_container)) {
         return false;
     }
