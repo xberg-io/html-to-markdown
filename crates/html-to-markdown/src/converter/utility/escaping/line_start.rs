@@ -23,7 +23,7 @@ const LINE_PREFIX_BYTES: usize = 256;
 
 /// The white space that can stand before a marker inside an inline element: the element's handler
 /// moves or drops the Unicode spaces at its edges, which then no longer hold the marker back.
-fn is_loose_space(c: char) -> bool {
+const fn is_loose_space(c: char) -> bool {
     matches!(c, ' ' | '\t') || (!c.is_ascii() && c.is_whitespace())
 }
 
@@ -36,7 +36,7 @@ fn near_line_start(output: &str, at: usize) -> Option<usize> {
     output[floor..at]
         .rfind('\n')
         .map(|newline| floor + newline + 1)
-        .or((floor == 0).then_some(0))
+        .or_else(|| (floor == 0).then_some(0))
 }
 
 /// What stands before the first line of a piece of text on the line that the reader sees.
@@ -396,8 +396,14 @@ impl<'a> Behind<'a> {
 
     /// Read the sibling `handle` and all it holds, last node first.
     fn sibling(&mut self, handle: &'a NodeHandle, site: TextSite<'a>) -> Result<(), Stop> {
-        let mut stack = vec![(handle, false)];
-        while let Some((handle, marked)) = stack.pop() {
+        // ~keep Iterators, not the nodes themselves: a wide element is read only as far as needed.
+        let mut stack = vec![(std::slice::from_ref(handle).iter(), false)];
+        while let Some((nodes, marked)) = stack.last_mut() {
+            let marked = *marked;
+            let Some(handle) = nodes.next_back() else {
+                stack.pop();
+                continue;
+            };
             self.nodes += 1;
             if self.nodes > CONTEXT_NODES {
                 return Err(Stop::BlockStart);
@@ -412,8 +418,8 @@ impl<'a> Behind<'a> {
                 Piece::Break => self.broken = true,
                 Piece::BlockEdge => return Err(Stop::BlockStart),
                 Piece::Object => return Err(Stop::Content),
-                Piece::Marked(children) => stack.extend(children.iter().map(|child| (child, true))),
-                Piece::Transparent(children) => stack.extend(children.iter().map(|child| (child, marked))),
+                Piece::Marked(children) => stack.push((children.iter(), true)),
+                Piece::Transparent(children) => stack.push((children.iter(), marked)),
                 Piece::Nothing => {}
             }
         }
@@ -476,9 +482,14 @@ fn look_ahead(site: TextSite<'_>) -> String {
     let mut nodes = 0usize;
     let mut id = site.node_handle.get_inner();
     while let Some((parent, siblings, at)) = family(id, site) {
-        let mut stack: Vec<(&NodeHandle, bool)> =
-            siblings[at + 1..].iter().rev().map(|handle| (handle, false)).collect();
-        while let Some((handle, marked)) = stack.pop() {
+        // ~keep Lazy for the same reason: every text of a long run of siblings looks ahead.
+        let mut stack = vec![(siblings[at + 1..].iter(), false)];
+        while let Some((following, marked)) = stack.last_mut() {
+            let marked = *marked;
+            let Some(handle) = following.next() else {
+                stack.pop();
+                continue;
+            };
             nodes += 1;
             if nodes > CONTEXT_NODES || after.len() > CONTEXT_BYTES {
                 return after;
@@ -500,8 +511,8 @@ fn look_ahead(site: TextSite<'_>) -> String {
                     after.push('x');
                     return after;
                 }
-                Piece::Marked(children) => stack.extend(children.iter().rev().map(|child| (child, true))),
-                Piece::Transparent(children) => stack.extend(children.iter().rev().map(|child| (child, marked))),
+                Piece::Marked(children) => stack.push((children.iter(), true)),
+                Piece::Transparent(children) => stack.push((children.iter(), marked)),
                 Piece::Nothing => {}
             }
         }
@@ -554,7 +565,13 @@ pub fn may_open_block(output: &str, from: usize, format: OutputFormat, inside_in
         } else {
             Cow::Borrowed(line)
         };
-        let rest = whole.trim_start_matches(|c| matches!(c, ' ' | '\t') || (inside_inline && is_loose_space(c)));
-        could_open(rest) || (!rest.is_empty() && could_open(&format!("{} ", rest.trim_end())))
+        let rest = whole.trim_start_matches([' ', '\t']);
+        // ~keep An inline element's handler can drop a Unicode space that starts its text. Only
+        // ~keep the text is read past it: the marks before it would read as markers of their own.
+        let text = line.trim_start_matches([' ', '\t']);
+        let edge = text.trim_start_matches(is_loose_space);
+        (inside_inline && edge.len() < text.len() && could_open(edge))
+            || could_open(rest)
+            || (!rest.is_empty() && could_open(&format!("{} ", rest.trim_end())))
     })
 }

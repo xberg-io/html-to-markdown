@@ -218,7 +218,7 @@
       "median_ms": 2.176602458333333,
       "mad_ms": 0.006534645833333741,
       "mb_per_s": 24.832483924523412,
-      "output_bytes": 11945
+      "output_bytes": 11975
     },
     {
       "fixture": "real-world/issues/gh-127-issue.html",
