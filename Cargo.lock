@@ -184,9 +184,9 @@ dependencies = [
 
 [[package]]
 name = "async-trait"
-version = "0.1.92"
+version = "0.1.94"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667"
+checksum = "194a8d183835329f39147f88da0e3c5ef20ede9034be0354e340b6fdd8ec539a"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -479,9 +479,9 @@ dependencies = [
 
 [[package]]
 name = "cc"
-version = "1.15.0"
+version = "1.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915"
+checksum = "7739e4728d64ba8d226aaa7b43327ae0f9c96845bd55e846e2611132900b3be4"
 dependencies = [
  "find-msvc-tools",
  "jobserver",
@@ -1389,7 +1389,7 @@ checksum = "d45ed4d99334da2a2f221504e8ffc8ad09baf2a452b154465a976bfde697b004"
 
 [[package]]
 name = "html-to-markdown-bench"
-version = "4.2.0"
+version = "4.2.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -1407,7 +1407,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-cli"
-version = "4.2.0"
+version = "4.2.1"
 dependencies = [
  "assert_cmd",
  "base64",
@@ -1429,7 +1429,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-ffi"
-version = "4.2.0"
+version = "4.2.1"
 dependencies = [
  "cbindgen",
  "html-to-markdown-rs",
@@ -1441,7 +1441,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-node"
-version = "4.2.0"
+version = "4.2.1"
 dependencies = [
  "html-to-markdown-rs",
  "napi",
@@ -1453,7 +1453,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-php"
-version = "4.2.0"
+version = "4.2.1"
 dependencies = [
  "ext-php-rs",
  "html-to-markdown-rs",
@@ -1463,7 +1463,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-py"
-version = "4.2.0"
+version = "4.2.1"
 dependencies = [
  "async-trait",
  "html-to-markdown-rs",
@@ -1476,7 +1476,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-rs"
-version = "4.2.0"
+version = "4.2.1"
 dependencies = [
  "ahash",
  "astral-html",
@@ -1508,7 +1508,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-rs-dart"
-version = "4.2.0"
+version = "4.2.1"
 dependencies = [
  "async-trait",
  "flutter_rust_bridge",
@@ -1520,7 +1520,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-rs-jni"
-version = "4.2.0"
+version = "4.2.1"
 dependencies = [
  "async-trait",
  "base64",
@@ -1534,7 +1534,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-rs-swift"
-version = "4.2.0"
+version = "4.2.1"
 dependencies = [
  "html-to-markdown-ffi",
  "html-to-markdown-rs",
@@ -1549,7 +1549,7 @@ dependencies = [
 
 [[package]]
 name = "html-to-markdown-wasm"
-version = "4.2.0"
+version = "4.2.1"
 dependencies = [
  "futures-util",
  "getrandom 0.2.17",
@@ -2686,9 +2686,9 @@ dependencies = [
 
 [[package]]
 name = "proc-macro2"
-version = "1.0.107"
+version = "1.0.112"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
+checksum = "98498feb02bb59e43915480cf71e8e2f2fa2e787c29705f563aab7b4a7916263"
 dependencies = [
  "unicode-ident",
 ]
@@ -2706,9 +2706,9 @@ dependencies = [
 
 [[package]]
 name = "pxfm"
-version = "0.2.3"
+version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ea015e6c901a4b227b5ac92585b059d1720fe90df351638af4557da4823a5aca"
+checksum = "26c301690eb006f320690710c034b16ae9951e083276b5c0adc6dce26be3d1ae"
 
 [[package]]
 name = "pyo3"

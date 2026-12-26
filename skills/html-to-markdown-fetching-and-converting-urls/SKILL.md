@@ -6,7 +6,7 @@ name: html-to-markdown-fetching-and-converting-urls
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
 Content-Hash: blake3:f46c6d2411f814c68ba4f0cb91b2efe2104f01ae7129dd2b84e0fa6ef94169e2
-Source-Hash: blake3:79a62df3eac68c4839e77b88bc063f2f6c5def48e63abf9de8a9c38566dc3b4b
+Source-Hash: blake3:7008f557a6ab9b1717deac4e0efee2213c63db48d03e253390d934308484eb6f
 Schema-Version: v1
 -->
 
