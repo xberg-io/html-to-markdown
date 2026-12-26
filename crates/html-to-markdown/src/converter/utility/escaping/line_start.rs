@@ -16,6 +16,7 @@ const CONTEXT_BYTES: usize = 64;
 
 /// The most nodes read on either side of a text, so that many empty elements stay linear.
 const CONTEXT_NODES: usize = 256;
+const MARK_RUN_SIBLINGS: usize = 8;
 
 /// The most bytes of output read back to find where the current line starts. A line with no start
 /// this near holds text already, and reading further would make long lines quadratic.
@@ -243,11 +244,51 @@ pub fn is_line_empty(output: &str) -> bool {
     near_line_start(output, output.len()).is_some_and(|start| without_containers(&output[start..]).trim().is_empty())
 }
 
+/// Whether `name` is a container that writes no marks around or beside its content.
+fn is_plain_container(name: &str) -> bool {
+    matches!(
+        name,
+        "article" | "blockquote" | "body" | "div" | "html" | "li" | "ol" | "p" | "section" | "ul"
+    )
+}
+
+/// Whether nothing on the page can write marks beside the text of `site`: it is all that its
+/// parent holds, and every element around it is a plain container.
+fn stands_alone(site: TextSite<'_>) -> bool {
+    let id = site.node_handle.get_inner();
+    // ~keep An element beside the text can write marks, or be a block that writes nothing, which
+    // ~keep joins the text on its far side to this one. Wide parents are not read.
+    let only_text = family(id, site).is_some_and(|(_, siblings, at)| {
+        siblings.len() <= MARK_RUN_SIBLINGS
+            && siblings
+                .iter()
+                .enumerate()
+                .all(|(index, handle)| index == at || writes_no_text(handle, site.parser))
+    });
+    let mut ancestors = std::iter::successors(site.dom_ctx.parent_of(id), |&id| site.dom_ctx.parent_of(id));
+    only_text
+        && ancestors.by_ref().take(CONTEXT_NODES).all(|id| {
+            site.dom_ctx
+                .tag_info(id, site.parser)
+                .is_some_and(|info| is_plain_container(&info.name))
+        })
+        && ancestors.next().is_none()
+}
+
+/// Whether `handle` is white space or a node that is no element and no text, such as a comment.
+fn writes_no_text(handle: &NodeHandle, parser: &crate::dom::Parser) -> bool {
+    match handle.get(parser) {
+        Some(Node::Raw(raw)) => raw.as_utf8_str().trim().is_empty(),
+        Some(Node::Tag(_)) => false,
+        _ => true,
+    }
+}
+
 /// Escape every mark of a run that may stand on a line with nothing but marks that the converter
 /// writes, and return whether it did.
 ///
-/// What is written after the text is not known here, so any element that could write beside it
-/// counts: only text that stands alone or directly in a plain block is left to the openers.
+/// What is written after the text is not known here, so only text that [`stands_alone`] is left
+/// to the openers.
 fn escape_mark_run(output: &mut String, from: usize, site: TextSite<'_>) -> bool {
     let symbol = [site.options.strong_em_symbol];
     let marks: &[char] = match site.options.output_format {
@@ -258,24 +299,15 @@ fn escape_mark_run(output: &mut String, from: usize, site: TextSite<'_>) -> bool
     if !is_mark_run(&output[from..], marks) {
         return false;
     }
-    // ~keep A backslash earlier on the line already keeps the line from being a thematic break,
-    // ~keep and a line that starts further back than is read holds text or such an escape.
-    let holds_text = near_line_start(output, from).is_none_or(|start| output[start..from].contains('\\'));
-    if !site.options.wrap && holds_text {
-        return false;
-    }
     let lead = line_lead(output, from, site);
     let parent = site.dom_ctx.parent_tag_name(site.node_handle.get_inner(), site.parser);
-    let in_plain_block = parent.is_none_or(|name| matches!(name, "article" | "body" | "div" | "li" | "p" | "section"));
-    // ~keep Other text of the page on the line keeps the line from being a thematic break, unless
-    // ~keep wrapping moves what an inline element writes to a line of its own. `None` is such text.
-    let beside_text = lead
-        .as_ref()
-        .is_none_or(|lead| !lead.before.chars().all(|c| marks.contains(&c) || c.is_whitespace()));
-    if beside_text && (!site.options.wrap || in_plain_block) {
+    // ~keep Text of the page before this one on the line keeps the line from being a thematic
+    // ~keep break: if it is marks too, it was the first run of the line and was escaped. Wrapping
+    // ~keep can move what an inline element writes to a line of its own. `None` is such text.
+    let follows_text = lead.as_ref().is_none_or(|lead| !lead.before.trim().is_empty());
+    if follows_text && (!site.options.wrap || parent.is_none_or(is_plain_container)) {
         return false;
     }
-    let plain = in_plain_block && lead.is_none_or(|lead| !lead.inline);
     let marker_beside = site.ctx.in_list_item
         && openers(
             output[from..].trim(),
@@ -284,7 +316,7 @@ fn escape_mark_run(output: &mut String, from: usize, site: TextSite<'_>) -> bool
             false,
         )
         .is_empty();
-    if plain && !marker_beside {
+    if !marker_beside && stands_alone(site) {
         return false;
     }
     escape_marks(output, from, marks);
