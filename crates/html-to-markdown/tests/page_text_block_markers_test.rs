@@ -258,7 +258,7 @@ fn should_add_no_block_where_a_source_line_end_follows_an_object_or_indentation(
         "<math></math>",
     ];
     let separators = [
-        "".to_string(),
+        String::new(),
         "\n".to_string(),
         format!("\n{}", " ".repeat(70)),
         " ".repeat(300),
