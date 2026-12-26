@@ -377,7 +377,7 @@ enum Stop {
 
 /// What stands before the text of `site` on its line, or `None` when marks or a long run of
 /// text stand there.
-fn look_behind<'a>(site: TextSite<'a>) -> Option<LineLead> {
+fn look_behind(site: TextSite<'_>) -> Option<LineLead> {
     let mut behind = Behind::default();
     let mut marked = false;
     let mut id = site.node_handle.get_inner();
