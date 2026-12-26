@@ -30,13 +30,12 @@ fn assert_indented(html: &str, whitespace_mode: WhitespaceMode, expected: &str) 
 }
 
 #[test]
-fn should_keep_a_line_of_spaces_in_code_that_follows_a_quote_marker_line_in_strict_white_space_mode() {
-    // The line with the marker ends the paragraph: the lines after it are indented code, and the
-    // line of one space between them keeps its space.
+fn should_escape_a_quote_marker_line_of_page_text_in_strict_white_space_mode() {
+    // The marker is page text: it opens no quote, so the line after it continues the paragraph.
     assert_indented(
         "<blockquote>6\n &gt;\n    3\n \n\t7</blockquote>",
         WhitespaceMode::Strict,
-        "> 6\n>  >\n>     3\n>  \n> \t7\n",
+        "> 6\n>  \\>\n>     3\n>\n> \t7\n",
     );
 }
 

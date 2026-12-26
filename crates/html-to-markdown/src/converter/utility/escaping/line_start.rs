@@ -59,8 +59,12 @@ fn djot_openers(rest: &str, fresh: bool) -> Vec<usize> {
         b'-' | b'*' => {
             let markers = bytes.iter().filter(|&&byte| matches!(byte, b'-' | b'*')).count();
             if markers >= 3 && bytes.iter().all(|byte| matches!(byte, b'-' | b'*' | b' ' | b'\t')) {
+                // ~keep One escape breaks a spaced rule; in a run it would leave the rest of
+                // ~keep the run to smart punctuation.
+                let spaced = rest.trim_end().contains([' ', '\t']);
                 return (0..bytes.len())
                     .filter(|&at| matches!(bytes[at], b'-' | b'*'))
+                    .take(if spaced { 1 } else { bytes.len() })
                     .collect();
             }
             ends_word(1).then_some(0)
@@ -101,14 +105,17 @@ fn is_table_delimiter_row(rest: &str) -> bool {
             .all(|byte| matches!(byte, b'|' | b'-' | b':' | b' ' | b'\t'))
 }
 
-fn openers(rest: &str, format: OutputFormat, fresh: bool) -> Vec<usize> {
+/// ~keep The wrapper gives a line that looks like a block a place of its own, which turns a
+/// ~keep continuation line into the start of a block: in wrapped output `wrapped` is set.
+fn openers(rest: &str, format: OutputFormat, fresh: bool, wrapped: bool) -> Vec<usize> {
     match format {
-        OutputFormat::Djot => djot_openers(rest, fresh),
+        OutputFormat::Djot => djot_openers(rest, fresh || wrapped),
         OutputFormat::Markdown => {
             let offset = if fresh {
                 fresh_block_opener_offset(rest)
             } else {
-                block_opener_offset(rest).or_else(|| is_table_delimiter_row(rest).then_some(0))
+                block_opener_offset(rest)
+                    .or_else(|| ((wrapped && rest.starts_with('|')) || is_table_delimiter_row(rest)).then_some(0))
             };
             offset.into_iter().collect()
         }
@@ -118,7 +125,14 @@ fn openers(rest: &str, format: OutputFormat, fresh: bool) -> Vec<usize> {
 
 /// Escape the openers of the lines of `buffer[from..]`. `lead` is what stands before the first
 /// line, `None` when that line starts earlier with other content; `after` follows the last line.
-fn escape_lines(buffer: &mut String, from: usize, lead: Option<&LineLead>, after: &str, format: OutputFormat) {
+fn escape_lines(
+    buffer: &mut String,
+    from: usize,
+    lead: Option<&LineLead>,
+    after: &str,
+    format: OutputFormat,
+    wrapped: bool,
+) {
     let mut positions = Vec::new();
     let mut offset = from;
     let mut previous_blank = false;
@@ -142,7 +156,7 @@ fn escape_lines(buffer: &mut String, from: usize, lead: Option<&LineLead>, after
             // ~keep its delimiters after what it reads as a heading marker.
             if !marked || rest.starts_with('#') {
                 positions.extend(
-                    openers(rest, format, fresh)
+                    openers(rest, format, fresh, wrapped)
                         .into_iter()
                         .map(|at| indent + at)
                         .filter(|&at| at >= before.len() && at < before.len() + line.len())
@@ -158,7 +172,7 @@ fn escape_lines(buffer: &mut String, from: usize, lead: Option<&LineLead>, after
 
 /// `text`, written where no text node is, with every line kept from opening a block.
 pub fn escape_written_text(mut text: String, format: OutputFormat) -> String {
-    escape_lines(&mut text, 0, Some(&LineLead::block_start()), "", format);
+    escape_lines(&mut text, 0, Some(&LineLead::block_start()), "", format, false);
     text
 }
 
@@ -182,11 +196,12 @@ pub fn escape_running_line_starts(output: &mut String, from: usize, site: TextSi
     } else {
         return;
     };
-    let after = match &lead {
-        Some(_) if !text.contains('\n') => look_ahead(site),
-        _ => String::new(),
+    let after = if text.ends_with('\n') {
+        String::new()
+    } else {
+        look_ahead(site)
     };
-    escape_lines(output, from, lead.as_ref(), &after, format);
+    escape_lines(output, from, lead.as_ref(), &after, format, site.options.wrap);
 }
 
 /// Whether the first line of `text` can be a block marker or a part of one.
@@ -474,12 +489,16 @@ pub fn may_open_block(output: &str, from: usize, format: OutputFormat, inside_in
     if inside_inline && output[from..].trim_start().starts_with('#') {
         return true;
     }
-    let could_open = |rest: &str| {
-        [true, false]
-            .into_iter()
-            .any(|fresh| !openers(rest, format, fresh).is_empty())
-    };
+    // ~keep A line after a hard break continues its paragraph; any other line may start a block.
+    let mut after_break = output[..line_start].ends_with("  \n") || output[..line_start].ends_with("\\\n");
     output[from..].split('\n').enumerate().any(|(index, line)| {
+        let states: &[bool] = if after_break { &[false] } else { &[true, false] };
+        after_break = line.ends_with("  ") || line.ends_with('\\');
+        let could_open = |rest: &str| {
+            states
+                .iter()
+                .any(|&fresh| !openers(rest, format, fresh, false).is_empty())
+        };
         let whole = if index == 0 {
             Cow::Owned(format!("{before}{line}"))
         } else {

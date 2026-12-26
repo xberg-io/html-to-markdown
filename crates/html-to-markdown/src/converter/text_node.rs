@@ -116,12 +116,12 @@ impl TextProcessor<'_, '_, '_> {
         let capture_semantic = crate::converter::structure_capture::is_text_capture_active(self.handler.ctx);
         let processed = self.process_content(decoded, escape_asterisks, facts.was_fresh_block_start, capture_semantic);
         #[cfg(feature = "visitor")]
-        let Some(final_text) = self.apply_visitor(processed) else {
+        let Some((final_text, replaced)) = self.apply_visitor(processed) else {
             return;
         };
         #[cfg(not(feature = "visitor"))]
-        let final_text = processed;
-        self.emit_processed(&final_text.output);
+        let (final_text, replaced) = (processed, false);
+        self.emit_processed(&final_text.output, replaced);
         if let Some(semantic) = final_text.semantic.as_deref() {
             crate::converter::structure_capture::append_text(self.handler.ctx, semantic);
         }
@@ -638,11 +638,12 @@ impl TextProcessor<'_, '_, '_> {
     }
 
     #[cfg(feature = "visitor")]
-    fn apply_visitor(&self, processed: ProcessedText) -> Option<ProcessedText> {
+    /// Returns the text to write, and whether the visitor replaced it.
+    fn apply_visitor(&self, processed: ProcessedText) -> Option<(ProcessedText, bool)> {
         use crate::visitor::{NodeContext, NodeType, VisitResult};
 
         let Some(visitor_handle) = self.handler.ctx.visitor.as_ref() else {
-            return Some(processed);
+            return Some((processed, false));
         };
         let node_id = self.node_handle.get_inner();
         let parent_tag = self.handler.dom_ctx.parent_tag_name(node_id, self.parser);
@@ -660,14 +661,15 @@ impl TextProcessor<'_, '_, '_> {
             .expect("visitor mutex poisoned")
             .visit_text(&node_ctx, &processed.output);
         match result {
-            VisitResult::Continue | VisitResult::PreserveHtml => Some(processed),
+            VisitResult::Continue | VisitResult::PreserveHtml => Some((processed, false)),
             VisitResult::Custom(custom) if self.handler.ctx.inline_depth == 0 && !self.handler.ctx.in_heading => {
-                Some(ProcessedText {
+                let replacement = ProcessedText {
                     semantic: processed.semantic.as_ref().map(|_| custom.clone()),
                     output: custom,
-                })
+                };
+                Some((replacement, true))
             }
-            VisitResult::Custom(_) => Some(processed),
+            VisitResult::Custom(_) => Some((processed, false)),
             VisitResult::Skip => None,
             VisitResult::Error(error) => {
                 if self.handler.ctx.visitor_error.borrow().is_none() {
@@ -684,7 +686,7 @@ impl TextProcessor<'_, '_, '_> {
         }
     }
 
-    fn emit_processed(&mut self, final_text: &str) {
+    fn emit_processed(&mut self, final_text: &str, replaced_by_visitor: bool) {
         push_running_text(
             self.output,
             final_text,
@@ -694,6 +696,7 @@ impl TextProcessor<'_, '_, '_> {
                 options: self.handler.options,
                 ctx: self.handler.ctx,
                 dom_ctx: self.handler.dom_ctx,
+                replaced_by_visitor,
             },
         );
     }
@@ -707,6 +710,8 @@ pub struct TextSite<'a> {
     pub options: &'a crate::options::ConversionOptions,
     pub ctx: &'a crate::converter::Context,
     pub dom_ctx: &'a DomContext,
+    /// A visitor's replacement is markup of its own, so it keeps the block markers it starts with.
+    pub replaced_by_visitor: bool,
 }
 
 /// Writes escaped running text to `output` as a text node does: the list item indent before it,
@@ -743,7 +748,7 @@ pub fn push_running_text(output: &mut String, final_text: &str, site: TextSite<'
         );
     }
     if !ctx.in_code && !ctx.in_code_block && options.output_format != crate::options::OutputFormat::Plain {
-        if !ctx.in_heading && !ctx.in_table_cell {
+        if !ctx.in_heading && !ctx.in_table_cell && !site.replaced_by_visitor {
             crate::converter::utility::escaping::escape_running_line_starts(output, text_start, site);
         }
         crate::converter::utility::escaping::escape_page_markup(

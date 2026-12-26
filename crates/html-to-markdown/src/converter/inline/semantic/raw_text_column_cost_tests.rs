@@ -303,50 +303,53 @@ const CONTENT_ORACLES: &[(&str, &str)] = &[
     ("option/Plain/Bold/true", "1. 1. 雪1. z\n"),
     ("option/Plain/Html/false", "1. 1. 雪1. z\n"),
     ("option/Plain/Html/true", "1. 1. 雪1. z\n"),
-    ("option/Djot/None/false", "---\ntitle: T\n---\n\n1. 1. 雪1. z\n"),
+    ("option/Djot/None/false", "---\ntitle: T\n---\n\n1\\. 1. 雪1. z\n\n"),
     (
         "option/Djot/None/true",
-        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪&#49;. </mark>z\n",
+        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪&#49;. </mark>z\n\n",
     ),
     (
         "option/Djot/DoubleEqual/false",
-        "---\ntitle: T\n---\n\n1. {=1.=} {=雪1.=} z\n",
+        "---\ntitle: T\n---\n\n1\\. {=1.=} {=雪1.=} z\n\n",
     ),
     (
         "option/Djot/DoubleEqual/true",
-        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪&#49;. </mark>z\n",
+        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪&#49;. </mark>z\n\n",
     ),
-    ("option/Djot/Bold/false", "---\ntitle: T\n---\n\n1. **1.** **雪1.** z\n"),
+    (
+        "option/Djot/Bold/false",
+        "---\ntitle: T\n---\n\n1\\. **1.** **雪1.** z\n\n",
+    ),
     (
         "option/Djot/Bold/true",
-        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪&#49;. </mark>z\n",
+        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪&#49;. </mark>z\n\n",
     ),
     (
         "option/Djot/Html/false",
-        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪1. </mark>z\n",
+        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪1. </mark>z\n\n",
     ),
     (
         "option/Djot/Html/true",
-        "---\ntitle: T\n---\n\n1. <mark>1. </mark><mark>雪&#49;. </mark>z\n",
+        "---\ntitle: T\n---\n\n1\\. <mark>1. </mark><mark>雪&#49;. </mark>z\n\n",
     ),
     ("policy/list/Markdown", "12. - b\n      > c\n"),
     ("policy/list/Plain", "12.\n- b\n\nc\n"),
     ("policy/list/Djot", "12. - b\n      > c\n"),
     ("policy/span/Markdown", "1\\. 1. z\n"),
     ("policy/span/Plain", "1. 1. z\n"),
-    ("policy/span/Djot", "1. 1. z\n"),
-    ("policy/hardbreak/Markdown", "x  \n1. z\n"),
+    ("policy/span/Djot", "1\\. 1. z\n"),
+    ("policy/hardbreak/Markdown", "x  \n1\\. z\n"),
     ("policy/hardbreak/Plain", "x\n\n1. z\n"),
     ("policy/hardbreak/Djot", "x\\\n1. z\n"),
-    ("policy/unicode/Markdown", "\u{2000}1. 雪\n1. z\n"),
+    ("policy/unicode/Markdown", "\u{2000}1. 雪\n1\\. z\n"),
     ("policy/unicode/Plain", " 1. 雪\n1. z\n"),
     ("policy/unicode/Djot", "\u{2000}1. 雪\n1. z\n"),
     ("policy/formfeed/Markdown", "1\\. \u{c}1. z\n"),
     ("policy/formfeed/Plain", "1. \u{c}1. z\n"),
-    ("policy/formfeed/Djot", "1. \u{c}1. z\n"),
+    ("policy/formfeed/Djot", "1\\. \u{c}1. z\n"),
     ("policy/comment/Markdown", "1\\.  1. z\n"),
     ("policy/comment/Plain", "1.  1. z\n"),
-    ("policy/comment/Djot", "1.  1. z\n"),
+    ("policy/comment/Djot", "1\\.  1. z\n"),
     ("policy/code/Markdown", "`1. 1. z`\n"),
     ("policy/code/Plain", "1. 1. z\n"),
     ("policy/code/Djot", "`1. 1. z`\n"),
@@ -519,7 +522,16 @@ fn raw_mark_text_should_not_count_unused_columns_after_bare_markers() {
                     } else {
                         normalized
                     };
-                    let expected = format!("{}\n", text.repeat(n).trim_end());
+                    let mut expected = format!("{}\n", text.repeat(n).trim_end());
+                    // ~keep The first marker would open a list or a rule, so it is escaped.
+                    if output_format != OutputFormat::Plain {
+                        for (marker, escaped) in [("1. ", "1\\. "), ("2) ", "2\\) "), ("- ", "\\- ")] {
+                            if let Some(rest) = expected.strip_prefix(marker) {
+                                expected = format!("{escaped}{rest}");
+                                break;
+                            }
+                        }
+                    }
                     assert_eq!(
                         result.content.as_deref(),
                         Some(expected.as_str()),

@@ -154,6 +154,6 @@ fn sibling_tables_in_layout_row_render_as_separate_blocks() {
     let output = convert(html, None).unwrap().content.unwrap();
     assert_eq!(
         output,
-        "- 1) 2)\n\n| A | B |\n| --- | --- |\n\n| C | D |\n| --- | --- |\n"
+        "- 1\\) 2\\)\n\n| A | B |\n| --- | --- |\n\n| C | D |\n| --- | --- |\n"
     );
 }

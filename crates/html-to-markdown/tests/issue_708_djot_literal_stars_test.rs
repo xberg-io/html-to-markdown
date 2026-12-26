@@ -48,7 +48,7 @@ fn should_classify_rule_like_text_from_the_complete_container_text() {
         "<span>* <span>hello</span></span>",
         "<section>* <span>hello</span></section>",
     ] {
-        assert_eq!(djot(html), "* hello\n", "{html}");
+        assert_eq!(djot(html), "\\* hello\n", "{html}");
     }
 
     assert_eq!(djot("<p>*<b>hello</b></p>"), "**hello*\n");
@@ -79,8 +79,8 @@ fn should_escape_only_literal_stars_around_djot_strong_markup() {
 }
 
 #[test]
-fn should_not_escape_stars_in_ordinary_djot_text() {
-    assert_eq!(djot("* hello"), "* hello\n");
+fn should_escape_a_star_in_ordinary_djot_text_only_where_it_opens_a_list() {
+    assert_eq!(djot("* hello"), "\\* hello\n");
     assert_eq!(djot("<p>2 * 3</p>"), "2 * 3\n");
-    assert_eq!(djot("<p>* hello</p>"), "* hello\n");
+    assert_eq!(djot("<p>* hello</p>"), "\\* hello\n");
 }

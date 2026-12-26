@@ -419,7 +419,7 @@ fn should_start_the_first_block_of_a_task_item_on_the_next_line_inside_a_wrapper
     for (html, expected) in [
         (
             r#"<ul><li><input type="checkbox"><p>&gt; x</p></li></ul>"#,
-            "- [ ] > x\n",
+            "- [ ] \\> x\n",
         ),
         (
             r#"<ul><li><p><input type="checkbox"> a</p><blockquote>q</blockquote></li></ul>"#,

@@ -647,6 +647,7 @@ fn write_graphic_as_text(
                 options,
                 ctx,
                 dom_ctx,
+                replaced_by_visitor: false,
             },
         );
     }

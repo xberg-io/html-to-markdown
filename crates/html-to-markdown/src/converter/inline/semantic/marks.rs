@@ -671,7 +671,12 @@ mod line_state_cost_tests {
                         .expect("convert marker-looking tails")
                         .content
                         .expect("content");
-                    assert_eq!(content, format!("{}\n", text.repeat(n).trim_end()));
+                    let mut expected = format!("{}\n", text.repeat(n).trim_end());
+                    // ~keep Djot reads `x.` and `x)` as list numbers.
+                    if output_format == OutputFormat::Djot && (text.starts_with("x.") || text.starts_with("x)")) {
+                        expected.insert(1, '\\');
+                    }
+                    assert_eq!(content, expected);
                     assert_eq!(
                         INLINE_BUFFER_COLUMN_CHAR_READS.with(std::cell::Cell::get),
                         0,
