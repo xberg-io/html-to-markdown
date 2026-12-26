@@ -58,7 +58,7 @@ pub use block::{
 };
 pub use djot::{hold_djot_code_spans, separate_djot_code_spans};
 pub use fences::{CodeBlocks, Marks, strip_mark_characters};
-pub use line_start::{escape_running_line_starts, escape_written_text, may_open_block};
+pub use line_start::{escape_running_line_starts, escape_written_text, is_line_empty, may_open_block};
 #[cfg(feature = "visitor")]
 pub use unmarked_visitor::without_marks;
 

@@ -216,9 +216,16 @@ pub fn close_annotation(text: &str, output: &mut String, options: &crate::option
     if output.ends_with('(') {
         output.push_str(trimmed);
     } else {
-        output.push('(');
-        output.push_str(trimmed);
-        output.push(')');
+        let annotation = format!("({trimmed})");
+        // ~keep At the start of a line, `(a)` is a list marker in Djot.
+        if crate::converter::utility::escaping::is_line_empty(output) {
+            output.push_str(&crate::converter::utility::escaping::escape_written_text(
+                annotation,
+                options.output_format,
+            ));
+        } else {
+            output.push_str(&annotation);
+        }
     }
 }
 

@@ -224,18 +224,23 @@ fn escape_lines(
     super::insert_backslashes(buffer, &positions);
 }
 
-/// Whether `text` is `mark` and white space, which the same marks written around or beside it
-/// complete to a thematic break: `*-*` in Djot, `*****` in Markdown.
-fn is_mark_run(text: &str, mark: char) -> bool {
-    text.contains(mark)
+/// Whether `text` is `marks` and white space, which marks written around or beside it complete to
+/// a thematic break: `*-*` in Djot, `*****` in Markdown.
+fn is_mark_run(text: &str, marks: &[char]) -> bool {
+    text.contains(marks)
         && text
             .chars()
-            .all(|c| c == mark || matches!(c, '\r' | '\n') || is_loose_space(c))
+            .all(|c| marks.contains(&c) || matches!(c, '\r' | '\n') || is_loose_space(c))
 }
 
-fn escape_marks(buffer: &mut String, from: usize, mark: char) {
-    let positions: Vec<usize> = buffer[from..].match_indices(mark).map(|(at, _)| from + at).collect();
+fn escape_marks(buffer: &mut String, from: usize, marks: &[char]) {
+    let positions: Vec<usize> = buffer[from..].match_indices(marks).map(|(at, _)| from + at).collect();
     super::insert_backslashes(buffer, &positions);
+}
+
+/// Whether nothing but container markers stands on the last line of `output`.
+pub fn is_line_empty(output: &str) -> bool {
+    near_line_start(output, output.len()).is_some_and(|start| without_containers(&output[start..]).trim().is_empty())
 }
 
 /// Escape every mark of a run that may stand on a line with nothing but marks that the converter
@@ -244,12 +249,19 @@ fn escape_marks(buffer: &mut String, from: usize, mark: char) {
 /// What is written after the text is not known here, so any element that could write beside it
 /// counts: only text that stands alone or directly in a plain block is left to the openers.
 fn escape_mark_run(output: &mut String, from: usize, site: TextSite<'_>) -> bool {
-    let mark = match site.options.output_format {
-        OutputFormat::Djot => '-',
-        OutputFormat::Markdown => site.options.strong_em_symbol,
+    let symbol = [site.options.strong_em_symbol];
+    let marks: &[char] = match site.options.output_format {
+        OutputFormat::Djot => &['-', '*'],
+        OutputFormat::Markdown => &symbol,
         OutputFormat::Plain => return false,
     };
-    if !is_mark_run(&output[from..], mark) {
+    if !is_mark_run(&output[from..], marks) {
+        return false;
+    }
+    // ~keep A backslash earlier on the line already keeps the line from being a thematic break,
+    // ~keep and a line that starts further back than is read holds text or such an escape.
+    let holds_text = near_line_start(output, from).is_none_or(|start| output[start..from].contains('\\'));
+    if !site.options.wrap && holds_text {
         return false;
     }
     let lead = line_lead(output, from, site);
@@ -259,7 +271,7 @@ fn escape_mark_run(output: &mut String, from: usize, site: TextSite<'_>) -> bool
     // ~keep wrapping moves what an inline element writes to a line of its own. `None` is such text.
     let beside_text = lead
         .as_ref()
-        .is_none_or(|lead| !lead.before.chars().all(|c| c == mark || c.is_whitespace()));
+        .is_none_or(|lead| !lead.before.chars().all(|c| marks.contains(&c) || c.is_whitespace()));
     if beside_text && (!site.options.wrap || in_plain_block) {
         return false;
     }
@@ -275,19 +287,19 @@ fn escape_mark_run(output: &mut String, from: usize, site: TextSite<'_>) -> bool
     if plain && !marker_beside {
         return false;
     }
-    escape_marks(output, from, mark);
+    escape_marks(output, from, marks);
     true
 }
 
 /// `text`, written where no text node is, with every line kept from opening a block.
 pub fn escape_written_text(mut text: String, format: OutputFormat) -> String {
     let marks: &[char] = match format {
-        OutputFormat::Djot => &['-'],
+        OutputFormat::Djot => &['-', '*'],
         OutputFormat::Markdown => &['*', '_'],
         OutputFormat::Plain => &[],
     };
-    if let Some(&mark) = marks.iter().find(|&&mark| is_mark_run(&text, mark)) {
-        escape_marks(&mut text, 0, mark);
+    if is_mark_run(&text, marks) {
+        escape_marks(&mut text, 0, marks);
         return text;
     }
     escape_lines(&mut text, 0, Some(&LineLead::block_start()), "", format, false);
@@ -429,7 +441,13 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
                 .map_or(&[][..], |children| &children[..]);
             let dropped = matches!(name, "head" | "noscript" | "script" | "style" | "template");
             let empty_image = name == "img" && ["src", "alt"].iter().all(|key| tag.attributes().get(*key).is_none());
-            if site.ctx.excluded_node_ids.contains(&id) || dropped || empty_image {
+            // ~keep Only a checkbox or a radio button writes anything.
+            let silent_input = name == "input"
+                && !tag.attributes().get("type").flatten().is_some_and(|kind| {
+                    let kind = kind.as_utf8_str();
+                    kind.eq_ignore_ascii_case("checkbox") || kind.eq_ignore_ascii_case("radio")
+                });
+            if site.ctx.excluded_node_ids.contains(&id) || dropped || empty_image || silent_input {
                 Piece::Nothing
             } else if name == "br" {
                 Piece::Break
@@ -706,8 +724,12 @@ fn look_ahead(site: TextSite<'_>) -> String {
 /// a block, and only the full route reads enough of the page to decide.
 pub fn may_open_block(output: &str, from: usize, format: OutputFormat, inside_inline: bool) -> bool {
     // ~keep Only the full route knows whether other marks stand beside these.
-    let mark = if format == OutputFormat::Djot { '-' } else { '*' };
-    if is_mark_run(&output[from..], mark) {
+    let marks: &[char] = if format == OutputFormat::Djot {
+        &['-', '*']
+    } else {
+        &['*']
+    };
+    if is_mark_run(&output[from..], marks) {
         return true;
     }
     let near = near_line_start(output, from);
