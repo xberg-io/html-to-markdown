@@ -92,7 +92,7 @@ fn markdown_blocks(markdown: &str) -> Vec<&'static str> {
             NodeValue::Item(_) => Some("item"),
             NodeValue::CodeBlock(_) => Some("code"),
             NodeValue::Table(_) => Some("table"),
-            NodeValue::ThematicBreak => Some("break"),
+            NodeValue::ThematicBreak(_) => Some("break"),
             NodeValue::Paragraph => Some("paragraph"),
             _ => None,
         })

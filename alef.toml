@@ -256,7 +256,7 @@ abstract = "Fast, lossless HTML to Markdown engine."
 repository-code = "https://github.com/xberg-io/html-to-markdown"
 url = "https://xberg.io"
 license = "MIT"
-date-released = "2026-10-19"
+date-released = "2026-12-25"
 
 [[workspace.citation.authors]]
 family-names = "Hirschfeld"
