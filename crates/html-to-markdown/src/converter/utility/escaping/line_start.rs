@@ -1,0 +1,491 @@
+//! Escapes page text that would open a block where it starts a line.
+//!
+//! ~keep Where a line starts is read from the page, not from the output buffer: an inline element
+//! ~keep can split a marker from the space that makes it one, or write into a buffer of its own.
+
+use std::borrow::Cow;
+
+use super::block::{block_opener_offset, fresh_block_opener_offset};
+use super::djot::without_containers;
+use crate::converter::text_node::TextSite;
+use crate::dom::{Node, NodeHandle};
+use crate::options::OutputFormat;
+
+/// The longest text before or after a piece that can still decide whether a marker opens a block.
+const CONTEXT_BYTES: usize = 64;
+
+/// The most nodes read on either side of a text, so that many empty elements stay linear.
+const CONTEXT_NODES: usize = 256;
+
+/// What stands before the first line of a piece of text on the line that the reader sees.
+struct LineLead {
+    before: String,
+    /// Whether the line starts a block, rather than continuing a paragraph.
+    fresh: bool,
+    /// Whether the text is inside marks such as emphasis, which stand before it on the line.
+    marked: bool,
+}
+
+impl LineLead {
+    const fn block_start() -> Self {
+        Self {
+            before: String::new(),
+            fresh: true,
+            marked: false,
+        }
+    }
+}
+
+/// Byte offsets in `rest`, a Djot line without its indent, to escape so that it starts no block.
+///
+/// ~keep A Djot block cannot interrupt a paragraph, so on a continuation line only the fence that
+/// ~keep closes a div matters.
+fn djot_openers(rest: &str, fresh: bool) -> Vec<usize> {
+    if rest.starts_with(":::") {
+        return vec![0];
+    }
+    if !fresh {
+        return Vec::new();
+    }
+    let bytes = rest.as_bytes();
+    let ends_word = |at: usize| matches!(bytes.get(at), None | Some(b' ' | b'\t' | b'\r' | b'\n'));
+    let Some(&first) = bytes.first() else {
+        return Vec::new();
+    };
+    let opens_at = match first {
+        b'#' => ends_word(rest.len() - rest.trim_start_matches('#').len()).then_some(0),
+        b'>' | b'+' | b'^' | b':' => ends_word(1).then_some(0),
+        b'|' => Some(0),
+        b'-' | b'*' => {
+            let markers = bytes.iter().filter(|&&byte| matches!(byte, b'-' | b'*')).count();
+            if markers >= 3 && bytes.iter().all(|byte| matches!(byte, b'-' | b'*' | b' ' | b'\t')) {
+                return (0..bytes.len())
+                    .filter(|&at| matches!(bytes[at], b'-' | b'*'))
+                    .collect();
+            }
+            ends_word(1).then_some(0)
+        }
+        b'(' => {
+            let end = 1 + enumerator_len(&rest[1..]);
+            (end > 1 && bytes.get(end) == Some(&b')') && ends_word(end + 1)).then_some(0)
+        }
+        _ => {
+            let end = enumerator_len(rest);
+            (end > 0 && matches!(bytes.get(end), Some(b'.' | b')')) && ends_word(end + 1)).then_some(end)
+        }
+    };
+    opens_at.into_iter().collect()
+}
+
+/// Byte length of the Djot list number that starts `text`: digits, a roman numeral or one letter.
+fn enumerator_len(text: &str) -> usize {
+    let run = |accepts: fn(u8) -> bool| text.bytes().take_while(|&byte| accepts(byte)).count();
+    let digits = run(|byte| byte.is_ascii_digit());
+    if digits > 0 {
+        return digits;
+    }
+    let lower = run(|byte| matches!(byte, b'i' | b'v' | b'x' | b'l' | b'c' | b'd' | b'm'));
+    let upper = run(|byte| matches!(byte, b'I' | b'V' | b'X' | b'L' | b'C' | b'D' | b'M'));
+    match lower.max(upper) {
+        0 => usize::from(text.starts_with(|c: char| c.is_ascii_alphabetic())),
+        roman => roman,
+    }
+}
+
+/// Whether `rest` is the delimiter row that makes the line above it a table header.
+fn is_table_delimiter_row(rest: &str) -> bool {
+    rest.contains('-')
+        && rest.contains(['|', ':'])
+        && rest
+            .bytes()
+            .all(|byte| matches!(byte, b'|' | b'-' | b':' | b' ' | b'\t'))
+}
+
+fn openers(rest: &str, format: OutputFormat, fresh: bool) -> Vec<usize> {
+    match format {
+        OutputFormat::Djot => djot_openers(rest, fresh),
+        OutputFormat::Markdown => {
+            let offset = if fresh {
+                fresh_block_opener_offset(rest)
+            } else {
+                block_opener_offset(rest).or_else(|| is_table_delimiter_row(rest).then_some(0))
+            };
+            offset.into_iter().collect()
+        }
+        OutputFormat::Plain => Vec::new(),
+    }
+}
+
+/// Escape the openers of the lines of `buffer[from..]`. `lead` is what stands before the first
+/// line, `None` when that line starts earlier with other content; `after` follows the last line.
+fn escape_lines(buffer: &mut String, from: usize, lead: Option<&LineLead>, after: &str, format: OutputFormat) {
+    let mut positions = Vec::new();
+    let mut offset = from;
+    let mut previous_blank = false;
+    for (index, raw) in buffer[from..].split_inclusive('\n').enumerate() {
+        let line = raw.trim_end_matches(['\n', '\r']);
+        let (before, fresh, marked) = match (index, lead) {
+            (0, Some(lead)) => (lead.before.as_str(), lead.fresh, lead.marked),
+            (0, None) => ("", false, false),
+            _ => ("", previous_blank, false),
+        };
+        if index > 0 || lead.is_some() {
+            let tail = if raw.ends_with('\n') { "" } else { after };
+            let whole = if before.is_empty() && tail.is_empty() {
+                Cow::Borrowed(line)
+            } else {
+                Cow::Owned(format!("{before}{line}{tail}"))
+            };
+            let rest = whole.trim_start_matches([' ', '\t']);
+            let indent = whole.len() - rest.len();
+            // ~keep Inside marks only a `#` can reach the start of the line: the wrapper writes
+            // ~keep its delimiters after what it reads as a heading marker.
+            if !marked || rest.starts_with('#') {
+                positions.extend(
+                    openers(rest, format, fresh)
+                        .into_iter()
+                        .map(|at| indent + at)
+                        .filter(|&at| at >= before.len() && at < before.len() + line.len())
+                        .map(|at| offset + at - before.len()),
+                );
+            }
+        }
+        previous_blank = line.trim().is_empty();
+        offset += raw.len();
+    }
+    super::insert_backslashes(buffer, &positions);
+}
+
+/// `text`, written where no text node is, with every line kept from opening a block.
+pub fn escape_written_text(mut text: String, format: OutputFormat) -> String {
+    escape_lines(&mut text, 0, Some(&LineLead::block_start()), "", format);
+    text
+}
+
+/// Escape the openers in running text that `site` has just written at `output[from..]`.
+pub fn escape_running_line_starts(output: &mut String, from: usize, site: TextSite<'_>) {
+    let format = site.options.output_format;
+    // ~keep A wrapped line can start at any word, and a `:::` line closes a div.
+    if site.options.wrap && format == OutputFormat::Djot {
+        let fences: Vec<usize> = output[from..]
+            .match_indices(":::")
+            .map(|(at, _)| from + at)
+            .filter(|&at| output[..at].ends_with([' ', '\t']))
+            .collect();
+        super::insert_backslashes(output, &fences);
+    }
+    let text = &output[from..];
+    let lead = if may_hold_marker(text) {
+        line_lead(output, from, site)
+    } else if text.contains('\n') {
+        None
+    } else {
+        return;
+    };
+    let after = match &lead {
+        Some(_) if !text.contains('\n') => look_ahead(site),
+        _ => String::new(),
+    };
+    escape_lines(output, from, lead.as_ref(), &after, format);
+}
+
+/// Whether the first line of `text` can be a block marker or a part of one.
+fn may_hold_marker(text: &str) -> bool {
+    let line = text.split('\n').next().unwrap_or_default();
+    let rest = line.trim_start_matches([' ', '\t']).trim_end();
+    let Some(first) = rest.chars().next() else {
+        return false;
+    };
+    if "#>-+*_=:|^(.)".contains(first) {
+        return true;
+    }
+    let number = rest.trim_start_matches(|c: char| c.is_ascii_alphanumeric());
+    number.len() < rest.len() && (number.starts_with(['.', ')']) || number.is_empty() && rest.len() <= 16)
+}
+
+fn line_lead(output: &String, from: usize, site: TextSite<'_>) -> Option<LineLead> {
+    look_behind(site).or_else(|| {
+        // ~keep Content that the page holds but the output does not, such as an excluded
+        // ~keep element, leaves the text at the start of its line all the same.
+        let before = &output[..from];
+        let line_start = before.rfind('\n').map_or(0, |at| at + 1);
+        let in_block = std::ptr::from_ref(output) as usize == site.ctx.block_output_ptr;
+        (in_block && without_containers(&before[line_start..]).is_empty()).then(|| LineLead {
+            fresh: before[..line_start]
+                .lines()
+                .next_back()
+                .is_none_or(|line| line.trim().is_empty()),
+            ..LineLead::block_start()
+        })
+    })
+}
+
+/// What a node is to the line that the text beside it stands on.
+enum Piece<'a> {
+    Text(Cow<'a, str>),
+    Break,
+    BlockEdge,
+    /// Content that always writes something, such as an image.
+    Object,
+    /// An element that writes marks around its content.
+    Marked(&'a [NodeHandle]),
+    /// An element that writes only its content.
+    Transparent(&'a [NodeHandle]),
+    Nothing,
+}
+
+fn is_block_edge(name: &str) -> bool {
+    super::is_block_level_name(name, false)
+        || matches!(
+            name,
+            "body" | "html" | "caption" | "colgroup" | "tbody" | "td" | "th" | "thead" | "tr"
+        )
+}
+
+fn is_emphasis(name: &str) -> bool {
+    matches!(
+        name,
+        "b" | "del" | "dfn" | "em" | "i" | "s" | "strike" | "strong" | "var"
+    )
+}
+
+fn writes_marks(name: &str, tag: &crate::dom::HTMLTag<'_>) -> bool {
+    is_emphasis(name)
+        || matches!(name, "code" | "kbd" | "q" | "samp")
+        || (name == "a" && tag.attributes().get("href").is_some())
+}
+
+fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
+    match handle.get(site.parser) {
+        Some(Node::Raw(raw)) => Piece::Text(match raw.as_utf8_str() {
+            Cow::Borrowed(text) => crate::text::decode_html_entities_cow(text),
+            Cow::Owned(text) => Cow::Owned(crate::text::decode_html_entities_cow(&text).into_owned()),
+        }),
+        Some(Node::Tag(tag)) => {
+            let id = handle.get_inner();
+            let Some(info) = site.dom_ctx.tag_info(id, site.parser) else {
+                return Piece::Nothing;
+            };
+            let name = info.name.as_str();
+            let children = site
+                .dom_ctx
+                .children_of(id, site.parser)
+                .map_or(&[][..], |children| &children[..]);
+            if site.ctx.excluded_node_ids.contains(&id) || matches!(name, "script" | "style" | "template") {
+                Piece::Nothing
+            } else if name == "br" {
+                Piece::Break
+            } else if is_block_edge(name) {
+                Piece::BlockEdge
+            } else if matches!(name, "audio" | "iframe" | "img" | "input" | "math" | "svg" | "video") {
+                Piece::Object
+            } else if writes_marks(name, tag) && !site.ctx.strip_tags.contains(name) {
+                Piece::Marked(children)
+            } else {
+                Piece::Transparent(children)
+            }
+        }
+        _ => Piece::Nothing,
+    }
+}
+
+/// The parent of `id`, and the siblings of `id` with its place among them.
+fn family(id: u32, site: TextSite<'_>) -> Option<(Option<u32>, &[NodeHandle], usize)> {
+    let parent = site.dom_ctx.parent_of(id);
+    let siblings: &[NodeHandle] = match parent {
+        Some(parent) => &site.dom_ctx.children_of(parent, site.parser)?[..],
+        None => &site.dom_ctx.root_children[..],
+    };
+    let at = site
+        .dom_ctx
+        .sibling_index(id)
+        .or_else(|| siblings.iter().position(|handle| handle.get_inner() == id))?;
+    Some((parent, siblings, at))
+}
+
+/// The state of the walk back from a text to the start of its line.
+#[derive(Default)]
+struct Behind<'a> {
+    pieces: Vec<Cow<'a, str>>,
+    bytes: usize,
+    broken: bool,
+    nodes: usize,
+}
+
+impl<'a> Behind<'a> {
+    fn lead(&self, fresh: bool, marked: bool) -> LineLead {
+        LineLead {
+            before: self.pieces.iter().rev().map(AsRef::as_ref).collect(),
+            fresh,
+            marked,
+        }
+    }
+
+    /// Read `text`, and return `false` once nothing further back can matter.
+    fn text(&mut self, text: Cow<'a, str>) -> bool {
+        if self.broken {
+            return text.trim().is_empty();
+        }
+        let kept = match text.rfind('\n') {
+            Some(at) => {
+                self.broken = true;
+                if !text[..at].trim().is_empty() {
+                    self.pieces.push(Cow::Owned(text[at + 1..].to_string()));
+                    return false;
+                }
+                Cow::Owned(text[at + 1..].to_string())
+            }
+            None => text,
+        };
+        self.bytes += kept.len();
+        self.pieces.push(kept);
+        self.bytes <= CONTEXT_BYTES
+    }
+
+    /// Read the sibling `handle` and all it holds, last node first.
+    fn sibling(&mut self, handle: &'a NodeHandle, site: TextSite<'a>) -> Result<(), Stop> {
+        let mut stack = vec![(handle, false)];
+        while let Some((handle, marked)) = stack.pop() {
+            self.nodes += 1;
+            if self.nodes > CONTEXT_NODES {
+                return Err(Stop::BlockStart);
+            }
+            match piece(handle, site) {
+                Piece::Text(text) if marked && !text.trim().is_empty() => return Err(Stop::Content),
+                Piece::Text(text) => {
+                    if !self.text(text) {
+                        return Err(Stop::Content);
+                    }
+                }
+                Piece::Break => self.broken = true,
+                Piece::BlockEdge => return Err(Stop::BlockStart),
+                Piece::Object => return Err(Stop::Content),
+                Piece::Marked(children) => stack.extend(children.iter().map(|child| (child, true))),
+                Piece::Transparent(children) => stack.extend(children.iter().map(|child| (child, marked))),
+                Piece::Nothing => {}
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Why the walk back ends.
+enum Stop {
+    BlockStart,
+    Content,
+}
+
+/// What stands before the text of `site` on its line, or `None` when marks or a long run of
+/// text stand there.
+fn look_behind<'a>(site: TextSite<'a>) -> Option<LineLead> {
+    let mut behind = Behind::default();
+    let mut marked = false;
+    let mut id = site.node_handle.get_inner();
+    loop {
+        let (parent, siblings, at) = family(id, site)?;
+        for handle in siblings[..at].iter().rev() {
+            match behind.sibling(handle, site) {
+                Ok(()) => {}
+                Err(Stop::BlockStart) => return Some(behind.lead(true, marked)),
+                Err(Stop::Content) => return behind.broken.then(|| behind.lead(false, marked)),
+            }
+        }
+        let Some(parent) = parent else {
+            return Some(behind.lead(true, marked));
+        };
+        let Some(info) = site.dom_ctx.tag_info(parent, site.parser) else {
+            return Some(behind.lead(true, marked));
+        };
+        let name = info.name.as_str();
+        if is_block_edge(name) {
+            return Some(behind.lead(true, marked));
+        }
+        if is_emphasis(name) {
+            marked = true;
+        } else if let Some(Node::Tag(tag)) = NodeHandle::new(parent).get(site.parser)
+            && writes_marks(name, tag)
+        {
+            return behind.broken.then(|| behind.lead(false, marked));
+        }
+        id = parent;
+    }
+}
+
+/// The text that follows the text of `site` on its line, with `x` for marks or an object.
+fn look_ahead(site: TextSite<'_>) -> String {
+    let mut after = String::new();
+    let mut nodes = 0usize;
+    let mut id = site.node_handle.get_inner();
+    while let Some((parent, siblings, at)) = family(id, site) {
+        let mut stack: Vec<(&NodeHandle, bool)> =
+            siblings[at + 1..].iter().rev().map(|handle| (handle, false)).collect();
+        while let Some((handle, marked)) = stack.pop() {
+            nodes += 1;
+            if nodes > CONTEXT_NODES || after.len() > CONTEXT_BYTES {
+                return after;
+            }
+            match piece(handle, site) {
+                Piece::Text(text) if marked && !text.trim().is_empty() => {
+                    after.push('x');
+                    return after;
+                }
+                Piece::Text(text) => {
+                    let line = text.split('\n').next().unwrap_or_default();
+                    after.push_str(line);
+                    if line.len() < text.len() {
+                        return after;
+                    }
+                }
+                Piece::Break | Piece::BlockEdge => return after,
+                Piece::Object => {
+                    after.push('x');
+                    return after;
+                }
+                Piece::Marked(children) => stack.extend(children.iter().rev().map(|child| (child, true))),
+                Piece::Transparent(children) => stack.extend(children.iter().rev().map(|child| (child, marked))),
+                Piece::Nothing => {}
+            }
+        }
+        let Some(parent) = parent else {
+            break;
+        };
+        let Some(info) = site.dom_ctx.tag_info(parent, site.parser) else {
+            break;
+        };
+        let name = info.name.as_str();
+        if is_block_edge(name) {
+            break;
+        }
+        if is_emphasis(name) || matches!(name, "a" | "code" | "kbd" | "q" | "samp") {
+            after.push('x');
+            break;
+        }
+        id = parent;
+    }
+    after
+}
+
+/// Whether the fast route must give the page up: the text it wrote at `output[from..]` can open
+/// a block, and only the full route reads enough of the page to decide.
+pub fn may_open_block(output: &str, from: usize, format: OutputFormat, inside_inline: bool) -> bool {
+    let line_start = output[..from].rfind('\n').map_or(0, |at| at + 1);
+    let before = without_containers(&output[line_start..from]);
+    // ~keep A wrapper writes its marks after a `#` marker, so the marker starts the line.
+    if inside_inline && output[from..].trim_start().starts_with('#') {
+        return true;
+    }
+    let could_open = |rest: &str| {
+        [true, false]
+            .into_iter()
+            .any(|fresh| !openers(rest, format, fresh).is_empty())
+    };
+    output[from..].split('\n').enumerate().any(|(index, line)| {
+        let whole = if index == 0 {
+            Cow::Owned(format!("{before}{line}"))
+        } else {
+            Cow::Borrowed(line)
+        };
+        let rest = whole.trim_start_matches([' ', '\t']);
+        could_open(rest) || (!rest.is_empty() && could_open(&format!("{} ", rest.trim_end())))
+    })
+}

@@ -983,7 +983,10 @@ fn fast_text_only(html: &str, options: &ConversionOptions) -> Option<String> {
     };
 
     let mut output = String::with_capacity(escaped.len() + 1);
-    output.push_str(&escaped);
+    output.push_str(&crate::converter::utility::escaping::escape_written_text(
+        escaped,
+        options.output_format,
+    ));
     if options.output_format != crate::options::OutputFormat::Plain {
         crate::converter::utility::escaping::escape_page_markup(
             &mut output,

@@ -153,7 +153,7 @@ fn fresh_block_opener_escape_offset(line: &str) -> Option<usize> {
     fresh_block_opener_offset(line.get(indent..)?).map(|offset| indent + offset)
 }
 
-fn fresh_block_opener_offset(rest: &str) -> Option<usize> {
+pub(super) fn fresh_block_opener_offset(rest: &str) -> Option<usize> {
     let structural_opener = match rest.as_bytes().first() {
         Some(b'<' | b'=') | None => None,
         Some(_) => block_opener_offset(rest),

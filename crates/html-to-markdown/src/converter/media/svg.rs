@@ -765,7 +765,14 @@ pub fn handle_math(
     }
 
     let text_start = output.len();
-    output.push_str(&escaped_text);
+    if ctx.in_code || ctx.in_code_block {
+        output.push_str(&escaped_text);
+    } else {
+        output.push_str(&crate::converter::utility::escaping::escape_written_text(
+            escaped_text.into_owned(),
+            options.output_format,
+        ));
+    }
     if !ctx.in_code && !ctx.in_code_block {
         crate::converter::utility::escaping::escape_page_markup(
             output,

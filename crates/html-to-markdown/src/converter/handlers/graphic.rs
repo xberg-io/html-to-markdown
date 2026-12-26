@@ -15,7 +15,7 @@ use crate::converter::Context;
 use crate::converter::inline::HandlerContext;
 use crate::converter::inline::link::{append_url_destination, escape_markdown_title};
 use crate::converter::media::first_address;
-use crate::converter::utility::escaping::{escape_alt_as_text, escape_image_alt};
+use crate::converter::utility::escaping::{escape_image_alt, write_alt_as_text};
 use crate::converter::utility::preprocessing::sanitize_markdown_url;
 use crate::options::InlineDataMedia;
 
@@ -227,7 +227,7 @@ fn record_graphic_metadata(data: &GraphicData<'_>, metadata: Option<GraphicMetad
 /// Otherwise returns the full `![alt](src "title")` syntax.
 fn format_graphic_markdown(src: &str, alt: &str, title: Option<&str>, format: GraphicFormatOptions<'_>) -> String {
     if format.use_alt_only {
-        return escape_alt_as_text(alt, format.output_format);
+        return write_alt_as_text(alt, format.output_format);
     }
     let escaped_alt = escape_image_alt(alt, format.output_format);
     if format.link_style == crate::options::validation::LinkStyle::Reference {

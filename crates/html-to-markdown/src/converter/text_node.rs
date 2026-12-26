@@ -743,6 +743,9 @@ pub fn push_running_text(output: &mut String, final_text: &str, site: TextSite<'
         );
     }
     if !ctx.in_code && !ctx.in_code_block && options.output_format != crate::options::OutputFormat::Plain {
+        if !ctx.in_heading && !ctx.in_table_cell {
+            crate::converter::utility::escaping::escape_running_line_starts(output, text_start, site);
+        }
         crate::converter::utility::escaping::escape_page_markup(
             output,
             text_start,

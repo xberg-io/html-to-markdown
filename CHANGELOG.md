@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.1] - 2026-12-26
+
+### Security
+
+- Page text can no longer open a block where it starts a line. Djot output escaped no line-start marker, so a
+  paragraph such as `# text`, `> text`, `- text`, `1. text`, `a) text`, `: text`, `::: name`, `| text |` or `---`
+  was read as a heading, quote, list, definition, div, table or thematic break. Markdown output had the same gap
+  where an inline element split a marker from its space, after a line end inside a text, and in input without tags.
+- **Output change:** such text is now written with a backslash (`\# text`, `1\. text`) and renders as the text of
+  the page. In Djot this includes text that reads as a list only there, such as `A. Smith`.
+
 ## [4.2.0] - 2026-12-25
 
 ### Security

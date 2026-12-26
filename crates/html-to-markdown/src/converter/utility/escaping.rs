@@ -14,6 +14,7 @@ use crate::converter::Context;
 mod block;
 mod djot;
 mod fences;
+mod line_start;
 #[cfg(feature = "visitor")]
 mod unmarked_visitor;
 
@@ -57,6 +58,7 @@ pub use block::{
 };
 pub use djot::{hold_djot_code_spans, separate_djot_code_spans};
 pub use fences::{CodeBlocks, Marks, strip_mark_characters};
+pub use line_start::{escape_running_line_starts, escape_written_text, may_open_block};
 #[cfg(feature = "visitor")]
 pub use unmarked_visitor::without_marks;
 
@@ -269,6 +271,11 @@ pub fn escape_attribute_text(value: &str, options: &crate::options::ConversionOp
 pub fn escape_alt_as_text(alt: &str, format: OutputFormat) -> String {
     let escaped = crate::text::escape(alt, false, false, false, false);
     neutralize_attribute_markup(&escaped, format).into_owned()
+}
+
+/// [`escape_alt_as_text`] for an alt text that stands in the page text, where it can start a line.
+pub fn write_alt_as_text(alt: &str, format: OutputFormat) -> String {
+    escape_written_text(escape_alt_as_text(alt, format), format)
 }
 
 /// Escape raw image-alt text before placing it inside a Markdown image label. ~keep

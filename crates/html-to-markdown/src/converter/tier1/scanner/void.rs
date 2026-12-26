@@ -309,7 +309,7 @@ fn emit_image(
     if keep_as_markdown {
         emit_markdown_image(dest, &src, &alt, title.as_deref(), options);
     } else {
-        dest.push_str(&crate::converter::utility::escaping::escape_alt_as_text(
+        dest.push_str(&crate::converter::utility::escaping::write_alt_as_text(
             &alt,
             options.output_format,
         ));

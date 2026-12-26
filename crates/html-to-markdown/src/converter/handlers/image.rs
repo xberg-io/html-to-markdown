@@ -18,7 +18,7 @@ use crate::converter::inline::link::{append_url_destination, escape_markdown_tit
 use crate::converter::main_helpers::tag_name_eq;
 use crate::converter::media::is_inline_data;
 use crate::converter::utility::attributes::decoded_attribute;
-use crate::converter::utility::escaping::{escape_alt_as_text, escape_image_alt};
+use crate::converter::utility::escaping::{escape_image_alt, write_alt_as_text};
 use crate::converter::utility::preprocessing::sanitize_markdown_url;
 use crate::options::InlineDataMedia;
 
@@ -531,7 +531,7 @@ fn pick_best_srcset_candidate(value: &str, skip_inline_data: bool) -> Option<&st
 /// - [`UrlEscapeStyle::Percent`] — percent-encodes every non-unreserved character.
 fn format_image_markdown(src: &str, alt: &str, title: Option<&str>, format: ImageFormatOptions<'_>) -> String {
     if format.use_alt_only {
-        return escape_alt_as_text(alt, format.output_format);
+        return write_alt_as_text(alt, format.output_format);
     }
     let escaped_alt = escape_image_alt(alt, format.output_format);
     if format.link_style == crate::options::validation::LinkStyle::Reference {

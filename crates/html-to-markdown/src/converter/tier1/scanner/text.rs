@@ -557,6 +557,16 @@ fn emit_normal_text(state: &mut Tier1State, emission: TextEmission<'_>) -> Resul
             next_tag_is_inline: emission.next_tag_is_inline,
         },
     );
+    if !folds_lines
+        && crate::converter::utility::escaping::may_open_block(
+            dest,
+            emitted_from,
+            emission.output_format,
+            emission.inside_inline,
+        )
+    {
+        return Err(BailReason::Classifier);
+    }
     crate::converter::utility::escaping::escape_page_markup(dest, emitted_from, emission.output_format, false);
     if emission.ends_in_newline_join {
         state.pending_newline_join = Some(dest.len());
@@ -585,6 +595,9 @@ fn emit_inline_backslash_text(
     decode_and_collapse_into_inline(dest, &staged, false, emission.base_offset)?;
     if !folds_lines {
         crate::converter::utility::escaping::escape_continuation_line_start(dest, emitted_from, false);
+        if crate::converter::utility::escaping::may_open_block(dest, emitted_from, emission.output_format, true) {
+            return Err(BailReason::Classifier);
+        }
     }
     crate::converter::utility::escaping::escape_page_markup(dest, emitted_from, emission.output_format, false);
     Ok(true)
