@@ -286,12 +286,26 @@ pub fn escape_running_line_starts(output: &mut String, from: usize, site: TextSi
     } else {
         return;
     };
+    // ~keep A source line end that the page does not settle can be written as a space. The
+    // ~keep output then holds more on the line than the page puts before the text.
+    let lead = lead.filter(|lead| {
+        site.options.wrap || lead.start != LineStart::Either || is_at_line_start(output, from, &lead.before)
+    });
     let after = if text.ends_with('\n') {
         String::new()
     } else {
         look_ahead(site)
     };
     escape_lines(output, from, lead.as_ref(), &after, format, site.options.wrap);
+}
+
+/// Whether `output[..from]` holds nothing on its line but container markers and `before`.
+fn is_at_line_start(output: &str, from: usize, before: &str) -> bool {
+    near_line_start(output, from).is_some_and(|start| {
+        before
+            .trim_end()
+            .ends_with(without_containers(&output[start..from]).trim())
+    })
 }
 
 /// Whether the first line of `text` can be a block marker or a part of one.
