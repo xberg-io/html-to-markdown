@@ -252,43 +252,81 @@ fn is_plain_container(name: &str) -> bool {
     )
 }
 
-/// Whether nothing on the page can write marks beside the text of `site`: it is all that its
-/// parent holds, and every element around it is a plain container.
+/// Whether the siblings of `id` hold no element that can write anything. Wide parents are not
+/// read.
+fn has_no_element_beside(id: u32, site: TextSite<'_>) -> bool {
+    family(id, site).is_some_and(|(_, siblings, at)| {
+        siblings.len() <= MARK_RUN_SIBLINGS
+            && siblings.iter().enumerate().all(|(index, handle)| {
+                index == at || matches!(piece(handle, site), Piece::Text(_) | Piece::Break | Piece::Nothing)
+            })
+    })
+}
+
+/// Whether nothing on the page can write marks beside the text of `site`: no element stands beside
+/// it, and every element around it is a plain container.
 fn stands_alone(site: TextSite<'_>) -> bool {
     let id = site.node_handle.get_inner();
-    // ~keep An element beside the text can write marks, or be a block that writes nothing, which
-    // ~keep joins the text on its far side to this one. Wide parents are not read.
-    let only_text = family(id, site).is_some_and(|(_, siblings, at)| {
-        siblings.len() <= MARK_RUN_SIBLINGS
-            && siblings
-                .iter()
-                .enumerate()
-                .all(|(index, handle)| index == at || writes_no_text(handle, site.parser))
-    });
     let mut ancestors = std::iter::successors(site.dom_ctx.parent_of(id), |&id| site.dom_ctx.parent_of(id));
-    only_text
+    // ~keep An element beside the text can write marks, or be a block that writes nothing, which
+    // ~keep joins the text on its far side to this one. So can a second `body` or `html`.
+    has_no_element_beside(id, site)
         && ancestors.by_ref().take(CONTEXT_NODES).all(|id| {
-            site.dom_ctx
-                .tag_info(id, site.parser)
-                .is_some_and(|info| is_plain_container(&info.name))
+            site.dom_ctx.tag_info(id, site.parser).is_some_and(|info| {
+                let name = info.name.as_str();
+                is_plain_container(name) && (!matches!(name, "body" | "html") || has_no_element_beside(id, site))
+            })
         })
         && ancestors.next().is_none()
 }
 
-/// Whether `handle` is white space or a node that is no element and no text, such as a comment.
-fn writes_no_text(handle: &NodeHandle, parser: &crate::dom::Parser) -> bool {
-    match handle.get(parser) {
-        Some(Node::Raw(raw)) => raw.as_utf8_str().trim().is_empty(),
-        Some(Node::Tag(_)) => false,
-        _ => true,
+/// Whether text of the page other than `marks` follows the text of `site` before the line ends.
+fn is_followed_by_text(site: TextSite<'_>, marks: &[char]) -> bool {
+    let mut nodes = 0usize;
+    let mut id = site.node_handle.get_inner();
+    while let Some((parent, siblings, at)) = family(id, site) {
+        let mut stack = vec![siblings[at + 1..].iter()];
+        while let Some(following) = stack.last_mut() {
+            let Some(handle) = following.next() else {
+                stack.pop();
+                continue;
+            };
+            nodes += 1;
+            if nodes > CONTEXT_NODES {
+                return false;
+            }
+            match piece(handle, site) {
+                Piece::Text(text) => {
+                    let line = text.split('\n').next().unwrap_or_default();
+                    if line.chars().any(|c| !marks.contains(&c) && !c.is_whitespace()) {
+                        return true;
+                    }
+                    if line.len() < text.len() {
+                        return false;
+                    }
+                }
+                Piece::Break | Piece::BlockEdge | Piece::Media => return false,
+                Piece::Marked(children) | Piece::Transparent(children) => stack.push(children.iter()),
+                Piece::Object | Piece::Nothing => {}
+            }
+        }
+        let Some(parent) = parent.filter(|&parent| {
+            site.dom_ctx
+                .tag_info(parent, site.parser)
+                .is_some_and(|info| !is_block_edge(&info.name))
+        }) else {
+            break;
+        };
+        id = parent;
     }
+    false
 }
 
 /// Escape every mark of a run that may stand on a line with nothing but marks that the converter
 /// writes, and return whether it did.
 ///
-/// What is written after the text is not known here, so only text that [`stands_alone`] is left
-/// to the openers.
+/// What an element writes after the text is not known here, so only text that [`stands_alone`] or
+/// that the page follows with other text is left to the openers.
 fn escape_mark_run(output: &mut String, from: usize, site: TextSite<'_>) -> bool {
     let symbol = [site.options.strong_em_symbol];
     let marks: &[char] = match site.options.output_format {
@@ -321,7 +359,8 @@ fn escape_mark_run(output: &mut String, from: usize, site: TextSite<'_>) -> bool
             false,
         )
         .is_empty();
-    if !marker_beside && stands_alone(site) {
+    // ~keep Wrapping can move the text that follows to a line of its own.
+    if !marker_beside && (stands_alone(site) || (!site.options.wrap && is_followed_by_text(site, marks))) {
         return false;
     }
     escape_marks(output, from, marks);
