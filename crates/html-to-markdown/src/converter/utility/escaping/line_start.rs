@@ -436,6 +436,19 @@ pub fn escape_annotation_start(
     output.push_str(&rest);
 }
 
+/// Escape the `.` or `)` that a formula wrote at `output[start..]` where the line before it is a
+/// Djot list number, which it would complete.
+pub fn escape_enumerator_close(output: &mut String, start: usize, format: OutputFormat) {
+    if format != OutputFormat::Djot || !output[start..].starts_with(['.', ')']) {
+        return;
+    }
+    let number = near_line_start(output, start).map_or("", |line| without_containers(&output[line..start]));
+    let digits = number.strip_prefix('(').unwrap_or(number);
+    if !digits.is_empty() && enumerator_len(digits) == digits.len() {
+        output.insert(start, '\\');
+    }
+}
+
 /// `text`, written where no text node is, with every line kept from opening a block.
 pub fn escape_written_text(mut text: String, format: OutputFormat) -> String {
     let marks: &[char] = match format {
@@ -600,6 +613,7 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
                     Piece::Media
                 }
             } else if matches!(name, "datalist" | "option" | "rb" | "rp" | "ruby" | "select")
+                && !site.ctx.strip_tags.contains(name)
                 && writes_nothing(handle, name, tag, children, site)
             {
                 // ~keep These drop the white space that they hold.

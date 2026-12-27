@@ -781,6 +781,7 @@ pub fn handle_math(
             options.output_format,
             options.code_block_style == crate::options::CodeBlockStyle::Tildes,
         );
+        crate::converter::utility::escaping::escape_enumerator_close(output, text_start, options.output_format);
     }
 
     if is_display_block && !ctx.in_paragraph && !ctx.convert_as_inline {

@@ -477,6 +477,7 @@ fn should_add_no_block_after_a_task_box_or_below_a_line_of_text() {
         ("<ul><li>-<!--c-->-</li></ul>", OutputFormat::Djot, "break"),
         ("<div>a\n<dt>===</dt></div>", OutputFormat::Markdown, "heading"),
         ("<summary>first\n*</summary>", OutputFormat::Markdown, "break"),
+        ("<p>1<math><mo>.</mo></math> a</p>", OutputFormat::Djot, "list"),
     ];
     for (html, format, block) in cases {
         let output = render(html, format, TierStrategy::Auto, false);
@@ -486,6 +487,15 @@ fn should_add_no_block_after_a_task_box_or_below_a_line_of_text() {
             markdown_blocks(&output)
         };
         assert!(!blocks.contains(&block), "{html} -> {output:?}");
+    }
+}
+
+#[test]
+fn should_keep_the_white_space_of_a_stripped_element_after_a_marker() {
+    for element in ["datalist", "option", "rb", "ruby", "select"] {
+        let html = format!("<p>#<{element}> </{element}>a</p>");
+        let output = render_stripped(&html, OutputFormat::Djot, element);
+        assert!(!djot_blocks(&output).contains(&"heading"), "{html} -> {output:?}");
     }
 }
 
