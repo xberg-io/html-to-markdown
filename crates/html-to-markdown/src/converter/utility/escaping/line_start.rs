@@ -547,14 +547,16 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
             } else if is_block_edge(name) {
                 Piece::BlockEdge
             } else if writes_blocks(name) || name == "math" {
+                // ~keep A formula is written as text that no text node holds, as media is.
                 // ~keep An empty one writes nothing, so what stands on both sides of it is joined.
                 if writes_nothing(handle, name, tag, children, site) {
                     Piece::Nothing
-                } else if name == "math" {
-                    Piece::Object
                 } else {
                     Piece::Media
                 }
+            } else if matches!(name, "option" | "rb") && writes_nothing(handle, name, tag, children, site) {
+                // ~keep Both drop the white space that they hold.
+                Piece::Nothing
             } else if matches!(name, "img" | "input" | "svg") {
                 Piece::Object
             } else if writes_marks(name, tag) && !site.ctx.strip_tags.contains(name) {
@@ -681,9 +683,10 @@ impl<'a> Behind<'a> {
                     }
                 }
                 Piece::Break => self.breaks += 1,
-                Piece::BlockEdge => return Err(Stop::BlockStart),
+                // ~keep An element of a block that writes no block of its own, such as an empty
+                // ~keep `nav`, leaves the line open, so the output decides here too.
+                Piece::BlockEdge | Piece::Media => return Err(Stop::Media),
                 Piece::Object => return Err(Stop::Object),
-                Piece::Media => return Err(Stop::Media),
                 Piece::Marked(children) => stack.push((children.iter(), true)),
                 Piece::Transparent(children) => stack.push((children.iter(), marked)),
                 Piece::Nothing => {}

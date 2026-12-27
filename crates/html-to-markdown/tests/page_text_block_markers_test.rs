@@ -389,12 +389,12 @@ fn should_add_no_block_where_an_element_splits_a_marker() {
         assert!(elements.contains(empty_writer), "{empty_writer}");
     }
     let shapes = [
-        ("<p>1<{e}></{e}>. a</p>", "<p>Z<{e}></{e}>. a</p>"),
-        ("<div>1<{e}> </{e}>. a</div>", "<div>Z<{e}> </{e}>. a</div>"),
+        ("<p>1<{e}></{e}>. a</p>", "<p>Zz<{e}></{e}>. a</p>"),
+        ("<div>1<{e}> </{e}>. a</div>", "<div>Zz<{e}> </{e}>. a</div>"),
         ("<p>::<{e}></{e}>:</p>", "<p>ab<{e}></{e}>:</p>"),
         ("<div>::<{e}></{e}>:</div>", "<div>ab<{e}></{e}>:</div>"),
-        ("<p><{e}>1</{e}>. a</p>", "<p><{e}>Z</{e}>. a</p>"),
-        ("<p>-<{e}><b></b></{e}> a</p>", "<p>Z<{e}><b></b></{e}> a</p>"),
+        ("<p><{e}>1</{e}>. a</p>", "<p><{e}>Zz</{e}>. a</p>"),
+        ("<p>-<{e}><b></b></{e}> a</p>", "<p>Zz<{e}><b></b></{e}> a</p>"),
     ];
     let mut failures = Vec::new();
     for element in &elements {
