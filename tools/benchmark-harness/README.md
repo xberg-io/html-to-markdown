@@ -17,7 +17,7 @@ mise run bench:compare
 
 The checked-in schema-v1 baseline remains a temporary percentage-only compatibility bridge. Comparisons print a
 warning while that bridge is active. Once an approved calibration promotes the baseline and guardrails to schema v2,
-comparison becomes strict: the capture's provenance *contract* must match the approved calibration provenance exactly,
+comparison becomes strict: the capture's provenance _contract_ must match the approved calibration provenance exactly,
 and every fixture must have a measured floor. A mismatch or missing floor is a configuration error, not a skip.
 
 ## Provenance contract versus host identity
@@ -38,7 +38,7 @@ hardware the baseline was never measured on is neither a pass nor a regression. 
 `timings not scored` by default. `--allow-host-mismatch` (`mise run bench:compare --allow-host-mismatch`) lets it
 succeed and prints a `Benchmark timings not scored` GitHub Actions warning, so the run page shows that nothing was
 measured. The flag is passed only by the nightly `benchmark-guardrail.yaml` job. It never relaxes the contract or the
-fixture inventory, and when the hardware *does* match the baseline it changes nothing: a real regression on the
+fixture inventory, and when the hardware _does_ match the baseline it changes nothing: a real regression on the
 calibrated CPU still fails the run. The timings are scored again only after a calibration campaign on the CPU the
 runners now draw.
 

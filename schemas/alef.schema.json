@@ -1772,6 +1772,11 @@
           "description": "Map of Rust type name -> host-native capsule (Language-passthrough) config.\nDart has no idiomatic high-level tree-sitter `Language` wrapper, so the binding\nreturns the raw `Pointer<TSLanguage>` / `Pointer<Void>` from the FFI boundary as\nthe passthrough value (`host_type` should name that pointer type). See\n[`crate::core::config::HostCapsuleTypeConfig`].",
           "type": "object"
         },
+        "constructor_defaults": {
+          "default": false,
+          "description": "Constructor arguments of a type with a Rust `Default` default to the Rust default. A\nconstructor with an argument Dart has no constant for (`BigInt`, `Uint8List`, FRB integers\nand numeric lists, values computed in Rust) is not `const`; computed values need\n`RustLib.init()` first. The `ffi` style keeps computed values required. Defaults to `false`.",
+          "type": "boolean"
+        },
         "core_crate_override": {
           "default": null,
           "description": "Override the core Cargo dependency name and path for the Dart binding crate.\nWhen set, the binding `Cargo.toml` depends on this crate (resolved as\n`../../../crates/<override>`) instead of the umbrella `[crate.name]`.\nDefaults to unset.",
@@ -3080,6 +3085,16 @@
     "FfiConfig": {
       "additionalProperties": false,
       "properties": {
+        "abi_version": {
+          "default": null,
+          "description": "Version of the generated C ABI. When set, the header defines `{PREFIX}_ABI_VERSION`, the\nlibrary exports `{prefix}_abi_version()`, and the Go, Java, C# and Zig bindings compare\nthe two when they load the library. Raise it on every incompatible ABI change.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "capsule_types": {
           "additionalProperties": {
             "$ref": "#/$defs/FfiCapsuleTypeConfig"
@@ -3181,6 +3196,17 @@
           "description": "Override the serde rename_all strategy for JSON field names (e.g. \"camelCase\", \"snake_case\").\nWhen set, this takes priority over the IR type-level serde_rename_all.",
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "stable_exports": {
+          "default": null,
+          "description": "The C functions consumers may rely on, by symbol name. When set, every other export the\ngenerator writes is declared with `{PREFIX}_INTERNAL` in the header, and generation fails\nif a listed function does not exist. The macro expands to nothing unless the including\nprogram defines it first.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
             "null"
           ]
         },
@@ -4720,6 +4746,11 @@
             "null"
           ]
         },
+        "u64_as_bigint": {
+          "default": false,
+          "description": "Expose Rust `u64` (including `Option<u64>` and containers of `u64`) as TypeScript\n`bigint` instead of `number`. Outputs are always `bigint`; inputs accept a `bigint` or a\nsafe-integer `number` and reject negative, overflowing and unsafe values. The generated\ncrate enables napi's `napi6` feature. Defaults to `false`.",
+          "type": "boolean"
+        },
         "visitor_context_accessors": {
           "additionalProperties": {
             "type": "string"
@@ -5180,6 +5211,11 @@
             "string",
             "null"
           ]
+        },
+        "constructor_defaults": {
+          "default": false,
+          "description": "Every `#[php(constructor)]` argument of a type with a Rust `Default` is optional, and an\nomitted one keeps the Rust default. Named arguments then work for any subset; an explicit\n`null` counts as omitted. Needs serde in the binding crate. Defaults to `false`.",
+          "type": "boolean"
         },
         "exclude_functions": {
           "default": [],
@@ -5714,6 +5750,11 @@
             "array",
             "null"
           ]
+        },
+        "kw_only_options": {
+          "default": false,
+          "description": "When true, emit `kw_only=True` on every `options.py` dataclass, so fields can only be\npassed by name. Off by default: turning it on breaks positional callers.",
+          "type": "boolean"
         },
         "module_name": {
           "type": [
@@ -7109,6 +7150,14 @@
             "null"
           ]
         },
+        "publish": {
+          "default": null,
+          "description": "Set to `false` to write `publish = false` into every generated binding crate's\n`Cargo.toml`, so `cargo publish` cannot upload a binding crate by mistake.\nAbsent or `true` leaves the key out.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "repository": {
           "type": [
             "string",
@@ -7195,7 +7244,7 @@
         },
         "host_app_inner_accessor": {
           "default": null,
-          "description": "Verbatim Rust expression that accesses the inner host-app value from the\ngenerated wrapper type's `self` receiver in verb-method emission.\n\nWhen the host-app wrapper type (e.g. the napi or wasm binding's `App` struct)\nwraps the real service owner behind a field (e.g. `Arc<Mutex<Owner>>`), set\nthis to the expression that unlocks or dereferences it so the generated\nverb methods can call `owner.{base_method}(...)` on the real type.\n\nExample:\n```toml\nhost_app_inner_accessor = \"self.inner.lock().expect(\\\"app mutex poisoned\\\")\"\n```\n\nWhen absent (the default), verb methods emit `self.{base_method}(...)` directly,\nwhich is correct when the generated wrapper IS the owner type.",
+          "description": "Verbatim Rust expression that accesses the inner host-app value from the\ngenerated wrapper type's `self` receiver in verb-method emission.\n\nWhen the host-app wrapper type (e.g. the napi or wasm binding's `App` struct)\nwraps the real service owner behind a field (e.g. `Arc<Mutex<Owner>>`), set\nthis to the expression that unlocks or dereferences it so the generated\nverb methods can call `owner.{base_method}(...)` on the real type.\n\nExample:\n```toml\nhost_app_inner_accessor = \"self.inner.lock().expect(\\\"app mutex poisoned\\\")\"\n```\n\nWhen absent (the default), the Node backend locks the wrapped owner itself\n(`self.inner.lock()`), and the other backends emit `self.{base_method}(...)`.",
           "type": [
             "string",
             "null"
@@ -7553,6 +7602,11 @@
             "$ref": "#/$defs/SwiftTargetDepOverride"
           },
           "type": "array"
+        },
+        "initializer_defaults": {
+          "default": false,
+          "description": "Initializers of generated structs take labelled arguments that default to the Rust default, so\nadding a field does not break callers. A defaulted argument may be omitted; the labels keep\ntheir declared order. Defaults to `false`.",
+          "type": "boolean"
         },
         "lenient_serde_types": {
           "default": [],
@@ -8279,6 +8333,11 @@
           "description": "Omit the legacy getrandom 0.2 JS feature shim when the WASM graph no longer uses it.",
           "type": "boolean"
         },
+        "options_constructors": {
+          "default": false,
+          "description": "Constructors of types with a `Default` take one object instead of one positional argument per\nfield. Every property is optional and an omitted one keeps the Rust default, so adding a field\ndoes not break callers. Changes the constructor's signature. Defaults to `false`.",
+          "type": "boolean"
+        },
         "package_name": {
           "default": null,
           "description": "npm package name for the WASM package. Defaults to the Node package\nname with a trailing `-node` removed, plus `-wasm`.",
@@ -8911,7 +8970,7 @@
       "type": "object"
     }
   },
-  "$id": "https://github.com/xberg-io/alef/releases/download/v1.0.3/alef.schema.json",
+  "$id": "https://github.com/xberg-io/alef/releases/download/v1.3.1/alef.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "JSON Schema for the JSON representation of alef.toml.",
@@ -9046,6 +9105,6 @@
   ],
   "title": "Alef configuration",
   "type": "object",
-  "version": "1.0.3",
-  "x-alef-version": "1.0.3"
+  "version": "1.3.1",
+  "x-alef-version": "1.3.1"
 }

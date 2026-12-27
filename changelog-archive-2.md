@@ -30,7 +30,7 @@
   `htm_visitor_create` / `htm_options_set_visitor` / `htm_visitor_free`, and the alef 0.62.6 regen
   (`4765a4139`) replaced the last phantom caller — a Java Panama `SymbolLookup.find(...)` in
   `NativeLib.java` — with lookups of those real symbols. The checker reported the entry as
-  *orphaned* rather than *resolved* only because it matches on exact symbol names and the
+  _orphaned_ rather than _resolved_ only because it matches on exact symbol names and the
   replacement uses different ones. The C# visitor surface reaches the same exports through
   `NativeMethods.cs` and `HtmlToMarkdownConverter.Convert`, and all 49 tests in
   `e2e/csharp/tests/VisitorTests.cs` pass against the built native library, so the public
@@ -53,7 +53,7 @@
 
   Two GitHub Actions behaviours caused it, and the publish workflow now accounts for both. A
   failure propagates down the entire `needs` chain, so a job's implicit `success()` gate is false
-  even when its own direct needs succeeded; and the propagated failure also poisons the *value* of
+  even when its own direct needs succeeded; and the propagated failure also poisons the _value_ of
   `needs.<job>.result`, so `upload-php-pie-release` reported `failure` to downstream jobs despite
   concluding `success` — which is why `always()` plus `!contains(needs.*.result, 'failure')` still
   skipped `verify-assets`, `release-finalize` and `announce-discord`.
@@ -339,14 +339,14 @@ being stripped in full. If you saw links or sections disappear from converted pa
   stripped before the split. `tag_has_hidden_attribute` scanned the raw tag text for the word
   `hidden` and matched inside quoted values, so a perfectly visible
   `<div title="… hidden from search engines">` was deleted whole; it now walks `name=value` pairs
-  and matches attribute *names*. And `tag_has_hidden_style` used `.any()` over declarations,
+  and matches attribute _names_. And `tag_has_hidden_style` used `.any()` over declarations,
   ignoring the CSS cascade, so `display:none; display:block` was stripped even though the last
   declaration wins; it now resolves per property. The second of these is why 16 oracle snapshots
   gained content back — see the Upgrade note.
 - Content nested inside a CSS-hidden element (`style="display:none"` / `visibility:hidden`, or the
   `hidden` attribute) no longer leaks into the output when the hidden element contains a nested
-  element of the *same* tag name (e.g. a hidden `<div>` containing another `<div>`). The stripper
-  previously matched the closing tag of the *inner* element rather than the outer one, so text
+  element of the _same_ tag name (e.g. a hidden `<div>` containing another `<div>`). The stripper
+  previously matched the closing tag of the _inner_ element rather than the outer one, so text
   after the inner close tag — and, for deeper nesting, several more layers of "hidden" text — was
   emitted as if it were visible. This affects any document with same-tag-name nesting inside a
   hidden element, including a common Wikipedia infobox pattern; see
@@ -394,7 +394,7 @@ being stripped in full. If you saw links or sections disappear from converted pa
   longer closes early and corrupts everything after it. The opening fence was hardcoded to three
   characters; its length is now `max(3, longest_run + 1)`. Inline code spans use a different rule
   on purpose: the smallest delimiter length not present in the content, because CommonMark closes a
-  span at a backtick string of the *same* length, so `max_run + 1` would over-escape (CommonMark
+  span at a backtick string of the _same_ length, so `max_run + 1` would over-escape (CommonMark
   examples 330 and 331).
 - An out-of-range `<ol start>` no longer panics the whole conversion. `start` was parsed as `usize`
   with an unchecked per-item increment, so `start="18446744073709551615"` with a single `<li>`
@@ -777,4 +777,3 @@ Stable release promoting 3.8.0-rc.2 (fully published). Version-only bump synced 
 ### Changed
 
 - **chore(deps): re-pin `alef.toml.alef_version` to 0.25.60 and regenerate every binding, e2e suite, README, and API doc.** Folds in the 0.25.59–0.25.60 generator fixes: the R/extendr by-reference DTO rework now emits a non-optional Named param following an optional param as `&T` (passed by reference via an owned `name_core` binding) instead of the non-compiling `Nullable<&T>::into_option()` path; Kotlin/Kotlin-Android content-union `text()` accessors reference the actual data-class payload property (`value`) instead of the non-existent `field0`; generated binding rustdoc de-links core intra-doc references (e.g. ``[`Error::LanguageNotFound`]``) to plain code spans so `rustdoc -D rustdoc::broken-intra-doc-links` passes; and `sync-versions` now runs the same `format_generated` pass as `alef all`, so version-bumped manifests (`package.json`, `composer.json`, `Package.swift`) are byte-identical to the generate path and no longer trip freshness gates. (alef 0.25.60)
-

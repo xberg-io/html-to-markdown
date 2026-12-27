@@ -163,15 +163,15 @@ Factory Droid, Hermes, Pi, Agent Plugins and GitHub Copilot CLI. Use
 [the plugin installation guide](https://github.com/xberg-io/html-to-markdown/blob/main/plugin/README.md)
 for the runtime's installation method and configuration.
 
-| Runtime | Integration |
-| --- | --- |
-| Claude, Codex, Cursor, Factory | Native plugin manifests, skills and MCP configuration |
-| Gemini CLI | Extension manifest, command templates and MCP configuration |
-| Kimi | Plugin manifest and session instructions |
-| OpenCode | npm adapter, instructions and MCP configuration |
-| Hermes | Python plugin, explicitly selected skills and a local stdio MCP bridge |
-| Pi | Skills and prompt templates; execute operations through the CLI |
-| Agent Plugins, Copilot | Agent Plugins 1.0 manifest, skills and MCP configuration |
+| Runtime                        | Integration                                                            |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| Claude, Codex, Cursor, Factory | Native plugin manifests, skills and MCP configuration                  |
+| Gemini CLI                     | Extension manifest, command templates and MCP configuration            |
+| Kimi                           | Plugin manifest and session instructions                               |
+| OpenCode                       | npm adapter, instructions and MCP configuration                        |
+| Hermes                         | Python plugin, explicitly selected skills and a local stdio MCP bridge |
+| Pi                             | Skills and prompt templates; execute operations through the CLI        |
+| Agent Plugins, Copilot         | Agent Plugins 1.0 manifest, skills and MCP configuration               |
 
 Install the product CLI before using Hermes or Pi. Hermes starts the installed CLI directly;
 its wheel does not include the auto-installing launcher used by other MCP clients.
