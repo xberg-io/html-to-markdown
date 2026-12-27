@@ -204,7 +204,7 @@ fn collect_inline_image(tag: &crate::dom::HTMLTag<'_>, data: &ImageData<'_>, con
 
 /// The text that [`handle_img`] writes in place of an image, `None` when it writes the image. An
 /// image that it leaves out writes the empty text. A visitor is not asked.
-pub(crate) fn text_in_place_of_image(tag: &crate::dom::HTMLTag<'_>, handler: &HandlerContext<'_>) -> Option<String> {
+pub fn text_in_place_of_image(tag: &crate::dom::HTMLTag<'_>, handler: &HandlerContext<'_>) -> Option<String> {
     if handler.options.skip_images {
         return Some(String::new());
     }

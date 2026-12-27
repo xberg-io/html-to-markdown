@@ -571,7 +571,7 @@ pub fn handle_svg(
 }
 
 /// Whether [`handle_svg`] writes nothing for `tag`.
-pub(crate) fn writes_no_graphic(
+pub fn writes_no_graphic(
     tag: &crate::dom::HTMLTag<'_>,
     parser: &Parser,
     options: &ConversionOptions,

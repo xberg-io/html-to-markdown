@@ -144,7 +144,7 @@ fn visit_graphic(
 
 /// The text that [`handle_graphic`] writes in place of an image, `None` when it writes the image.
 /// A graphic that it leaves out writes the empty text. A visitor is not asked.
-pub(crate) fn text_in_place_of_graphic(tag: &crate::dom::HTMLTag<'_>, handler: &HandlerContext<'_>) -> Option<String> {
+pub fn text_in_place_of_graphic(tag: &crate::dom::HTMLTag<'_>, handler: &HandlerContext<'_>) -> Option<String> {
     if handler.options.skip_images {
         return Some(String::new());
     }
