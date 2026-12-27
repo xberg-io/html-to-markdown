@@ -751,10 +751,12 @@ fn look_behind(site: TextSite<'_>, written: &str) -> Option<LineLead> {
                 Err(Stop::Content) => return behind.lead_below_text(marked, inline),
                 Err(Stop::Object) => {
                     // ~keep Djot reads blocks after a task box. Markdown reads a paragraph there. The
-                    // ~keep content of a task item is written apart from its box, so nothing is there.
-                    let after_box = site.ctx.task_checkbox.is_some() && written.trim().is_empty();
+                    // ~keep content of a task item is written apart from its box, so its line holds at
+                    // ~keep most the page text before this one, such as the number of a split marker.
+                    let lead = behind.lead(LineStart::Block, marked, inline);
+                    let after_box = site.ctx.task_checkbox.is_some() && lead.before.trim().ends_with(written.trim());
                     if site.options.output_format == OutputFormat::Djot && after_box {
-                        return Some(behind.lead(LineStart::Block, marked, inline));
+                        return Some(lead);
                     }
                     return behind
                         .is_broken()

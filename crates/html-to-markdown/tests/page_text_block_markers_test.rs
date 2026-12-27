@@ -462,7 +462,15 @@ fn should_add_no_block_where_a_marker_stands_beside_what_an_element_writes() {
 
 #[test]
 fn should_add_no_block_after_a_task_box_or_between_two_texts() {
-    for marker in ["# a", "- a", "1. a", "> a", ":::"] {
+    for marker in [
+        "# a",
+        "- a",
+        "1. a",
+        "> a",
+        ":::",
+        "1<!--c-->. a",
+        "<span>a</span><span>) b</span>",
+    ] {
         let html = format!("<ul><li><input type=\"checkbox\">{marker}</li></ul>");
         let output = render(&html, OutputFormat::Djot, TierStrategy::Auto, false);
         let expected = render(
