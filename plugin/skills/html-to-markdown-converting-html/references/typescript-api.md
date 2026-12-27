@@ -1,7 +1,7 @@
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:60f12b55e155a214be5fcc59b943fc53731941f308b3ce7c9832adaab92901ba
-Source-Hash: blake3:d0cf8a7ea624a7d25dde550069f1fcc16eaa7bb1e325a852b810578bdc270e2f
+Content-Hash: blake3:2682daed54e1a5406df390ec9fcff49daf168f6f6bd5a1cf11013ae48b56746b
+Source-Hash: blake3:900ec9b78c62e675c6cd96b04e365c17f3131aa75d8cad736b0078d56b051729
 Schema-Version: v1
 -->
 
@@ -44,10 +44,7 @@ console.log(result.metadata);   // metadata object (when metadata is present)
 ```typescript
 // The only exported function. Returns a ConversionResult object; throws on
 // parse failure or invalid UTF-8.
-export declare function convert(
-  html: string,
-  options?: ConversionOptions | undefined | null,
-): ConversionResult;
+export declare function convert(html: string, options?: ConversionOptions | undefined | null): ConversionResult;
 ```
 
 There are no `convertFile` / `convertStream` helpers in this package — read the
@@ -131,22 +128,22 @@ interface PreprocessingOptions {
 
 ```typescript
 interface ConversionResult {
-  content?: string;                 // converted Markdown/Djot/plain text
-  document?: DocumentStructure;     // present only when includeDocumentStructure = true
-  metadata?: HtmlMetadata;          // title, OG, headers, links, images, structured data
+  content?: string; // converted Markdown/Djot/plain text
+  document?: DocumentStructure; // present only when includeDocumentStructure = true
+  metadata?: HtmlMetadata; // title, OG, headers, links, images, structured data
   tables?: TableData[];
   warnings?: ProcessingWarning[];
 }
 
 interface TableData {
-  grid: TableGrid;     // structured cells
-  markdown: string;    // rendered table in the target format
+  grid: TableGrid; // structured cells
+  markdown: string; // rendered table in the target format
 }
 
 interface TableGrid {
   rows?: number;
   cols?: number;
-  cells?: GridCell[];  // flat, sparse list ordered by (row, col); span origins only
+  cells?: GridCell[]; // flat, sparse list ordered by (row, col); span origins only
 }
 
 interface GridCell {

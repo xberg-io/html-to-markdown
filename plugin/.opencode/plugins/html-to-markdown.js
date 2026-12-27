@@ -1,6 +1,6 @@
 // AI-RULEZ :: GENERATED FILE — DO NOT EDIT
 // Content-Hash: blake3:8e1d89e2e2174c41c042b742d1ddcc750966de06c1c59d08395ec35e7654fbe7
-// Source-Hash: blake3:d0cf8a7ea624a7d25dde550069f1fcc16eaa7bb1e325a852b810578bdc270e2f
+// Source-Hash: blake3:900ec9b78c62e675c6cd96b04e365c17f3131aa75d8cad736b0078d56b051729
 // Schema-Version: v1
 
 import { registerBundledContent } from "../ai-rulez-content.js";

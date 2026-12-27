@@ -5,7 +5,7 @@ description: Extract structured HTML metadata
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
 Content-Hash: blake3:658cd078254249ff5c09c0555b942b038c47d078ef71754ea190d3c532ca5916
-Source-Hash: blake3:d0cf8a7ea624a7d25dde550069f1fcc16eaa7bb1e325a852b810578bdc270e2f
+Source-Hash: blake3:900ec9b78c62e675c6cd96b04e365c17f3131aa75d8cad736b0078d56b051729
 Schema-Version: v1
 -->
 

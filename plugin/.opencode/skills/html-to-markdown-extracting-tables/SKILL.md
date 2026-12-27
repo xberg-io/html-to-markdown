@@ -5,8 +5,8 @@ name: html-to-markdown-extracting-tables
 
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:d581ed76f6325d95c7906b89a227dabe3598860edfd1a5b4a22e4fbbb085f140
-Source-Hash: blake3:d0cf8a7ea624a7d25dde550069f1fcc16eaa7bb1e325a852b810578bdc270e2f
+Content-Hash: blake3:1c3f1487568f50af7109050997884396560d60c0339e77968243bfb57919fe44
+Source-Hash: blake3:900ec9b78c62e675c6cd96b04e365c17f3131aa75d8cad736b0078d56b051729
 Schema-Version: v1
 -->
 
@@ -83,7 +83,7 @@ import { convert } from "@xberg-io/html-to-markdown";
 // Node's convert() returns a ConversionResult object directly.
 const result = convert(html, { includeDocumentStructure: true });
 for (const table of result.tables ?? []) {
-  console.log(table.markdown);   // rendered table
+  console.log(table.markdown); // rendered table
   // table.grid is a TableGrid: { rows, cols, cells: GridCell[] }
 }
 ```
