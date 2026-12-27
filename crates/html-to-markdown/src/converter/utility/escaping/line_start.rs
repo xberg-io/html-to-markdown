@@ -208,6 +208,15 @@ fn escape_lines(
             };
             let rest = whole.trim_start_matches(|c| matches!(c, ' ' | '\t') || (inline && is_loose_space(c)));
             let indent = whole.len() - rest.len();
+            // ~keep A fence that the text before began is broken in the part that this text adds.
+            let open = before.len().saturating_sub(indent);
+            if format == OutputFormat::Djot
+                && (1..3).contains(&open)
+                && line.starts_with(':')
+                && rest.starts_with(":::")
+            {
+                positions.push(offset);
+            }
             // ~keep Inside marks only a `#` can reach the start of the line: the wrapper writes
             // ~keep its delimiters after what it reads as a heading marker.
             if !marked || rest.starts_with('#') {
@@ -554,8 +563,10 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
                 } else {
                     Piece::Media
                 }
-            } else if matches!(name, "option" | "rb") && writes_nothing(handle, name, tag, children, site) {
-                // ~keep Both drop the white space that they hold.
+            } else if matches!(name, "datalist" | "option" | "rb" | "rp")
+                && writes_nothing(handle, name, tag, children, site)
+            {
+                // ~keep These drop the white space that they hold.
                 Piece::Nothing
             } else if matches!(name, "img" | "input" | "svg") {
                 Piece::Object
