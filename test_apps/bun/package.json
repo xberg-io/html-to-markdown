@@ -13,5 +13,5 @@
   "devDependencies": {
     "@types/bun": "latest"
   },
-  "packageManager": "pnpm@12.30.1"
+  "packageManager": "pnpm@12.31.0"
 }

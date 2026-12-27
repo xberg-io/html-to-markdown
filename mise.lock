@@ -156,61 +156,61 @@ url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606619"
 provenance = "github-attestations"
 
 [[tools."github:Goldziher/adrlint"]]
-version = "0.5.4"
+version = "0.5.5"
 backend = "github:Goldziher/adrlint"
-specifiers = ["0.5.4"]
+specifiers = ["0.5.5"]
 
 [tools."github:Goldziher/adrlint"."platforms.linux-arm64"]
-checksum = "sha256:922236165b90fef8fedd5767306c9791cc767c14c30438ee4e3e2f4e0ed18255"
+checksum = "sha256:f9b2a04fdf129f11e689353c9d6012169873c7bdfc21c9fd00884261a305fbeb"
 checksum_source = "mise-versions"
-url = "https://github.com/Goldziher/adrlint/releases/download/v0.5.4/adrlint-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/Goldziher/adrlint/releases/assets/817493606"
+url = "https://github.com/Goldziher/adrlint/releases/download/v0.5.5/adrlint-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/Goldziher/adrlint/releases/assets/917533242"
 
 [tools."github:Goldziher/adrlint"."platforms.linux-x64"]
-checksum = "sha256:c57f6806aff96ba8d0202a7b400d30a07197c3faa2077ea137e98f4edc35bf15"
+checksum = "sha256:68118ffb15a2557784d3ed90c282b6e8d5e47d71cd8b101909f07530f6f2572d"
 checksum_source = "mise-versions"
-url = "https://github.com/Goldziher/adrlint/releases/download/v0.5.4/adrlint-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/Goldziher/adrlint/releases/assets/817490340"
+url = "https://github.com/Goldziher/adrlint/releases/download/v0.5.5/adrlint-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/Goldziher/adrlint/releases/assets/917505023"
 
 [tools."github:Goldziher/adrlint"."platforms.macos-arm64"]
-checksum = "sha256:d17015b554710da40a45a14b9a0d656838b4e17b0b1d05686a2b3cc32e03522e"
+checksum = "sha256:ae71591a7ccb38760bbc7ddf60e66e526314bd6fe4da15f1b5a44e20e602b474"
 checksum_source = "mise-versions"
-url = "https://github.com/Goldziher/adrlint/releases/download/v0.5.4/adrlint-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/Goldziher/adrlint/releases/assets/817514053"
+url = "https://github.com/Goldziher/adrlint/releases/download/v0.5.5/adrlint-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/Goldziher/adrlint/releases/assets/917515154"
 
 [tools."github:Goldziher/adrlint"."platforms.windows-x64"]
-checksum = "sha256:cbf94dda45786538957c77be8b14b911b3ff796c5f48331068d46045394ccf9e"
+checksum = "sha256:5b8b5394f3dc6e25558bda8c6063ade03aa632ee8cc6676ee9b8b7df2b697532"
 checksum_source = "mise-versions"
-url = "https://github.com/Goldziher/adrlint/releases/download/v0.5.4/adrlint-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/Goldziher/adrlint/releases/assets/817502290"
+url = "https://github.com/Goldziher/adrlint/releases/download/v0.5.5/adrlint-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/Goldziher/adrlint/releases/assets/917543142"
 
 [[tools."github:Goldziher/poly"]]
-version = "0.38.0"
+version = "0.40.1"
 backend = "github:Goldziher/poly"
-specifiers = ["0.38.0"]
+specifiers = ["0.40.1"]
 
 [tools."github:Goldziher/poly"."platforms.linux-arm64"]
-checksum = "sha256:604b0b905800a8df059c75a27c47a9cac5ac1666401ae9a4da74b6f80d6e1e0d"
-url = "https://github.com/Goldziher/poly/releases/download/v0.38.0/poly-0.38.0-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/Goldziher/poly/releases/assets/852879875"
+checksum = "sha256:ce09926b29890758d5112888c327bf55388548962ef880422beecca84e8a9965"
+url = "https://github.com/Goldziher/poly/releases/download/v0.40.1/poly-0.40.1-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/Goldziher/poly/releases/assets/942921695"
 provenance = "github-attestations"
 
 [tools."github:Goldziher/poly"."platforms.linux-x64"]
-checksum = "sha256:fe6a4db2d2f650ca2af513e476ca8a5f50b4f9e475b0bbdc48b2b988138bc79f"
-url = "https://github.com/Goldziher/poly/releases/download/v0.38.0/poly-0.38.0-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/Goldziher/poly/releases/assets/852897397"
+checksum = "sha256:4a8edabb553c0e722722ff27587b0681a14a072006dc6bfd2ccd96f4aa28e5fe"
+url = "https://github.com/Goldziher/poly/releases/download/v0.40.1/poly-0.40.1-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/Goldziher/poly/releases/assets/942898086"
 provenance = "github-attestations"
 
 [tools."github:Goldziher/poly"."platforms.macos-arm64"]
-checksum = "sha256:95396c70d70f34f5d3a1ec28b62782d708ec243e08085d90e12c713191411b26"
-url = "https://github.com/Goldziher/poly/releases/download/v0.38.0/poly-0.38.0-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/Goldziher/poly/releases/assets/852887006"
+checksum = "sha256:57f5a55fdcbf3e29afe84484fca0a40b09956f1ce8af599a3686ecaac8dd3ddf"
+url = "https://github.com/Goldziher/poly/releases/download/v0.40.1/poly-0.40.1-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/Goldziher/poly/releases/assets/942902546"
 provenance = "github-attestations"
 
 [tools."github:Goldziher/poly"."platforms.windows-x64"]
-checksum = "sha256:46ad17558a62e86422267615634d49ff2a88b69dc6a79c5e652f03db6726c587"
-url = "https://github.com/Goldziher/poly/releases/download/v0.38.0/poly-0.38.0-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/Goldziher/poly/releases/assets/852876161"
+checksum = "sha256:9c0fc42c26c88283f45ef82d91d1944365641f65b14ccbedb6109483532b80db"
+url = "https://github.com/Goldziher/poly/releases/download/v0.40.1/poly-0.40.1-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/Goldziher/poly/releases/assets/942913186"
 provenance = "github-attestations"
 
 [[tools."github:rust-cross/cargo-zigbuild"]]
@@ -301,33 +301,33 @@ url_api = "https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/assets/8
 provenance = "github-attestations"
 
 [[tools."github:xberg-io/alef"]]
-version = "1.0.3"
+version = "1.3.1"
 backend = "github:xberg-io/alef"
-specifiers = ["1.0.3"]
+specifiers = ["1.3.1"]
 
 [tools."github:xberg-io/alef"."platforms.linux-arm64"]
-checksum = "sha256:0029d68b040e87ebac588f163478302c0576f1ae0f0d6b8641fc3cdf3d7ef42e"
+checksum = "sha256:18facea5d289efef9bc96aaca1ec28dd40c6c16b52c648d2b11affa073c59107"
 checksum_source = "mise-versions"
-url = "https://github.com/xberg-io/alef/releases/download/v1.0.3/alef-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/xberg-io/alef/releases/assets/932766154"
+url = "https://github.com/xberg-io/alef/releases/download/v1.3.1/alef-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/xberg-io/alef/releases/assets/949555649"
 
 [tools."github:xberg-io/alef"."platforms.linux-x64"]
-checksum = "sha256:581d85a8776a517ac14c539f23aa91b64b24fd789a13a936bd1c24d7f3034609"
+checksum = "sha256:2acafeb7a457e5dfa577d2c6510b98b79838ddfcde93479a914044dd04c3b939"
 checksum_source = "mise-versions"
-url = "https://github.com/xberg-io/alef/releases/download/v1.0.3/alef-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/xberg-io/alef/releases/assets/932765885"
+url = "https://github.com/xberg-io/alef/releases/download/v1.3.1/alef-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/xberg-io/alef/releases/assets/949554458"
 
 [tools."github:xberg-io/alef"."platforms.macos-arm64"]
-checksum = "sha256:49969b4e8822dfacc14a54b7386753ea9ce1f2ffdca77e240602a24d49c815b4"
+checksum = "sha256:31ec12eb24a2881bd8f3c32671cfc0bb17029175b81379cdeb2cee37c5301e97"
 checksum_source = "mise-versions"
-url = "https://github.com/xberg-io/alef/releases/download/v1.0.3/alef-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/xberg-io/alef/releases/assets/932768369"
+url = "https://github.com/xberg-io/alef/releases/download/v1.3.1/alef-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/xberg-io/alef/releases/assets/949558081"
 
 [tools."github:xberg-io/alef"."platforms.windows-x64"]
-checksum = "sha256:0161e9c0cf0007f7cf89237c9972b176d4502e417cb7cc85a8520ebebf620182"
+checksum = "sha256:4639e7f5490cc089d2114e7b3389740958425c257df8d806de93ae91f20ecad4"
 checksum_source = "mise-versions"
-url = "https://github.com/xberg-io/alef/releases/download/v1.0.3/alef-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/xberg-io/alef/releases/assets/932768661"
+url = "https://github.com/xberg-io/alef/releases/download/v1.3.1/alef-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/xberg-io/alef/releases/assets/949558276"
 
 [[tools.go]]
 version = "1.27.5"
@@ -472,32 +472,32 @@ checksum = "sha256:d2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37d
 url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip"
 
 [[tools.pnpm]]
-version = "12.30.1"
+version = "12.31.0"
 backend = "aqua:pnpm/pnpm"
-specifiers = ["12.30.1"]
+specifiers = ["12.31.0"]
 
 [tools.pnpm."platforms.linux-arm64"]
-checksum = "sha256:678a1e17b3c7e2c47222b6b0c64e461bac9aa5a392c093fe86842591a9c48322"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790867"
+checksum = "sha256:5bc2b54b4840527a9490445953c73c15613042f90a17a046aa80d01ea7677327"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/937693180"
 provenance = "github-attestations"
 
 [tools.pnpm."platforms.linux-x64"]
-checksum = "sha256:49bb526fbc273538be733746d044ac016f20b12c74bf57dd35f5296c433ca2c2"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790856"
+checksum = "sha256:d944b01e5fd762fef32b70e8ffcfbf52ff59d3c4d68f3c0b0122a4d24ca07c6a"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/937693412"
 provenance = "github-attestations"
 
 [tools.pnpm."platforms.macos-arm64"]
-checksum = "sha256:b122680cd2a0c6278567d03318348d4bc7236f59d51b4e875ee433386a6df747"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790862"
+checksum = "sha256:c8163d4856716a7bd40c0048901d6203e139da62bc113339182fdfdeed9270f9"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/937693178"
 provenance = "github-attestations"
 
 [tools.pnpm."platforms.windows-x64"]
-checksum = "sha256:90e7697be80a6ccc0d34cdd5cf69594060979a920553e4e0f8459edb44cd05ac"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-win32-x64.zip"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790860"
+checksum = "sha256:2ea653d3624705a915eb0e3b142909c54fd0fd49ab0398e3e5fff78f464bff31"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-win32-x64.zip"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/937693541"
 provenance = "github-attestations"
 
 [[tools.python]]
