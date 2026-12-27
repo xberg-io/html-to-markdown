@@ -727,7 +727,7 @@ fn write_link(
     }
     if context.in_code || context.in_code_block {
         if options.preserve_links_in_pre && context.in_code_block {
-            write_pre_link(output, data, label, options.url_escape_style);
+            write_pre_link(output, data, label, options.url_escape_style, context);
         } else {
             output.push_str(label);
         }

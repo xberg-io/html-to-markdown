@@ -44,7 +44,13 @@ fn should_keep_the_destination_only_when_asked() {
 
 #[test]
 fn should_write_the_same_link_in_both_tiers() {
-    for tier_strategy in [TierStrategy::Auto, TierStrategy::Tier1, TierStrategy::Tier2] {
+    let strategies = [
+        TierStrategy::Auto,
+        #[cfg(feature = "testkit")]
+        TierStrategy::Tier1,
+        TierStrategy::Tier2,
+    ];
+    for tier_strategy in strategies {
         let options = ConversionOptions {
             extract_metadata: false,
             tier_strategy,
@@ -112,13 +118,45 @@ fn should_widen_the_fence_around_a_text_that_holds_one() {
     }
 }
 
+fn cell(pre: &str, options: ConversionOptions) -> String {
+    let html = format!("<table><tr><th>h</th></tr><tr><td>{pre}</td></tr></table>");
+    markdown(
+        &html,
+        ConversionOptions {
+            compact_tables: true,
+            ..options
+        },
+    )
+}
+
 #[test]
 fn should_keep_a_pipe_of_a_destination_inside_its_table_cell() {
-    let html = "<table><tr><th>h</th></tr><tr><td><pre><a href=\"https://a.test/a|b\">Open</a></pre></td></tr></table>";
+    assert_eq!(
+        cell("<pre><a href=\"https://a.test/a|b\">Open</a></pre>", preserving()),
+        "| h |\n| --- |\n| `[Open](https://a.test/a\\|b)` |\n"
+    );
+}
 
-    let output = markdown(html, preserving());
+#[test]
+fn should_keep_the_breaks_of_a_linked_text_in_a_table_cell() {
+    let cases = [
+        (
+            "<pre><a href=\"https://a.test/\">one<br>two</a></pre>",
+            "| h |\n| --- |\n| `[one`<br>`two](https://a.test/)` |\n",
+        ),
+        (
+            "<pre><a href=\"https://a.test/\">x<br></a>y</pre>",
+            "| h |\n| --- |\n| `[x](https://a.test/)`<br>`y` |\n",
+        ),
+    ];
+    for (pre, expected) in cases {
+        let options = ConversionOptions {
+            br_in_tables: true,
+            ..preserving()
+        };
 
-    assert!(output.contains(r"`[Open](https://a.test/a\|b)`"), "{output}");
+        assert_eq!(cell(pre, options), expected, "{pre}");
+    }
 }
 
 #[test]

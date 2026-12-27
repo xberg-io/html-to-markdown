@@ -216,20 +216,25 @@ const fn unobserved_outside_code(_context: &Context) -> Option<Context> {
 ///
 /// ~keep Nothing here is escaped for Markdown: a code block shows a backslash or an entity as it
 /// ~keep is. The block itself keeps the text from being markup.
-pub(super) fn write_pre_link(output: &mut String, data: &LinkData, text: &str, style: UrlEscapeStyle) {
+pub(super) fn write_pre_link(
+    output: &mut String,
+    data: &LinkData,
+    text: &str,
+    style: UrlEscapeStyle,
+    context: &Context,
+) {
     let label = text.trim();
+    let at = output.len() + text.len() - text.trim_start().len();
+    output.push_str(text);
     if label.is_empty() || label == data.href || data.href.strip_prefix("mailto:") == Some(label) {
-        output.push_str(text);
         return;
     }
-    let start = text.len() - text.trim_start().len();
-    output.push_str(&text[..start]);
-    output.push('[');
-    output.push_str(label);
-    output.push_str("](");
-    append_literal_destination(output, &data.href, style);
-    output.push(')');
-    output.push_str(&text[start + label.len()..]);
+    let mut suffix = String::from("](");
+    append_literal_destination(&mut suffix, &data.href, style);
+    suffix.push(')');
+    // ~keep The breaks of a `<pre>` in a table cell are offsets into `output`, so they must move.
+    context.insert_str_tracked(output, at + label.len(), &suffix);
+    context.insert_str_tracked(output, at, "[");
 }
 
 /// Write a link in a code span: `raw`, the text that its children wrote with the state
