@@ -56,6 +56,7 @@ conversion_options(
   tier_strategy = NULL,
   base_url = NULL,
   underline_symbol = NULL,
+  preserve_links_in_pre = NULL,
   visitor = NULL
 )
 }
@@ -161,6 +162,8 @@ conversion_options(
 \item{base_url}{Base URL to resolve relative \code{href}/\code{src} destinations against}
 
 \item{underline_symbol}{Markdown notation for underlined text (e.g. \code{"<u>"})}
+
+\item{preserve_links_in_pre}{Keep the destination of a link inside \verb{<pre>}: \verb{[text](url)} in the code block}
 
 \item{visitor}{Optional visitor for custom traversal logic}
 }
