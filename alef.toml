@@ -368,6 +368,9 @@ exclude = [
   "**/*_bridge_generated/**",
   "crates/html-to-markdown-node/index.js",
   "test_apps/wasm/tests/**",
+  # alef writes this file with double quotes and no magic comment, which the rbcop rules it
+  # configures reject. ~keep
+  "test_apps/homebrew/Brewfile",
   # Alef-generated FFI surface, now over the 500 KiB file-safety limit. It is generated
   # from the core crate like the C#/Java bindings below and is not hand-maintained. ~keep
   "crates/html-to-markdown-ffi/src/lib.rs",
