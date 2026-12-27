@@ -1,0 +1,39 @@
+name: tmp-regen
+# Temporary: runs the compiling alef post-build steps in CI. Removed before review.
+on:
+  push:
+    branches: [feat/pre-link-destinations]
+permissions:
+  contents: read
+jobs:
+  regen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      POLY_TRUST: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: xberg-io/actions/setup-rust@v1
+        with:
+          components: rustfmt, clippy
+      - uses: xberg-io/actions/install-alef@v1
+      - uses: polylint/polylint@v0
+        with:
+          version: "0.40.1"
+      - uses: dart-lang/setup-dart@v1
+      - name: Install flutter_rust_bridge_codegen
+        run: cargo install --locked cargo-expand && cargo install --locked flutter_rust_bridge_codegen --version 2.13.0
+      - name: Generate
+        run: alef generate
+      - name: Collect changes
+        if: always()
+        run: |
+          mkdir -p /tmp/regen
+          git add -A
+          git diff --cached --stat
+          git diff --cached --binary > /tmp/regen/regen.patch
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: regen
+          path: /tmp/regen/regen.patch
