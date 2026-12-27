@@ -563,7 +563,7 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
                 } else {
                     Piece::Media
                 }
-            } else if matches!(name, "datalist" | "option" | "rb" | "rp")
+            } else if matches!(name, "datalist" | "option" | "rb" | "rp" | "ruby" | "select")
                 && writes_nothing(handle, name, tag, children, site)
             {
                 // ~keep These drop the white space that they hold.
