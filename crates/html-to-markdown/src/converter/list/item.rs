@@ -659,7 +659,8 @@ fn write_li(
     let marker = ItemMarker::new(task, ctx, options);
     separate_marker_from_text(output, &marker, line_after_text);
     let (marker_line_start, marker_column) = marker_column(output, ctx, options);
-    let li_ctx = item_context(output, marker_line_start, marker_column, &marker);
+    let mut li_ctx = item_context(output, marker_line_start, marker_column, &marker);
+    li_ctx.task_checkbox = task.checkbox;
     let has_block_children = has_block_children(tag, parser, dom_ctx);
 
     if marker.task.is_task {

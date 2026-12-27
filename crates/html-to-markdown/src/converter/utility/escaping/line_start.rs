@@ -249,12 +249,6 @@ fn escape_marks(buffer: &mut String, from: usize, marks: &[char]) {
     super::insert_backslashes(buffer, &positions);
 }
 
-/// Whether `line`, without its container markers, holds a task box and nothing else.
-fn is_task_box(line: &str) -> bool {
-    let line = line.trim();
-    line == "[ ]" || line == "[x]"
-}
-
 /// Whether nothing but container markers stands on the last line of `output`.
 fn is_line_empty(output: &str) -> bool {
     near_line_start(output, output.len()).is_some_and(|start| without_containers(&output[start..]).trim().is_empty())
@@ -756,8 +750,10 @@ fn look_behind(site: TextSite<'_>, written: &str) -> Option<LineLead> {
                 Err(Stop::BlockStart) => return Some(behind.lead(LineStart::Block, marked, inline)),
                 Err(Stop::Content) => return behind.lead_below_text(marked, inline),
                 Err(Stop::Object) => {
-                    // ~keep Djot reads blocks after a task box. Markdown reads a paragraph there.
-                    if site.options.output_format == OutputFormat::Djot && is_task_box(written) {
+                    // ~keep Djot reads blocks after a task box. Markdown reads a paragraph there. The
+                    // ~keep content of a task item is written apart from its box, so nothing is there.
+                    let after_box = site.ctx.task_checkbox.is_some() && written.trim().is_empty();
+                    if site.options.output_format == OutputFormat::Djot && after_box {
                         return Some(behind.lead(LineStart::Block, marked, inline));
                     }
                     return behind
