@@ -5,8 +5,8 @@ name: html-to-markdown-extracting-metadata
 
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:008ee34eae3d73ceed0d8a9c7fdb8ae8562558ccef3be60bac93f03dbf362e29
-Source-Hash: blake3:7008f557a6ab9b1717deac4e0efee2213c63db48d03e253390d934308484eb6f
+Content-Hash: blake3:f9681ac6ee1f29093586b746eac8cc52dd148b6843809796ded55e33b7a2a1f5
+Source-Hash: blake3:900ec9b78c62e675c6cd96b04e365c17f3131aa75d8cad736b0078d56b051729
 Schema-Version: v1
 -->
 
@@ -39,11 +39,11 @@ html-to-markdown --json --extract-metadata --no-content input.html | jq '.metada
 ```json
 {
   "metadata": {
-    "document": { "title": "...", "description": "...", "language": "en", "open_graph": {"title": "..."} },
-    "headers": [ { "level": 1, "text": "Main Heading" } ],
-    "links":   [ { "href": "https://example.com", "link_type": "external" } ],
-    "images":  [ { "src": "photo.jpg", "alt": "A photo", "image_type": "external" } ],
-    "structured_data": [ /* JSON-LD, Microdata, RDFa blocks */ ]
+    "document": { "title": "...", "description": "...", "language": "en", "open_graph": { "title": "..." } },
+    "headers": [{ "level": 1, "text": "Main Heading" }],
+    "links": [{ "href": "https://example.com", "link_type": "external" }],
+    "images": [{ "src": "photo.jpg", "alt": "A photo", "image_type": "external" }],
+    "structured_data": [/* JSON-LD, Microdata, RDFa blocks */]
   }
 }
 ```
@@ -54,8 +54,8 @@ There is one metadata flag: `--extract-metadata`. With `--json` set it populates
 all sub-fields above (`document`, `headers`, `links`, `images`,
 `structured_data`) under `result.metadata` — select what you need with `jq`.
 
-| Flag | Effect |
-| ---- | ------ |
+| Flag                 | Effect                                                                                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--extract-metadata` | With `--json`: populate `result.metadata`. In plain-text mode (no `--json`): prepend title + meta tags as a YAML frontmatter block (`---`-delimited) at the top of the Markdown output |
 
 ```bash

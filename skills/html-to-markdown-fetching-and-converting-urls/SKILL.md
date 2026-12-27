@@ -5,8 +5,8 @@ name: html-to-markdown-fetching-and-converting-urls
 
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:f46c6d2411f814c68ba4f0cb91b2efe2104f01ae7129dd2b84e0fa6ef94169e2
-Source-Hash: blake3:7008f557a6ab9b1717deac4e0efee2213c63db48d03e253390d934308484eb6f
+Content-Hash: blake3:63f0031aee99f92af05297466f2f2c467d5c044b8ca4f086f3f60f47e806bd63
+Source-Hash: blake3:900ec9b78c62e675c6cd96b04e365c17f3131aa75d8cad736b0078d56b051729
 Schema-Version: v1
 -->
 
@@ -16,7 +16,7 @@ Use this when the user gives a URL instead of HTML and wants the page as
 Markdown (or its metadata/tables). The CLI fetches the page over HTTP and
 converts it in one step via `--url`. `--url` conflicts with a positional `FILE`.
 
-For crawling *many* pages or following links, use `crawlberg` instead — this
+For crawling _many_ pages or following links, use `crawlberg` instead — this
 skill is for a single URL.
 
 ## Fetch and convert
@@ -96,11 +96,11 @@ html-to-markdown --url https://example.com --show-warnings > page.md
 
 ## Exit codes
 
-| Code | Meaning |
-| ---- | ------- |
-| 0 | Success |
-| 1 | Conversion or I/O error (including a failed fetch) |
-| 2 | Invalid arguments |
+| Code | Meaning                                            |
+| ---- | -------------------------------------------------- |
+| 0    | Success                                            |
+| 1    | Conversion or I/O error (including a failed fetch) |
+| 2    | Invalid arguments                                  |
 
 See `references/cli-reference.md` for the full flag set and
 JSON shape.

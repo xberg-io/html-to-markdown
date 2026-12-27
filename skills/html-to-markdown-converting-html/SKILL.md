@@ -5,8 +5,8 @@ name: html-to-markdown-converting-html
 
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:f7de17dbd5516b1e6b26173c3ee40ecea4262a6f5ef168a768eced5bdc7e6126
-Source-Hash: blake3:7008f557a6ab9b1717deac4e0efee2213c63db48d03e253390d934308484eb6f
+Content-Hash: blake3:c1df834b262bbb8039b0d745fd3d5b303e36efff4ebd7b33a735a61b359eab5d
+Source-Hash: blake3:900ec9b78c62e675c6cd96b04e365c17f3131aa75d8cad736b0078d56b051729
 Schema-Version: v1
 -->
 
@@ -44,7 +44,7 @@ html-to-markdown input.html --output-format djot        # Djot markup
 html-to-markdown input.html -f djot                      # short form
 ```
 
-To get *plain text* (no Markdown syntax), strip tags and treat blocks inline:
+To get _plain text_ (no Markdown syntax), strip tags and treat blocks inline:
 
 ```bash
 html-to-markdown input.html --convert-as-inline --strip-tags "script,style"
@@ -52,11 +52,11 @@ html-to-markdown input.html --convert-as-inline --strip-tags "script,style"
 
 ## Heading and code-block styles
 
-| Flag | Values | Default | Effect |
-| ---- | ------ | ------- | ------ |
-| `--heading-style` | `atx`, `underlined`, `atx-closed` | `atx` | `# h1` vs `h1\n===` vs `# h1 #` |
-| `--code-block-style` | `backticks`, `indented`, `tildes` | `backticks` | Fence style for code blocks |
-| `--code-language` / `-l` | string | `""` | Default language for fenced blocks |
+| Flag                     | Values                            | Default     | Effect                             |
+| ------------------------ | --------------------------------- | ----------- | ---------------------------------- |
+| `--heading-style`        | `atx`, `underlined`, `atx-closed` | `atx`       | `# h1` vs `h1\n===` vs `# h1 #`    |
+| `--code-block-style`     | `backticks`, `indented`, `tildes` | `backticks` | Fence style for code blocks        |
+| `--code-language` / `-l` | string                            | `""`        | Default language for fenced blocks |
 
 ```bash
 html-to-markdown input.html --heading-style underlined --code-block-style tildes
