@@ -433,6 +433,29 @@ fn should_escape_a_ruby_annotation_only_where_it_starts_a_line_outside_code() {
 }
 
 #[test]
+fn should_add_no_block_where_a_marker_stands_beside_what_an_element_writes() {
+    let cases = [
+        ("<p>x<output><br></output># a</p>", ""),
+        (
+            "<div>x<math display=\"block\"><mfrac><mi></mi><mi></mi></mfrac></math># a</div>",
+            "",
+        ),
+        ("<p><ruby><span><rt>a</rt></span></ruby></p>", ""),
+        ("<p><ruby><rt>a</rt></ruby></p>", "ruby"),
+        ("<p><title>1</title>. a</p>", "title"),
+        ("<p><ruby><rp>1</rp></ruby>. a</p>", "ruby"),
+    ];
+    for (html, stripped) in cases {
+        let output = render_stripped(html, OutputFormat::Djot, stripped);
+        let blocks = djot_blocks(&output);
+        assert!(
+            !blocks.contains(&"heading") && !blocks.contains(&"list"),
+            "{html} -> {output:?}"
+        );
+    }
+}
+
+#[test]
 fn should_escape_markers_that_stand_below_a_blank_source_line() {
     let below = |marker: &str| {
         let html = format!("<div>a\n\n<span>{marker}</span></div>");

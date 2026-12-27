@@ -7,6 +7,7 @@ use std::borrow::Cow;
 
 use super::block::{block_opener_offset, fresh_block_opener_offset};
 use super::djot::without_containers;
+use super::element_output::{is_silent, writes_blocks, writes_media_link, writes_nothing};
 use crate::converter::text_node::TextSite;
 use crate::dom::{Node, NodeHandle};
 use crate::options::OutputFormat;
@@ -15,7 +16,7 @@ use crate::options::OutputFormat;
 const CONTEXT_BYTES: usize = 64;
 
 /// The most nodes read on either side of a text, so that many empty elements stay linear.
-const CONTEXT_NODES: usize = 256;
+pub(super) const CONTEXT_NODES: usize = 256;
 const MARK_RUN_SIBLINGS: usize = 8;
 
 /// The most bytes of output read back to find where the current line starts. A line with no start
@@ -376,11 +377,18 @@ pub fn escape_annotation_start(
     format: OutputFormat,
     ctx: &crate::converter::Context,
 ) {
-    if ctx.in_code || ctx.in_code_block || start >= output.len() || !is_line_empty(&output[..start]) {
+    let is_annotation = output.get(start..).is_some_and(|written| written.starts_with('('));
+    if ctx.in_code || ctx.in_code_block || !is_annotation || !is_line_empty(&output[..start]) {
         return;
     }
+    // ~keep The lines after the first are what an `rtc` rendered, such as a list or code.
+    let end = output[start..]
+        .find('\n')
+        .map_or(output.len(), |newline| start + newline);
+    let rest = output.split_off(end);
     let annotation = output.split_off(start);
     output.push_str(&escape_written_text(annotation, format));
+    output.push_str(&rest);
 }
 
 /// `text`, written where no text node is, with every line kept from opening a block.
@@ -540,7 +548,7 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
                 Piece::BlockEdge
             } else if writes_blocks(name) || name == "math" {
                 // ~keep An empty one writes nothing, so what stands on both sides of it is joined.
-                if !writes_media_link(name, tag, site) && !holds_output(children, site) {
+                if writes_nothing(handle, name, tag, children, site) {
                     Piece::Nothing
                 } else if name == "math" {
                     Piece::Object
@@ -557,80 +565,6 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
         }
         _ => Piece::Nothing,
     }
-}
-
-/// Whether `name` is an element that may end a block of its own after what it writes.
-fn writes_blocks(name: &str) -> bool {
-    matches!(
-        name,
-        "audio" | "iframe" | "meter" | "output" | "progress" | "textarea" | "video"
-    )
-}
-
-/// Whether the element `id` writes neither itself nor what it holds.
-fn is_silent(id: u32, name: &str, tag: &crate::dom::HTMLTag<'_>, site: TextSite<'_>) -> bool {
-    let dropped = matches!(name, "head" | "noscript" | "script" | "style" | "template" | "title");
-    let empty_image = name == "img" && ["src", "alt"].iter().all(|key| tag.attributes().get(*key).is_none());
-    // ~keep Only a checkbox or a radio button writes anything.
-    let silent_input = name == "input"
-        && !tag.attributes().get("type").flatten().is_some_and(|kind| {
-            let kind = kind.as_utf8_str();
-            kind.eq_ignore_ascii_case("checkbox") || kind.eq_ignore_ascii_case("radio")
-        });
-    let ruby_parenthesis = name == "rp" && site.dom_ctx.parent_tag_name(id, site.parser) == Some("ruby");
-    site.ctx.excluded_node_ids.contains(&id) || dropped || empty_image || silent_input || ruby_parenthesis
-}
-
-/// Whether `tag` is a media element that writes its address as a link.
-fn writes_media_link(name: &str, tag: &crate::dom::HTMLTag<'_>, site: TextSite<'_>) -> bool {
-    let choice = site.options.inline_data_media;
-    let address = match name {
-        "audio" | "video" => crate::converter::media::embedded::media_element_src(tag, site.parser, choice),
-        "iframe" => crate::converter::utility::attributes::decoded_attribute(tag, "src").unwrap_or_default(),
-        _ => return false,
-    };
-    !address.is_empty() && site.ctx.inline_data_treatment(choice, &address) == crate::options::InlineDataMedia::Keep
-}
-
-/// Whether `children` write anything. A walk that runs out of budget answers that they do.
-fn holds_output(children: &[NodeHandle], site: TextSite<'_>) -> bool {
-    let mut pending: Vec<&NodeHandle> = children.iter().take(CONTEXT_NODES + 1).collect();
-    let mut nodes = 0usize;
-    while let Some(handle) = pending.pop() {
-        nodes += 1;
-        if nodes > CONTEXT_NODES {
-            return true;
-        }
-        match handle.get(site.parser) {
-            Some(Node::Raw(raw)) => {
-                if !crate::text::decode_html_entities_cow(&raw.as_utf8_str())
-                    .trim()
-                    .is_empty()
-                {
-                    return true;
-                }
-            }
-            Some(Node::Tag(tag)) => {
-                let id = handle.get_inner();
-                let Some(info) = site.dom_ctx.tag_info(id, site.parser) else {
-                    continue;
-                };
-                let name = info.name.as_str();
-                // ~keep A frame writes its address alone, never what it holds.
-                if is_silent(id, name, tag, site) || (name == "iframe" && !writes_media_link(name, tag, site)) {
-                    continue;
-                }
-                if matches!(name, "hr" | "img" | "input" | "svg") || writes_media_link(name, tag, site) {
-                    return true;
-                }
-                if let Some(children) = site.dom_ctx.children_of(id, site.parser) {
-                    pending.extend(children.iter().take(CONTEXT_NODES + 1));
-                }
-            }
-            _ => {}
-        }
-    }
-    false
 }
 
 /// The parent of `id`, and the siblings of `id` with its place among them.

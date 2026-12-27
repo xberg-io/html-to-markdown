@@ -202,10 +202,7 @@ pub fn open_part(
     let (opens_with_marker, end) = match tag_name {
         "rb" | "rp" => (false, CaptureEnd::RubyText),
         "rt" => {
-            let dom_ctx = handler.dom_ctx;
-            let in_ruby =
-                std::iter::successors(dom_ctx.parent_of(node_handle.get_inner()), |&id| dom_ctx.parent_of(id))
-                    .any(|id| dom_ctx.tag_info(id, parser).is_some_and(|info| info.name == "ruby"));
+            let in_ruby = is_placed_by_ruby(node_handle.get_inner(), parser, handler);
             (true, CaptureEnd::RubyAnnotation { in_ruby })
         }
         _ => return Some(Open::children_only()),
@@ -214,6 +211,22 @@ pub fn open_part(
         scope: Some(Rc::new(context.inline_buffer(output, opens_with_marker))),
         close: Close::Capture(end),
     })
+}
+
+/// Whether the `rt` of `id` is a part that a ruby places: its child, or the child of its `rtc`.
+fn is_placed_by_ruby(
+    id: u32,
+    parser: &crate::dom::Parser,
+    handler: crate::converter::block::container::HandlerContext<'_>,
+) -> bool {
+    let dom_ctx = handler.dom_ctx;
+    let parent = match dom_ctx.parent_tag_name(id, parser) {
+        Some("rtc") => dom_ctx
+            .parent_of(id)
+            .and_then(|rtc| dom_ctx.parent_tag_name(rtc, parser)),
+        parent => parent,
+    };
+    parent == Some("ruby") && !handler.ctx.strip_tags.contains("ruby")
 }
 
 /// Write `text`, the text of the children of an `rb` or an `rp`, with no space around it.

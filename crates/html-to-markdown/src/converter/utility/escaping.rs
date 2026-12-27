@@ -13,6 +13,7 @@ use crate::converter::Context;
 
 mod block;
 mod djot;
+mod element_output;
 mod fences;
 mod line_start;
 #[cfg(feature = "visitor")]
