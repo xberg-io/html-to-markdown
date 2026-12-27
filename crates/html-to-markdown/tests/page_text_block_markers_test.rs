@@ -483,6 +483,7 @@ fn should_add_no_block_after_a_task_box_or_between_two_texts() {
     }
     let cases = [
         ("<ul><li>-<!--c-->-</li></ul>", OutputFormat::Djot, "break"),
+        ("<p>*<!--c-->*&nbsp;*</p>", OutputFormat::Djot, "break"),
         ("<p>1<math><mo>.</mo></math> a</p>", OutputFormat::Djot, "list"),
     ];
     for (html, format, block) in cases {
@@ -498,7 +499,10 @@ fn should_add_no_block_after_a_task_box_or_between_two_texts() {
 
 #[test]
 fn should_keep_the_white_space_of_a_stripped_element_after_a_marker() {
-    for element in ["datalist", "option", "rb", "ruby", "select"] {
+    let elements = [
+        "datalist", "meter", "option", "output", "progress", "rb", "ruby", "select", "textarea",
+    ];
+    for element in elements {
         let html = format!("<p>#<{element}> </{element}>a</p>");
         let output = render_stripped(&html, OutputFormat::Djot, element);
         assert!(!djot_blocks(&output).contains(&"heading"), "{html} -> {output:?}");

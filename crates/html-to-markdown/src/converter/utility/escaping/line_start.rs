@@ -271,7 +271,7 @@ fn has_no_element_beside(id: u32, site: TextSite<'_>) -> bool {
                 index == at
                     || match piece(handle, site) {
                         // ~keep A comment can stand between two runs of marks.
-                        Piece::Text(text) => text.trim().is_empty() || !text.trim().chars().all(|c| "-*_ ".contains(c)),
+                        Piece::Text(text) => !is_mark_run(&text, &['-', '*', '_']),
                         Piece::Break | Piece::Nothing => true,
                         _ => false,
                     }
@@ -574,7 +574,7 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
                 Piece::Break
             } else if is_block_edge(name) {
                 Piece::BlockEdge
-            } else if writes_blocks(name) || name == "math" {
+            } else if (writes_blocks(name) || name == "math") && !site.ctx.strip_tags.contains(name) {
                 // ~keep A formula is written as text that no text node holds, as media is.
                 // ~keep An empty one writes nothing, so what stands on both sides of it is joined.
                 if writes_nothing(handle, name, tag, children, site) {
