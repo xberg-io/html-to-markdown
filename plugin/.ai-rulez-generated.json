@@ -1,6 +1,6 @@
 {
   "schema_version": "v1",
-  "source_hash": "blake3:7008f557a6ab9b1717deac4e0efee2213c63db48d03e253390d934308484eb6f",
+  "source_hash": "blake3:d0cf8a7ea624a7d25dde550069f1fcc16eaa7bb1e325a852b810578bdc270e2f",
   "outputs": {
     ".agents/plugins/marketplace.json": {
       "content_hash": "blake3:b1d7504d173c334df5e7fa8a40cfb90879b96f5623a86f90385760831a783eea",
@@ -43,7 +43,7 @@
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown-converting-html/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown-converting-html/references/configuration.md": {
@@ -75,7 +75,7 @@
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown-extracting-metadata/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown-extracting-metadata/references/configuration.md": {
@@ -107,7 +107,7 @@
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown-extracting-tables/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown-extracting-tables/references/configuration.md": {
@@ -139,7 +139,7 @@
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown-fetching-and-converting-urls/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown-fetching-and-converting-urls/references/configuration.md": {
@@ -171,7 +171,7 @@
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown-using-the-mcp-server/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown-using-the-mcp-server/references/configuration.md": {
@@ -203,7 +203,7 @@
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown/references/configuration.md": {
@@ -267,7 +267,7 @@
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-converting-html/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-converting-html/references/configuration.md": {
@@ -299,7 +299,7 @@
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-extracting-metadata/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-extracting-metadata/references/configuration.md": {
@@ -331,7 +331,7 @@
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-extracting-tables/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-extracting-tables/references/configuration.md": {
@@ -363,7 +363,7 @@
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-fetching-and-converting-urls/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-fetching-and-converting-urls/references/configuration.md": {
@@ -395,7 +395,7 @@
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-using-the-mcp-server/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-using-the-mcp-server/references/configuration.md": {
@@ -427,7 +427,7 @@
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown/references/configuration.md": {
@@ -479,7 +479,7 @@
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown-converting-html/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown-converting-html/references/configuration.md": {
@@ -511,7 +511,7 @@
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown-extracting-metadata/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown-extracting-metadata/references/configuration.md": {
@@ -543,7 +543,7 @@
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown-extracting-tables/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown-extracting-tables/references/configuration.md": {
@@ -575,7 +575,7 @@
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown-fetching-and-converting-urls/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown-fetching-and-converting-urls/references/configuration.md": {
@@ -607,7 +607,7 @@
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown-using-the-mcp-server/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown-using-the-mcp-server/references/configuration.md": {
@@ -639,7 +639,7 @@
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown/references/configuration.md": {
@@ -695,7 +695,7 @@
       "mode": "0644"
     },
     ".opencode/skills/html-to-markdown-converting-html/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".opencode/skills/html-to-markdown-converting-html/references/configuration.md": {
@@ -727,7 +727,7 @@
       "mode": "0644"
     },
     ".opencode/skills/html-to-markdown-extracting-metadata/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".opencode/skills/html-to-markdown-extracting-metadata/references/configuration.md": {
@@ -759,7 +759,7 @@
       "mode": "0644"
     },
     ".opencode/skills/html-to-markdown-extracting-tables/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".opencode/skills/html-to-markdown-extracting-tables/references/configuration.md": {
@@ -791,7 +791,7 @@
       "mode": "0644"
     },
     ".opencode/skills/html-to-markdown-fetching-and-converting-urls/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".opencode/skills/html-to-markdown-fetching-and-converting-urls/references/configuration.md": {
@@ -823,7 +823,7 @@
       "mode": "0644"
     },
     ".opencode/skills/html-to-markdown-using-the-mcp-server/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".opencode/skills/html-to-markdown-using-the-mcp-server/references/configuration.md": {
@@ -855,7 +855,7 @@
       "mode": "0644"
     },
     ".opencode/skills/html-to-markdown/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".opencode/skills/html-to-markdown/references/configuration.md": {
@@ -895,7 +895,7 @@
       "mode": "0644"
     },
     ".pi/skills/html-to-markdown-converting-html/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".pi/skills/html-to-markdown-converting-html/references/configuration.md": {
@@ -927,7 +927,7 @@
       "mode": "0644"
     },
     ".pi/skills/html-to-markdown-extracting-metadata/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".pi/skills/html-to-markdown-extracting-metadata/references/configuration.md": {
@@ -959,7 +959,7 @@
       "mode": "0644"
     },
     ".pi/skills/html-to-markdown-extracting-tables/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".pi/skills/html-to-markdown-extracting-tables/references/configuration.md": {
@@ -991,7 +991,7 @@
       "mode": "0644"
     },
     ".pi/skills/html-to-markdown-fetching-and-converting-urls/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".pi/skills/html-to-markdown-fetching-and-converting-urls/references/configuration.md": {
@@ -1023,7 +1023,7 @@
       "mode": "0644"
     },
     ".pi/skills/html-to-markdown-using-the-mcp-server/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".pi/skills/html-to-markdown-using-the-mcp-server/references/configuration.md": {
@@ -1055,7 +1055,7 @@
       "mode": "0644"
     },
     ".pi/skills/html-to-markdown/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     ".pi/skills/html-to-markdown/references/configuration.md": {
@@ -1135,7 +1135,7 @@
       "mode": "0644"
     },
     "skills/html-to-markdown-converting-html/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     "skills/html-to-markdown-converting-html/references/configuration.md": {
@@ -1167,7 +1167,7 @@
       "mode": "0644"
     },
     "skills/html-to-markdown-extracting-metadata/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     "skills/html-to-markdown-extracting-metadata/references/configuration.md": {
@@ -1199,7 +1199,7 @@
       "mode": "0644"
     },
     "skills/html-to-markdown-extracting-tables/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     "skills/html-to-markdown-extracting-tables/references/configuration.md": {
@@ -1231,7 +1231,7 @@
       "mode": "0644"
     },
     "skills/html-to-markdown-fetching-and-converting-urls/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     "skills/html-to-markdown-fetching-and-converting-urls/references/configuration.md": {
@@ -1263,7 +1263,7 @@
       "mode": "0644"
     },
     "skills/html-to-markdown-using-the-mcp-server/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     "skills/html-to-markdown-using-the-mcp-server/references/configuration.md": {
@@ -1295,7 +1295,7 @@
       "mode": "0644"
     },
     "skills/html-to-markdown/references/cli-reference.md": {
-      "content_hash": "blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b",
+      "content_hash": "blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1",
       "mode": "0644"
     },
     "skills/html-to-markdown/references/configuration.md": {

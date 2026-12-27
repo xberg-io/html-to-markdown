@@ -61,6 +61,7 @@ html-to-markdown [OPTIONS] [FILE]
 | ---------------------------- | ----- | --------------------------------- | ----------- | ---------------------------------------- |
 | `--code-block-style <STYLE>` |       | `backticks`, `indented`, `tildes` | `backticks` | Code block fence style.                  |
 | `--code-language <LANG>`     | `-l`  | string                            | `""`        | Default language for fenced code blocks. |
+| `--preserve-links-in-pre`    |       | flag                              | off         | Write a link inside `<pre>` as `[text](url)` instead of its text only. |
 
 ## Links
 

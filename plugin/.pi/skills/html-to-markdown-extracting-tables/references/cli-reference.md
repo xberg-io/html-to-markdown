@@ -1,7 +1,7 @@
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b
-Source-Hash: blake3:7008f557a6ab9b1717deac4e0efee2213c63db48d03e253390d934308484eb6f
+Content-Hash: blake3:f676a0667c0e2bfde66bbb2698c43cdd2eb4fb0cebc34246161872083a5e60a1
+Source-Hash: blake3:d0cf8a7ea624a7d25dde550069f1fcc16eaa7bb1e325a852b810578bdc270e2f
 Schema-Version: v1
 -->
 
@@ -68,6 +68,7 @@ html-to-markdown [OPTIONS] [FILE]
 | ---------------------------- | ----- | --------------------------------- | ----------- | ---------------------------------------- |
 | `--code-block-style <STYLE>` |       | `backticks`, `indented`, `tildes` | `backticks` | Code block fence style.                  |
 | `--code-language <LANG>`     | `-l`  | string                            | `""`        | Default language for fenced code blocks. |
+| `--preserve-links-in-pre`    |       | flag                              | off         | Write a link inside `<pre>` as `[text](url)` instead of its text only. |
 
 ## Links
 
