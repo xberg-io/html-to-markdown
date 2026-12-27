@@ -48,7 +48,10 @@ fn is_empty_when_bare(name: &str) -> bool {
     matches!(
         name,
         "b" | "big" | "cite" | "dfn" | "div" | "em" | "font" | "i" | "label" | "mark" | "p" | "s" | "small"
-    ) || matches!(name, "span" | "strong" | "sub" | "sup" | "u" | "var")
+    ) || matches!(
+        name,
+        "source" | "span" | "strong" | "sub" | "sup" | "track" | "u" | "var" | "wbr"
+    )
 }
 
 /// Whether `children` may write anything. Only white space, comments, silent elements and bare
@@ -80,7 +83,9 @@ fn holds_output(children: &[NodeHandle], site: TextSite<'_>) -> bool {
                 if is_silent(id, name, tag, site) {
                     continue;
                 }
-                let bare = is_empty_when_bare(name) || (writes_blocks(name) && !writes_media_link(name, tag, site));
+                let bare = is_empty_when_bare(name)
+                    || (name == "a" && tag.attributes().get("href").is_none())
+                    || (writes_blocks(name) && !writes_media_link(name, tag, site));
                 if !bare || site.ctx.preserve_tags.contains(name) {
                     return true;
                 }

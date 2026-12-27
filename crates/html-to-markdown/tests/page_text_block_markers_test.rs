@@ -428,8 +428,8 @@ fn should_escape_a_ruby_annotation_only_where_it_starts_a_line_outside_code() {
     assert_eq!(djot("<p><code><ruby>A<rt>1</rt></ruby></code></p>"), "`A(1)`\n");
     assert_eq!(djot("<p>x<ruby>漢<rt>li</rt></ruby></p>"), "x漢(li)\n");
     assert_eq!(djot("<p>x<ruby><rt>li</rt></ruby></p>"), "x(li)\n");
-    assert_eq!(djot("<p><ruby><rt>a</rt></ruby></p>"), "(a\\)\n");
-    assert_eq!(djot("<p><rt>a</rt></p>"), "(a\\)\n");
+    assert_eq!(djot("<p><ruby><rt>a</rt></ruby></p>"), "\\(a)\n");
+    assert_eq!(djot("<p><rt>a</rt></p>"), "\\(a)\n");
 }
 
 #[test]
@@ -444,12 +444,17 @@ fn should_add_no_block_where_a_marker_stands_beside_what_an_element_writes() {
         ("<p><ruby><rt>a</rt></ruby></p>", "ruby"),
         ("<p><title>1</title>. a</p>", "title"),
         ("<p><ruby><rp>1</rp></ruby>. a</p>", "ruby"),
+        ("<p><a>-</a> a</p>", ""),
+        ("<p><a>#</a> a</p>", ""),
+        (r#"<p><a name="s">1.</a> a</p>"#, ""),
+        ("<p>::<meter><wbr></meter>:</p>", ""),
+        ("<p>::<video><source></video>:</p>", ""),
     ];
     for (html, stripped) in cases {
         let output = render_stripped(html, OutputFormat::Djot, stripped);
         let blocks = djot_blocks(&output);
         assert!(
-            !blocks.contains(&"heading") && !blocks.contains(&"list"),
+            !["heading", "list", "div"].iter().any(|block| blocks.contains(block)),
             "{html} -> {output:?}"
         );
     }

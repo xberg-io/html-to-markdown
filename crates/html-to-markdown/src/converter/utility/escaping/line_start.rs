@@ -7,7 +7,7 @@ use std::borrow::Cow;
 
 use super::block::{block_opener_offset, fresh_block_opener_offset};
 use super::djot::without_containers;
-use super::element_output::{is_silent, writes_blocks, writes_media_link, writes_nothing};
+use super::element_output::{is_silent, writes_blocks, writes_nothing};
 use crate::converter::text_node::TextSite;
 use crate::dom::{Node, NodeHandle};
 use crate::options::OutputFormat;
@@ -790,7 +790,15 @@ fn look_ahead(site: TextSite<'_>) -> String {
                         return after;
                     }
                 }
-                Piece::Break | Piece::BlockEdge | Piece::Media => return after,
+                // ~keep A visitor may write nothing for media, so the line is read on.
+                Piece::Media => {
+                    #[cfg(feature = "visitor")]
+                    if site.ctx.visitor.is_some() {
+                        continue;
+                    }
+                    return after;
+                }
+                Piece::Break | Piece::BlockEdge => return after,
                 Piece::Object => {
                     after.push('x');
                     return after;
@@ -814,7 +822,7 @@ fn look_ahead(site: TextSite<'_>) -> String {
         if nodes > CONTEXT_NODES {
             break;
         }
-        let marks = is_emphasis(name) || matches!(name, "a" | "code" | "kbd" | "q" | "samp");
+        let marks = matches!(NodeHandle::new(parent).get(site.parser), Some(Node::Tag(tag)) if writes_marks(name, tag));
         if marks && !site.ctx.strip_tags.contains(name) {
             after.push('x');
             break;
