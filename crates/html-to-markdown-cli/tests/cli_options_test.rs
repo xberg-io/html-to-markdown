@@ -44,6 +44,18 @@ fn should_omit_the_blockquote_citation_with_the_flag() {
         .stdout("> quoted words\n");
 }
 
+#[test]
+fn should_keep_a_link_destination_inside_pre_with_the_flag() {
+    let html = "<pre><a href=\"https://example.com/action\">Open</a></pre>";
+    cli().write_stdin(html).assert().success().stdout("```\nOpen\n```\n");
+    cli()
+        .arg("--preserve-links-in-pre")
+        .write_stdin(html)
+        .assert()
+        .success()
+        .stdout("```\n[Open](https://example.com/action)\n```\n");
+}
+
 // A well-known 1x1 transparent PNG, 70 bytes when base64-decoded.
 const TINY_PNG_DATA_URI: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 

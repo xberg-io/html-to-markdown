@@ -8,8 +8,10 @@ use super::{LabelEdges, LabelWalk, LinkData, apply_label_fallbacks, emit_link, h
 use crate::converter::Context;
 use crate::converter::block::heading::find_single_heading_child;
 use crate::converter::inline::HandlerContext;
+use crate::converter::inline::link::append_literal_destination;
 use crate::converter::utility::content::normalize_link_label;
 use crate::converter::walk::{Child, HookSite};
+use crate::options::validation::UrlEscapeStyle;
 
 /// The work that is next for a link in code.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -207,6 +209,27 @@ fn unobserved_outside_code(context: &Context) -> Option<Context> {
 #[cfg(not(feature = "visitor"))]
 const fn unobserved_outside_code(_context: &Context) -> Option<Context> {
     None
+}
+
+/// Write `text`, the text of a link in a code block, as `[text](destination)` for
+/// `preserve_links_in_pre`. The white space at the ends of the text stays outside the brackets.
+///
+/// ~keep Nothing here is escaped for Markdown: a code block shows a backslash or an entity as it
+/// ~keep is. The block itself keeps the text from being markup.
+pub(super) fn write_pre_link(output: &mut String, data: &LinkData, text: &str, style: UrlEscapeStyle) {
+    let label = text.trim();
+    if label.is_empty() || label == data.href || data.href.strip_prefix("mailto:") == Some(label) {
+        output.push_str(text);
+        return;
+    }
+    let start = text.len() - text.trim_start().len();
+    output.push_str(&text[..start]);
+    output.push('[');
+    output.push_str(label);
+    output.push_str("](");
+    append_literal_destination(output, &data.href, style);
+    output.push(')');
+    output.push_str(&text[start + label.len()..]);
 }
 
 /// Write a link in a code span: `raw`, the text that its children wrote with the state

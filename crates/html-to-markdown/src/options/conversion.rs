@@ -296,6 +296,17 @@ pub struct ConversionOptions {
     /// generated bindings keep every earlier positional constructor argument in place.
     pub underline_symbol: String,
 
+    /// Keep the destination of a link inside `<pre>`: `[text](url)` in the code block.
+    ///
+    /// Default `false`: a link in a code block writes its text only. The link syntax is text of
+    /// the code, so a Markdown reader shows it and makes no link of it. The destination is
+    /// written inline, whatever `link_style` is, and the link `title` is left out. White space,
+    /// control characters, `<`, `>`, backticks and unbalanced parentheses of the destination are
+    /// percent-encoded. A link with no text, with its address as its text, or with a data URI that
+    /// `inline_data_media` removes writes its text only. Inline `<code>` outside `<pre>` and
+    /// plain text output do not change.
+    pub preserve_links_in_pre: bool,
+
     /// Optional visitor for custom traversal logic.
     ///
     /// When set, the visitor's callbacks are invoked for matching HTML elements
@@ -341,6 +352,7 @@ impl Default for ConversionOptions {
             sub_symbol: String::new(),
             sup_symbol: String::new(),
             underline_symbol: String::new(),
+            preserve_links_in_pre: false,
             newline_style: NewlineStyle::Spaces,
             code_block_style: CodeBlockStyle::default(),
             keep_inline_images_in: Vec::new(),
@@ -458,6 +470,7 @@ impl ConversionOptionsBuilder {
     builder_setter_into!(sub_symbol, String);
     builder_setter_into!(sup_symbol, String);
     builder_setter_into!(underline_symbol, String);
+    builder_setter!(preserve_links_in_pre, bool);
 
     builder_setter!(escape_asterisks, bool);
     builder_setter!(escape_underscores, bool);
@@ -666,6 +679,8 @@ pub struct ConversionOptionsUpdate {
     pub base_url: Option<Option<String>>,
     /// Optional override for [`ConversionOptions::underline_symbol`].
     pub underline_symbol: Option<String>,
+    /// Optional override for [`ConversionOptions::preserve_links_in_pre`].
+    pub preserve_links_in_pre: Option<bool>,
     /// Optional override for [`ConversionOptions::visitor`].
     #[cfg(feature = "visitor")]
     #[cfg_attr(any(feature = "serde", feature = "metadata"), serde(skip))]
@@ -709,6 +724,7 @@ impl ConversionOptions {
         apply!(sub_symbol);
         apply!(sup_symbol);
         apply!(underline_symbol);
+        apply!(preserve_links_in_pre);
         apply!(newline_style);
         apply!(code_block_style);
         apply!(keep_inline_images_in);
