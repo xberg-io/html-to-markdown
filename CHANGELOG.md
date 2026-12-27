@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking for Rust struct literals:** `ConversionOptions` and `ConversionOptionsUpdate` have the new field
   `preserve_links_in_pre`. Code that builds either one with an exhaustive struct literal no longer compiles; add
   the field, or end the literal with `..Default::default()`.
+- **Breaking for C FFI users** (from the alef 1.3.1 regeneration): a null pointer or invalid UTF-8 now sets
+  last-error code 6 (invalid argument, was 1) and JSON that does not parse sets 7 (was 2). The header renames
+  `HTMAlefHandle` to `HtmHandle`, `HTMAlefFfiErrorCode` and its `HtmAlef*` members to `HtmErrorCode` and
+  `HtmErrorCode*`, and `HTMHtmContext` and `HTMHtmVisitorCallbacks` to `HtmContext` and `HtmVisitorCallbacks`.
+  Rename these in hand-written C and rebuild against the new header.
+- **Stricter values** (same regeneration): Java and C# raise `NativeArgumentException` and `NativeJsonException` for
+  codes 6 and 7. PHP, Dart, R and Node reject a number that does not fit instead of changing it.
 
 ## [4.2.1] - 2026-12-27
 

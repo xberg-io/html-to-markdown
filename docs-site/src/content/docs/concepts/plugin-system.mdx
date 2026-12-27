@@ -60,6 +60,6 @@ Without a visitor registered, the dispatch site short-circuits and the default h
 
 ## Across the C FFI
 
-When a visitor crosses the C FFI boundary, the C layer exposes a `HTMHtmVisitorCallbacks` struct of function pointers. The Rust side wraps each callback in a bridge that marshals strings and `NodeContext` fields and translates the returned status code into a `VisitResult`. The status codes are `HTM_VISIT_CONTINUE`, `HTM_VISIT_SKIP`, `HTM_VISIT_PRESERVE_HTML`, `HTM_VISIT_CUSTOM`, and `HTM_VISIT_ERROR`.
+When a visitor crosses the C FFI boundary, the C layer exposes a `HtmVisitorCallbacks` struct of function pointers. The Rust side wraps each callback in a bridge that marshals strings and `NodeContext` fields and translates the returned status code into a `VisitResult`. The status codes are `HTM_VISIT_CONTINUE`, `HTM_VISIT_SKIP`, `HTM_VISIT_PRESERVE_HTML`, `HTM_VISIT_CUSTOM`, and `HTM_VISIT_ERROR`.
 
 <Snip_feedback />

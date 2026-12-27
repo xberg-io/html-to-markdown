@@ -1,7 +1,7 @@
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:30fcd68f63964c394e45654fe46392c70e831602112bef6eb0f36e157c38c500
-Source-Hash: blake3:900ec9b78c62e675c6cd96b04e365c17f3131aa75d8cad736b0078d56b051729
+Content-Hash: blake3:c8bfe408210c5a3fa22bc20eea90a1ed28a0349aac5a04b8db4d7ae026cdad9a
+Source-Hash: blake3:df0fa6b39f2de2240b0824c2adee62fe2c48cff8995bd574d732ead5d239c383
 Schema-Version: v1
 -->
 
@@ -362,10 +362,10 @@ Used internally by Go, Java, and C# bindings. All exported symbols use the `htm_
 ```c
 #include "html_to_markdown.h"
 
-// htm_convert() — returns an HTMAlefHandle (uint64_t); 0 means failure
+// htm_convert() — returns an HtmHandle (uint64_t); 0 means failure
 // JSON keys are the snake_case Rust field names; unknown keys are rejected.
-HTMAlefHandle opts = htm_conversion_options_from_json("{\"heading_style\":\"atx\"}");
-HTMAlefHandle result = htm_convert(html_cstr, opts);
+HtmHandle opts = htm_conversion_options_from_json("{\"heading_style\":\"atx\"}");
+HtmHandle result = htm_convert(html_cstr, opts);
 htm_conversion_options_free(opts);
 
 if (result) {

@@ -9,7 +9,7 @@
  *   HTMHTM_VISIT_CUSTOM        — replace with the string written to *out_custom
  *   HTMHTM_VISIT_ERROR         — abort conversion with the error in *out_custom
  */
-static int32_t visit_heading(const struct HTMHtmContext *ctx,
+static int32_t visit_heading(const struct HtmContext *ctx,
                              void *user_data,
                              uint32_t level,
                              const char *text,
@@ -21,14 +21,14 @@ static int32_t visit_heading(const struct HTMHtmContext *ctx,
 }
 
 int main(void) {
-    HTMHtmVisitorCallbacks callbacks = {0};
+    HtmVisitorCallbacks callbacks = {0};
     callbacks.visit_heading = visit_heading;
 
-    HTMAlefHandle visitor = htm_visitor_create(&callbacks);
-    HTMAlefHandle options = htm_conversion_options_default();
+    HtmHandle visitor = htm_visitor_create(&callbacks);
+    HtmHandle options = htm_conversion_options_default();
     htm_options_set_visitor(options, visitor);
 
-    HTMAlefHandle result = htm_convert("<h1>Title</h1><p>Content</p>", options);
+    HtmHandle result = htm_convert("<h1>Title</h1><p>Content</p>", options);
 
     htm_conversion_options_free(options);
     htm_visitor_free(visitor);

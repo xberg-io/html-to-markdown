@@ -6,7 +6,7 @@ name: html-to-markdown-extracting-metadata
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
 Content-Hash: blake3:f9681ac6ee1f29093586b746eac8cc52dd148b6843809796ded55e33b7a2a1f5
-Source-Hash: blake3:900ec9b78c62e675c6cd96b04e365c17f3131aa75d8cad736b0078d56b051729
+Source-Hash: blake3:df0fa6b39f2de2240b0824c2adee62fe2c48cff8995bd574d732ead5d239c383
 Schema-Version: v1
 -->
 

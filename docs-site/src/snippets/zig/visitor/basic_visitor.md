@@ -10,7 +10,7 @@ const c = html_to_markdown.c;
 //   3 (HTM_VISIT_PRESERVE_HTML) emit the raw HTML
 //   4 (HTM_VISIT_ERROR)         abort conversion with the error in out_custom
 fn visit_heading(
-    _ctx: [*c]const c.HTMHtmContext,
+    _ctx: [*c]const c.HtmContext,
     _user_data: ?*anyopaque,
     _level: u32,
     _text: [*c]const u8,
@@ -38,7 +38,7 @@ pub fn main() !void {
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
-    var callbacks: c.HTMHtmVisitorCallbacks = std.mem.zeroes(c.HTMHtmVisitorCallbacks);
+    var callbacks: c.HtmVisitorCallbacks = std.mem.zeroes(c.HtmVisitorCallbacks);
     callbacks.visit_heading = &visit_heading;
 
     const visitor = c.htm_visitor_create(&callbacks);
