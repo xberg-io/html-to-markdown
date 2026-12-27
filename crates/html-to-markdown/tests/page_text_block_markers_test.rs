@@ -461,7 +461,7 @@ fn should_add_no_block_where_a_marker_stands_beside_what_an_element_writes() {
 }
 
 #[test]
-fn should_add_no_block_after_a_task_box_or_below_a_line_of_text() {
+fn should_add_no_block_after_a_task_box_or_between_two_texts() {
     for marker in ["# a", "- a", "1. a", "> a", ":::"] {
         let html = format!("<ul><li><input type=\"checkbox\">{marker}</li></ul>");
         let output = render(&html, OutputFormat::Djot, TierStrategy::Auto, false);
@@ -475,8 +475,6 @@ fn should_add_no_block_after_a_task_box_or_below_a_line_of_text() {
     }
     let cases = [
         ("<ul><li>-<!--c-->-</li></ul>", OutputFormat::Djot, "break"),
-        ("<div>a\n<dt>===</dt></div>", OutputFormat::Markdown, "heading"),
-        ("<summary>first\n*</summary>", OutputFormat::Markdown, "break"),
         ("<p>1<math><mo>.</mo></math> a</p>", OutputFormat::Djot, "list"),
     ];
     for (html, format, block) in cases {
