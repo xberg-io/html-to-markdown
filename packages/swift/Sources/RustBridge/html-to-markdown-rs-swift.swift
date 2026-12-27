@@ -294,6 +294,9 @@ public func metadataEntryFromJson<GenericIntoRustString: IntoRustString>(_ json:
 public func annotationKindFromJson<GenericIntoRustString: IntoRustString>(_ json: GenericIntoRustString) throws -> AnnotationKind {
     try { let val = __swift_bridge__$annotation_kind_from_json({ let rustString = json.intoRustString(); rustString.isOwned = false; return rustString.ptr }()); if val.is_ok { return AnnotationKind(ptr: val.ok_or_err!) } else { throw AlefBridgeError(ptr: val.ok_or_err!) } }()
 }
+public func hiddenContentFromJson<GenericIntoRustString: IntoRustString>(_ json: GenericIntoRustString) throws -> HiddenContent {
+    try { let val = __swift_bridge__$hidden_content_from_json({ let rustString = json.intoRustString(); rustString.isOwned = false; return rustString.ptr }()); if val.is_ok { return HiddenContent(ptr: val.ok_or_err!) } else { throw AlefBridgeError(ptr: val.ok_or_err!) } }()
+}
 public func imageTypeFromJson<GenericIntoRustString: IntoRustString>(_ json: GenericIntoRustString) throws -> ImageType {
     try { let val = __swift_bridge__$image_type_from_json({ let rustString = json.intoRustString(); rustString.isOwned = false; return rustString.ptr }()); if val.is_ok { return ImageType(ptr: val.ok_or_err!) } else { throw AlefBridgeError(ptr: val.ok_or_err!) } }()
 }
@@ -305,6 +308,9 @@ public func nodeContentFromJson<GenericIntoRustString: IntoRustString>(_ json: G
 }
 public func nodeTypeFromJson<GenericIntoRustString: IntoRustString>(_ json: GenericIntoRustString) throws -> NodeType {
     try { let val = __swift_bridge__$node_type_from_json({ let rustString = json.intoRustString(); rustString.isOwned = false; return rustString.ptr }()); if val.is_ok { return NodeType(ptr: val.ok_or_err!) } else { throw AlefBridgeError(ptr: val.ok_or_err!) } }()
+}
+public func preprocessingPresetFromJson<GenericIntoRustString: IntoRustString>(_ json: GenericIntoRustString) throws -> PreprocessingPreset {
+    try { let val = __swift_bridge__$preprocessing_preset_from_json({ let rustString = json.intoRustString(); rustString.isOwned = false; return rustString.ptr }()); if val.is_ok { return PreprocessingPreset(ptr: val.ok_or_err!) } else { throw AlefBridgeError(ptr: val.ok_or_err!) } }()
 }
 public func structuredDataTypeFromJson<GenericIntoRustString: IntoRustString>(_ json: GenericIntoRustString) throws -> StructuredDataType {
     try { let val = __swift_bridge__$structured_data_type_from_json({ let rustString = json.intoRustString(); rustString.isOwned = false; return rustString.ptr }()); if val.is_ok { return StructuredDataType(ptr: val.ok_or_err!) } else { throw AlefBridgeError(ptr: val.ok_or_err!) } }()
@@ -446,6 +452,9 @@ public func __alef_phantom_vec_structured_data_type() -> RustVec<StructuredDataT
 }
 public func __alef_phantom_vec_text_direction() -> RustVec<TextDirection> {
     RustVec(ptr: __swift_bridge__$__alef_phantom_vec_text_direction())
+}
+public func __alefCloneConversionOptions(_ value: ConversionOptionsRef) -> ConversionOptions {
+    ConversionOptions(ptr: __swift_bridge__$__alef_clone_conversion_options(value.ptr))
 }
 
 public class AlefBridgeError: AlefBridgeErrorRefMut {
@@ -778,6 +787,10 @@ extension ConversionOptionsRef {
         RustString(ptr: __swift_bridge__$ConversionOptions$underline_symbol(ptr))
     }
 
+    public func preserveLinksInPre() -> Bool {
+        __swift_bridge__$ConversionOptions$preserve_links_in_pre(ptr)
+    }
+
     public func visitor() -> Optional<VisitorHandle> {
         { let val = __swift_bridge__$ConversionOptions$visitor(ptr); if val != nil { return VisitorHandle(ptr: val!) } else { return nil } }()
     }
@@ -1060,6 +1073,10 @@ extension ConversionOptionsUpdateRef {
 
     public func underlineSymbol() -> Optional<RustString> {
         { let val = __swift_bridge__$ConversionOptionsUpdate$underline_symbol(ptr); if val != nil { return RustString(ptr: val!) } else { return nil } }()
+    }
+
+    public func preserveLinksInPre() -> Optional<Bool> {
+        __swift_bridge__$ConversionOptionsUpdate$preserve_links_in_pre(ptr).intoSwiftRepr()
     }
 
     public func visitor() -> Optional<VisitorHandle> {

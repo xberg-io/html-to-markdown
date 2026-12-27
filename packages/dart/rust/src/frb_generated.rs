@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1903675960; // alef:dart-schema-salt original=-1135786093
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -2029865660; // alef:dart-schema-salt original=1366113386
 
 // Section: executor
 
@@ -385,6 +385,34 @@ fn wire__crate__create_header_metadata_from_json_impl(
             move |context| {
                 transform_result_sse::<_, String>((move || {
                     let output_ok = crate::create_header_metadata_from_json(api_json)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__create_hidden_content_from_json_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "create_hidden_content_from_json",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_)
+            };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_json = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::create_hidden_content_from_json(api_json)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -1092,6 +1120,34 @@ fn wire__crate__create_preprocessing_options_update_from_json_impl(
         },
     )
 }
+fn wire__crate__create_preprocessing_preset_from_json_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "create_preprocessing_preset_from_json",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_)
+            };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_json = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::create_preprocessing_preset_from_json(api_json)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__create_processing_warning_from_json_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1481,6 +1537,7 @@ const _: fn() = || {
         let _: crate::TierStrategy = ConversionOptions.tier_strategy;
         let _: Option<String> = ConversionOptions.base_url;
         let _: String = ConversionOptions.underline_symbol;
+        let _: bool = ConversionOptions.preserve_links_in_pre;
         let _: Option<VisitorHandle> = ConversionOptions.visitor;
     }
     {
@@ -1536,6 +1593,7 @@ const _: fn() = || {
         let _: Option<crate::TierStrategy> = ConversionOptionsUpdate.tier_strategy;
         let _: Option<String> = ConversionOptionsUpdate.base_url;
         let _: Option<String> = ConversionOptionsUpdate.underline_symbol;
+        let _: Option<bool> = ConversionOptionsUpdate.preserve_links_in_pre;
         let _: Option<VisitorHandle> = ConversionOptionsUpdate.visitor;
     }
     {
@@ -2535,6 +2593,7 @@ impl SseDecode for crate::ConversionOptions {
         let mut var_tierStrategy = <crate::TierStrategy>::sse_decode(deserializer);
         let mut var_baseUrl = <Option<String>>::sse_decode(deserializer);
         let mut var_underlineSymbol = <String>::sse_decode(deserializer);
+        let mut var_preserveLinksInPre = <bool>::sse_decode(deserializer);
         let mut var_visitor = <Option<VisitorHandle>>::sse_decode(deserializer);
         return crate::ConversionOptions {
             heading_style: var_headingStyle,
@@ -2588,6 +2647,7 @@ impl SseDecode for crate::ConversionOptions {
             tier_strategy: var_tierStrategy,
             base_url: var_baseUrl,
             underline_symbol: var_underlineSymbol,
+            preserve_links_in_pre: var_preserveLinksInPre,
             visitor: var_visitor,
         };
     }
@@ -2647,6 +2707,7 @@ impl SseDecode for crate::ConversionOptionsUpdate {
         let mut var_tierStrategy = <Option<crate::TierStrategy>>::sse_decode(deserializer);
         let mut var_baseUrl = <Option<String>>::sse_decode(deserializer);
         let mut var_underlineSymbol = <Option<String>>::sse_decode(deserializer);
+        let mut var_preserveLinksInPre = <Option<bool>>::sse_decode(deserializer);
         let mut var_visitor = <Option<VisitorHandle>>::sse_decode(deserializer);
         return crate::ConversionOptionsUpdate {
             heading_style: var_headingStyle,
@@ -2700,6 +2761,7 @@ impl SseDecode for crate::ConversionOptionsUpdate {
             tier_strategy: var_tierStrategy,
             base_url: var_baseUrl,
             underline_symbol: var_underlineSymbol,
+            preserve_links_in_pre: var_preserveLinksInPre,
             visitor: var_visitor,
         };
     }
@@ -4008,40 +4070,42 @@ fn pde_ffi_dispatcher_primary_impl(
         11 => wire__crate__create_grid_cell_from_json_impl(port, ptr, rust_vec_len, data_len),
         #[cfg(feature = "metadata")]
         12 => wire__crate__create_header_metadata_from_json_impl(port, ptr, rust_vec_len, data_len),
+        13 => wire__crate__create_hidden_content_from_json_impl(port, ptr, rust_vec_len, data_len),
         #[cfg(feature = "metadata")]
-        13 => wire__crate__create_html_metadata_from_json_impl(port, ptr, rust_vec_len, data_len),
-        14 => wire__crate__create_html_visitor_impl(port, ptr, rust_vec_len, data_len),
-        15 => wire__crate__create_image_dimensions_from_json_impl(port, ptr, rust_vec_len, data_len),
+        14 => wire__crate__create_html_metadata_from_json_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__create_html_visitor_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__create_image_dimensions_from_json_impl(port, ptr, rust_vec_len, data_len),
         #[cfg(feature = "metadata")]
-        16 => wire__crate__create_image_metadata_from_json_impl(port, ptr, rust_vec_len, data_len),
+        17 => wire__crate__create_image_metadata_from_json_impl(port, ptr, rust_vec_len, data_len),
         #[cfg(feature = "metadata")]
-        17 => wire__crate__create_image_type_from_json_impl(port, ptr, rust_vec_len, data_len),
+        18 => wire__crate__create_image_type_from_json_impl(port, ptr, rust_vec_len, data_len),
         #[cfg(feature = "metadata")]
-        18 => wire__crate__create_link_metadata_from_json_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__create_link_metadata_from_json_impl(port, ptr, rust_vec_len, data_len),
         #[cfg(feature = "metadata")]
-        19 => wire__crate__create_link_type_from_json_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__create_metadata_entry_from_json_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__create_node_content_from_json_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__create_link_type_from_json_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__create_metadata_entry_from_json_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__create_node_content_from_json_impl(port, ptr, rust_vec_len, data_len),
         #[cfg(feature = "visitor")]
-        22 => wire__crate__create_node_context_from_json_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__create_node_context_from_json_impl(port, ptr, rust_vec_len, data_len),
         #[cfg(feature = "visitor")]
-        23 => wire__crate__create_node_type_from_json_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__create_preprocessing_options_from_json_impl(port, ptr, rust_vec_len, data_len),
-        25 => wire__crate__create_preprocessing_options_update_from_json_impl(port, ptr, rust_vec_len, data_len),
-        26 => wire__crate__create_processing_warning_from_json_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__create_node_type_from_json_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__create_preprocessing_options_from_json_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__create_preprocessing_options_update_from_json_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__create_preprocessing_preset_from_json_impl(port, ptr, rust_vec_len, data_len),
+        28 => wire__crate__create_processing_warning_from_json_impl(port, ptr, rust_vec_len, data_len),
         #[cfg(feature = "metadata")]
-        27 => wire__crate__create_structured_data_from_json_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__create_structured_data_from_json_impl(port, ptr, rust_vec_len, data_len),
         #[cfg(feature = "metadata")]
-        28 => wire__crate__create_structured_data_type_from_json_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__create_table_data_from_json_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__create_table_grid_from_json_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__create_text_annotation_from_json_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__crate__create_structured_data_type_from_json_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__create_table_data_from_json_impl(port, ptr, rust_vec_len, data_len),
+        32 => wire__crate__create_table_grid_from_json_impl(port, ptr, rust_vec_len, data_len),
+        33 => wire__crate__create_text_annotation_from_json_impl(port, ptr, rust_vec_len, data_len),
         #[cfg(feature = "metadata")]
-        32 => wire__crate__create_text_direction_from_json_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__create_tier_strategy_from_json_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__create_text_direction_from_json_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__create_tier_strategy_from_json_impl(port, ptr, rust_vec_len, data_len),
         #[cfg(feature = "visitor")]
-        34 => wire__crate__create_visit_result_from_json_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__crate__create_warning_kind_from_json_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__create_visit_result_from_json_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__create_warning_kind_from_json_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -4262,6 +4326,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::ConversionOptions> {
             self.0.tier_strategy.into_into_dart().into_dart(),
             self.0.base_url.into_into_dart().into_dart(),
             self.0.underline_symbol.into_into_dart().into_dart(),
+            self.0.preserve_links_in_pre.into_into_dart().into_dart(),
             self.0.visitor.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -4328,6 +4393,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::ConversionOptionsUpdate
             self.0.tier_strategy.into_into_dart().into_dart(),
             self.0.base_url.into_into_dart().into_dart(),
             self.0.underline_symbol.into_into_dart().into_dart(),
+            self.0.preserve_links_in_pre.into_into_dart().into_dart(),
             self.0.visitor.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -5436,6 +5502,7 @@ impl SseEncode for crate::ConversionOptions {
         <crate::TierStrategy>::sse_encode(self.tier_strategy, serializer);
         <Option<String>>::sse_encode(self.base_url, serializer);
         <String>::sse_encode(self.underline_symbol, serializer);
+        <bool>::sse_encode(self.preserve_links_in_pre, serializer);
         <Option<VisitorHandle>>::sse_encode(self.visitor, serializer);
     }
 }
@@ -5494,6 +5561,7 @@ impl SseEncode for crate::ConversionOptionsUpdate {
         <Option<crate::TierStrategy>>::sse_encode(self.tier_strategy, serializer);
         <Option<String>>::sse_encode(self.base_url, serializer);
         <Option<String>>::sse_encode(self.underline_symbol, serializer);
+        <Option<bool>>::sse_encode(self.preserve_links_in_pre, serializer);
         <Option<VisitorHandle>>::sse_encode(self.visitor, serializer);
     }
 }

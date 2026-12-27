@@ -538,25 +538,27 @@ typedef struct HTMWhitespaceMode HTMWhitespaceMode;
  */
 #define HTMHTM_VISIT_ERROR 4
 
-enum HTMAlefFfiErrorCode
+enum HtmErrorCode
 #if __STDC_VERSION__ >= 202311L
   : int32_t
 #endif // __STDC_VERSION__ >= 202311L
  {
-  HtmAlefNone = 0,
-  HtmAlefConversion = 1,
-  HtmAlefUnknown = 2,
-  HtmAlefPanic = 3,
-  HtmAlefInvalidHandle = 4,
-  HtmAlefCancelled = 5,
+  HtmErrorCodeNone = 0,
+  HtmErrorCodeConversion = 1,
+  HtmErrorCodeUnknown = 2,
+  HtmErrorCodePanic = 3,
+  HtmErrorCodeInvalidHandle = 4,
+  HtmErrorCodeCancelled = 5,
+  HtmErrorCodeInvalidArgument = 6,
+  HtmErrorCodeInvalidJson = 7,
 };
 #if __STDC_VERSION__ >= 202311L
-typedef enum HTMAlefFfiErrorCode HTMAlefFfiErrorCode;
+typedef enum HtmErrorCode HtmErrorCode;
 #else
-typedef int32_t HTMAlefFfiErrorCode;
+typedef int32_t HtmErrorCode;
 #endif // __STDC_VERSION__ >= 202311L
 
-typedef uint64_t HTMAlefHandle;
+typedef uint64_t HtmHandle;
 
 /**
  * Opaque context passed to every C callback.
@@ -564,7 +566,7 @@ typedef uint64_t HTMAlefHandle;
  * Fields reflect `NodeContext` from the Rust core. All string pointers are
  * valid only for the duration of the callback invocation.
  */
-typedef struct HTMHtmContext {
+typedef struct HtmContext {
   /**
    * Coarse-grained node type classification
    */
@@ -589,7 +591,7 @@ typedef struct HTMHtmContext {
    * Whether this element is treated as inline vs block
    */
   int32_t is_inline;
-} HTMHtmContext;
+} HtmContext;
 
 /**
  * C-facing callback struct for the visitor pattern.
@@ -620,7 +622,7 @@ typedef struct HTMHtmContext {
  * ```
  * followed by method-specific parameters documented on each field.
  */
-typedef struct HTMHtmVisitorCallbacks {
+typedef struct HtmVisitorCallbacks {
   /**
    * Arbitrary caller context forwarded to every callback.
    */
@@ -636,7 +638,7 @@ typedef struct HTMHtmVisitorCallbacks {
    * - `ctx`: Node context (will have `node_type: NodeType::Text`)
    * - `text`: The raw text content (HTML entities already decoded)
    */
-  int32_t (*visit_text)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_text)(const struct HtmContext *ctx,
                         void *user_data,
                         const char *text,
                         char **out_custom,
@@ -647,7 +649,7 @@ typedef struct HTMHtmVisitorCallbacks {
    * This is the first callback invoked for every HTML element, allowing
    * visitors to implement generic element handling before tag-specific logic.
    */
-  int32_t (*visit_element_start)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_element_start)(const struct HtmContext *ctx,
                                  void *user_data,
                                  char **out_custom,
                                  uintptr_t *out_len);
@@ -657,7 +659,7 @@ typedef struct HTMHtmVisitorCallbacks {
    * Receives the default markdown output that would be generated.
    * Visitors can inspect or replace this output.
    */
-  int32_t (*visit_element_end)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_element_end)(const struct HtmContext *ctx,
                                void *user_data,
                                const char *output,
                                char **out_custom,
@@ -671,7 +673,7 @@ typedef struct HTMHtmVisitorCallbacks {
    * - `text`: The link text content (already converted to markdown)
    * - `title`: Optional title attribute
    */
-  int32_t (*visit_link)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_link)(const struct HtmContext *ctx,
                         void *user_data,
                         const char *href,
                         const char *text,
@@ -687,7 +689,7 @@ typedef struct HTMHtmVisitorCallbacks {
    * - `alt`: The alt text
    * - `title`: Optional title attribute
    */
-  int32_t (*visit_image)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_image)(const struct HtmContext *ctx,
                          void *user_data,
                          const char *src,
                          const char *alt,
@@ -703,7 +705,7 @@ typedef struct HTMHtmVisitorCallbacks {
    * - `text`: The heading text content
    * - `id`: Optional id attribute (for anchor links)
    */
-  int32_t (*visit_heading)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_heading)(const struct HtmContext *ctx,
                            void *user_data,
                            uint32_t level,
                            const char *text,
@@ -718,7 +720,7 @@ typedef struct HTMHtmVisitorCallbacks {
    * - `lang`: Optional language specifier (from class attribute)
    * - `code`: The code content
    */
-  int32_t (*visit_code_block)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_code_block)(const struct HtmContext *ctx,
                               void *user_data,
                               const char *lang,
                               const char *code,
@@ -731,7 +733,7 @@ typedef struct HTMHtmVisitorCallbacks {
    * - `ctx`: Node context
    * - `code`: The code content
    */
-  int32_t (*visit_code_inline)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_code_inline)(const struct HtmContext *ctx,
                                void *user_data,
                                const char *code,
                                char **out_custom,
@@ -745,7 +747,7 @@ typedef struct HTMHtmVisitorCallbacks {
    * - `marker`: The list marker (e.g., "-", "1.", "a)")
    * - `text`: The list item content (already converted)
    */
-  int32_t (*visit_list_item)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_list_item)(const struct HtmContext *ctx,
                              void *user_data,
                              int32_t ordered,
                              const char *marker,
@@ -755,7 +757,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Called before processing a list `<ul>` or `<ol>`.
    */
-  int32_t (*visit_list_start)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_list_start)(const struct HtmContext *ctx,
                               void *user_data,
                               int32_t ordered,
                               char **out_custom,
@@ -763,7 +765,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Called after processing a list `</ul>` or `</ol>`.
    */
-  int32_t (*visit_list_end)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_list_end)(const struct HtmContext *ctx,
                             void *user_data,
                             int32_t ordered,
                             const char *output,
@@ -772,7 +774,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Called before processing a table `<table>`.
    */
-  int32_t (*visit_table_start)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_table_start)(const struct HtmContext *ctx,
                                void *user_data,
                                char **out_custom,
                                uintptr_t *out_len);
@@ -784,7 +786,7 @@ typedef struct HTMHtmVisitorCallbacks {
    * - `cells`: Cell contents (already converted to markdown)
    * - `is_header`: Whether this row is in `<thead>`
    */
-  int32_t (*visit_table_row)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_table_row)(const struct HtmContext *ctx,
                              void *user_data,
                              const char *const *cells,
                              uintptr_t cell_count,
@@ -794,7 +796,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Called after processing a table `</table>`.
    */
-  int32_t (*visit_table_end)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_table_end)(const struct HtmContext *ctx,
                              void *user_data,
                              const char *output,
                              char **out_custom,
@@ -807,7 +809,7 @@ typedef struct HTMHtmVisitorCallbacks {
    * - `content`: The blockquote content (already converted)
    * - `depth`: Nesting depth (for nested blockquotes)
    */
-  int32_t (*visit_blockquote)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_blockquote)(const struct HtmContext *ctx,
                               void *user_data,
                               const char *content,
                               uintptr_t depth,
@@ -816,7 +818,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit strong/bold elements `<strong>`, `<b>`.
    */
-  int32_t (*visit_strong)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_strong)(const struct HtmContext *ctx,
                           void *user_data,
                           const char *text,
                           char **out_custom,
@@ -824,7 +826,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit emphasis/italic elements `<em>`, `<i>`.
    */
-  int32_t (*visit_emphasis)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_emphasis)(const struct HtmContext *ctx,
                             void *user_data,
                             const char *text,
                             char **out_custom,
@@ -832,7 +834,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit strikethrough elements `<s>`, `<del>`, `<strike>`.
    */
-  int32_t (*visit_strikethrough)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_strikethrough)(const struct HtmContext *ctx,
                                  void *user_data,
                                  const char *text,
                                  char **out_custom,
@@ -840,7 +842,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit underline elements `<u>`, `<ins>`.
    */
-  int32_t (*visit_underline)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_underline)(const struct HtmContext *ctx,
                              void *user_data,
                              const char *text,
                              char **out_custom,
@@ -848,7 +850,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit subscript elements `<sub>`.
    */
-  int32_t (*visit_subscript)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_subscript)(const struct HtmContext *ctx,
                              void *user_data,
                              const char *text,
                              char **out_custom,
@@ -856,7 +858,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit superscript elements `<sup>`.
    */
-  int32_t (*visit_superscript)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_superscript)(const struct HtmContext *ctx,
                                void *user_data,
                                const char *text,
                                char **out_custom,
@@ -864,7 +866,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit mark/highlight elements `<mark>`.
    */
-  int32_t (*visit_mark)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_mark)(const struct HtmContext *ctx,
                         void *user_data,
                         const char *text,
                         char **out_custom,
@@ -872,14 +874,14 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit line break elements `<br>`.
    */
-  int32_t (*visit_line_break)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_line_break)(const struct HtmContext *ctx,
                               void *user_data,
                               char **out_custom,
                               uintptr_t *out_len);
   /**
    * Visit horizontal rule elements `<hr>`.
    */
-  int32_t (*visit_horizontal_rule)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_horizontal_rule)(const struct HtmContext *ctx,
                                    void *user_data,
                                    char **out_custom,
                                    uintptr_t *out_len);
@@ -891,7 +893,7 @@ typedef struct HTMHtmVisitorCallbacks {
    * - `tag_name`: The custom element's tag name
    * - `html`: The raw HTML of this element
    */
-  int32_t (*visit_custom_element)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_custom_element)(const struct HtmContext *ctx,
                                   void *user_data,
                                   const char *tag_name,
                                   const char *html,
@@ -900,14 +902,14 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit definition list `<dl>`.
    */
-  int32_t (*visit_definition_list_start)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_definition_list_start)(const struct HtmContext *ctx,
                                          void *user_data,
                                          char **out_custom,
                                          uintptr_t *out_len);
   /**
    * Visit definition term `<dt>`.
    */
-  int32_t (*visit_definition_term)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_definition_term)(const struct HtmContext *ctx,
                                    void *user_data,
                                    const char *text,
                                    char **out_custom,
@@ -915,7 +917,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit definition description `<dd>`.
    */
-  int32_t (*visit_definition_description)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_definition_description)(const struct HtmContext *ctx,
                                           void *user_data,
                                           const char *text,
                                           char **out_custom,
@@ -923,7 +925,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Called after processing a definition list `</dl>`.
    */
-  int32_t (*visit_definition_list_end)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_definition_list_end)(const struct HtmContext *ctx,
                                        void *user_data,
                                        const char *output,
                                        char **out_custom,
@@ -931,7 +933,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit form elements `<form>`.
    */
-  int32_t (*visit_form)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_form)(const struct HtmContext *ctx,
                         void *user_data,
                         const char *action,
                         const char *method,
@@ -940,7 +942,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit input elements `<input>`.
    */
-  int32_t (*visit_input)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_input)(const struct HtmContext *ctx,
                          void *user_data,
                          const char *input_type,
                          const char *name,
@@ -950,7 +952,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit button elements `<button>`.
    */
-  int32_t (*visit_button)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_button)(const struct HtmContext *ctx,
                           void *user_data,
                           const char *text,
                           char **out_custom,
@@ -958,7 +960,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit audio elements `<audio>`.
    */
-  int32_t (*visit_audio)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_audio)(const struct HtmContext *ctx,
                          void *user_data,
                          const char *src,
                          char **out_custom,
@@ -966,7 +968,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit video elements `<video>`.
    */
-  int32_t (*visit_video)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_video)(const struct HtmContext *ctx,
                          void *user_data,
                          const char *src,
                          char **out_custom,
@@ -974,7 +976,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit iframe elements `<iframe>`.
    */
-  int32_t (*visit_iframe)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_iframe)(const struct HtmContext *ctx,
                           void *user_data,
                           const char *src,
                           char **out_custom,
@@ -982,7 +984,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit details elements `<details>`.
    */
-  int32_t (*visit_details)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_details)(const struct HtmContext *ctx,
                            void *user_data,
                            int32_t open,
                            char **out_custom,
@@ -990,7 +992,7 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit summary elements `<summary>`.
    */
-  int32_t (*visit_summary)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_summary)(const struct HtmContext *ctx,
                            void *user_data,
                            const char *text,
                            char **out_custom,
@@ -998,14 +1000,14 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Visit figure elements `<figure>`.
    */
-  int32_t (*visit_figure_start)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_figure_start)(const struct HtmContext *ctx,
                                 void *user_data,
                                 char **out_custom,
                                 uintptr_t *out_len);
   /**
    * Visit figcaption elements `<figcaption>`.
    */
-  int32_t (*visit_figcaption)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_figcaption)(const struct HtmContext *ctx,
                               void *user_data,
                               const char *text,
                               char **out_custom,
@@ -1013,12 +1015,12 @@ typedef struct HTMHtmVisitorCallbacks {
   /**
    * Called after processing a figure `</figure>`.
    */
-  int32_t (*visit_figure_end)(const struct HTMHtmContext *ctx,
+  int32_t (*visit_figure_end)(const struct HtmContext *ctx,
                               void *user_data,
                               const char *output,
                               char **out_custom,
                               uintptr_t *out_len);
-} HTMHtmVisitorCallbacks;
+} HtmVisitorCallbacks;
 
 /**
  * Return the last error code (0 means no error).
@@ -1067,7 +1069,7 @@ const char *htm_version(void);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_conversion_options_free`.
  */
-HTMAlefHandle htm_conversion_options_from_json(const char *json);
+HtmHandle htm_conversion_options_from_json(const char *json);
 
 /**
  * Serialize a `ConversionOptions` to a JSON string. Returns null on failure.
@@ -1075,14 +1077,14 @@ HTMAlefHandle htm_conversion_options_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_conversion_options_to_json(HTMAlefHandle handle);
+char *htm_conversion_options_to_json(HtmHandle handle);
 
 /**
  * Free a `ConversionOptions` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_conversion_options_free(HTMAlefHandle handle);
+void htm_conversion_options_free(HtmHandle handle);
 
 /**
  * Get the `heading_style` field from a `ConversionOptions`.
@@ -1091,7 +1093,7 @@ void htm_conversion_options_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_heading_style(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_heading_style(HtmHandle handle);
 
 /**
  * Get the `list_indent_type` field from a `ConversionOptions`.
@@ -1100,14 +1102,14 @@ HTMAlefHandle htm_conversion_options_heading_style(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_list_indent_type(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_list_indent_type(HtmHandle handle);
 
 /**
  * Get the `list_indent_width` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uintptr_t htm_conversion_options_list_indent_width(HTMAlefHandle handle);
+uintptr_t htm_conversion_options_list_indent_width(HtmHandle handle);
 
 /**
  * Get the `bullets` field from a `ConversionOptions`.
@@ -1116,7 +1118,7 @@ uintptr_t htm_conversion_options_list_indent_width(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_bullets(HTMAlefHandle handle);
+char *htm_conversion_options_bullets(HtmHandle handle);
 
 /**
  * Get the `strong_em_symbol` field from a `ConversionOptions`.
@@ -1125,35 +1127,35 @@ char *htm_conversion_options_bullets(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_strong_em_symbol(HTMAlefHandle handle);
+char *htm_conversion_options_strong_em_symbol(HtmHandle handle);
 
 /**
  * Get the `escape_asterisks` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_escape_asterisks(HTMAlefHandle handle);
+int32_t htm_conversion_options_escape_asterisks(HtmHandle handle);
 
 /**
  * Get the `escape_underscores` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_escape_underscores(HTMAlefHandle handle);
+int32_t htm_conversion_options_escape_underscores(HtmHandle handle);
 
 /**
  * Get the `escape_misc` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_escape_misc(HTMAlefHandle handle);
+int32_t htm_conversion_options_escape_misc(HtmHandle handle);
 
 /**
  * Get the `escape_ascii` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_escape_ascii(HTMAlefHandle handle);
+int32_t htm_conversion_options_escape_ascii(HtmHandle handle);
 
 /**
  * Get the `code_language` field from a `ConversionOptions`.
@@ -1162,49 +1164,49 @@ int32_t htm_conversion_options_escape_ascii(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_code_language(HTMAlefHandle handle);
+char *htm_conversion_options_code_language(HtmHandle handle);
 
 /**
  * Get the `autolinks` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_autolinks(HTMAlefHandle handle);
+int32_t htm_conversion_options_autolinks(HtmHandle handle);
 
 /**
  * Get the `expand_abbreviations` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_expand_abbreviations(HTMAlefHandle handle);
+int32_t htm_conversion_options_expand_abbreviations(HtmHandle handle);
 
 /**
  * Get the `include_blockquote_citations` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_include_blockquote_citations(HTMAlefHandle handle);
+int32_t htm_conversion_options_include_blockquote_citations(HtmHandle handle);
 
 /**
  * Get the `default_title` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_default_title(HTMAlefHandle handle);
+int32_t htm_conversion_options_default_title(HtmHandle handle);
 
 /**
  * Get the `br_in_tables` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_br_in_tables(HTMAlefHandle handle);
+int32_t htm_conversion_options_br_in_tables(HtmHandle handle);
 
 /**
  * Get the `compact_tables` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_compact_tables(HTMAlefHandle handle);
+int32_t htm_conversion_options_compact_tables(HtmHandle handle);
 
 /**
  * Get the `highlight_style` field from a `ConversionOptions`.
@@ -1213,14 +1215,14 @@ int32_t htm_conversion_options_compact_tables(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_highlight_style(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_highlight_style(HtmHandle handle);
 
 /**
  * Get the `extract_metadata` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_extract_metadata(HTMAlefHandle handle);
+int32_t htm_conversion_options_extract_metadata(HtmHandle handle);
 
 /**
  * Get the `whitespace_mode` field from a `ConversionOptions`.
@@ -1229,35 +1231,35 @@ int32_t htm_conversion_options_extract_metadata(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_whitespace_mode(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_whitespace_mode(HtmHandle handle);
 
 /**
  * Get the `strip_newlines` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_strip_newlines(HTMAlefHandle handle);
+int32_t htm_conversion_options_strip_newlines(HtmHandle handle);
 
 /**
  * Get the `wrap` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_wrap(HTMAlefHandle handle);
+int32_t htm_conversion_options_wrap(HtmHandle handle);
 
 /**
  * Get the `wrap_width` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uintptr_t htm_conversion_options_wrap_width(HTMAlefHandle handle);
+uintptr_t htm_conversion_options_wrap_width(HtmHandle handle);
 
 /**
  * Get the `convert_as_inline` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_convert_as_inline(HTMAlefHandle handle);
+int32_t htm_conversion_options_convert_as_inline(HtmHandle handle);
 
 /**
  * Get the `sub_symbol` field from a `ConversionOptions`.
@@ -1266,7 +1268,7 @@ int32_t htm_conversion_options_convert_as_inline(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_sub_symbol(HTMAlefHandle handle);
+char *htm_conversion_options_sub_symbol(HtmHandle handle);
 
 /**
  * Get the `sup_symbol` field from a `ConversionOptions`.
@@ -1275,7 +1277,7 @@ char *htm_conversion_options_sub_symbol(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_sup_symbol(HTMAlefHandle handle);
+char *htm_conversion_options_sup_symbol(HtmHandle handle);
 
 /**
  * Get the `newline_style` field from a `ConversionOptions`.
@@ -1284,7 +1286,7 @@ char *htm_conversion_options_sup_symbol(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_newline_style(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_newline_style(HtmHandle handle);
 
 /**
  * Get the `code_block_style` field from a `ConversionOptions`.
@@ -1293,7 +1295,7 @@ HTMAlefHandle htm_conversion_options_newline_style(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_code_block_style(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_code_block_style(HtmHandle handle);
 
 /**
  * Get the `keep_inline_images_in` field from a `ConversionOptions`.
@@ -1302,7 +1304,7 @@ HTMAlefHandle htm_conversion_options_code_block_style(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_keep_inline_images_in(HTMAlefHandle handle);
+char *htm_conversion_options_keep_inline_images_in(HtmHandle handle);
 
 /**
  * Get the `preprocessing` field from a `ConversionOptions`.
@@ -1311,7 +1313,7 @@ char *htm_conversion_options_keep_inline_images_in(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_preprocessing(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_preprocessing(HtmHandle handle);
 
 /**
  * Get the `encoding` field from a `ConversionOptions`.
@@ -1320,14 +1322,14 @@ HTMAlefHandle htm_conversion_options_preprocessing(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_encoding(HTMAlefHandle handle);
+char *htm_conversion_options_encoding(HtmHandle handle);
 
 /**
  * Get the `debug` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_debug(HTMAlefHandle handle);
+int32_t htm_conversion_options_debug(HtmHandle handle);
 
 /**
  * Get the `strip_tags` field from a `ConversionOptions`.
@@ -1336,7 +1338,7 @@ int32_t htm_conversion_options_debug(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_strip_tags(HTMAlefHandle handle);
+char *htm_conversion_options_strip_tags(HtmHandle handle);
 
 /**
  * Get the `preserve_tags` field from a `ConversionOptions`.
@@ -1345,14 +1347,14 @@ char *htm_conversion_options_strip_tags(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_preserve_tags(HTMAlefHandle handle);
+char *htm_conversion_options_preserve_tags(HtmHandle handle);
 
 /**
  * Get the `skip_images` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_skip_images(HTMAlefHandle handle);
+int32_t htm_conversion_options_skip_images(HtmHandle handle);
 
 /**
  * Get the `inline_data_media` field from a `ConversionOptions`.
@@ -1361,7 +1363,7 @@ int32_t htm_conversion_options_skip_images(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_inline_data_media(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_inline_data_media(HtmHandle handle);
 
 /**
  * Get the `hidden_content` field from a `ConversionOptions`.
@@ -1370,7 +1372,7 @@ HTMAlefHandle htm_conversion_options_inline_data_media(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_hidden_content(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_hidden_content(HtmHandle handle);
 
 /**
  * Get the `url_escape_style` field from a `ConversionOptions`.
@@ -1379,7 +1381,7 @@ HTMAlefHandle htm_conversion_options_hidden_content(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_url_escape_style(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_url_escape_style(HtmHandle handle);
 
 /**
  * Get the `link_style` field from a `ConversionOptions`.
@@ -1388,7 +1390,7 @@ HTMAlefHandle htm_conversion_options_url_escape_style(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_link_style(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_link_style(HtmHandle handle);
 
 /**
  * Get the `output_format` field from a `ConversionOptions`.
@@ -1397,35 +1399,35 @@ HTMAlefHandle htm_conversion_options_link_style(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_output_format(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_output_format(HtmHandle handle);
 
 /**
  * Get the `include_document_structure` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_include_document_structure(HTMAlefHandle handle);
+int32_t htm_conversion_options_include_document_structure(HtmHandle handle);
 
 /**
  * Get the `extract_images` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_extract_images(HTMAlefHandle handle);
+int32_t htm_conversion_options_extract_images(HtmHandle handle);
 
 /**
  * Get the `max_image_size` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint64_t htm_conversion_options_max_image_size(HTMAlefHandle handle);
+uint64_t htm_conversion_options_max_image_size(HtmHandle handle);
 
 /**
  * Get the `max_input_size` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint64_t htm_conversion_options_max_input_size(HTMAlefHandle handle);
+uint64_t htm_conversion_options_max_input_size(HtmHandle handle);
 
 /**
  * Report whether the `max_input_size` field on a `ConversionOptions` is `Some`.
@@ -1438,28 +1440,28 @@ uint64_t htm_conversion_options_max_input_size(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_has_max_input_size(HTMAlefHandle handle);
+int32_t htm_conversion_options_has_max_input_size(HtmHandle handle);
 
 /**
  * Get the `capture_svg` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_capture_svg(HTMAlefHandle handle);
+int32_t htm_conversion_options_capture_svg(HtmHandle handle);
 
 /**
  * Get the `infer_dimensions` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_infer_dimensions(HTMAlefHandle handle);
+int32_t htm_conversion_options_infer_dimensions(HtmHandle handle);
 
 /**
  * Get the `max_depth` field from a `ConversionOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uintptr_t htm_conversion_options_max_depth(HTMAlefHandle handle);
+uintptr_t htm_conversion_options_max_depth(HtmHandle handle);
 
 /**
  * Report whether the `max_depth` field on a `ConversionOptions` is `Some`.
@@ -1472,7 +1474,7 @@ uintptr_t htm_conversion_options_max_depth(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_has_max_depth(HTMAlefHandle handle);
+int32_t htm_conversion_options_has_max_depth(HtmHandle handle);
 
 /**
  * Get the `exclude_selectors` field from a `ConversionOptions`.
@@ -1481,7 +1483,7 @@ int32_t htm_conversion_options_has_max_depth(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_exclude_selectors(HTMAlefHandle handle);
+char *htm_conversion_options_exclude_selectors(HtmHandle handle);
 
 /**
  * Get the `data_as_elements` field from a `ConversionOptions`.
@@ -1490,7 +1492,7 @@ char *htm_conversion_options_exclude_selectors(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_data_as_elements(HTMAlefHandle handle);
+char *htm_conversion_options_data_as_elements(HtmHandle handle);
 
 /**
  * Get the `tier_strategy` field from a `ConversionOptions`.
@@ -1499,7 +1501,7 @@ char *htm_conversion_options_data_as_elements(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_tier_strategy(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_tier_strategy(HtmHandle handle);
 
 /**
  * Get the `base_url` field from a `ConversionOptions`.
@@ -1508,7 +1510,7 @@ HTMAlefHandle htm_conversion_options_tier_strategy(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_base_url(HTMAlefHandle handle);
+char *htm_conversion_options_base_url(HtmHandle handle);
 
 /**
  * Get the `underline_symbol` field from a `ConversionOptions`.
@@ -1517,7 +1519,14 @@ char *htm_conversion_options_base_url(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_underline_symbol(HTMAlefHandle handle);
+char *htm_conversion_options_underline_symbol(HtmHandle handle);
+
+/**
+ * Get the `preserve_links_in_pre` field from a `ConversionOptions`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+int32_t htm_conversion_options_preserve_links_in_pre(HtmHandle handle);
 
 /**
  * Get the `visitor` field from a `ConversionOptions`.
@@ -1526,13 +1535,13 @@ char *htm_conversion_options_underline_symbol(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_visitor(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_visitor(HtmHandle handle);
 
 /**
  * \note SAFETY: Caller must ensure all pointer arguments are valid or null. Returned pointers must be
  * freed with the appropriate free function.
  */
-HTMAlefHandle htm_conversion_options_default(void);
+HtmHandle htm_conversion_options_default(void);
 
 /**
  * Create a `ConversionOptionsUpdate` from a JSON string. Returns null on failure.
@@ -1540,14 +1549,14 @@ HTMAlefHandle htm_conversion_options_default(void);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_conversion_options_update_free`.
  */
-HTMAlefHandle htm_conversion_options_update_from_json(const char *json);
+HtmHandle htm_conversion_options_update_from_json(const char *json);
 
 /**
  * Free a `ConversionOptionsUpdate` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_conversion_options_update_free(HTMAlefHandle handle);
+void htm_conversion_options_update_free(HtmHandle handle);
 
 /**
  * Get the `heading_style` field from a `ConversionOptionsUpdate`.
@@ -1556,7 +1565,7 @@ void htm_conversion_options_update_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_heading_style(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_heading_style(HtmHandle handle);
 
 /**
  * Get the `list_indent_type` field from a `ConversionOptionsUpdate`.
@@ -1565,14 +1574,14 @@ HTMAlefHandle htm_conversion_options_update_heading_style(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_list_indent_type(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_list_indent_type(HtmHandle handle);
 
 /**
  * Get the `list_indent_width` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uintptr_t htm_conversion_options_update_list_indent_width(HTMAlefHandle handle);
+uintptr_t htm_conversion_options_update_list_indent_width(HtmHandle handle);
 
 /**
  * Report whether the `list_indent_width` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1585,7 +1594,7 @@ uintptr_t htm_conversion_options_update_list_indent_width(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_list_indent_width(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_list_indent_width(HtmHandle handle);
 
 /**
  * Get the `bullets` field from a `ConversionOptionsUpdate`.
@@ -1594,7 +1603,7 @@ int32_t htm_conversion_options_update_has_list_indent_width(HTMAlefHandle handle
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_bullets(HTMAlefHandle handle);
+char *htm_conversion_options_update_bullets(HtmHandle handle);
 
 /**
  * Get the `strong_em_symbol` field from a `ConversionOptionsUpdate`.
@@ -1603,14 +1612,14 @@ char *htm_conversion_options_update_bullets(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_strong_em_symbol(HTMAlefHandle handle);
+char *htm_conversion_options_update_strong_em_symbol(HtmHandle handle);
 
 /**
  * Get the `escape_asterisks` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_escape_asterisks(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_escape_asterisks(HtmHandle handle);
 
 /**
  * Report whether the `escape_asterisks` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1623,14 +1632,14 @@ int32_t htm_conversion_options_update_escape_asterisks(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_escape_asterisks(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_escape_asterisks(HtmHandle handle);
 
 /**
  * Get the `escape_underscores` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_escape_underscores(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_escape_underscores(HtmHandle handle);
 
 /**
  * Report whether the `escape_underscores` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1643,14 +1652,14 @@ int32_t htm_conversion_options_update_escape_underscores(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_escape_underscores(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_escape_underscores(HtmHandle handle);
 
 /**
  * Get the `escape_misc` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_escape_misc(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_escape_misc(HtmHandle handle);
 
 /**
  * Report whether the `escape_misc` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1663,14 +1672,14 @@ int32_t htm_conversion_options_update_escape_misc(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_escape_misc(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_escape_misc(HtmHandle handle);
 
 /**
  * Get the `escape_ascii` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_escape_ascii(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_escape_ascii(HtmHandle handle);
 
 /**
  * Report whether the `escape_ascii` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1683,7 +1692,7 @@ int32_t htm_conversion_options_update_escape_ascii(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_escape_ascii(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_escape_ascii(HtmHandle handle);
 
 /**
  * Get the `code_language` field from a `ConversionOptionsUpdate`.
@@ -1692,14 +1701,14 @@ int32_t htm_conversion_options_update_has_escape_ascii(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_code_language(HTMAlefHandle handle);
+char *htm_conversion_options_update_code_language(HtmHandle handle);
 
 /**
  * Get the `autolinks` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_autolinks(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_autolinks(HtmHandle handle);
 
 /**
  * Report whether the `autolinks` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1712,14 +1721,14 @@ int32_t htm_conversion_options_update_autolinks(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_autolinks(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_autolinks(HtmHandle handle);
 
 /**
  * Get the `expand_abbreviations` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_expand_abbreviations(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_expand_abbreviations(HtmHandle handle);
 
 /**
  * Report whether the `expand_abbreviations` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1732,14 +1741,14 @@ int32_t htm_conversion_options_update_expand_abbreviations(HTMAlefHandle handle)
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_expand_abbreviations(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_expand_abbreviations(HtmHandle handle);
 
 /**
  * Get the `include_blockquote_citations` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_include_blockquote_citations(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_include_blockquote_citations(HtmHandle handle);
 
 /**
  * Report whether the `include_blockquote_citations` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1752,14 +1761,14 @@ int32_t htm_conversion_options_update_include_blockquote_citations(HTMAlefHandle
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_include_blockquote_citations(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_include_blockquote_citations(HtmHandle handle);
 
 /**
  * Get the `default_title` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_default_title(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_default_title(HtmHandle handle);
 
 /**
  * Report whether the `default_title` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1772,14 +1781,14 @@ int32_t htm_conversion_options_update_default_title(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_default_title(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_default_title(HtmHandle handle);
 
 /**
  * Get the `br_in_tables` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_br_in_tables(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_br_in_tables(HtmHandle handle);
 
 /**
  * Report whether the `br_in_tables` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1792,14 +1801,14 @@ int32_t htm_conversion_options_update_br_in_tables(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_br_in_tables(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_br_in_tables(HtmHandle handle);
 
 /**
  * Get the `compact_tables` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_compact_tables(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_compact_tables(HtmHandle handle);
 
 /**
  * Report whether the `compact_tables` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1812,7 +1821,7 @@ int32_t htm_conversion_options_update_compact_tables(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_compact_tables(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_compact_tables(HtmHandle handle);
 
 /**
  * Get the `highlight_style` field from a `ConversionOptionsUpdate`.
@@ -1821,14 +1830,14 @@ int32_t htm_conversion_options_update_has_compact_tables(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_highlight_style(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_highlight_style(HtmHandle handle);
 
 /**
  * Get the `extract_metadata` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_extract_metadata(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_extract_metadata(HtmHandle handle);
 
 /**
  * Report whether the `extract_metadata` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1841,7 +1850,7 @@ int32_t htm_conversion_options_update_extract_metadata(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_extract_metadata(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_extract_metadata(HtmHandle handle);
 
 /**
  * Get the `whitespace_mode` field from a `ConversionOptionsUpdate`.
@@ -1850,14 +1859,14 @@ int32_t htm_conversion_options_update_has_extract_metadata(HTMAlefHandle handle)
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_whitespace_mode(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_whitespace_mode(HtmHandle handle);
 
 /**
  * Get the `strip_newlines` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_strip_newlines(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_strip_newlines(HtmHandle handle);
 
 /**
  * Report whether the `strip_newlines` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1870,14 +1879,14 @@ int32_t htm_conversion_options_update_strip_newlines(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_strip_newlines(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_strip_newlines(HtmHandle handle);
 
 /**
  * Get the `wrap` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_wrap(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_wrap(HtmHandle handle);
 
 /**
  * Report whether the `wrap` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1890,14 +1899,14 @@ int32_t htm_conversion_options_update_wrap(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_wrap(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_wrap(HtmHandle handle);
 
 /**
  * Get the `wrap_width` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uintptr_t htm_conversion_options_update_wrap_width(HTMAlefHandle handle);
+uintptr_t htm_conversion_options_update_wrap_width(HtmHandle handle);
 
 /**
  * Report whether the `wrap_width` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1910,14 +1919,14 @@ uintptr_t htm_conversion_options_update_wrap_width(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_wrap_width(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_wrap_width(HtmHandle handle);
 
 /**
  * Get the `convert_as_inline` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_convert_as_inline(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_convert_as_inline(HtmHandle handle);
 
 /**
  * Report whether the `convert_as_inline` field on a `ConversionOptionsUpdate` is `Some`.
@@ -1930,7 +1939,7 @@ int32_t htm_conversion_options_update_convert_as_inline(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_convert_as_inline(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_convert_as_inline(HtmHandle handle);
 
 /**
  * Get the `sub_symbol` field from a `ConversionOptionsUpdate`.
@@ -1939,7 +1948,7 @@ int32_t htm_conversion_options_update_has_convert_as_inline(HTMAlefHandle handle
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_sub_symbol(HTMAlefHandle handle);
+char *htm_conversion_options_update_sub_symbol(HtmHandle handle);
 
 /**
  * Get the `sup_symbol` field from a `ConversionOptionsUpdate`.
@@ -1948,7 +1957,7 @@ char *htm_conversion_options_update_sub_symbol(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_sup_symbol(HTMAlefHandle handle);
+char *htm_conversion_options_update_sup_symbol(HtmHandle handle);
 
 /**
  * Get the `newline_style` field from a `ConversionOptionsUpdate`.
@@ -1957,7 +1966,7 @@ char *htm_conversion_options_update_sup_symbol(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_newline_style(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_newline_style(HtmHandle handle);
 
 /**
  * Get the `code_block_style` field from a `ConversionOptionsUpdate`.
@@ -1966,7 +1975,7 @@ HTMAlefHandle htm_conversion_options_update_newline_style(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_code_block_style(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_code_block_style(HtmHandle handle);
 
 /**
  * Get the `keep_inline_images_in` field from a `ConversionOptionsUpdate`.
@@ -1975,7 +1984,7 @@ HTMAlefHandle htm_conversion_options_update_code_block_style(HTMAlefHandle handl
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_keep_inline_images_in(HTMAlefHandle handle);
+char *htm_conversion_options_update_keep_inline_images_in(HtmHandle handle);
 
 /**
  * Get the `preprocessing` field from a `ConversionOptionsUpdate`.
@@ -1984,7 +1993,7 @@ char *htm_conversion_options_update_keep_inline_images_in(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_preprocessing(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_preprocessing(HtmHandle handle);
 
 /**
  * Get the `encoding` field from a `ConversionOptionsUpdate`.
@@ -1993,14 +2002,14 @@ HTMAlefHandle htm_conversion_options_update_preprocessing(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_encoding(HTMAlefHandle handle);
+char *htm_conversion_options_update_encoding(HtmHandle handle);
 
 /**
  * Get the `debug` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_debug(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_debug(HtmHandle handle);
 
 /**
  * Report whether the `debug` field on a `ConversionOptionsUpdate` is `Some`.
@@ -2013,7 +2022,7 @@ int32_t htm_conversion_options_update_debug(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_debug(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_debug(HtmHandle handle);
 
 /**
  * Get the `strip_tags` field from a `ConversionOptionsUpdate`.
@@ -2022,7 +2031,7 @@ int32_t htm_conversion_options_update_has_debug(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_strip_tags(HTMAlefHandle handle);
+char *htm_conversion_options_update_strip_tags(HtmHandle handle);
 
 /**
  * Get the `preserve_tags` field from a `ConversionOptionsUpdate`.
@@ -2031,14 +2040,14 @@ char *htm_conversion_options_update_strip_tags(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_preserve_tags(HTMAlefHandle handle);
+char *htm_conversion_options_update_preserve_tags(HtmHandle handle);
 
 /**
  * Get the `skip_images` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_skip_images(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_skip_images(HtmHandle handle);
 
 /**
  * Report whether the `skip_images` field on a `ConversionOptionsUpdate` is `Some`.
@@ -2051,7 +2060,7 @@ int32_t htm_conversion_options_update_skip_images(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_skip_images(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_skip_images(HtmHandle handle);
 
 /**
  * Get the `inline_data_media` field from a `ConversionOptionsUpdate`.
@@ -2060,7 +2069,7 @@ int32_t htm_conversion_options_update_has_skip_images(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_inline_data_media(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_inline_data_media(HtmHandle handle);
 
 /**
  * Get the `hidden_content` field from a `ConversionOptionsUpdate`.
@@ -2069,7 +2078,7 @@ HTMAlefHandle htm_conversion_options_update_inline_data_media(HTMAlefHandle hand
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_hidden_content(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_hidden_content(HtmHandle handle);
 
 /**
  * Get the `url_escape_style` field from a `ConversionOptionsUpdate`.
@@ -2078,7 +2087,7 @@ HTMAlefHandle htm_conversion_options_update_hidden_content(HTMAlefHandle handle)
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_url_escape_style(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_url_escape_style(HtmHandle handle);
 
 /**
  * Get the `link_style` field from a `ConversionOptionsUpdate`.
@@ -2087,7 +2096,7 @@ HTMAlefHandle htm_conversion_options_update_url_escape_style(HTMAlefHandle handl
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_link_style(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_link_style(HtmHandle handle);
 
 /**
  * Get the `output_format` field from a `ConversionOptionsUpdate`.
@@ -2096,14 +2105,14 @@ HTMAlefHandle htm_conversion_options_update_link_style(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_output_format(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_output_format(HtmHandle handle);
 
 /**
  * Get the `include_document_structure` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_include_document_structure(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_include_document_structure(HtmHandle handle);
 
 /**
  * Report whether the `include_document_structure` field on a `ConversionOptionsUpdate` is `Some`.
@@ -2116,14 +2125,14 @@ int32_t htm_conversion_options_update_include_document_structure(HTMAlefHandle h
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_include_document_structure(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_include_document_structure(HtmHandle handle);
 
 /**
  * Get the `extract_images` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_extract_images(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_extract_images(HtmHandle handle);
 
 /**
  * Report whether the `extract_images` field on a `ConversionOptionsUpdate` is `Some`.
@@ -2136,14 +2145,14 @@ int32_t htm_conversion_options_update_extract_images(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_extract_images(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_extract_images(HtmHandle handle);
 
 /**
  * Get the `max_image_size` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint64_t htm_conversion_options_update_max_image_size(HTMAlefHandle handle);
+uint64_t htm_conversion_options_update_max_image_size(HtmHandle handle);
 
 /**
  * Report whether the `max_image_size` field on a `ConversionOptionsUpdate` is `Some`.
@@ -2156,14 +2165,14 @@ uint64_t htm_conversion_options_update_max_image_size(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_max_image_size(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_max_image_size(HtmHandle handle);
 
 /**
  * Get the `max_input_size` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint64_t htm_conversion_options_update_max_input_size(HTMAlefHandle handle);
+uint64_t htm_conversion_options_update_max_input_size(HtmHandle handle);
 
 /**
  * Report whether the `max_input_size` field on a `ConversionOptionsUpdate` is `Some`.
@@ -2176,14 +2185,14 @@ uint64_t htm_conversion_options_update_max_input_size(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_max_input_size(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_max_input_size(HtmHandle handle);
 
 /**
  * Get the `capture_svg` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_capture_svg(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_capture_svg(HtmHandle handle);
 
 /**
  * Report whether the `capture_svg` field on a `ConversionOptionsUpdate` is `Some`.
@@ -2196,14 +2205,14 @@ int32_t htm_conversion_options_update_capture_svg(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_capture_svg(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_capture_svg(HtmHandle handle);
 
 /**
  * Get the `infer_dimensions` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_infer_dimensions(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_infer_dimensions(HtmHandle handle);
 
 /**
  * Report whether the `infer_dimensions` field on a `ConversionOptionsUpdate` is `Some`.
@@ -2216,14 +2225,14 @@ int32_t htm_conversion_options_update_infer_dimensions(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_infer_dimensions(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_infer_dimensions(HtmHandle handle);
 
 /**
  * Get the `max_depth` field from a `ConversionOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uintptr_t htm_conversion_options_update_max_depth(HTMAlefHandle handle);
+uintptr_t htm_conversion_options_update_max_depth(HtmHandle handle);
 
 /**
  * Report whether the `max_depth` field on a `ConversionOptionsUpdate` is `Some`.
@@ -2236,7 +2245,7 @@ uintptr_t htm_conversion_options_update_max_depth(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_conversion_options_update_has_max_depth(HTMAlefHandle handle);
+int32_t htm_conversion_options_update_has_max_depth(HtmHandle handle);
 
 /**
  * Get the `exclude_selectors` field from a `ConversionOptionsUpdate`.
@@ -2245,7 +2254,7 @@ int32_t htm_conversion_options_update_has_max_depth(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_exclude_selectors(HTMAlefHandle handle);
+char *htm_conversion_options_update_exclude_selectors(HtmHandle handle);
 
 /**
  * Get the `data_as_elements` field from a `ConversionOptionsUpdate`.
@@ -2254,7 +2263,7 @@ char *htm_conversion_options_update_exclude_selectors(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_data_as_elements(HTMAlefHandle handle);
+char *htm_conversion_options_update_data_as_elements(HtmHandle handle);
 
 /**
  * Get the `tier_strategy` field from a `ConversionOptionsUpdate`.
@@ -2263,7 +2272,7 @@ char *htm_conversion_options_update_data_as_elements(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_options_update_tier_strategy(HTMAlefHandle handle);
+HtmHandle htm_conversion_options_update_tier_strategy(HtmHandle handle);
 
 /**
  * Get the `base_url` field from a `ConversionOptionsUpdate`.
@@ -2272,7 +2281,7 @@ HTMAlefHandle htm_conversion_options_update_tier_strategy(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_base_url(HTMAlefHandle handle);
+char *htm_conversion_options_update_base_url(HtmHandle handle);
 
 /**
  * Get the `underline_symbol` field from a `ConversionOptionsUpdate`.
@@ -2281,7 +2290,27 @@ char *htm_conversion_options_update_base_url(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_options_update_underline_symbol(HTMAlefHandle handle);
+char *htm_conversion_options_update_underline_symbol(HtmHandle handle);
+
+/**
+ * Get the `preserve_links_in_pre` field from a `ConversionOptionsUpdate`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+int32_t htm_conversion_options_update_preserve_links_in_pre(HtmHandle handle);
+
+/**
+ * Report whether the `preserve_links_in_pre` field on a `ConversionOptionsUpdate` is `Some`.
+ *
+ * `htm_conversion_options_update_preserve_links_in_pre` cannot distinguish a `None` field from a
+ * legitimate zero-valued `Some` at the C ABI boundary -- there is no null representation for a
+ * numeric return, so both collapse to the same sentinel. Call this function first: `1` means
+ * the field getter's return value is meaningful, `0` means the field is absent and the getter's
+ * sentinel must be ignored, `-1` reports an invalid handle (see `htm_last_error_code`).
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+int32_t htm_conversion_options_update_has_preserve_links_in_pre(HtmHandle handle);
 
 /**
  * Create a `ConversionResult` from a JSON string. Returns null on failure.
@@ -2289,7 +2318,7 @@ char *htm_conversion_options_update_underline_symbol(HTMAlefHandle handle);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_conversion_result_free`.
  */
-HTMAlefHandle htm_conversion_result_from_json(const char *json);
+HtmHandle htm_conversion_result_from_json(const char *json);
 
 /**
  * Serialize a `ConversionResult` to a JSON string. Returns null on failure.
@@ -2297,14 +2326,14 @@ HTMAlefHandle htm_conversion_result_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_conversion_result_to_json(HTMAlefHandle handle);
+char *htm_conversion_result_to_json(HtmHandle handle);
 
 /**
  * Free a `ConversionResult` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_conversion_result_free(HTMAlefHandle handle);
+void htm_conversion_result_free(HtmHandle handle);
 
 /**
  * Get the `content` field from a `ConversionResult`.
@@ -2313,7 +2342,7 @@ void htm_conversion_result_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_result_content(HTMAlefHandle handle);
+char *htm_conversion_result_content(HtmHandle handle);
 
 /**
  * Get the `document` field from a `ConversionResult`.
@@ -2322,7 +2351,7 @@ char *htm_conversion_result_content(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_result_document(HTMAlefHandle handle);
+HtmHandle htm_conversion_result_document(HtmHandle handle);
 
 /**
  * Get the `metadata` field from a `ConversionResult`.
@@ -2331,7 +2360,7 @@ HTMAlefHandle htm_conversion_result_document(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_result_metadata(HTMAlefHandle handle);
+HtmHandle htm_conversion_result_metadata(HtmHandle handle);
 
 /**
  * Get the `tables` field from a `ConversionResult`.
@@ -2340,14 +2369,14 @@ HTMAlefHandle htm_conversion_result_metadata(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_result_tables(HTMAlefHandle handle);
+char *htm_conversion_result_tables(HtmHandle handle);
 
 /**
  * Number of elements in the `tables` list. Returns 0 for `None` or an invalid handle.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-uintptr_t htm_conversion_result_tables_len(HTMAlefHandle handle);
+uintptr_t htm_conversion_result_tables_len(HtmHandle handle);
 
 /**
  * Get one element of the `tables` list as an owned `TableData` handle.
@@ -2357,8 +2386,8 @@ uintptr_t htm_conversion_result_tables_len(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_result_tables_get(HTMAlefHandle handle,
-                                               uintptr_t index);
+HtmHandle htm_conversion_result_tables_get(HtmHandle handle,
+                                           uintptr_t index);
 
 /**
  * Get the `warnings` field from a `ConversionResult`.
@@ -2367,14 +2396,14 @@ HTMAlefHandle htm_conversion_result_tables_get(HTMAlefHandle handle,
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_conversion_result_warnings(HTMAlefHandle handle);
+char *htm_conversion_result_warnings(HtmHandle handle);
 
 /**
  * Number of elements in the `warnings` list. Returns 0 for `None` or an invalid handle.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-uintptr_t htm_conversion_result_warnings_len(HTMAlefHandle handle);
+uintptr_t htm_conversion_result_warnings_len(HtmHandle handle);
 
 /**
  * Get one element of the `warnings` list as an owned `ProcessingWarning` handle.
@@ -2384,8 +2413,8 @@ uintptr_t htm_conversion_result_warnings_len(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_conversion_result_warnings_get(HTMAlefHandle handle,
-                                                 uintptr_t index);
+HtmHandle htm_conversion_result_warnings_get(HtmHandle handle,
+                                             uintptr_t index);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -2394,7 +2423,7 @@ HTMAlefHandle htm_conversion_result_warnings_get(HTMAlefHandle handle,
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_document_metadata_free`.
  */
-HTMAlefHandle htm_document_metadata_from_json(const char *json);
+HtmHandle htm_document_metadata_from_json(const char *json);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2404,7 +2433,7 @@ HTMAlefHandle htm_document_metadata_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_document_metadata_to_json(HTMAlefHandle handle);
+char *htm_document_metadata_to_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2413,7 +2442,7 @@ char *htm_document_metadata_to_json(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_document_metadata_free(HTMAlefHandle handle);
+void htm_document_metadata_free(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2424,7 +2453,7 @@ void htm_document_metadata_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_metadata_title(HTMAlefHandle handle);
+char *htm_document_metadata_title(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2435,7 +2464,7 @@ char *htm_document_metadata_title(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_metadata_description(HTMAlefHandle handle);
+char *htm_document_metadata_description(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2446,7 +2475,7 @@ char *htm_document_metadata_description(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_metadata_keywords(HTMAlefHandle handle);
+char *htm_document_metadata_keywords(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2457,7 +2486,7 @@ char *htm_document_metadata_keywords(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_metadata_author(HTMAlefHandle handle);
+char *htm_document_metadata_author(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2468,7 +2497,7 @@ char *htm_document_metadata_author(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_metadata_canonical_url(HTMAlefHandle handle);
+char *htm_document_metadata_canonical_url(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2479,7 +2508,7 @@ char *htm_document_metadata_canonical_url(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_metadata_base_href(HTMAlefHandle handle);
+char *htm_document_metadata_base_href(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2490,7 +2519,7 @@ char *htm_document_metadata_base_href(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_metadata_language(HTMAlefHandle handle);
+char *htm_document_metadata_language(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2501,7 +2530,7 @@ char *htm_document_metadata_language(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_document_metadata_text_direction(HTMAlefHandle handle);
+HtmHandle htm_document_metadata_text_direction(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2512,7 +2541,7 @@ HTMAlefHandle htm_document_metadata_text_direction(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_metadata_open_graph(HTMAlefHandle handle);
+char *htm_document_metadata_open_graph(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2523,7 +2552,7 @@ char *htm_document_metadata_open_graph(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_metadata_twitter_card(HTMAlefHandle handle);
+char *htm_document_metadata_twitter_card(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2534,7 +2563,7 @@ char *htm_document_metadata_twitter_card(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_metadata_meta_tags(HTMAlefHandle handle);
+char *htm_document_metadata_meta_tags(HtmHandle handle);
 #endif
 
 /**
@@ -2543,7 +2572,7 @@ char *htm_document_metadata_meta_tags(HTMAlefHandle handle);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_document_node_free`.
  */
-HTMAlefHandle htm_document_node_from_json(const char *json);
+HtmHandle htm_document_node_from_json(const char *json);
 
 /**
  * Serialize a `DocumentNode` to a JSON string. Returns null on failure.
@@ -2551,14 +2580,14 @@ HTMAlefHandle htm_document_node_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_document_node_to_json(HTMAlefHandle handle);
+char *htm_document_node_to_json(HtmHandle handle);
 
 /**
  * Free a `DocumentNode` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_document_node_free(HTMAlefHandle handle);
+void htm_document_node_free(HtmHandle handle);
 
 /**
  * Get the `id` field from a `DocumentNode`.
@@ -2567,7 +2596,7 @@ void htm_document_node_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_node_id(HTMAlefHandle handle);
+char *htm_document_node_id(HtmHandle handle);
 
 /**
  * Get the `content` field from a `DocumentNode`.
@@ -2576,14 +2605,14 @@ char *htm_document_node_id(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_document_node_content(HTMAlefHandle handle);
+HtmHandle htm_document_node_content(HtmHandle handle);
 
 /**
  * Get the `parent` field from a `DocumentNode`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint32_t htm_document_node_parent(HTMAlefHandle handle);
+uint32_t htm_document_node_parent(HtmHandle handle);
 
 /**
  * Report whether the `parent` field on a `DocumentNode` is `Some`.
@@ -2596,7 +2625,7 @@ uint32_t htm_document_node_parent(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_document_node_has_parent(HTMAlefHandle handle);
+int32_t htm_document_node_has_parent(HtmHandle handle);
 
 /**
  * Get the `children` field from a `DocumentNode`.
@@ -2605,7 +2634,7 @@ int32_t htm_document_node_has_parent(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_node_children(HTMAlefHandle handle);
+char *htm_document_node_children(HtmHandle handle);
 
 /**
  * Get the `annotations` field from a `DocumentNode`.
@@ -2614,14 +2643,14 @@ char *htm_document_node_children(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_node_annotations(HTMAlefHandle handle);
+char *htm_document_node_annotations(HtmHandle handle);
 
 /**
  * Number of elements in the `annotations` list. Returns 0 for `None` or an invalid handle.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-uintptr_t htm_document_node_annotations_len(HTMAlefHandle handle);
+uintptr_t htm_document_node_annotations_len(HtmHandle handle);
 
 /**
  * Get one element of the `annotations` list as an owned `TextAnnotation` handle.
@@ -2631,8 +2660,8 @@ uintptr_t htm_document_node_annotations_len(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_document_node_annotations_get(HTMAlefHandle handle,
-                                                uintptr_t index);
+HtmHandle htm_document_node_annotations_get(HtmHandle handle,
+                                            uintptr_t index);
 
 /**
  * Get the `attributes` field from a `DocumentNode`.
@@ -2641,7 +2670,7 @@ HTMAlefHandle htm_document_node_annotations_get(HTMAlefHandle handle,
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_node_attributes(HTMAlefHandle handle);
+char *htm_document_node_attributes(HtmHandle handle);
 
 /**
  * Create a `DocumentStructure` from a JSON string. Returns null on failure.
@@ -2649,7 +2678,7 @@ char *htm_document_node_attributes(HTMAlefHandle handle);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_document_structure_free`.
  */
-HTMAlefHandle htm_document_structure_from_json(const char *json);
+HtmHandle htm_document_structure_from_json(const char *json);
 
 /**
  * Serialize a `DocumentStructure` to a JSON string. Returns null on failure.
@@ -2657,14 +2686,14 @@ HTMAlefHandle htm_document_structure_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_document_structure_to_json(HTMAlefHandle handle);
+char *htm_document_structure_to_json(HtmHandle handle);
 
 /**
  * Free a `DocumentStructure` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_document_structure_free(HTMAlefHandle handle);
+void htm_document_structure_free(HtmHandle handle);
 
 /**
  * Get the `nodes` field from a `DocumentStructure`.
@@ -2673,14 +2702,14 @@ void htm_document_structure_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_structure_nodes(HTMAlefHandle handle);
+char *htm_document_structure_nodes(HtmHandle handle);
 
 /**
  * Number of elements in the `nodes` list. Returns 0 for `None` or an invalid handle.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-uintptr_t htm_document_structure_nodes_len(HTMAlefHandle handle);
+uintptr_t htm_document_structure_nodes_len(HtmHandle handle);
 
 /**
  * Get one element of the `nodes` list as an owned `DocumentNode` handle.
@@ -2690,8 +2719,8 @@ uintptr_t htm_document_structure_nodes_len(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_document_structure_nodes_get(HTMAlefHandle handle,
-                                               uintptr_t index);
+HtmHandle htm_document_structure_nodes_get(HtmHandle handle,
+                                           uintptr_t index);
 
 /**
  * Get the `source_format` field from a `DocumentStructure`.
@@ -2700,7 +2729,7 @@ HTMAlefHandle htm_document_structure_nodes_get(HTMAlefHandle handle,
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_document_structure_source_format(HTMAlefHandle handle);
+char *htm_document_structure_source_format(HtmHandle handle);
 
 /**
  * Create a `GridCell` from a JSON string. Returns null on failure.
@@ -2708,7 +2737,7 @@ char *htm_document_structure_source_format(HTMAlefHandle handle);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_grid_cell_free`.
  */
-HTMAlefHandle htm_grid_cell_from_json(const char *json);
+HtmHandle htm_grid_cell_from_json(const char *json);
 
 /**
  * Serialize a `GridCell` to a JSON string. Returns null on failure.
@@ -2716,14 +2745,14 @@ HTMAlefHandle htm_grid_cell_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_grid_cell_to_json(HTMAlefHandle handle);
+char *htm_grid_cell_to_json(HtmHandle handle);
 
 /**
  * Free a `GridCell` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_grid_cell_free(HTMAlefHandle handle);
+void htm_grid_cell_free(HtmHandle handle);
 
 /**
  * Get the `content` field from a `GridCell`.
@@ -2732,49 +2761,49 @@ void htm_grid_cell_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_grid_cell_content(HTMAlefHandle handle);
+char *htm_grid_cell_content(HtmHandle handle);
 
 /**
  * Get the `row` field from a `GridCell`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint32_t htm_grid_cell_row(HTMAlefHandle handle);
+uint32_t htm_grid_cell_row(HtmHandle handle);
 
 /**
  * Get the `col` field from a `GridCell`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint32_t htm_grid_cell_col(HTMAlefHandle handle);
+uint32_t htm_grid_cell_col(HtmHandle handle);
 
 /**
  * Get the `row_span` field from a `GridCell`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint32_t htm_grid_cell_row_span(HTMAlefHandle handle);
+uint32_t htm_grid_cell_row_span(HtmHandle handle);
 
 /**
  * Get the `col_span` field from a `GridCell`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint32_t htm_grid_cell_col_span(HTMAlefHandle handle);
+uint32_t htm_grid_cell_col_span(HtmHandle handle);
 
 /**
  * Get the `is_header` field from a `GridCell`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_grid_cell_is_header(HTMAlefHandle handle);
+int32_t htm_grid_cell_is_header(HtmHandle handle);
 
 /**
  * Get the `inferred_header` field from a `GridCell`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_grid_cell_inferred_header(HTMAlefHandle handle);
+int32_t htm_grid_cell_inferred_header(HtmHandle handle);
 
 /**
  * Get the `text` field from a `GridCell`.
@@ -2783,7 +2812,7 @@ int32_t htm_grid_cell_inferred_header(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_grid_cell_text(HTMAlefHandle handle);
+char *htm_grid_cell_text(HtmHandle handle);
 
 /**
  * Get the `annotations` field from a `GridCell`.
@@ -2792,14 +2821,14 @@ char *htm_grid_cell_text(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_grid_cell_annotations(HTMAlefHandle handle);
+char *htm_grid_cell_annotations(HtmHandle handle);
 
 /**
  * Number of elements in the `annotations` list. Returns 0 for `None` or an invalid handle.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-uintptr_t htm_grid_cell_annotations_len(HTMAlefHandle handle);
+uintptr_t htm_grid_cell_annotations_len(HtmHandle handle);
 
 /**
  * Get one element of the `annotations` list as an owned `TextAnnotation` handle.
@@ -2809,8 +2838,8 @@ uintptr_t htm_grid_cell_annotations_len(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_grid_cell_annotations_get(HTMAlefHandle handle,
-                                            uintptr_t index);
+HtmHandle htm_grid_cell_annotations_get(HtmHandle handle,
+                                        uintptr_t index);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -2819,7 +2848,7 @@ HTMAlefHandle htm_grid_cell_annotations_get(HTMAlefHandle handle,
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_header_metadata_free`.
  */
-HTMAlefHandle htm_header_metadata_from_json(const char *json);
+HtmHandle htm_header_metadata_from_json(const char *json);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2829,7 +2858,7 @@ HTMAlefHandle htm_header_metadata_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_header_metadata_to_json(HTMAlefHandle handle);
+char *htm_header_metadata_to_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2838,7 +2867,7 @@ char *htm_header_metadata_to_json(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_header_metadata_free(HTMAlefHandle handle);
+void htm_header_metadata_free(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2847,7 +2876,7 @@ void htm_header_metadata_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint8_t htm_header_metadata_level(HTMAlefHandle handle);
+uint8_t htm_header_metadata_level(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2858,7 +2887,7 @@ uint8_t htm_header_metadata_level(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_header_metadata_text(HTMAlefHandle handle);
+char *htm_header_metadata_text(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2869,7 +2898,7 @@ char *htm_header_metadata_text(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_header_metadata_id(HTMAlefHandle handle);
+char *htm_header_metadata_id(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2878,7 +2907,7 @@ char *htm_header_metadata_id(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uintptr_t htm_header_metadata_depth(HTMAlefHandle handle);
+uintptr_t htm_header_metadata_depth(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2887,7 +2916,7 @@ uintptr_t htm_header_metadata_depth(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uintptr_t htm_header_metadata_html_offset(HTMAlefHandle handle);
+uintptr_t htm_header_metadata_html_offset(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2916,7 +2945,7 @@ uintptr_t htm_header_metadata_html_offset(HTMAlefHandle handle);
  * assert!(!invalid.is_valid());
  * \endcode
  */
-int32_t htm_header_metadata_is_valid(HTMAlefHandle this_);
+int32_t htm_header_metadata_is_valid(HtmHandle this_);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2926,7 +2955,7 @@ int32_t htm_header_metadata_is_valid(HTMAlefHandle this_);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_html_metadata_free`.
  */
-HTMAlefHandle htm_html_metadata_from_json(const char *json);
+HtmHandle htm_html_metadata_from_json(const char *json);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2936,7 +2965,7 @@ HTMAlefHandle htm_html_metadata_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_html_metadata_to_json(HTMAlefHandle handle);
+char *htm_html_metadata_to_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2945,7 +2974,7 @@ char *htm_html_metadata_to_json(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_html_metadata_free(HTMAlefHandle handle);
+void htm_html_metadata_free(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2956,7 +2985,7 @@ void htm_html_metadata_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_html_metadata_document(HTMAlefHandle handle);
+HtmHandle htm_html_metadata_document(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -2967,7 +2996,7 @@ HTMAlefHandle htm_html_metadata_document(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_html_metadata_headers(HTMAlefHandle handle);
+char *htm_html_metadata_headers(HtmHandle handle);
 #endif
 
 /**
@@ -2975,7 +3004,7 @@ char *htm_html_metadata_headers(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-uintptr_t htm_html_metadata_headers_len(HTMAlefHandle handle);
+uintptr_t htm_html_metadata_headers_len(HtmHandle handle);
 
 /**
  * Get one element of the `headers` list as an owned `HeaderMetadata` handle.
@@ -2985,8 +3014,8 @@ uintptr_t htm_html_metadata_headers_len(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_html_metadata_headers_get(HTMAlefHandle handle,
-                                            uintptr_t index);
+HtmHandle htm_html_metadata_headers_get(HtmHandle handle,
+                                        uintptr_t index);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -2996,7 +3025,7 @@ HTMAlefHandle htm_html_metadata_headers_get(HTMAlefHandle handle,
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_html_metadata_links(HTMAlefHandle handle);
+char *htm_html_metadata_links(HtmHandle handle);
 #endif
 
 /**
@@ -3004,7 +3033,7 @@ char *htm_html_metadata_links(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-uintptr_t htm_html_metadata_links_len(HTMAlefHandle handle);
+uintptr_t htm_html_metadata_links_len(HtmHandle handle);
 
 /**
  * Get one element of the `links` list as an owned `LinkMetadata` handle.
@@ -3014,8 +3043,8 @@ uintptr_t htm_html_metadata_links_len(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_html_metadata_links_get(HTMAlefHandle handle,
-                                          uintptr_t index);
+HtmHandle htm_html_metadata_links_get(HtmHandle handle,
+                                      uintptr_t index);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -3025,7 +3054,7 @@ HTMAlefHandle htm_html_metadata_links_get(HTMAlefHandle handle,
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_html_metadata_images(HTMAlefHandle handle);
+char *htm_html_metadata_images(HtmHandle handle);
 #endif
 
 /**
@@ -3033,7 +3062,7 @@ char *htm_html_metadata_images(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-uintptr_t htm_html_metadata_images_len(HTMAlefHandle handle);
+uintptr_t htm_html_metadata_images_len(HtmHandle handle);
 
 /**
  * Get one element of the `images` list as an owned `ImageMetadata` handle.
@@ -3043,8 +3072,8 @@ uintptr_t htm_html_metadata_images_len(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_html_metadata_images_get(HTMAlefHandle handle,
-                                           uintptr_t index);
+HtmHandle htm_html_metadata_images_get(HtmHandle handle,
+                                       uintptr_t index);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -3054,7 +3083,7 @@ HTMAlefHandle htm_html_metadata_images_get(HTMAlefHandle handle,
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_html_metadata_structured_data(HTMAlefHandle handle);
+char *htm_html_metadata_structured_data(HtmHandle handle);
 #endif
 
 /**
@@ -3062,7 +3091,7 @@ char *htm_html_metadata_structured_data(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-uintptr_t htm_html_metadata_structured_data_len(HTMAlefHandle handle);
+uintptr_t htm_html_metadata_structured_data_len(HtmHandle handle);
 
 /**
  * Get one element of the `structured_data` list as an owned `StructuredData` handle.
@@ -3072,8 +3101,8 @@ uintptr_t htm_html_metadata_structured_data_len(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_html_metadata_structured_data_get(HTMAlefHandle handle,
-                                                    uintptr_t index);
+HtmHandle htm_html_metadata_structured_data_get(HtmHandle handle,
+                                                uintptr_t index);
 
 /**
  * Create a `ImageDimensions` from a JSON string. Returns null on failure.
@@ -3081,7 +3110,7 @@ HTMAlefHandle htm_html_metadata_structured_data_get(HTMAlefHandle handle,
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_image_dimensions_free`.
  */
-HTMAlefHandle htm_image_dimensions_from_json(const char *json);
+HtmHandle htm_image_dimensions_from_json(const char *json);
 
 /**
  * Serialize a `ImageDimensions` to a JSON string. Returns null on failure.
@@ -3089,28 +3118,28 @@ HTMAlefHandle htm_image_dimensions_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_image_dimensions_to_json(HTMAlefHandle handle);
+char *htm_image_dimensions_to_json(HtmHandle handle);
 
 /**
  * Free a `ImageDimensions` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_image_dimensions_free(HTMAlefHandle handle);
+void htm_image_dimensions_free(HtmHandle handle);
 
 /**
  * Get the `width` field from a `ImageDimensions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint32_t htm_image_dimensions_width(HTMAlefHandle handle);
+uint32_t htm_image_dimensions_width(HtmHandle handle);
 
 /**
  * Get the `height` field from a `ImageDimensions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint32_t htm_image_dimensions_height(HTMAlefHandle handle);
+uint32_t htm_image_dimensions_height(HtmHandle handle);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -3119,7 +3148,7 @@ uint32_t htm_image_dimensions_height(HTMAlefHandle handle);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_image_metadata_free`.
  */
-HTMAlefHandle htm_image_metadata_from_json(const char *json);
+HtmHandle htm_image_metadata_from_json(const char *json);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3129,7 +3158,7 @@ HTMAlefHandle htm_image_metadata_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_image_metadata_to_json(HTMAlefHandle handle);
+char *htm_image_metadata_to_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3138,7 +3167,7 @@ char *htm_image_metadata_to_json(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_image_metadata_free(HTMAlefHandle handle);
+void htm_image_metadata_free(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3149,7 +3178,7 @@ void htm_image_metadata_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_image_metadata_src(HTMAlefHandle handle);
+char *htm_image_metadata_src(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3160,7 +3189,7 @@ char *htm_image_metadata_src(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_image_metadata_alt(HTMAlefHandle handle);
+char *htm_image_metadata_alt(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3171,7 +3200,7 @@ char *htm_image_metadata_alt(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_image_metadata_title(HTMAlefHandle handle);
+char *htm_image_metadata_title(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3182,7 +3211,7 @@ char *htm_image_metadata_title(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_image_metadata_dimensions(HTMAlefHandle handle);
+HtmHandle htm_image_metadata_dimensions(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3193,7 +3222,7 @@ HTMAlefHandle htm_image_metadata_dimensions(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_image_metadata_image_type(HTMAlefHandle handle);
+HtmHandle htm_image_metadata_image_type(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3204,7 +3233,7 @@ HTMAlefHandle htm_image_metadata_image_type(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_image_metadata_attributes(HTMAlefHandle handle);
+char *htm_image_metadata_attributes(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3214,7 +3243,7 @@ char *htm_image_metadata_attributes(HTMAlefHandle handle);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_link_metadata_free`.
  */
-HTMAlefHandle htm_link_metadata_from_json(const char *json);
+HtmHandle htm_link_metadata_from_json(const char *json);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3224,7 +3253,7 @@ HTMAlefHandle htm_link_metadata_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_link_metadata_to_json(HTMAlefHandle handle);
+char *htm_link_metadata_to_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3233,7 +3262,7 @@ char *htm_link_metadata_to_json(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_link_metadata_free(HTMAlefHandle handle);
+void htm_link_metadata_free(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3244,7 +3273,7 @@ void htm_link_metadata_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_link_metadata_href(HTMAlefHandle handle);
+char *htm_link_metadata_href(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3255,7 +3284,7 @@ char *htm_link_metadata_href(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_link_metadata_text(HTMAlefHandle handle);
+char *htm_link_metadata_text(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3266,7 +3295,7 @@ char *htm_link_metadata_text(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_link_metadata_title(HTMAlefHandle handle);
+char *htm_link_metadata_title(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3277,7 +3306,7 @@ char *htm_link_metadata_title(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_link_metadata_link_type(HTMAlefHandle handle);
+HtmHandle htm_link_metadata_link_type(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3288,7 +3317,7 @@ HTMAlefHandle htm_link_metadata_link_type(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_link_metadata_rel(HTMAlefHandle handle);
+char *htm_link_metadata_rel(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3299,7 +3328,7 @@ char *htm_link_metadata_rel(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_link_metadata_attributes(HTMAlefHandle handle);
+char *htm_link_metadata_attributes(HtmHandle handle);
 #endif
 
 /**
@@ -3308,7 +3337,7 @@ char *htm_link_metadata_attributes(HTMAlefHandle handle);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_metadata_entry_free`.
  */
-HTMAlefHandle htm_metadata_entry_from_json(const char *json);
+HtmHandle htm_metadata_entry_from_json(const char *json);
 
 /**
  * Serialize a `MetadataEntry` to a JSON string. Returns null on failure.
@@ -3316,14 +3345,14 @@ HTMAlefHandle htm_metadata_entry_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_metadata_entry_to_json(HTMAlefHandle handle);
+char *htm_metadata_entry_to_json(HtmHandle handle);
 
 /**
  * Free a `MetadataEntry` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_metadata_entry_free(HTMAlefHandle handle);
+void htm_metadata_entry_free(HtmHandle handle);
 
 /**
  * Get the `key` field from a `MetadataEntry`.
@@ -3332,7 +3361,7 @@ void htm_metadata_entry_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_metadata_entry_key(HTMAlefHandle handle);
+char *htm_metadata_entry_key(HtmHandle handle);
 
 /**
  * Get the `value` field from a `MetadataEntry`.
@@ -3341,7 +3370,7 @@ char *htm_metadata_entry_key(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_metadata_entry_value(HTMAlefHandle handle);
+char *htm_metadata_entry_value(HtmHandle handle);
 
 #if defined(HTM_FEATURE_VISITOR)
 /**
@@ -3350,7 +3379,7 @@ char *htm_metadata_entry_value(HTMAlefHandle handle);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_node_context_free`.
  */
-HTMAlefHandle htm_node_context_from_json(const char *json);
+HtmHandle htm_node_context_from_json(const char *json);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -3360,7 +3389,7 @@ HTMAlefHandle htm_node_context_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_node_context_to_json(HTMAlefHandle handle);
+char *htm_node_context_to_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -3369,7 +3398,7 @@ char *htm_node_context_to_json(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_node_context_free(HTMAlefHandle handle);
+void htm_node_context_free(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -3380,7 +3409,7 @@ void htm_node_context_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_node_context_node_type(HTMAlefHandle handle);
+HtmHandle htm_node_context_node_type(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -3391,7 +3420,7 @@ HTMAlefHandle htm_node_context_node_type(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_node_context_tag_name(HTMAlefHandle handle);
+char *htm_node_context_tag_name(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -3400,7 +3429,7 @@ char *htm_node_context_tag_name(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uintptr_t htm_node_context_depth(HTMAlefHandle handle);
+uintptr_t htm_node_context_depth(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -3409,7 +3438,7 @@ uintptr_t htm_node_context_depth(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uintptr_t htm_node_context_index_in_parent(HTMAlefHandle handle);
+uintptr_t htm_node_context_index_in_parent(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -3420,7 +3449,7 @@ uintptr_t htm_node_context_index_in_parent(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_node_context_parent_tag(HTMAlefHandle handle);
+char *htm_node_context_parent_tag(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -3429,7 +3458,7 @@ char *htm_node_context_parent_tag(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_node_context_is_inline(HTMAlefHandle handle);
+int32_t htm_node_context_is_inline(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -3442,7 +3471,7 @@ int32_t htm_node_context_is_inline(HTMAlefHandle handle);
  * \note SAFETY: Caller must ensure all pointer arguments are valid or null. Returned pointers must be
  * freed with the appropriate free function.
  */
-char *htm_node_context_attributes(HTMAlefHandle this_);
+char *htm_node_context_attributes(HtmHandle this_);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -3453,13 +3482,13 @@ char *htm_node_context_attributes(HTMAlefHandle this_);
  * \note SAFETY: Caller must ensure all pointer arguments are valid or null. Returned pointers must be
  * freed with the appropriate free function.
  */
-HTMAlefHandle htm_node_context_with_owned_attributes(int32_t node_type,
-                                                     const char *tag_name,
-                                                     const char *attributes,
-                                                     uintptr_t depth,
-                                                     uintptr_t index_in_parent,
-                                                     const char *parent_tag,
-                                                     int32_t is_inline);
+HtmHandle htm_node_context_with_owned_attributes(int32_t node_type,
+                                                 const char *tag_name,
+                                                 const char *attributes,
+                                                 uintptr_t depth,
+                                                 uintptr_t index_in_parent,
+                                                 const char *parent_tag,
+                                                 int32_t is_inline);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -3468,7 +3497,7 @@ HTMAlefHandle htm_node_context_with_owned_attributes(int32_t node_type,
  * \note SAFETY: Caller must ensure all pointer arguments are valid or null. Returned pointers must be
  * freed with the appropriate free function.
  */
-HTMAlefHandle htm_node_context_into_owned(HTMAlefHandle this_);
+HtmHandle htm_node_context_into_owned(HtmHandle this_);
 #endif
 
 /**
@@ -3477,7 +3506,7 @@ HTMAlefHandle htm_node_context_into_owned(HTMAlefHandle this_);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_preprocessing_options_free`.
  */
-HTMAlefHandle htm_preprocessing_options_from_json(const char *json);
+HtmHandle htm_preprocessing_options_from_json(const char *json);
 
 /**
  * Serialize a `PreprocessingOptions` to a JSON string. Returns null on failure.
@@ -3485,21 +3514,21 @@ HTMAlefHandle htm_preprocessing_options_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_preprocessing_options_to_json(HTMAlefHandle handle);
+char *htm_preprocessing_options_to_json(HtmHandle handle);
 
 /**
  * Free a `PreprocessingOptions` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_preprocessing_options_free(HTMAlefHandle handle);
+void htm_preprocessing_options_free(HtmHandle handle);
 
 /**
  * Get the `enabled` field from a `PreprocessingOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_preprocessing_options_enabled(HTMAlefHandle handle);
+int32_t htm_preprocessing_options_enabled(HtmHandle handle);
 
 /**
  * Get the `preset` field from a `PreprocessingOptions`.
@@ -3508,27 +3537,27 @@ int32_t htm_preprocessing_options_enabled(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_preprocessing_options_preset(HTMAlefHandle handle);
+HtmHandle htm_preprocessing_options_preset(HtmHandle handle);
 
 /**
  * Get the `remove_navigation` field from a `PreprocessingOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_preprocessing_options_remove_navigation(HTMAlefHandle handle);
+int32_t htm_preprocessing_options_remove_navigation(HtmHandle handle);
 
 /**
  * Get the `remove_forms` field from a `PreprocessingOptions`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_preprocessing_options_remove_forms(HTMAlefHandle handle);
+int32_t htm_preprocessing_options_remove_forms(HtmHandle handle);
 
 /**
  * \note SAFETY: Caller must ensure all pointer arguments are valid or null. Returned pointers must be
  * freed with the appropriate free function.
  */
-HTMAlefHandle htm_preprocessing_options_default(void);
+HtmHandle htm_preprocessing_options_default(void);
 
 /**
  * Create a `PreprocessingOptionsUpdate` from a JSON string. Returns null on failure.
@@ -3536,21 +3565,21 @@ HTMAlefHandle htm_preprocessing_options_default(void);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_preprocessing_options_update_free`.
  */
-HTMAlefHandle htm_preprocessing_options_update_from_json(const char *json);
+HtmHandle htm_preprocessing_options_update_from_json(const char *json);
 
 /**
  * Free a `PreprocessingOptionsUpdate` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_preprocessing_options_update_free(HTMAlefHandle handle);
+void htm_preprocessing_options_update_free(HtmHandle handle);
 
 /**
  * Get the `enabled` field from a `PreprocessingOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_preprocessing_options_update_enabled(HTMAlefHandle handle);
+int32_t htm_preprocessing_options_update_enabled(HtmHandle handle);
 
 /**
  * Report whether the `enabled` field on a `PreprocessingOptionsUpdate` is `Some`.
@@ -3563,7 +3592,7 @@ int32_t htm_preprocessing_options_update_enabled(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_preprocessing_options_update_has_enabled(HTMAlefHandle handle);
+int32_t htm_preprocessing_options_update_has_enabled(HtmHandle handle);
 
 /**
  * Get the `preset` field from a `PreprocessingOptionsUpdate`.
@@ -3572,14 +3601,14 @@ int32_t htm_preprocessing_options_update_has_enabled(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_preprocessing_options_update_preset(HTMAlefHandle handle);
+HtmHandle htm_preprocessing_options_update_preset(HtmHandle handle);
 
 /**
  * Get the `remove_navigation` field from a `PreprocessingOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_preprocessing_options_update_remove_navigation(HTMAlefHandle handle);
+int32_t htm_preprocessing_options_update_remove_navigation(HtmHandle handle);
 
 /**
  * Report whether the `remove_navigation` field on a `PreprocessingOptionsUpdate` is `Some`.
@@ -3592,14 +3621,14 @@ int32_t htm_preprocessing_options_update_remove_navigation(HTMAlefHandle handle)
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_preprocessing_options_update_has_remove_navigation(HTMAlefHandle handle);
+int32_t htm_preprocessing_options_update_has_remove_navigation(HtmHandle handle);
 
 /**
  * Get the `remove_forms` field from a `PreprocessingOptionsUpdate`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_preprocessing_options_update_remove_forms(HTMAlefHandle handle);
+int32_t htm_preprocessing_options_update_remove_forms(HtmHandle handle);
 
 /**
  * Report whether the `remove_forms` field on a `PreprocessingOptionsUpdate` is `Some`.
@@ -3612,7 +3641,7 @@ int32_t htm_preprocessing_options_update_remove_forms(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-int32_t htm_preprocessing_options_update_has_remove_forms(HTMAlefHandle handle);
+int32_t htm_preprocessing_options_update_has_remove_forms(HtmHandle handle);
 
 /**
  * Create a `ProcessingWarning` from a JSON string. Returns null on failure.
@@ -3620,7 +3649,7 @@ int32_t htm_preprocessing_options_update_has_remove_forms(HTMAlefHandle handle);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_processing_warning_free`.
  */
-HTMAlefHandle htm_processing_warning_from_json(const char *json);
+HtmHandle htm_processing_warning_from_json(const char *json);
 
 /**
  * Serialize a `ProcessingWarning` to a JSON string. Returns null on failure.
@@ -3628,14 +3657,14 @@ HTMAlefHandle htm_processing_warning_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_processing_warning_to_json(HTMAlefHandle handle);
+char *htm_processing_warning_to_json(HtmHandle handle);
 
 /**
  * Free a `ProcessingWarning` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_processing_warning_free(HTMAlefHandle handle);
+void htm_processing_warning_free(HtmHandle handle);
 
 /**
  * Get the `message` field from a `ProcessingWarning`.
@@ -3644,7 +3673,7 @@ void htm_processing_warning_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_processing_warning_message(HTMAlefHandle handle);
+char *htm_processing_warning_message(HtmHandle handle);
 
 /**
  * Get the `kind` field from a `ProcessingWarning`.
@@ -3653,7 +3682,7 @@ char *htm_processing_warning_message(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_processing_warning_kind(HTMAlefHandle handle);
+HtmHandle htm_processing_warning_kind(HtmHandle handle);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -3662,7 +3691,7 @@ HTMAlefHandle htm_processing_warning_kind(HTMAlefHandle handle);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_structured_data_free`.
  */
-HTMAlefHandle htm_structured_data_from_json(const char *json);
+HtmHandle htm_structured_data_from_json(const char *json);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3672,7 +3701,7 @@ HTMAlefHandle htm_structured_data_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_structured_data_to_json(HTMAlefHandle handle);
+char *htm_structured_data_to_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3681,7 +3710,7 @@ char *htm_structured_data_to_json(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_structured_data_free(HTMAlefHandle handle);
+void htm_structured_data_free(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3692,7 +3721,7 @@ void htm_structured_data_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_structured_data_data_type(HTMAlefHandle handle);
+HtmHandle htm_structured_data_data_type(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3703,7 +3732,7 @@ HTMAlefHandle htm_structured_data_data_type(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_structured_data_raw_json(HTMAlefHandle handle);
+char *htm_structured_data_raw_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -3714,7 +3743,7 @@ char *htm_structured_data_raw_json(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_structured_data_schema_type(HTMAlefHandle handle);
+char *htm_structured_data_schema_type(HtmHandle handle);
 #endif
 
 /**
@@ -3723,7 +3752,7 @@ char *htm_structured_data_schema_type(HTMAlefHandle handle);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_table_data_free`.
  */
-HTMAlefHandle htm_table_data_from_json(const char *json);
+HtmHandle htm_table_data_from_json(const char *json);
 
 /**
  * Serialize a `TableData` to a JSON string. Returns null on failure.
@@ -3731,14 +3760,14 @@ HTMAlefHandle htm_table_data_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_table_data_to_json(HTMAlefHandle handle);
+char *htm_table_data_to_json(HtmHandle handle);
 
 /**
  * Free a `TableData` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_table_data_free(HTMAlefHandle handle);
+void htm_table_data_free(HtmHandle handle);
 
 /**
  * Get the `grid` field from a `TableData`.
@@ -3747,7 +3776,7 @@ void htm_table_data_free(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_table_data_grid(HTMAlefHandle handle);
+HtmHandle htm_table_data_grid(HtmHandle handle);
 
 /**
  * Get the `markdown` field from a `TableData`.
@@ -3756,7 +3785,7 @@ HTMAlefHandle htm_table_data_grid(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_table_data_markdown(HTMAlefHandle handle);
+char *htm_table_data_markdown(HtmHandle handle);
 
 /**
  * Create a `TableGrid` from a JSON string. Returns null on failure.
@@ -3764,7 +3793,7 @@ char *htm_table_data_markdown(HTMAlefHandle handle);
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_table_grid_free`.
  */
-HTMAlefHandle htm_table_grid_from_json(const char *json);
+HtmHandle htm_table_grid_from_json(const char *json);
 
 /**
  * Serialize a `TableGrid` to a JSON string. Returns null on failure.
@@ -3772,28 +3801,28 @@ HTMAlefHandle htm_table_grid_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_table_grid_to_json(HTMAlefHandle handle);
+char *htm_table_grid_to_json(HtmHandle handle);
 
 /**
  * Free a `TableGrid` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_table_grid_free(HTMAlefHandle handle);
+void htm_table_grid_free(HtmHandle handle);
 
 /**
  * Get the `rows` field from a `TableGrid`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint32_t htm_table_grid_rows(HTMAlefHandle handle);
+uint32_t htm_table_grid_rows(HtmHandle handle);
 
 /**
  * Get the `cols` field from a `TableGrid`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint32_t htm_table_grid_cols(HTMAlefHandle handle);
+uint32_t htm_table_grid_cols(HtmHandle handle);
 
 /**
  * Get the `cells` field from a `TableGrid`.
@@ -3802,14 +3831,14 @@ uint32_t htm_table_grid_cols(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_table_grid_cells(HTMAlefHandle handle);
+char *htm_table_grid_cells(HtmHandle handle);
 
 /**
  * Number of elements in the `cells` list. Returns 0 for `None` or an invalid handle.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-uintptr_t htm_table_grid_cells_len(HTMAlefHandle handle);
+uintptr_t htm_table_grid_cells_len(HtmHandle handle);
 
 /**
  * Get one element of the `cells` list as an owned `GridCell` handle.
@@ -3819,8 +3848,8 @@ uintptr_t htm_table_grid_cells_len(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_table_grid_cells_get(HTMAlefHandle handle,
-                                       uintptr_t index);
+HtmHandle htm_table_grid_cells_get(HtmHandle handle,
+                                   uintptr_t index);
 
 /**
  * Get the `caption` field from a `TableGrid`.
@@ -3829,7 +3858,7 @@ HTMAlefHandle htm_table_grid_cells_get(HTMAlefHandle handle,
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_table_grid_caption(HTMAlefHandle handle);
+char *htm_table_grid_caption(HtmHandle handle);
 
 /**
  * Get the `caption_annotations` field from a `TableGrid`.
@@ -3838,14 +3867,14 @@ char *htm_table_grid_caption(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-char *htm_table_grid_caption_annotations(HTMAlefHandle handle);
+char *htm_table_grid_caption_annotations(HtmHandle handle);
 
 /**
  * Number of elements in the `caption_annotations` list. Returns 0 for `None` or an invalid handle.
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-uintptr_t htm_table_grid_caption_annotations_len(HTMAlefHandle handle);
+uintptr_t htm_table_grid_caption_annotations_len(HtmHandle handle);
 
 /**
  * Get one element of the `caption_annotations` list as an owned `TextAnnotation` handle.
@@ -3855,8 +3884,8 @@ uintptr_t htm_table_grid_caption_annotations_len(HTMAlefHandle handle);
  * # Safety
  * `handle` must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_table_grid_caption_annotations_get(HTMAlefHandle handle,
-                                                     uintptr_t index);
+HtmHandle htm_table_grid_caption_annotations_get(HtmHandle handle,
+                                                 uintptr_t index);
 
 /**
  * Create a `TextAnnotation` from a JSON string. Returns null on failure.
@@ -3864,7 +3893,7 @@ HTMAlefHandle htm_table_grid_caption_annotations_get(HTMAlefHandle handle,
  * JSON string must be valid UTF-8 and null-terminated.
  * Returned handle must be freed with `htm_text_annotation_free`.
  */
-HTMAlefHandle htm_text_annotation_from_json(const char *json);
+HtmHandle htm_text_annotation_from_json(const char *json);
 
 /**
  * Serialize a `TextAnnotation` to a JSON string. Returns null on failure.
@@ -3872,28 +3901,28 @@ HTMAlefHandle htm_text_annotation_from_json(const char *json);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_text_annotation_to_json(HTMAlefHandle handle);
+char *htm_text_annotation_to_json(HtmHandle handle);
 
 /**
  * Free a `TextAnnotation` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_text_annotation_free(HTMAlefHandle handle);
+void htm_text_annotation_free(HtmHandle handle);
 
 /**
  * Get the `start` field from a `TextAnnotation`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint32_t htm_text_annotation_start(HTMAlefHandle handle);
+uint32_t htm_text_annotation_start(HtmHandle handle);
 
 /**
  * Get the `end` field from a `TextAnnotation`.
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-uint32_t htm_text_annotation_end(HTMAlefHandle handle);
+uint32_t htm_text_annotation_end(HtmHandle handle);
 
 /**
  * Get the `kind` field from a `TextAnnotation`.
@@ -3902,7 +3931,7 @@ uint32_t htm_text_annotation_end(HTMAlefHandle handle);
  * # Safety
  * Pointer must be a valid handle returned by this library.
  */
-HTMAlefHandle htm_text_annotation_kind(HTMAlefHandle handle);
+HtmHandle htm_text_annotation_kind(HtmHandle handle);
 
 #if defined(HTM_FEATURE_VISITOR)
 /**
@@ -3910,7 +3939,7 @@ HTMAlefHandle htm_text_annotation_kind(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_visitor_handle_free(HTMAlefHandle handle);
+void htm_visitor_handle_free(HtmHandle handle);
 #endif
 
 /**
@@ -4248,7 +4277,7 @@ int32_t htm_whitespace_mode_from_str(const char *name);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_annotation_kind_free(HTMAlefHandle handle);
+void htm_annotation_kind_free(HtmHandle handle);
 
 /**
  * Serialize a `AnnotationKind` to a JSON string. Returns null on failure.
@@ -4256,7 +4285,7 @@ void htm_annotation_kind_free(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_annotation_kind_to_json(HTMAlefHandle handle);
+char *htm_annotation_kind_to_json(HtmHandle handle);
 
 /**
  * Render a `AnnotationKind` as its string representation
@@ -4266,35 +4295,53 @@ char *htm_annotation_kind_to_json(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_annotation_kind_to_string(HTMAlefHandle handle);
+char *htm_annotation_kind_to_string(HtmHandle handle);
 
 /**
  * Free a `CodeBlockStyle` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_code_block_style_free(HTMAlefHandle handle);
+void htm_code_block_style_free(HtmHandle handle);
 
 /**
  * Free a `HeadingStyle` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_heading_style_free(HTMAlefHandle handle);
+void htm_heading_style_free(HtmHandle handle);
 
 /**
  * Free a `HiddenContent` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_hidden_content_free(HTMAlefHandle handle);
+void htm_hidden_content_free(HtmHandle handle);
+
+/**
+ * Serialize a `HiddenContent` to a JSON string. Returns null on failure.
+ * # Safety
+ * `handle` must be a valid, non-zero handle returned by a `htm` function.
+ * The returned string must be freed with `htm_free_string`.
+ */
+char *htm_hidden_content_to_json(HtmHandle handle);
+
+/**
+ * Render a `HiddenContent` as its string representation
+ * (the unit-variant name as serialized by serde — e.g. `"completed"`,
+ * without surrounding JSON quotes).
+ * # Safety
+ * `handle` must be a valid, non-zero handle returned by a `htm` function.
+ * The returned string must be freed with `htm_free_string`.
+ */
+char *htm_hidden_content_to_string(HtmHandle handle);
 
 /**
  * Free a `HighlightStyle` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_highlight_style_free(HTMAlefHandle handle);
+void htm_highlight_style_free(HtmHandle handle);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -4302,7 +4349,7 @@ void htm_highlight_style_free(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_image_type_free(HTMAlefHandle handle);
+void htm_image_type_free(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -4312,7 +4359,7 @@ void htm_image_type_free(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_image_type_to_json(HTMAlefHandle handle);
+char *htm_image_type_to_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -4324,7 +4371,7 @@ char *htm_image_type_to_json(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_image_type_to_string(HTMAlefHandle handle);
+char *htm_image_type_to_string(HtmHandle handle);
 #endif
 
 /**
@@ -4332,14 +4379,14 @@ char *htm_image_type_to_string(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_inline_data_media_free(HTMAlefHandle handle);
+void htm_inline_data_media_free(HtmHandle handle);
 
 /**
  * Free a `LinkStyle` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_link_style_free(HTMAlefHandle handle);
+void htm_link_style_free(HtmHandle handle);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -4347,7 +4394,7 @@ void htm_link_style_free(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_link_type_free(HTMAlefHandle handle);
+void htm_link_type_free(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -4357,7 +4404,7 @@ void htm_link_type_free(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_link_type_to_json(HTMAlefHandle handle);
+char *htm_link_type_to_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -4369,7 +4416,7 @@ char *htm_link_type_to_json(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_link_type_to_string(HTMAlefHandle handle);
+char *htm_link_type_to_string(HtmHandle handle);
 #endif
 
 /**
@@ -4377,21 +4424,21 @@ char *htm_link_type_to_string(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_list_indent_type_free(HTMAlefHandle handle);
+void htm_list_indent_type_free(HtmHandle handle);
 
 /**
  * Free a `NewlineStyle` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_newline_style_free(HTMAlefHandle handle);
+void htm_newline_style_free(HtmHandle handle);
 
 /**
  * Free a `NodeContent` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_node_content_free(HTMAlefHandle handle);
+void htm_node_content_free(HtmHandle handle);
 
 /**
  * Serialize a `NodeContent` to a JSON string. Returns null on failure.
@@ -4399,7 +4446,7 @@ void htm_node_content_free(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_node_content_to_json(HTMAlefHandle handle);
+char *htm_node_content_to_json(HtmHandle handle);
 
 /**
  * Render a `NodeContent` as its string representation
@@ -4409,7 +4456,7 @@ char *htm_node_content_to_json(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_node_content_to_string(HTMAlefHandle handle);
+char *htm_node_content_to_string(HtmHandle handle);
 
 #if defined(HTM_FEATURE_VISITOR)
 /**
@@ -4417,7 +4464,7 @@ char *htm_node_content_to_string(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_node_type_free(HTMAlefHandle handle);
+void htm_node_type_free(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -4427,7 +4474,7 @@ void htm_node_type_free(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_node_type_to_json(HTMAlefHandle handle);
+char *htm_node_type_to_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_VISITOR)
@@ -4439,7 +4486,7 @@ char *htm_node_type_to_json(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_node_type_to_string(HTMAlefHandle handle);
+char *htm_node_type_to_string(HtmHandle handle);
 #endif
 
 /**
@@ -4447,14 +4494,32 @@ char *htm_node_type_to_string(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_output_format_free(HTMAlefHandle handle);
+void htm_output_format_free(HtmHandle handle);
 
 /**
  * Free a `PreprocessingPreset` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_preprocessing_preset_free(HTMAlefHandle handle);
+void htm_preprocessing_preset_free(HtmHandle handle);
+
+/**
+ * Serialize a `PreprocessingPreset` to a JSON string. Returns null on failure.
+ * # Safety
+ * `handle` must be a valid, non-zero handle returned by a `htm` function.
+ * The returned string must be freed with `htm_free_string`.
+ */
+char *htm_preprocessing_preset_to_json(HtmHandle handle);
+
+/**
+ * Render a `PreprocessingPreset` as its string representation
+ * (the unit-variant name as serialized by serde — e.g. `"completed"`,
+ * without surrounding JSON quotes).
+ * # Safety
+ * `handle` must be a valid, non-zero handle returned by a `htm` function.
+ * The returned string must be freed with `htm_free_string`.
+ */
+char *htm_preprocessing_preset_to_string(HtmHandle handle);
 
 #if defined(HTM_FEATURE_METADATA)
 /**
@@ -4462,7 +4527,7 @@ void htm_preprocessing_preset_free(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_structured_data_type_free(HTMAlefHandle handle);
+void htm_structured_data_type_free(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -4472,7 +4537,7 @@ void htm_structured_data_type_free(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_structured_data_type_to_json(HTMAlefHandle handle);
+char *htm_structured_data_type_to_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -4484,7 +4549,7 @@ char *htm_structured_data_type_to_json(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_structured_data_type_to_string(HTMAlefHandle handle);
+char *htm_structured_data_type_to_string(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -4493,7 +4558,7 @@ char *htm_structured_data_type_to_string(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_text_direction_free(HTMAlefHandle handle);
+void htm_text_direction_free(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -4503,7 +4568,7 @@ void htm_text_direction_free(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_text_direction_to_json(HTMAlefHandle handle);
+char *htm_text_direction_to_json(HtmHandle handle);
 #endif
 
 #if defined(HTM_FEATURE_METADATA)
@@ -4515,7 +4580,7 @@ char *htm_text_direction_to_json(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_text_direction_to_string(HTMAlefHandle handle);
+char *htm_text_direction_to_string(HtmHandle handle);
 #endif
 
 /**
@@ -4523,7 +4588,7 @@ char *htm_text_direction_to_string(HTMAlefHandle handle);
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_tier_strategy_free(HTMAlefHandle handle);
+void htm_tier_strategy_free(HtmHandle handle);
 
 /**
  * Serialize a `TierStrategy` to a JSON string. Returns null on failure.
@@ -4531,7 +4596,7 @@ void htm_tier_strategy_free(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_tier_strategy_to_json(HTMAlefHandle handle);
+char *htm_tier_strategy_to_json(HtmHandle handle);
 
 /**
  * Render a `TierStrategy` as its string representation
@@ -4541,21 +4606,21 @@ char *htm_tier_strategy_to_json(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_tier_strategy_to_string(HTMAlefHandle handle);
+char *htm_tier_strategy_to_string(HtmHandle handle);
 
 /**
  * Free a `UrlEscapeStyle` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_url_escape_style_free(HTMAlefHandle handle);
+void htm_url_escape_style_free(HtmHandle handle);
 
 /**
  * Free a `WarningKind` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_warning_kind_free(HTMAlefHandle handle);
+void htm_warning_kind_free(HtmHandle handle);
 
 /**
  * Serialize a `WarningKind` to a JSON string. Returns null on failure.
@@ -4563,7 +4628,7 @@ void htm_warning_kind_free(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_warning_kind_to_json(HTMAlefHandle handle);
+char *htm_warning_kind_to_json(HtmHandle handle);
 
 /**
  * Render a `WarningKind` as its string representation
@@ -4573,14 +4638,14 @@ char *htm_warning_kind_to_json(HTMAlefHandle handle);
  * `handle` must be a valid, non-zero handle returned by a `htm` function.
  * The returned string must be freed with `htm_free_string`.
  */
-char *htm_warning_kind_to_string(HTMAlefHandle handle);
+char *htm_warning_kind_to_string(HtmHandle handle);
 
 /**
  * Free a `WhitespaceMode` handle.
  * # Safety
  * Handle must have been returned by this library, or be zero.
  */
-void htm_whitespace_mode_free(HTMAlefHandle handle);
+void htm_whitespace_mode_free(HtmHandle handle);
 
 /**
  * Run `convert` with configured options-field bridge support.
@@ -4595,8 +4660,8 @@ void htm_whitespace_mode_free(HTMAlefHandle handle);
  *
  * String pointers must be valid and NUL-terminated for the duration of this call.
  */
-HTMAlefHandle htm_convert(const char *html,
-                          HTMAlefHandle options);
+HtmHandle htm_convert(const char *html,
+                      HtmHandle options);
 
 /**
  * Convert HTML with an explicit accessible-name policy for this call.
@@ -4608,9 +4673,9 @@ HTMAlefHandle htm_convert(const char *html,
  * \note SAFETY: Caller must ensure all pointer arguments are valid or null. Returned pointers must be
  * freed with the appropriate free function.
  */
-HTMAlefHandle htm_convert_with_accessible_names(const char *html,
-                                                int32_t use_accessible_names,
-                                                HTMAlefHandle options);
+HtmHandle htm_convert_with_accessible_names(const char *html,
+                                            int32_t use_accessible_names,
+                                            HtmHandle options);
 
 /**
  * Attach a vtable visitor bridge to a `ConversionOptions` options handle.
@@ -4626,8 +4691,8 @@ HTMAlefHandle htm_convert_with_accessible_names(const char *html,
  * `htm_visitor_create`. The visitor handle must remain live while the options handle
  * can be used for conversion.
  */
-void htm_options_set_visitor(HTMAlefHandle options,
-                             HTMAlefHandle visitor);
+void htm_options_set_visitor(HtmHandle options,
+                             HtmHandle visitor);
 
 /**
  * Create a new visitor handle from a callbacks struct.
@@ -4645,7 +4710,7 @@ void htm_options_set_visitor(HTMAlefHandle options,
  * any thread that calls `htm_convert_with_visitor` until after
  * `htm_visitor_free` is called.
  */
-HTMAlefHandle htm_visitor_create(const struct HTMHtmVisitorCallbacks *callbacks);
+HtmHandle htm_visitor_create(const struct HtmVisitorCallbacks *callbacks);
 
 /**
  * Free a visitor handle previously returned by `htm_visitor_create`.
@@ -4657,6 +4722,6 @@ HTMAlefHandle htm_visitor_create(const struct HTMHtmVisitorCallbacks *callbacks)
  * `visitor` must have been returned by `htm_visitor_create`, or be null.
  * Passing a null pointer is safe and has no effect.
  */
-void htm_visitor_free(HTMAlefHandle visitor);
+void htm_visitor_free(HtmHandle visitor);
 
 #endif  /* HTM_H */
