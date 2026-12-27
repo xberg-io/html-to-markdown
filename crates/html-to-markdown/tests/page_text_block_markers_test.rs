@@ -2,7 +2,7 @@
 #![allow(clippy::unwrap_used)]
 
 use comrak::nodes::NodeValue;
-use html_to_markdown_rs::{ConversionOptions, OutputFormat, TierStrategy, convert};
+use html_to_markdown_rs::{ConversionOptions, InlineDataMedia, OutputFormat, TierStrategy, convert};
 
 const MARKERS: [&str; 34] = [
     "#", "##", ">", "-", "+", "*", "- [ ]", "1.", "1)", "(1)", "a.", "a)", "(a)", "A.", "(A)", "i.", "iv)", "(x)",
@@ -484,6 +484,7 @@ fn should_add_no_block_after_a_task_box_or_between_two_texts() {
     let cases = [
         ("<ul><li>-<!--c-->-</li></ul>", OutputFormat::Djot, "break"),
         ("<p>*<!--c-->*&nbsp;*</p>", OutputFormat::Djot, "break"),
+        ("<p>**<!--c-->&#12;*</p>", OutputFormat::Markdown, "break"),
         ("<p>1<math><mo>.</mo></math> a</p>", OutputFormat::Djot, "list"),
     ];
     for (html, format, block) in cases {
@@ -507,6 +508,59 @@ fn should_keep_the_white_space_of_a_stripped_element_after_a_marker() {
         let output = render_stripped(&html, OutputFormat::Djot, element);
         assert!(!djot_blocks(&output).contains(&"heading"), "{html} -> {output:?}");
     }
+}
+
+#[test]
+fn should_escape_markers_beside_an_object_that_writes_nothing() {
+    let drop_data = ConversionOptions {
+        inline_data_media: InlineDataMedia::DropElement,
+        ..Default::default()
+    };
+    let skip = ConversionOptions {
+        skip_images: true,
+        ..Default::default()
+    };
+    let strip = |name: &str| ConversionOptions {
+        strip_tags: vec![name.to_string()],
+        ..Default::default()
+    };
+    let cases = [
+        (r#"<img src="">"#, ConversionOptions::default()),
+        (r#"<img alt="">"#, ConversionOptions::default()),
+        (r#"<img src="" alt="">"#, ConversionOptions::default()),
+        (r#"<input type="checkbox">"#, ConversionOptions::default()),
+        (r#"<input type="radio">"#, ConversionOptions::default()),
+        (r#"<img src="a.png">"#, skip.clone()),
+        (r#"<graphic url="a.png"></graphic>"#, skip.clone()),
+        ("<svg></svg>", skip),
+        (r#"<img src="a.png">"#, strip("img")),
+        ("<svg><title>t</title></svg>", strip("svg")),
+        (r#"<input type="checkbox">"#, strip("input")),
+        (r#"<img src="data:image/png;base64,AAAA">"#, drop_data.clone()),
+        ("<svg></svg>", drop_data),
+    ];
+    let mut failures = Vec::new();
+    for (object, options) in cases {
+        for (marker, rest) in [("#", " a"), ("-", " a"), ("&gt;", " a"), ("1.", " a")] {
+            for format in [OutputFormat::Djot, OutputFormat::Markdown] {
+                let html = format!("<p>{marker}{object}{rest}</p>");
+                let options = ConversionOptions {
+                    output_format: format,
+                    ..options.clone()
+                };
+                let output = convert(&html, Some(options)).unwrap().content.unwrap_or_default();
+                let blocks = if format == OutputFormat::Djot {
+                    djot_blocks(&output)
+                } else {
+                    markdown_blocks(&output)
+                };
+                if blocks != ["paragraph"] {
+                    failures.push(format!("{format:?} {html:?} -> {output:?}"));
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
 }
 
 #[test]

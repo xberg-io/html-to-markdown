@@ -1,8 +1,10 @@
 //! What an element writes, as far as the text beside it has to know.
 
 use super::line_start::CONTEXT_NODES;
+use crate::converter::inline::HandlerContext;
 use crate::converter::text_node::TextSite;
 use crate::dom::{Node, NodeHandle};
+use crate::options::OutputFormat;
 
 /// Whether `name` is an element that may end a block of its own after what it writes.
 pub(super) fn writes_blocks(name: &str) -> bool {
@@ -18,18 +20,88 @@ pub(super) fn is_silent(id: u32, name: &str, tag: &crate::dom::HTMLTag<'_>, site
     // ~keep A stripped `title`, `rp` or `ruby` gives its text to the page.
     let dropped =
         matches!(name, "head" | "noscript" | "script" | "style" | "template") || (name == "title" && !stripped(name));
-    let empty_image = name == "img" && ["src", "alt"].iter().all(|key| tag.attributes().get(*key).is_none());
-    // ~keep Only a checkbox or a radio button writes anything.
-    let silent_input = name == "input"
-        && !tag.attributes().get("type").flatten().is_some_and(|kind| {
-            let kind = kind.as_utf8_str();
-            kind.eq_ignore_ascii_case("checkbox") || kind.eq_ignore_ascii_case("radio")
-        });
     let ruby_parenthesis = name == "rp"
         && !stripped(name)
         && !stripped("ruby")
         && site.dom_ctx.parent_tag_name(id, site.parser) == Some("ruby");
-    site.ctx.excluded_node_ids.contains(&id) || dropped || empty_image || silent_input || ruby_parenthesis
+    site.ctx.excluded_node_ids.contains(&id)
+        || dropped
+        || ruby_parenthesis
+        || matches!(
+            object_output(&NodeHandle::new(id), name, tag, site),
+            Some(ObjectOutput::Nothing)
+        )
+}
+
+/// What an element that holds no text of the page writes.
+pub(super) enum ObjectOutput {
+    Nothing,
+    /// White space alone, such as an `alt` of spaces.
+    Space(String),
+    /// Marks or other text.
+    Something,
+    /// A visitor decides, so nothing is known.
+    Unknown,
+}
+
+/// What the `img`, `graphic`, `svg` or `input` of `handle` writes, `None` for another element and
+/// for a stripped one, whose children are written. The handler of each element is asked.
+pub(super) fn object_output(
+    handle: &NodeHandle,
+    name: &str,
+    tag: &crate::dom::HTMLTag<'_>,
+    site: TextSite<'_>,
+) -> Option<ObjectOutput> {
+    if !matches!(name, "img" | "graphic" | "svg" | "input") || site.ctx.strip_tags.contains(name) {
+        return None;
+    }
+    if site.ctx.preserve_tags.contains(name) {
+        return Some(ObjectOutput::Something);
+    }
+    // ~keep The box of a task item is written by the item. Markdown reads a paragraph after it.
+    if site.ctx.task_checkbox == Some(*handle) && site.options.output_format == OutputFormat::Markdown {
+        return Some(ObjectOutput::Something);
+    }
+    #[cfg(feature = "visitor")]
+    if site.ctx.visitor.is_some() {
+        return Some(ObjectOutput::Unknown);
+    }
+    let text = match name {
+        "img" | "graphic" => {
+            let mut scratch = String::new();
+            let handler = HandlerContext {
+                node_handle: handle,
+                parser: site.parser,
+                output: &mut scratch,
+                options: site.options,
+                context: site.ctx,
+                depth: 0,
+                dom_context: site.dom_ctx,
+            };
+            if name == "img" {
+                crate::converter::handlers::image::text_in_place_of_image(tag, &handler)
+            } else {
+                crate::converter::handlers::graphic::text_in_place_of_graphic(tag, &handler)
+            }
+        }
+        "svg" => {
+            // ~keep A large graphic is not read for this.
+            let small = site
+                .dom_ctx
+                .children_of(handle.get_inner(), site.parser)
+                .is_none_or(|children| holds_few_nodes(children, site));
+            let nothing =
+                small && crate::converter::media::svg::writes_no_graphic(tag, site.parser, site.options, site.ctx);
+            nothing.then(String::new)
+        }
+        // ~keep An input writes its state only in a cell of inputs.
+        _ => (!site.ctx.in_cell_of_inputs).then(String::new),
+    };
+    Some(match text {
+        Some(text) if text.is_empty() => ObjectOutput::Nothing,
+        Some(text) if text.trim().is_empty() => ObjectOutput::Space(text),
+        _ => ObjectOutput::Something,
+    })
 }
 
 /// Whether `tag` is a media element that writes its address as a link.

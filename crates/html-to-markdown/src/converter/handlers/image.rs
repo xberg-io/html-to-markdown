@@ -202,13 +202,26 @@ fn collect_inline_image(tag: &crate::dom::HTMLTag<'_>, data: &ImageData<'_>, con
         .flatten()
 }
 
-#[cfg_attr(not(feature = "visitor"), allow(unused_variables))]
-fn render_image(
-    tag: &crate::dom::HTMLTag<'_>,
-    data: &ImageData<'_>,
-    inline_data: InlineDataMedia,
-    handler: &HandlerContext<'_>,
-) -> Option<String> {
+/// The text that [`handle_img`] writes in place of an image, `None` when it writes the image. An
+/// image that it leaves out writes the empty text. A visitor is not asked.
+pub(crate) fn text_in_place_of_image(tag: &crate::dom::HTMLTag<'_>, handler: &HandlerContext<'_>) -> Option<String> {
+    if handler.options.skip_images {
+        return Some(String::new());
+    }
+    let data = image_data(tag, handler);
+    let inline_data = crate::converter::media::inline_data_treatment(handler.options.inline_data_media, &data.src);
+    if inline_data == InlineDataMedia::DropElement {
+        return Some(String::new());
+    }
+    if handler.context.in_code {
+        return Some(data.alt.to_string());
+    }
+    uses_alt_text(&data, inline_data, handler.context)
+        .then(|| write_alt_as_text(&data.alt, handler.options.output_format))
+}
+
+/// Whether an `<img>` is written as its alt text and not as an image.
+fn uses_alt_text(data: &ImageData<'_>, inline_data: InlineDataMedia, context: &Context) -> bool {
     // ~keep #492: `|| ctx.link_allow_inline_images` is purely additive relative to the
     // ~keep pre-#492 expression -- it can only turn an image ON, never off, because
     // ~keep `link_allow_inline_images` is `false` whenever "a" is absent from
@@ -218,15 +231,24 @@ fn render_image(
     // ~keep control already renders an image through the inline branch with
     // ~keep `convert_as_inline == false`, so `should_use_alt_text` is `false` there today and
     // ~keep the image survives -- a negative term would delete it, which is a real regression.
-    let context = handler.context;
     let keep_as_markdown = (context.in_heading && context.heading_allow_inline_images)
         || context.cell_allow_inline_images
         || context.link_allow_inline_images;
-
-    let should_use_alt_text = (data.src.is_empty() && data.alt.is_empty())
+    (data.src.is_empty() && data.alt.is_empty())
         || inline_data == InlineDataMedia::AltTextOnly
         || (!keep_as_markdown
-            && (context.convert_as_inline || (context.in_heading && !context.heading_allow_inline_images)));
+            && (context.convert_as_inline || (context.in_heading && !context.heading_allow_inline_images)))
+}
+
+#[cfg_attr(not(feature = "visitor"), allow(unused_variables))]
+fn render_image(
+    tag: &crate::dom::HTMLTag<'_>,
+    data: &ImageData<'_>,
+    inline_data: InlineDataMedia,
+    handler: &HandlerContext<'_>,
+) -> Option<String> {
+    let context = handler.context;
+    let should_use_alt_text = uses_alt_text(data, inline_data, context);
     #[cfg(feature = "visitor")]
     if let std::ops::ControlFlow::Break(result) = visit_image(tag, data, handler) {
         return result;

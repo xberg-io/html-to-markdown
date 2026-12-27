@@ -7,7 +7,7 @@ use std::borrow::Cow;
 
 use super::block::{block_opener_offset, fresh_block_opener_offset};
 use super::djot::without_containers;
-use super::element_output::{is_silent, writes_blocks, writes_nothing};
+use super::element_output::{ObjectOutput, is_silent, object_output, writes_blocks, writes_nothing};
 use crate::converter::text_node::TextSite;
 use crate::dom::{Node, NodeHandle};
 use crate::options::OutputFormat;
@@ -241,7 +241,7 @@ fn is_mark_run(text: &str, marks: &[char]) -> bool {
     text.contains(marks)
         && text
             .chars()
-            .all(|c| marks.contains(&c) || matches!(c, '\r' | '\n') || is_loose_space(c))
+            .all(|c| marks.contains(&c) || matches!(c, '\r' | '\n' | '\x0b' | '\x0c') || is_loose_space(c))
 }
 
 fn escape_marks(buffer: &mut String, from: usize, marks: &[char]) {
@@ -588,8 +588,13 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
             {
                 // ~keep These drop the white space that they hold.
                 Piece::Nothing
-            } else if matches!(name, "img" | "input" | "svg") {
-                Piece::Object
+            } else if let Some(output) = object_output(handle, name, tag, site) {
+                match output {
+                    ObjectOutput::Nothing => Piece::Nothing,
+                    ObjectOutput::Space(text) => Piece::Text(Cow::Owned(text)),
+                    ObjectOutput::Something => Piece::Object,
+                    ObjectOutput::Unknown => Piece::Media,
+                }
             } else if writes_marks(name, tag) && !site.ctx.strip_tags.contains(name) {
                 Piece::Marked(children)
             } else {
@@ -750,14 +755,6 @@ fn look_behind(site: TextSite<'_>, written: &str) -> Option<LineLead> {
                 Err(Stop::BlockStart) => return Some(behind.lead(LineStart::Block, marked, inline)),
                 Err(Stop::Content) => return behind.lead_below_text(marked, inline),
                 Err(Stop::Object) => {
-                    // ~keep Djot reads blocks after a task box. Markdown reads a paragraph there. The
-                    // ~keep content of a task item is written apart from its box, so its line holds at
-                    // ~keep most the page text before this one, such as the number of a split marker.
-                    let lead = behind.lead(LineStart::Block, marked, inline);
-                    let after_box = site.ctx.task_checkbox.is_some() && lead.before.trim().ends_with(written.trim());
-                    if site.options.output_format == OutputFormat::Djot && after_box {
-                        return Some(lead);
-                    }
                     return behind
                         .is_broken()
                         .then(|| behind.lead(LineStart::Either, marked, inline));
