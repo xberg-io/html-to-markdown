@@ -142,6 +142,30 @@ fn visit_graphic(
     }
 }
 
+/// The text that [`handle_graphic`] writes in place of an image, `None` when it writes the image.
+/// A graphic that it leaves out writes the empty text. A visitor is not asked.
+pub fn text_in_place_of_graphic(tag: &crate::dom::HTMLTag<'_>, handler: &HandlerContext<'_>) -> Option<String> {
+    if handler.options.skip_images {
+        return Some(String::new());
+    }
+    let data = graphic_data(tag, handler);
+    let inline_data = crate::converter::media::inline_data_treatment(handler.options.inline_data_media, &data.src);
+    if inline_data == InlineDataMedia::DropElement {
+        return Some(String::new());
+    }
+    uses_alt_text(inline_data, handler.context).then(|| write_alt_as_text(&data.alt, handler.options.output_format))
+}
+
+/// Whether a `<graphic>` is written as its alt text, by the rule of `<img>`.
+fn uses_alt_text(inline_data: InlineDataMedia, context: &crate::converter::Context) -> bool {
+    let keep_as_markdown = (context.in_heading && context.heading_allow_inline_images)
+        || context.cell_allow_inline_images
+        || context.link_allow_inline_images;
+    inline_data == InlineDataMedia::AltTextOnly
+        || (!keep_as_markdown
+            && (context.convert_as_inline || (context.in_heading && !context.heading_allow_inline_images)))
+}
+
 #[cfg_attr(not(feature = "visitor"), allow(unused_variables))]
 fn render_graphic(
     tag: &crate::dom::HTMLTag<'_>,
@@ -153,14 +177,8 @@ fn render_graphic(
     // ~keep and why the heading pattern's negative clause is deliberately not mirrored here.
     // ~keep Kept in lockstep so `<graphic>` and `<img>` never disagree inside the same anchor.
     let context = handler.context;
-    let keep_as_markdown = (context.in_heading && context.heading_allow_inline_images)
-        || context.cell_allow_inline_images
-        || context.link_allow_inline_images;
-
     let inline_data = context.inline_data_treatment(handler.options.inline_data_media, &data.src);
-    let should_use_alt_text = inline_data == InlineDataMedia::AltTextOnly
-        || (!keep_as_markdown
-            && (context.convert_as_inline || (context.in_heading && !context.heading_allow_inline_images)));
+    let should_use_alt_text = uses_alt_text(inline_data, context);
     let render = || {
         (inline_data != InlineDataMedia::DropElement).then(|| {
             let rendered = format_graphic_markdown(

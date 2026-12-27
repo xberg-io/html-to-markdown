@@ -10,11 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `preserve_links_in_pre` keeps the destination of a link inside `<pre>`: the code block holds `[text](url)` in
-  place of the text only, in Markdown and Djot. It is off by default. The CLI takes `--preserve-links-in-pre`, and
-  the MCP tool takes `preserve_links_in_pre`. The other language bindings expose it once they are regenerated.
-  Exhaustive Rust struct literals of `ConversionOptions` and `ConversionOptionsUpdate` need the new field. (#1020)
+  place of the text only, in Markdown and Djot. It is off by default. The CLI takes `--preserve-links-in-pre`, the
+  MCP tool takes `preserve_links_in_pre`, and every language binding exposes the option. (#1020)
 
-## [4.2.1] - 2026-12-26
+### Upgrade notes
+
+- **Breaking for Rust struct literals:** `ConversionOptions` and `ConversionOptionsUpdate` have the new field
+  `preserve_links_in_pre`. Code that builds either one with an exhaustive struct literal no longer compiles; add
+  the field, or end the literal with `..Default::default()`.
+
+## [4.2.1] - 2026-12-27
 
 ### Security
 

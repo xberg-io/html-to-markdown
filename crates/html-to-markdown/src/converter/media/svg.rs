@@ -570,6 +570,23 @@ pub fn handle_svg(
     }
 }
 
+/// Whether [`handle_svg`] writes nothing for `tag`.
+pub fn writes_no_graphic(
+    tag: &crate::dom::HTMLTag<'_>,
+    parser: &Parser,
+    options: &ConversionOptions,
+    ctx: &crate::converter::Context,
+) -> bool {
+    let inline_data = super::inline_data_treatment(options.inline_data_media, "data:image/svg+xml");
+    let as_text = ctx.in_code || ctx.convert_as_inline || inline_data == crate::options::InlineDataMedia::AltTextOnly;
+    options.skip_images
+        || inline_data == crate::options::InlineDataMedia::DropElement
+        || (as_text
+            && graphic_text(tag, parser, options, ctx.accessible_names)
+                .trim()
+                .is_empty())
+}
+
 /// Gives an inline `<svg>` to the collector of inline images, with the text of its `title` child
 /// and the attributes that describe it.
 #[cfg(feature = "inline-images")]

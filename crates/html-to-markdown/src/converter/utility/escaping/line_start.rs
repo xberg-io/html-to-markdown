@@ -7,7 +7,7 @@ use std::borrow::Cow;
 
 use super::block::{block_opener_offset, fresh_block_opener_offset};
 use super::djot::without_containers;
-use super::element_output::{is_silent, writes_blocks, writes_nothing};
+use super::element_output::{ObjectOutput, is_silent, object_output, writes_blocks, writes_nothing};
 use crate::converter::text_node::TextSite;
 use crate::dom::{Node, NodeHandle};
 use crate::options::OutputFormat;
@@ -241,7 +241,7 @@ fn is_mark_run(text: &str, marks: &[char]) -> bool {
     text.contains(marks)
         && text
             .chars()
-            .all(|c| marks.contains(&c) || matches!(c, '\r' | '\n') || is_loose_space(c))
+            .all(|c| marks.contains(&c) || matches!(c, '\r' | '\n' | '\x0b' | '\x0c') || is_loose_space(c))
 }
 
 fn escape_marks(buffer: &mut String, from: usize, marks: &[char]) {
@@ -271,7 +271,7 @@ fn has_no_element_beside(id: u32, site: TextSite<'_>) -> bool {
                 index == at
                     || match piece(handle, site) {
                         // ~keep A comment can stand between two runs of marks.
-                        Piece::Text(text) => text.trim().is_empty() || !text.trim().chars().all(|c| "-*_ ".contains(c)),
+                        Piece::Text(text) => !is_mark_run(&text, &['-', '*', '_']),
                         Piece::Break | Piece::Nothing => true,
                         _ => false,
                     }
@@ -574,7 +574,7 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
                 Piece::Break
             } else if is_block_edge(name) {
                 Piece::BlockEdge
-            } else if writes_blocks(name) || name == "math" {
+            } else if (writes_blocks(name) || name == "math") && !site.ctx.strip_tags.contains(name) {
                 // ~keep A formula is written as text that no text node holds, as media is.
                 // ~keep An empty one writes nothing, so what stands on both sides of it is joined.
                 if writes_nothing(handle, name, tag, children, site) {
@@ -588,8 +588,13 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
             {
                 // ~keep These drop the white space that they hold.
                 Piece::Nothing
-            } else if matches!(name, "img" | "input" | "svg") {
-                Piece::Object
+            } else if let Some(output) = object_output(handle, name, tag, site) {
+                match output {
+                    ObjectOutput::Nothing => Piece::Nothing,
+                    ObjectOutput::Space(text) => Piece::Text(Cow::Owned(text)),
+                    ObjectOutput::Something => Piece::Object,
+                    ObjectOutput::Unknown => Piece::Media,
+                }
             } else if writes_marks(name, tag) && !site.ctx.strip_tags.contains(name) {
                 Piece::Marked(children)
             } else {
@@ -750,12 +755,6 @@ fn look_behind(site: TextSite<'_>, written: &str) -> Option<LineLead> {
                 Err(Stop::BlockStart) => return Some(behind.lead(LineStart::Block, marked, inline)),
                 Err(Stop::Content) => return behind.lead_below_text(marked, inline),
                 Err(Stop::Object) => {
-                    // ~keep Djot reads blocks after a task box. Markdown reads a paragraph there. The
-                    // ~keep content of a task item is written apart from its box, so nothing is there.
-                    let after_box = site.ctx.task_checkbox.is_some() && written.trim().is_empty();
-                    if site.options.output_format == OutputFormat::Djot && after_box {
-                        return Some(behind.lead(LineStart::Block, marked, inline));
-                    }
                     return behind
                         .is_broken()
                         .then(|| behind.lead(LineStart::Either, marked, inline));
