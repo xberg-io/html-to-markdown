@@ -1,7 +1,9 @@
 //! What an element writes, as far as the text beside it has to know.
 
+use super::is_block_level_name;
 use super::line_start::CONTEXT_NODES;
 use crate::converter::inline::HandlerContext;
+use crate::converter::preprocessing_helpers::should_drop_for_preprocessing;
 use crate::converter::text_node::TextSite;
 use crate::dom::{Node, NodeHandle};
 use crate::options::OutputFormat;
@@ -17,9 +19,12 @@ pub(super) fn writes_blocks(name: &str) -> bool {
 /// Whether the element `id` writes neither itself nor what it holds.
 pub(super) fn is_silent(id: u32, name: &str, tag: &crate::dom::HTMLTag<'_>, site: TextSite<'_>) -> bool {
     let stripped = |name: &str| site.ctx.strip_tags.contains(name);
-    // ~keep A stripped `title`, `rp` or `ruby` gives its text to the page.
-    let dropped =
-        matches!(name, "head" | "noscript" | "script" | "style" | "template") || (name == "title" && !stripped(name));
+    // ~keep A stripped element gives its text to the page: so do `rp` under a stripped `ruby`.
+    // ~keep Preprocessing drops more. A dropped block is left out here: the output shows what it
+    // ~keep did to the line.
+    let dropped = !stripped(name)
+        && (matches!(name, "head" | "noscript" | "script" | "style" | "template" | "title")
+            || (!is_block_level_name(name, false) && should_drop_for_preprocessing(name, tag, site.options, false)));
     let ruby_parenthesis = name == "rp"
         && !stripped(name)
         && !stripped("ruby")
@@ -40,7 +45,7 @@ pub(super) enum ObjectOutput {
     Space(String),
     /// Marks or other text.
     Something,
-    /// A visitor decides, so nothing is known.
+    /// Nothing is known: a visitor decides, or the element is too large to read.
     Unknown,
 }
 
@@ -66,6 +71,15 @@ pub(super) fn object_output(
     if site.ctx.visitor.is_some() {
         return Some(ObjectOutput::Unknown);
     }
+    // ~keep A large graphic is not read, so the output decides.
+    let is_large = || {
+        site.dom_ctx
+            .children_of(handle.get_inner(), site.parser)
+            .is_some_and(|children| !holds_few_nodes(children, site))
+    };
+    if name == "svg" && is_large() {
+        return Some(ObjectOutput::Unknown);
+    }
     let text = match name {
         "img" | "graphic" => {
             let mut scratch = String::new();
@@ -85,14 +99,7 @@ pub(super) fn object_output(
             }
         }
         "svg" => {
-            // ~keep A large graphic is not read for this.
-            let small = site
-                .dom_ctx
-                .children_of(handle.get_inner(), site.parser)
-                .is_none_or(|children| holds_few_nodes(children, site));
-            let nothing =
-                small && crate::converter::media::svg::writes_no_graphic(tag, site.parser, site.options, site.ctx);
-            nothing.then(String::new)
+            crate::converter::media::svg::writes_no_graphic(tag, site.parser, site.options, site.ctx).then(String::new)
         }
         // ~keep An input writes its state only in a cell of inputs.
         _ => (!site.ctx.in_cell_of_inputs).then(String::new),

@@ -2,7 +2,9 @@
 #![allow(clippy::unwrap_used)]
 
 use comrak::nodes::NodeValue;
-use html_to_markdown_rs::{ConversionOptions, InlineDataMedia, OutputFormat, TierStrategy, convert};
+use html_to_markdown_rs::{
+    ConversionOptions, InlineDataMedia, OutputFormat, PreprocessingOptions, PreprocessingPreset, TierStrategy, convert,
+};
 
 const MARKERS: [&str; 34] = [
     "#", "##", ">", "-", "+", "*", "- [ ]", "1.", "1)", "(1)", "a.", "a)", "(a)", "A.", "(A)", "i.", "iv)", "(x)",
@@ -507,6 +509,47 @@ fn should_keep_the_white_space_of_a_stripped_element_after_a_marker() {
         let html = format!("<p>#<{element}> </{element}>a</p>");
         let output = render_stripped(&html, OutputFormat::Djot, element);
         assert!(!djot_blocks(&output).contains(&"heading"), "{html} -> {output:?}");
+    }
+}
+
+#[test]
+fn should_escape_markers_beside_an_element_that_preprocessing_or_stripping_changes() {
+    let aggressive = ConversionOptions {
+        preprocessing: PreprocessingOptions {
+            enabled: true,
+            preset: PreprocessingPreset::Aggressive,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let stripped = ConversionOptions {
+        strip_tags: vec!["noscript".to_string()],
+        ..Default::default()
+    };
+    let large_graphic = format!("<p>#<svg>{}</svg> a</p>", "<g></g>".repeat(300));
+    let alt_only = ConversionOptions {
+        inline_data_media: InlineDataMedia::AltTextOnly,
+        ..Default::default()
+    };
+    let cases = [
+        (r#"<p>#<span class="banner">x</span> a</p>"#.to_string(), aggressive),
+        ("<p><noscript>1</noscript>. a</p>".to_string(), stripped),
+        (large_graphic, alt_only),
+    ];
+    for (html, options) in cases {
+        for format in [OutputFormat::Djot, OutputFormat::Markdown] {
+            let options = ConversionOptions {
+                output_format: format,
+                ..options.clone()
+            };
+            let output = convert(&html, Some(options)).unwrap().content.unwrap_or_default();
+            let blocks = if format == OutputFormat::Djot {
+                djot_blocks(&output)
+            } else {
+                markdown_blocks(&output)
+            };
+            assert_eq!(blocks, ["paragraph"], "{format:?} {html} -> {output:?}");
+        }
     }
 }
 
