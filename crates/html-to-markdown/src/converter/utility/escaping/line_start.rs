@@ -240,7 +240,7 @@ fn escape_marks(buffer: &mut String, from: usize, marks: &[char]) {
 }
 
 /// Whether nothing but container markers stands on the last line of `output`.
-pub fn is_line_empty(output: &str) -> bool {
+fn is_line_empty(output: &str) -> bool {
     near_line_start(output, output.len()).is_some_and(|start| without_containers(&output[start..]).trim().is_empty())
 }
 
@@ -368,6 +368,21 @@ fn escape_mark_run(output: &mut String, from: usize, site: TextSite<'_>) -> bool
     true
 }
 
+/// Escape the annotation that a ruby wrote at `output[start..]` where it stands at the start of
+/// a line: `(a)` is a list marker in Djot. Code is read as it is written.
+pub fn escape_annotation_start(
+    output: &mut String,
+    start: usize,
+    format: OutputFormat,
+    ctx: &crate::converter::Context,
+) {
+    if ctx.in_code || ctx.in_code_block || start >= output.len() || !is_line_empty(&output[..start]) {
+        return;
+    }
+    let annotation = output.split_off(start);
+    output.push_str(&escape_written_text(annotation, format));
+}
+
 /// `text`, written where no text node is, with every line kept from opening a block.
 pub fn escape_written_text(mut text: String, format: OutputFormat) -> String {
     let marks: &[char] = match format {
@@ -443,7 +458,8 @@ fn may_hold_marker(text: &str) -> bool {
 }
 
 fn line_lead(output: &String, from: usize, site: TextSite<'_>) -> Option<LineLead> {
-    look_behind(site).or_else(|| {
+    let written = near_line_start(output, from).map_or("", |start| without_containers(&output[start..from]));
+    look_behind(site, written).or_else(|| {
         // ~keep Content that the page holds but the output does not, such as an excluded
         // ~keep element, leaves the text at the start of its line all the same.
         let before = &output[..from];
@@ -516,26 +532,22 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
                 .dom_ctx
                 .children_of(id, site.parser)
                 .map_or(&[][..], |children| &children[..]);
-            let dropped = matches!(name, "head" | "noscript" | "script" | "style" | "template");
-            let empty_image = name == "img" && ["src", "alt"].iter().all(|key| tag.attributes().get(*key).is_none());
-            // ~keep Only a checkbox or a radio button writes anything.
-            let silent_input = name == "input"
-                && !tag.attributes().get("type").flatten().is_some_and(|kind| {
-                    let kind = kind.as_utf8_str();
-                    kind.eq_ignore_ascii_case("checkbox") || kind.eq_ignore_ascii_case("radio")
-                });
-            if site.ctx.excluded_node_ids.contains(&id) || dropped || empty_image || silent_input {
+            if is_silent(id, name, tag, site) {
                 Piece::Nothing
             } else if name == "br" {
                 Piece::Break
             } else if is_block_edge(name) {
                 Piece::BlockEdge
-            } else if matches!(
-                name,
-                "audio" | "iframe" | "meter" | "output" | "progress" | "textarea" | "video"
-            ) {
-                Piece::Media
-            } else if matches!(name, "img" | "input" | "math" | "svg") {
+            } else if writes_blocks(name) || name == "math" {
+                // ~keep An empty one writes nothing, so what stands on both sides of it is joined.
+                if !writes_media_link(name, tag, site) && !holds_output(children, site) {
+                    Piece::Nothing
+                } else if name == "math" {
+                    Piece::Object
+                } else {
+                    Piece::Media
+                }
+            } else if matches!(name, "img" | "input" | "svg") {
                 Piece::Object
             } else if writes_marks(name, tag) && !site.ctx.strip_tags.contains(name) {
                 Piece::Marked(children)
@@ -545,6 +557,80 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
         }
         _ => Piece::Nothing,
     }
+}
+
+/// Whether `name` is an element that may end a block of its own after what it writes.
+fn writes_blocks(name: &str) -> bool {
+    matches!(
+        name,
+        "audio" | "iframe" | "meter" | "output" | "progress" | "textarea" | "video"
+    )
+}
+
+/// Whether the element `id` writes neither itself nor what it holds.
+fn is_silent(id: u32, name: &str, tag: &crate::dom::HTMLTag<'_>, site: TextSite<'_>) -> bool {
+    let dropped = matches!(name, "head" | "noscript" | "script" | "style" | "template" | "title");
+    let empty_image = name == "img" && ["src", "alt"].iter().all(|key| tag.attributes().get(*key).is_none());
+    // ~keep Only a checkbox or a radio button writes anything.
+    let silent_input = name == "input"
+        && !tag.attributes().get("type").flatten().is_some_and(|kind| {
+            let kind = kind.as_utf8_str();
+            kind.eq_ignore_ascii_case("checkbox") || kind.eq_ignore_ascii_case("radio")
+        });
+    let ruby_parenthesis = name == "rp" && site.dom_ctx.parent_tag_name(id, site.parser) == Some("ruby");
+    site.ctx.excluded_node_ids.contains(&id) || dropped || empty_image || silent_input || ruby_parenthesis
+}
+
+/// Whether `tag` is a media element that writes its address as a link.
+fn writes_media_link(name: &str, tag: &crate::dom::HTMLTag<'_>, site: TextSite<'_>) -> bool {
+    let choice = site.options.inline_data_media;
+    let address = match name {
+        "audio" | "video" => crate::converter::media::embedded::media_element_src(tag, site.parser, choice),
+        "iframe" => crate::converter::utility::attributes::decoded_attribute(tag, "src").unwrap_or_default(),
+        _ => return false,
+    };
+    !address.is_empty() && site.ctx.inline_data_treatment(choice, &address) == crate::options::InlineDataMedia::Keep
+}
+
+/// Whether `children` write anything. A walk that runs out of budget answers that they do.
+fn holds_output(children: &[NodeHandle], site: TextSite<'_>) -> bool {
+    let mut pending: Vec<&NodeHandle> = children.iter().take(CONTEXT_NODES + 1).collect();
+    let mut nodes = 0usize;
+    while let Some(handle) = pending.pop() {
+        nodes += 1;
+        if nodes > CONTEXT_NODES {
+            return true;
+        }
+        match handle.get(site.parser) {
+            Some(Node::Raw(raw)) => {
+                if !crate::text::decode_html_entities_cow(&raw.as_utf8_str())
+                    .trim()
+                    .is_empty()
+                {
+                    return true;
+                }
+            }
+            Some(Node::Tag(tag)) => {
+                let id = handle.get_inner();
+                let Some(info) = site.dom_ctx.tag_info(id, site.parser) else {
+                    continue;
+                };
+                let name = info.name.as_str();
+                // ~keep A frame writes its address alone, never what it holds.
+                if is_silent(id, name, tag, site) || (name == "iframe" && !writes_media_link(name, tag, site)) {
+                    continue;
+                }
+                if matches!(name, "hr" | "img" | "input" | "svg") || writes_media_link(name, tag, site) {
+                    return true;
+                }
+                if let Some(children) = site.dom_ctx.children_of(id, site.parser) {
+                    pending.extend(children.iter().take(CONTEXT_NODES + 1));
+                }
+            }
+            _ => {}
+        }
+    }
+    false
 }
 
 /// The parent of `id`, and the siblings of `id` with its place among them.
@@ -683,7 +769,7 @@ enum Stop {
 
 /// What stands before the text of `site` on its line, or `None` when marks or a long run of
 /// text stand there.
-fn look_behind(site: TextSite<'_>) -> Option<LineLead> {
+fn look_behind(site: TextSite<'_>, written: &str) -> Option<LineLead> {
     let mut behind = Behind::default();
     let mut marked = false;
     let mut inline = false;
@@ -700,7 +786,14 @@ fn look_behind(site: TextSite<'_>) -> Option<LineLead> {
                         .is_broken()
                         .then(|| behind.lead(LineStart::Either, marked, inline));
                 }
-                Err(Stop::Media) => return Some(behind.lead(LineStart::Either, marked, inline)),
+                Err(Stop::Media) => {
+                    // ~keep Only the output tells whether the element ended its line.
+                    let mut lead = behind.lead(LineStart::Either, marked, inline);
+                    if !written.trim().is_empty() {
+                        lead.before = written.to_string();
+                    }
+                    return Some(lead);
+                }
             }
         }
         let Some(parent) = parent else {

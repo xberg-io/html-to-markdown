@@ -226,8 +226,8 @@ pub(super) fn close_capture<'a>(
         CaptureEnd::RubyText => {
             crate::converter::inline::ruby::close_text(content, inline.output, inline.context, inline.options);
         }
-        CaptureEnd::RubyAnnotation => {
-            crate::converter::inline::ruby::close_annotation(content, inline.output, inline.options, inline.context);
+        CaptureEnd::RubyAnnotation { in_ruby } => {
+            crate::converter::inline::ruby::close_annotation(content, inline, in_ruby);
         }
         CaptureEnd::Quote => crate::converter::semantic::close_q(content, inline.output, handler),
         CaptureEnd::MediaFallback => {
@@ -341,7 +341,7 @@ impl TagDispatcher<'_, '_> {
                     self.node_handle,
                     self.parser,
                     self.output,
-                    handler.ctx,
+                    handler,
                     self.children,
                 );
             }

@@ -142,10 +142,17 @@ impl ChildHook for RubyHook {
             RubyPart::Annotation if self.interleaved => {
                 let ctx = element.context;
                 flush_base(&mut self.grouped.base_text, element.output, ctx, element.options);
+                let start = element.output.len();
                 push_checked(
                     element.output,
                     crate::converter::main_helpers::trim_rendered(&text, element.options, element.context.in_code),
                     element.options,
+                    ctx,
+                );
+                crate::converter::utility::escaping::escape_annotation_start(
+                    element.output,
+                    start,
+                    element.options.output_format,
                     ctx,
                 );
             }
@@ -184,16 +191,23 @@ pub fn open_part(
     node_handle: &crate::dom::NodeHandle,
     parser: &crate::dom::Parser,
     output: &str,
-    context: &Context,
+    handler: crate::converter::block::container::HandlerContext<'_>,
     children: &mut Vec<crate::dom::NodeHandle>,
 ) -> Option<Open> {
+    let context = handler.ctx;
     let Some(crate::dom::Node::Tag(tag)) = node_handle.get(parser) else {
         return None;
     };
     children.extend(tag.children().top().iter().copied());
     let (opens_with_marker, end) = match tag_name {
         "rb" | "rp" => (false, CaptureEnd::RubyText),
-        "rt" => (true, CaptureEnd::RubyAnnotation),
+        "rt" => {
+            let dom_ctx = handler.dom_ctx;
+            let in_ruby =
+                std::iter::successors(dom_ctx.parent_of(node_handle.get_inner()), |&id| dom_ctx.parent_of(id))
+                    .any(|id| dom_ctx.tag_info(id, parser).is_some_and(|info| info.name == "ruby"));
+            (true, CaptureEnd::RubyAnnotation { in_ruby })
+        }
         _ => return Some(Open::children_only()),
     };
     Some(Open {
@@ -211,21 +225,27 @@ pub fn close_text(text: &str, output: &mut String, ctx: &Context, options: &crat
 }
 
 /// Write `text`, the text of the children of an `rt`, in parentheses.
-pub fn close_annotation(text: &str, output: &mut String, options: &crate::options::ConversionOptions, ctx: &Context) {
-    let trimmed = crate::converter::main_helpers::trim_rendered(text, options, ctx.in_code);
+///
+/// A ruby places what its parts write, and escapes the line start where it does: `in_ruby` leaves
+/// that to it.
+pub fn close_annotation(text: &str, element: crate::converter::inline::HandlerContext<'_>, in_ruby: bool) {
+    let crate::converter::inline::HandlerContext {
+        output,
+        options,
+        context,
+        ..
+    } = element;
+    let trimmed = crate::converter::main_helpers::trim_rendered(text, options, context.in_code);
+    let start = output.len();
     if output.ends_with('(') {
         output.push_str(trimmed);
     } else {
-        let annotation = format!("({trimmed})");
-        // ~keep At the start of a line, `(a)` is a list marker in Djot.
-        if crate::converter::utility::escaping::is_line_empty(output) {
-            output.push_str(&crate::converter::utility::escaping::escape_written_text(
-                annotation,
-                options.output_format,
-            ));
-        } else {
-            output.push_str(&annotation);
-        }
+        output.push('(');
+        output.push_str(trimmed);
+        output.push(')');
+    }
+    if !in_ruby {
+        crate::converter::utility::escaping::escape_annotation_start(output, start, options.output_format, context);
     }
 }
 
@@ -297,6 +317,7 @@ fn emit_grouped(
         );
     }
     let rtc = crate::converter::main_helpers::trim_rendered(&grouped.rtc_content, options, ctx.in_code);
+    let start = output.len();
     if !annotation.is_empty() {
         if has_rtc && !rtc.is_empty() && grouped.annotations.len() > 1 {
             output.push('(');
@@ -307,4 +328,5 @@ fn emit_grouped(
         }
     }
     push_checked(output, rtc, options, ctx);
+    crate::converter::utility::escaping::escape_annotation_start(output, start, options.output_format, ctx);
 }

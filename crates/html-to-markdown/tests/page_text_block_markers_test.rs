@@ -383,6 +383,56 @@ fn should_add_no_block_for_marker_text_in_or_beside_any_element() {
 }
 
 #[test]
+fn should_add_no_block_where_an_element_splits_a_marker() {
+    let elements = converter_element_names();
+    for empty_writer in ["meter", "progress", "output", "textarea", "audio", "video", "iframe"] {
+        assert!(elements.contains(empty_writer), "{empty_writer}");
+    }
+    let shapes = [
+        ("<p>1<{e}></{e}>. a</p>", "<p>Z<{e}></{e}>. a</p>"),
+        ("<div>1<{e}> </{e}>. a</div>", "<div>Z<{e}> </{e}>. a</div>"),
+        ("<p>::<{e}></{e}>:</p>", "<p>ab<{e}></{e}>:</p>"),
+        ("<div>::<{e}></{e}>:</div>", "<div>ab<{e}></{e}>:</div>"),
+        ("<p><{e}>1</{e}>. a</p>", "<p><{e}>Z</{e}>. a</p>"),
+        ("<p>-<{e}><b></b></{e}> a</p>", "<p>Z<{e}><b></b></{e}> a</p>"),
+    ];
+    let mut failures = Vec::new();
+    for element in &elements {
+        for (shape, neutral) in shapes {
+            let html = shape.replace("{e}", element);
+            for format in [OutputFormat::Djot, OutputFormat::Markdown] {
+                let blocks = if format == OutputFormat::Djot {
+                    djot_blocks
+                } else {
+                    markdown_blocks
+                };
+                let output = render(&html, format, TierStrategy::Auto, false);
+                let expected = render(&neutral.replace("{e}", element), format, TierStrategy::Auto, false);
+                if blocks(&output) != blocks(&expected) {
+                    failures.push(format!("{format:?} {html:?} -> {output:?}"));
+                }
+            }
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} failures, first {:#?}",
+        failures.len(),
+        &failures[..failures.len().min(40)]
+    );
+}
+
+#[test]
+fn should_escape_a_ruby_annotation_only_where_it_starts_a_line_outside_code() {
+    let djot = |html: &str| render(html, OutputFormat::Djot, TierStrategy::Auto, false);
+    assert_eq!(djot("<p><code><ruby>A<rt>1</rt></ruby></code></p>"), "`A(1)`\n");
+    assert_eq!(djot("<p>x<ruby>漢<rt>li</rt></ruby></p>"), "x漢(li)\n");
+    assert_eq!(djot("<p>x<ruby><rt>li</rt></ruby></p>"), "x(li)\n");
+    assert_eq!(djot("<p><ruby><rt>a</rt></ruby></p>"), "(a\\)\n");
+    assert_eq!(djot("<p><rt>a</rt></p>"), "(a\\)\n");
+}
+
+#[test]
 fn should_escape_markers_that_stand_below_a_blank_source_line() {
     let below = |marker: &str| {
         let html = format!("<div>a\n\n<span>{marker}</span></div>");

@@ -155,7 +155,10 @@ pub enum CaptureEnd {
     /// An `rb` or an `rp` of a ruby.
     RubyText,
     /// An `rt` of a ruby.
-    RubyAnnotation,
+    RubyAnnotation {
+        /// Whether a `<ruby>` holds the `<rt>`.
+        in_ruby: bool,
+    },
     Quote,
     /// The content of an `audio` or a `video` that is no `source`.
     MediaFallback,
