@@ -220,13 +220,20 @@ fn escape_lines(
             // ~keep Inside marks only a `#` can reach the start of the line: the wrapper writes
             // ~keep its delimiters after what it reads as a heading marker.
             if !marked || rest.starts_with('#') {
+                let found = openers(rest, format, start, wrapped);
+                if found.is_empty() && index > 0 {
+                    positions.extend(closing_marks(line, format).map(|at| offset + at));
+                }
                 positions.extend(
-                    openers(rest, format, start, wrapped)
+                    found
                         .into_iter()
                         .map(|at| indent + at)
                         .filter(|&at| at >= before.len() && at < before.len() + line.len())
                         .map(|at| offset + at - before.len()),
                 );
+            }
+            if format == OutputFormat::Markdown && underlines(line, &buffer[..offset]) {
+                positions.push(offset + line.len() - line.trim_start().len());
             }
         }
         previous_blank = line.trim().is_empty();
@@ -249,6 +256,29 @@ fn escape_marks(buffer: &mut String, from: usize, marks: &[char]) {
     super::insert_backslashes(buffer, &positions);
 }
 
+/// The marks of `line`, a later line of a text, where it holds nothing else: the marks written
+/// around or after the text complete it to a thematic break.
+fn closing_marks(line: &str, format: OutputFormat) -> impl Iterator<Item = usize> + '_ {
+    let marks: &[char] = match format {
+        OutputFormat::Djot => &['-', '*'],
+        OutputFormat::Markdown => &['*', '_'],
+        OutputFormat::Plain => &[],
+    };
+    let run = is_mark_run(line, marks);
+    line.match_indices(marks).filter(move |_| run).map(|(at, _)| at)
+}
+
+/// Whether `line`, written after `head`, turns the line above it into a heading.
+fn underlines(line: &str, head: &str) -> bool {
+    let line = line.trim();
+    !line.is_empty()
+        && line.bytes().all(|byte| byte == b'=')
+        && head.rfind('\n').is_some_and(|end| {
+            let above = head[..end].rsplit('\n').next().unwrap_or_default();
+            !without_containers(above).trim().is_empty()
+        })
+}
+
 /// Whether nothing but container markers stands on the last line of `output`.
 fn is_line_empty(output: &str) -> bool {
     near_line_start(output, output.len()).is_some_and(|start| without_containers(&output[start..]).trim().is_empty())
@@ -262,13 +292,19 @@ fn is_plain_container(name: &str) -> bool {
     )
 }
 
-/// Whether the siblings of `id` hold no element that can write anything. Wide parents are not
-/// read.
+/// Whether the siblings of `id` hold no element that can write anything, and no text of marks.
+/// Wide parents are not read.
 fn has_no_element_beside(id: u32, site: TextSite<'_>) -> bool {
     family(id, site).is_some_and(|(_, siblings, at)| {
         siblings.len() <= MARK_RUN_SIBLINGS
             && siblings.iter().enumerate().all(|(index, handle)| {
-                index == at || matches!(piece(handle, site), Piece::Text(_) | Piece::Break | Piece::Nothing)
+                index == at
+                    || match piece(handle, site) {
+                        // ~keep A comment can stand between two runs of marks.
+                        Piece::Text(text) => text.trim().is_empty() || !text.trim().chars().all(|c| "-*_ ".contains(c)),
+                        Piece::Break | Piece::Nothing => true,
+                        _ => false,
+                    }
             })
     })
 }
@@ -729,9 +765,9 @@ fn look_behind(site: TextSite<'_>, written: &str) -> Option<LineLead> {
                 Ok(()) => {}
                 Err(Stop::BlockStart) => return Some(behind.lead(LineStart::Block, marked, inline)),
                 Err(Stop::Content) => return behind.lead_below_text(marked, inline),
+                // ~keep A line that holds only a task box is still at its start.
                 Err(Stop::Object) => {
-                    return behind
-                        .is_broken()
+                    return (behind.is_broken() || written.trim().is_empty())
                         .then(|| behind.lead(LineStart::Either, marked, inline));
                 }
                 Err(Stop::Media) => {

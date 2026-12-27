@@ -151,7 +151,8 @@ pub(super) fn without_containers(mut line: &str) -> &str {
         let rest = trimmed
             .strip_prefix('>')
             .or_else(|| {
-                ["- ", "* ", "+ "]
+                // ~keep A task box holds no text either: page text has its brackets escaped.
+                ["- ", "* ", "+ ", "[ ] ", "[x] "]
                     .iter()
                     .find_map(|marker| trimmed.strip_prefix(marker))
             })

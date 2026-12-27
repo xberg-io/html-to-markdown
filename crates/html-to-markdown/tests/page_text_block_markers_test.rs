@@ -461,6 +461,35 @@ fn should_add_no_block_where_a_marker_stands_beside_what_an_element_writes() {
 }
 
 #[test]
+fn should_add_no_block_after_a_task_box_or_below_a_line_of_text() {
+    for marker in ["# a", "- a", "1. a", "> a", ":::"] {
+        let html = format!("<ul><li><input type=\"checkbox\">{marker}</li></ul>");
+        let output = render(&html, OutputFormat::Djot, TierStrategy::Auto, false);
+        let expected = render(
+            "<ul><li><input type=\"checkbox\">zz</li></ul>",
+            OutputFormat::Djot,
+            TierStrategy::Auto,
+            false,
+        );
+        assert_eq!(djot_blocks(&output), djot_blocks(&expected), "{html} -> {output:?}");
+    }
+    let cases = [
+        ("<ul><li>-<!--c-->-</li></ul>", OutputFormat::Djot, "break"),
+        ("<div>a\n<dt>===</dt></div>", OutputFormat::Markdown, "heading"),
+        ("<summary>first\n*</summary>", OutputFormat::Markdown, "break"),
+    ];
+    for (html, format, block) in cases {
+        let output = render(html, format, TierStrategy::Auto, false);
+        let blocks = if format == OutputFormat::Djot {
+            djot_blocks(&output)
+        } else {
+            markdown_blocks(&output)
+        };
+        assert!(!blocks.contains(&block), "{html} -> {output:?}");
+    }
+}
+
+#[test]
 fn should_escape_markers_that_stand_below_a_blank_source_line() {
     let below = |marker: &str| {
         let html = format!("<div>a\n\n<span>{marker}</span></div>");
