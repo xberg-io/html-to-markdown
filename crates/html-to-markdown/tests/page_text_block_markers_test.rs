@@ -554,6 +554,63 @@ fn should_escape_markers_beside_an_element_that_preprocessing_or_stripping_chang
 }
 
 #[test]
+fn should_escape_markers_beside_an_element_that_is_both_dropped_and_stripped() {
+    let elements = [
+        ("noscript", "<noscript>x</noscript>"),
+        ("span", r#"<span class="banner">x</span>"#),
+        ("em", r#"<em class="sidebar">x</em>"#),
+        ("img", r#"<img class="banner" src="a.png">"#),
+    ];
+    let mut failures = Vec::new();
+    for (name, element) in elements {
+        for marker in ["#", "-", "&gt;", "1."] {
+            for format in [OutputFormat::Djot, OutputFormat::Markdown] {
+                let html = format!("<p>{marker}{element} a</p>");
+                let options = ConversionOptions {
+                    output_format: format,
+                    strip_tags: vec![name.to_string()],
+                    preprocessing: PreprocessingOptions {
+                        enabled: true,
+                        preset: PreprocessingPreset::Aggressive,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                let output = convert(&html, Some(options)).unwrap().content.unwrap_or_default();
+                let blocks = if format == OutputFormat::Djot {
+                    djot_blocks(&output)
+                } else {
+                    markdown_blocks(&output)
+                };
+                if blocks != ["paragraph"] {
+                    failures.push(format!("{format:?} {html:?} -> {output:?}"));
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
+#[test]
+fn should_escape_markers_beside_a_stripped_line_break() {
+    let mut failures = Vec::new();
+    for html in ["<p>#<br> a</p>", "<p>1<br>. a</p>", "<p>1\n<br>. a</p>"] {
+        for format in [OutputFormat::Djot, OutputFormat::Markdown] {
+            let output = render_stripped(html, format, "br");
+            let blocks = if format == OutputFormat::Djot {
+                djot_blocks(&output)
+            } else {
+                markdown_blocks(&output)
+            };
+            if blocks != ["paragraph"] {
+                failures.push(format!("{format:?} {html:?} -> {output:?}"));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
+#[test]
 fn should_escape_markers_beside_an_object_that_writes_nothing() {
     let drop_data = ConversionOptions {
         inline_data_media: InlineDataMedia::DropElement,

@@ -548,10 +548,10 @@ impl TextProcessor<'_, '_, '_> {
     fn append_before_next_tag(&self, output: &mut String, next_tag: &str) {
         // ~keep Only a line break ends the line: before any other element the line end of the
         // ~keep source is white space between two words, also when the element is empty (#778).
-        if next_tag == "br" {
+        let ctx = self.handler.ctx;
+        if next_tag == "br" && !ctx.strip_tags.contains(next_tag) {
             return;
         }
-        let ctx = self.handler.ctx;
         let in_running_text = ctx.inline_depth > 0 || ctx.convert_as_inline || ctx.in_paragraph;
         let dom_ctx = self.handler.dom_ctx;
         let starts_with_block = dom_ctx

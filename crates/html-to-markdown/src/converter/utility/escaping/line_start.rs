@@ -570,7 +570,7 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
                 .map_or(&[][..], |children| &children[..]);
             if is_silent(id, name, tag, site) {
                 Piece::Nothing
-            } else if name == "br" {
+            } else if name == "br" && !site.ctx.strip_tags.contains(name) {
                 Piece::Break
             } else if is_block_edge(name) {
                 Piece::BlockEdge
