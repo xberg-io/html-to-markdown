@@ -29,17 +29,17 @@ Use this skill when writing code that:
 
 ## Capability map
 
-| Capability | CLI | SDKs |
-| ---------- | --- | ---- |
-| HTML→Markdown / Djot / plain text | `html-to-markdown FILE` | `convert(html, options)` |
-| Read HTML from stdin / file / URL | `cat f \| …`, `FILE`, `--url URL` | `convert(htmlString, …)` |
-| ~30 config options (headings, code blocks, lists, escaping, wrapping…) | flags | `ConversionOptions` |
-| Metadata extraction | `--json` (default-extracted) | `result.metadata` |
-| Table extraction | `--json --include-structure` → `tables[]` | `result.tables` with structure enabled |
-| Document structure tree | `--json --include-structure` | `include_document_structure=true` |
-| Inline image extraction | `--json --extract-inline-images` | `extract_images=true` |
-| HTML preprocessing | `--preprocess [--preset …]` | `PreprocessingOptions` |
-| Extraction-only (no Markdown body) | `--json --no-content` | options + read fields |
+| Capability                                                             | CLI                                       | SDKs                                   |
+| ---------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------- |
+| HTML→Markdown / Djot / plain text                                      | `html-to-markdown FILE`                   | `convert(html, options)`               |
+| Read HTML from stdin / file / URL                                      | `cat f \| …`, `FILE`, `--url URL`         | `convert(htmlString, …)`               |
+| ~30 config options (headings, code blocks, lists, escaping, wrapping…) | flags                                     | `ConversionOptions`                    |
+| Metadata extraction                                                    | `--json` (default-extracted)              | `result.metadata`                      |
+| Table extraction                                                       | `--json --include-structure` → `tables[]` | `result.tables` with structure enabled |
+| Document structure tree                                                | `--json --include-structure`              | `include_document_structure=true`      |
+| Inline image extraction                                                | `--json --extract-inline-images`          | `extract_images=true`                  |
+| HTML preprocessing                                                     | `--preprocess [--preset …]`               | `PreprocessingOptions`                 |
+| Extraction-only (no Markdown body)                                     | `--json --no-content`                     | options + read fields                  |
 
 ## Installation
 
@@ -84,8 +84,8 @@ Both share the same `ConversionResult` shape, so output is interchangeable.
 ## When to use html-to-markdown vs xberg vs crawlberg
 
 - **html-to-markdown** — you already have HTML (a string, a file, or a single URL) and want clean Markdown plus structured metadata/tables. No OCR, no document parsing, no crawling.
-- **xberg** — you have *documents* (PDF, Office, images, email, archives) and need full text/table/metadata extraction with optional OCR. Use it when the input is not already HTML.
-- **crawlberg** — you need to *crawl or scrape many pages*, follow links, and handle JS-rendered sites with a headless-Chrome fallback. It uses html-to-markdown internally for the HTML→Markdown step.
+- **xberg** — you have _documents_ (PDF, Office, images, email, archives) and need full text/table/metadata extraction with optional OCR. Use it when the input is not already HTML.
+- **crawlberg** — you need to _crawl or scrape many pages_, follow links, and handle JS-rendered sites with a headless-Chrome fallback. It uses html-to-markdown internally for the HTML→Markdown step.
 
 Rule of thumb: single HTML in → Markdown out = html-to-markdown. Many URLs / a site = crawlberg. Non-HTML documents = xberg.
 
@@ -152,27 +152,27 @@ console.log(result.content);
 
 All languages return the same structure (dict, object, or struct).
 
-| Field | Description |
-| ----- | ----------- |
-| `content` | Converted text (Markdown/Djot/plain). `null` only in extraction-only mode. |
-| `metadata` | Title, OG, headers, links, images, structured data. |
-| `tables` | Tables with `grid` (structured cells) and `markdown` fields. |
-| `images` | Extracted inline images (requires inline-image extraction). |
-| `document` | Structured document tree when structure extraction is enabled. |
-| `warnings` | Non-fatal processing warnings (`message`, `kind`). |
+| Field      | Description                                                                |
+| ---------- | -------------------------------------------------------------------------- |
+| `content`  | Converted text (Markdown/Djot/plain). `null` only in extraction-only mode. |
+| `metadata` | Title, OG, headers, links, images, structured data.                        |
+| `tables`   | Tables with `grid` (structured cells) and `markdown` fields.               |
+| `images`   | Extracted inline images (requires inline-image extraction).                |
+| `document` | Structured document tree when structure extraction is enabled.             |
+| `warnings` | Non-fatal processing warnings (`message`, `kind`).                         |
 
 ## Configuration
 
 All languages expose the same ~30 options. See [../../references/configuration.md](../../references/configuration.md) for the complete table. Common ones:
 
-| Option | Values | Default |
-| ------ | ------ | ------- |
-| `heading_style` | `atx`, `underlined`, `atx-closed` | `atx` |
-| `code_block_style` | `backticks`, `indented`, `tildes` | `backticks` |
-| `output_format` | `markdown`, `djot`, `plain` | `markdown` |
-| `wrap` / `wrap_width` | bool / 20–500 | off / `80` |
-| `autolinks` (SDK) / `--no-autolinks` (CLI) | bool / flag | `true` (on); disable in CLI with `--no-autolinks` |
-| preprocessing | `minimal` / `standard` / `aggressive` | off |
+| Option                                     | Values                                | Default                                           |
+| ------------------------------------------ | ------------------------------------- | ------------------------------------------------- |
+| `heading_style`                            | `atx`, `underlined`, `atx-closed`     | `atx`                                             |
+| `code_block_style`                         | `backticks`, `indented`, `tildes`     | `backticks`                                       |
+| `output_format`                            | `markdown`, `djot`, `plain`           | `markdown`                                        |
+| `wrap` / `wrap_width`                      | bool / 20–500                         | off / `80`                                        |
+| `autolinks` (SDK) / `--no-autolinks` (CLI) | bool / flag                           | `true` (on); disable in CLI with `--no-autolinks` |
+| preprocessing                              | `minimal` / `standard` / `aggressive` | off                                               |
 
 ### Rust (builder)
 

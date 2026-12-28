@@ -70,7 +70,7 @@ published; this crate will adopt 0.40.x once it is.
   to every other family. `<del>A</del><del>B</del>` produced `~~A~~~~B~~`, which CommonMark
   reparses as one strikethrough containing `A~~~~B`; two adjacent code spans produced
   `` `A``B` ``, reparsed as one span carrying the literal backticks. `<ins>`, `<mark>`,
-  `<var>` and `<dfn>` had the same defect.
+  `<var>`, `<dfn>` had the same defect.
 - Keep the word separator a whitespace-only inline element stands for, extending the
   [#481](https://github.com/xberg-io/html-to-markdown/issues/481) fix to `<ins>`, `<sub>`,
   `<sup>`, `<var>`, `<dfn>`, `<abbr>` and `<q>`, each of which joined the words either side.
@@ -170,13 +170,13 @@ and reproduce identically in every language.
 - **An uppercase void element no longer swallows the rest of the document**
   ([#467](https://github.com/xberg-io/html-to-markdown/issues/467)). The bundled `astral-tl`
   parser matches void elements against an all-lowercase table using a tag's raw source bytes, so
-  `<META>` missed it and was pushed onto the open-element stack as a *container*: the parent's
+  `<META>` missed it and was pushed onto the open-element stack as a _container_: the parent's
   close tag could not pop it and every following sibling was absorbed as its child. For
   `<head><META ...></head><body>` that left `<body>` a grandchild of `<head>`, out of reach of the
   direct-child rescue in `handle_head`, and the whole document converted to an empty string. The
   `charset` attribute in the report was incidental -- the crate has no charset handling, and every
   HTML5 void element (`<BR>`, `<IMG>`, `<HR>`, `<INPUT>`, `<LINK>`, ...) reproduced it. Tier-2 now
-  lowercases void-element tag *names* during preprocessing; attribute names and values are left
+  lowercases void-element tag _names_ during preprocessing; attribute names and values are left
   byte for byte alone. Tier-1 already lowercased before lookup, so this also closes a tier
   divergence.
 
@@ -293,7 +293,6 @@ emit -- and the other five differ only in the byte spelling of a link destinatio
   on the benchmark corpus, none of the 889 scheme-href links that carry nested markup trigger
   it, so decorated links keep the fast path.
 
-
 - **`<address>`, `<search>`, `<hgroup>` and `<center>` no longer merge into their neighbours.**
   All four are block-level, but they reached a pass-through handler that emits no separator,
   so `<address>foo</address><address>bar</address>` produced `foobar` -- nothing in the output
@@ -323,7 +322,7 @@ emit -- and the other five differ only in the byte spelling of a link destinatio
 
 - **A table nested inside another table's cell no longer destroys the inner cells.** The
   nested table's own row and separator syntax was flattened into the outer cell unescaped, so
-  its bare `|` characters were read as additional cell boundaries for the *outer* row. GFM
+  its bare `|` characters were read as additional cell boundaries for the _outer_ row. GFM
   truncates a row to the header's column count, so the inner cells were dropped outright on
   reparse. The flattened content is now pipe-escaped outside code spans.
 
@@ -385,12 +384,12 @@ emit -- and the other five differ only in the byte spelling of a link destinatio
   Identical constructs were rendering differently based only on which tokenizer state they
   happened to reach.
 
-  Most visibly this cleans up Microsoft Word HTML, whose downlevel-*revealed* conditional
+  Most visibly this cleans up Microsoft Word HTML, whose downlevel-_revealed_ conditional
   comments (`<![if !vml]> … <![endif]>`, not wrapped in `<!--`) were surfacing as literal noise
   around every image and footnote.
 
   Real comments, CDATA, and doctypes are stepped over rather than scanned into. That matters
-  for downlevel-*hidden* conditional comments: `<!--[if gte mso 9]> … <![endif]-->` is a real
+  for downlevel-_hidden_ conditional comments: `<!--[if gte mso 9]> … <![endif]-->` is a real
   comment whose terminator is the `-->` at the end of `<![endif]-->`, so treating that
   `<![endif]` as bogus would delete the comment's own terminator and swallow the rest of the
   document. `<![CDATA[` is left untouched entirely, since it is only a bogus comment outside
@@ -424,7 +423,7 @@ emit -- and the other five differ only in the byte spelling of a link destinatio
   literal `\` inside the span (`<pre><code>A<br>B</code></pre>` emitted `A\` on its own line),
   and the two-space style injected trailing spaces. `CommonMark` gives a line ending inside a
   code span no hard-break meaning at all, so the two styles now agree byte for byte there. This
-  is the rule the table-cell branch already applied for the same reason. A `<br>` *between* two
+  is the rule the table-cell branch already applied for the same reason. A `<br>` _between_ two
   code spans is an ordinary hard break and is unaffected.
 
 - **A `<br>` at the end of any block no longer leaves a stray `\` under
@@ -436,13 +435,13 @@ emit -- and the other five differ only in the byte spelling of a link destinatio
   (`A<br>`), at the end of a `<div>`, list item, blockquote, `<section>`, `<details>`, `<figure>`
   or `<dl>`, and through nested containers.
 
-  `CommonMark` gives a hard line break no meaning at the end of a *block*, not merely at the end
+  `CommonMark` gives a hard line break no meaning at the end of a _block_, not merely at the end
   of a `<p>`. The check now runs wherever a block boundary is actually reached. Handlers that
   walk their children into a fresh buffer were each an independent instance of the same defect,
   because `str::trim` cannot repair a trailing `"\\\n"` -- it removes the newline and leaves the
   backslash stranded.
 
-  Worst case fixed: in a `<figcaption>` the caption is wrapped in emphasis *after* the marker is
+  Worst case fixed: in a `<figcaption>` the caption is wrapped in emphasis _after_ the marker is
   appended, so the leftover backslash landed between the text and the closing `*` and escaped it
   -- `<figure><figcaption>A<br></figcaption></figure>` produced `*A\*`, malformed Markdown rather
   than a merely visible artifact.
@@ -496,7 +495,7 @@ emit -- and the other five differ only in the byte spelling of a link destinatio
   than assuming two spaces per level, since ordered markers vary in width (`1.` against `10.`).
 
 - **List looseness is detected as the whole-list property it is.** One blank line anywhere
-  between items makes a compliant reparse wrap *every* item in `<p>`, but detection only looked
+  between items makes a compliant reparse wrap _every_ item in `<p>`, but detection only looked
   for a literal `<p>` and missed `div`, `blockquote`, `pre`, `table`, `hr` and `dl` children and
   loose nested sublists. Alongside it: a nested list that is an item's sole leading child no
   longer double-counts the parent marker's width and pushes its content past the four-space
@@ -565,7 +564,7 @@ emit -- and the other five differ only in the byte spelling of a link destinatio
   parsing algorithm resolves with an implied end tag -- ordinary markup, not an edge case. The
   primary parser nests the following item under the unclosed element; the misparse detector
   that already re-parses such trees with the spec-compliant fallback only recognized a block
-  nested under an *inline* ancestor, so a `div` or `p` never triggered it. Genuinely nested
+  nested under an _inline_ ancestor, so a `div` or `p` never triggered it. Genuinely nested
   lists are unaffected.
 
 - **Leading whitespace on soft-wrapped continuation lines no longer shrinks on every pass.**
@@ -698,7 +697,7 @@ still tops out at 3.11.4. Also carries the release-gate fixes below.
   nothing can no longer report success.** Eight places in `.github/workflows/publish.yaml` gated
   downstream build, publish and release-promotion jobs on
   `needs.publish-crates.result != 'failure'`. That expression is TRUE when the dependency was
-  *skipped*, and `publish-crates` skips for two opposite reasons: the version is already on
+  _skipped_, and `publish-crates` skips for two opposite reasons: the version is already on
   crates.io (a re-run or a resumed release, where downstream must proceed) or an upstream gate
   such as version validation or crate packaging failed (where downstream must not). `result`
   alone cannot separate them, so every one of those conditions was gating on nothing --
@@ -713,7 +712,7 @@ still tops out at 3.11.4. Also carries the release-gate fixes below.
   gate-failed path is newly blocked.
 
   `release-report` also stopped being able to see this class of failure: it inspected only jobs
-  whose conclusion was `failure`, so a run where every publish job merely *skipped* passed. It now
+  whose conclusion was `failure`, so a run where every publish job merely _skipped_ passed. It now
   judges each target on its own result and treats `skipped` as a failure unless the target is not
   enabled for this release or its registry probe already found this exact version published.
 
@@ -744,7 +743,7 @@ still tops out at 3.11.4. Also carries the release-gate fixes below.
   triggered on exactly the commits that cause drift, and the gate reported nothing rather than
   failing. `Cargo.toml` and `.task/tools/version-sync.yml` are now in the filter, so any core
   bump re-runs the gate. `sync_plugin_version.py` also grew `--expect <version>`, which asserts
-  that core *and* the plugin both equal the version being released; `publish.yaml`'s
+  that core _and_ the plugin both equal the version being released; `publish.yaml`'s
   `validate-versions` job runs it against the tag, so a drifted plugin now fails the release
   instead of publishing a bundle that lags the version it claims to be. The 13 stale declarations
   are re-synced to 3.11.4.
@@ -755,7 +754,7 @@ still tops out at 3.11.4. Also carries the release-gate fixes below.
   declared with `required-features = ["visitor"]`, matching the existing `testkit` examples.
   Before: `task test` exited 201 with `E0432: unresolved import
   html_to_markdown_bench::bench::NoOpVisitor`. After: exit 0, 1422 passed / 0 failed / 126 suites.
-- `task test:ci`'s `--exclude benchmark-harness` excluded nothing — that is the crate's *directory*
+- `task test:ci`'s `--exclude benchmark-harness` excluded nothing — that is the crate's _directory_
   name; the package is `html-to-markdown-bench`. cargo reports an unmatched exclude as a warning,
   not an error, so the dead flag survived silently and the crate was covered on every run. Fixed
   in all four `rust:test:ci` invocations and sabotage-verified: with the bench crate deliberately
@@ -765,7 +764,7 @@ still tops out at 3.11.4. Also carries the release-gate fixes below.
   3.x already emits an explicit `module.exports.<name> = nativeBinding.<name>` for every runtime
   export, so named ESM imports resolve without it (#450). The script had also gone stale in a way
   that corrupts output: napi now declares enums as `export declare const enum X`, which its regex
-  reads as a const *named* `enum`, appending a bogus `module.exports.enum = nativeBinding.enum`
+  reads as a const _named_ `enum`, appending a bogus `module.exports.enum = nativeBinding.enum`
   and re-exporting only 7 of the 20 names it used to cover.
 - `alef` pinned to `0.67.2` (from `0.66.0`) and the tree regenerated. Four real codegen changes
   landed, plus a hash restamp of the fixture-driven snippet corpus:
@@ -914,7 +913,7 @@ still tops out at 3.11.4. Also carries the release-gate fixes below.
 
   Final `alef snippets check --strict --cache off` result across all 16 configured languages:
   4571 total, 4555 passed, 0 downgraded, 0 failed, 0 skipped, 0 errors, 16 unavailable (kotlin 5,
-  typescript 11, both detailed above). `--strict`'s bar is zero *incomplete*
+  typescript 11, both detailed above). `--strict`'s bar is zero _incomplete_
   (`Skip | Unavailable | Downgraded`), not zero failures, so this run still fails that bar —
   reported plainly rather than as a pass.
 
@@ -935,4 +934,3 @@ still tops out at 3.11.4. Also carries the release-gate fixes below.
   across all 3 (all 6 including the two already-passing and the trivial visitor snippet). The
   typescript disambiguation defect (11 unavailable, both `node` and `wasm` sessions claiming the
   same `typescript` fence tag) is unchanged at 0.65.0 and remains upstream-triaged, not fixed here.
-

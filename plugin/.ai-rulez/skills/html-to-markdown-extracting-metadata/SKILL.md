@@ -38,11 +38,11 @@ html-to-markdown --json --extract-metadata --no-content input.html | jq '.metada
 ```json
 {
   "metadata": {
-    "document": { "title": "...", "description": "...", "language": "en", "open_graph": {"title": "..."} },
-    "headers": [ { "level": 1, "text": "Main Heading" } ],
-    "links":   [ { "href": "https://example.com", "link_type": "external" } ],
-    "images":  [ { "src": "photo.jpg", "alt": "A photo", "image_type": "external" } ],
-    "structured_data": [ /* JSON-LD, Microdata, RDFa blocks */ ]
+    "document": { "title": "...", "description": "...", "language": "en", "open_graph": { "title": "..." } },
+    "headers": [{ "level": 1, "text": "Main Heading" }],
+    "links": [{ "href": "https://example.com", "link_type": "external" }],
+    "images": [{ "src": "photo.jpg", "alt": "A photo", "image_type": "external" }],
+    "structured_data": [/* JSON-LD, Microdata, RDFa blocks */]
   }
 }
 ```
@@ -53,8 +53,8 @@ There is one metadata flag: `--extract-metadata`. With `--json` set it populates
 all sub-fields above (`document`, `headers`, `links`, `images`,
 `structured_data`) under `result.metadata` — select what you need with `jq`.
 
-| Flag | Effect |
-| ---- | ------ |
+| Flag                 | Effect                                                                                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--extract-metadata` | With `--json`: populate `result.metadata`. In plain-text mode (no `--json`): prepend title + meta tags as a YAML frontmatter block (`---`-delimited) at the top of the Markdown output |
 
 ```bash

@@ -17,7 +17,7 @@ mod label_walk;
 
 use self::blocks::{partition_link_children, should_defer_table_blocks};
 
-use self::code::{CodeStage, CodeText, emit_code_link};
+use self::code::{CodeStage, CodeText, emit_code_link, write_pre_link};
 use self::label_walk::LabelWalk;
 use crate::converter::Context;
 use crate::converter::append_inline_suffix;
@@ -84,7 +84,7 @@ pub fn open_link(
             }),
         }
     } else if handler.context.in_code {
-        // ~keep A link in a code block writes its text, never link syntax (#1009); the code walk keeps its label's whitespace.
+        // ~keep A link in a code block writes its text, with no link syntax by default (#1009); the code walk keeps its label's whitespace.
         handler.context.inline_data_replaced.set(false);
         LinkFlow::Code(CodeText::open(&data, handler, children))
     } else {
@@ -721,8 +721,16 @@ fn write_link(
     options: &ConversionOptions,
     context: &Context,
 ) {
-    if data.href_addr_dropped || data.href.is_empty() || context.in_code || context.in_code_block {
+    if data.href_addr_dropped || data.href.is_empty() {
         output.push_str(label);
+        return;
+    }
+    if context.in_code || context.in_code_block {
+        if options.preserve_links_in_pre && context.in_code_block {
+            write_pre_link(output, data, label, options.url_escape_style, context);
+        } else {
+            output.push_str(label);
+        }
         return;
     }
     append_link(

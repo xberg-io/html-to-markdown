@@ -1,7 +1,7 @@
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:0c78567e7d5931dc2586292d04d1dc7a546742f65f48c541abd67155880c426b
-Source-Hash: blake3:7008f557a6ab9b1717deac4e0efee2213c63db48d03e253390d934308484eb6f
+Content-Hash: blake3:27f75782a727746d8d892db08c0bee0ea21bbc18a3c69ecf4daaf90e3c6feb1f
+Source-Hash: blake3:7d344da6d37b0e271a48fb147ce88df3ffd70c6279c12c7dc88acd10fcc8ab98
 Schema-Version: v1
 -->
 
@@ -50,57 +50,58 @@ html-to-markdown [OPTIONS] [FILE]
 
 ## Text Formatting
 
-| Flag                        | Values                | Default  | Description                                                                         |
-| --------------------------- | --------------------- | -------- | ----------------------------------------------------------------------------------- |
-| `--strong-em-symbol <CHAR>` | `*`, `_`              | `*`      | Symbol for bold/italic emphasis.                                                    |
-| `--escape-asterisks`        | flag                  | off      | Escape `*` in plain text.                                                           |
-| `--escape-underscores`      | flag                  | off      | Escape `_` in plain text.                                                           |
-| `--escape-misc`             | flag                  | off      | Escape `[]()#` and other Markdown metacharacters.                                   |
-| `--escape-ascii`            | flag                  | off      | Escape all ASCII punctuation (strict CommonMark compliance).                        |
-| `--sub-symbol <SYMBOL>`     | string                | `""`     | Symbol wrapping `<sub>` text. E.g. `"~"`.                                           |
-| `--sup-symbol <SYMBOL>`     | string                | `""`     | Symbol wrapping `<sup>` text. E.g. `"^"`.                                           |
-| `--underline-symbol <SYMBOL>` | string              | `""`     | Symbol wrapping `<u>`/`<ins>` text. E.g. `"<u>"`. Empty leaves them unwrapped; Djot still writes `{+…+}` for `<ins>`. |
-| `--newline-style <STYLE>`   | `backslash`, `spaces` | `spaces` | `<br>` representation: `backslash` (`\`+newline) or `spaces` (two trailing spaces). |
+| Flag                          | Values                | Default  | Description                                                                                                           |
+| ----------------------------- | --------------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `--strong-em-symbol <CHAR>`   | `*`, `_`              | `*`      | Symbol for bold/italic emphasis.                                                                                      |
+| `--escape-asterisks`          | flag                  | off      | Escape `*` in plain text.                                                                                             |
+| `--escape-underscores`        | flag                  | off      | Escape `_` in plain text.                                                                                             |
+| `--escape-misc`               | flag                  | off      | Escape `[]()#` and other Markdown metacharacters.                                                                     |
+| `--escape-ascii`              | flag                  | off      | Escape all ASCII punctuation (strict CommonMark compliance).                                                          |
+| `--sub-symbol <SYMBOL>`       | string                | `""`     | Symbol wrapping `<sub>` text. E.g. `"~"`.                                                                             |
+| `--sup-symbol <SYMBOL>`       | string                | `""`     | Symbol wrapping `<sup>` text. E.g. `"^"`.                                                                             |
+| `--underline-symbol <SYMBOL>` | string                | `""`     | Symbol wrapping `<u>`/`<ins>` text. E.g. `"<u>"`. Empty leaves them unwrapped; Djot still writes `{+…+}` for `<ins>`. |
+| `--newline-style <STYLE>`     | `backslash`, `spaces` | `spaces` | `<br>` representation: `backslash` (`\`+newline) or `spaces` (two trailing spaces).                                   |
 
 ## Code Blocks
 
-| Flag                         | Short | Values                            | Default     | Description                              |
-| ---------------------------- | ----- | --------------------------------- | ----------- | ---------------------------------------- |
-| `--code-block-style <STYLE>` |       | `backticks`, `indented`, `tildes` | `backticks` | Code block fence style.                  |
-| `--code-language <LANG>`     | `-l`  | string                            | `""`        | Default language for fenced code blocks. |
+| Flag                         | Short | Values                            | Default     | Description                                                            |
+| ---------------------------- | ----- | --------------------------------- | ----------- | ---------------------------------------------------------------------- |
+| `--code-block-style <STYLE>` |       | `backticks`, `indented`, `tildes` | `backticks` | Code block fence style.                                                |
+| `--code-language <LANG>`     | `-l`  | string                            | `""`        | Default language for fenced code blocks.                               |
+| `--preserve-links-in-pre`    |       | flag                              | off         | Write a link inside `<pre>` as `[text](url)` instead of its text only. |
 
 ## Links
 
-| Flag                   | Values                  | Default  | Description                                                                                 |
-| ---------------------- | ----------------------- | -------- | ------------------------------------------------------------------------------------------- |
-| `--no-autolinks`       | flag                    | off      | Disable autolinks. Autolinks are on by default: when link text equals the href, output `<url>` syntax. Pass this flag to output `[url](url)` instead. |
-| `--link-style <STYLE>` | `inline`, `reference`   | `inline` | Link rendering style. `inline`: `[text](url)`. `reference`: `[text][1]` with definitions at end. |
-| `--default-title`      | flag                    | off      | Use href as link title when no `title` attribute exists.                                    |
-| `--url-escape-style <STYLE>` | `angle`, `percent` | `angle` | Destination escaping. `angle`: wrap destinations containing spaces or newlines in `<...>`. `percent`: percent-encode every character that is not RFC 3986 unreserved or `/`. |
+| Flag                         | Values                | Default  | Description                                                                                                                                                                  |
+| ---------------------------- | --------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--no-autolinks`             | flag                  | off      | Disable autolinks. Autolinks are on by default: when link text equals the href, output `<url>` syntax. Pass this flag to output `[url](url)` instead.                        |
+| `--link-style <STYLE>`       | `inline`, `reference` | `inline` | Link rendering style. `inline`: `[text](url)`. `reference`: `[text][1]` with definitions at end.                                                                             |
+| `--default-title`            | flag                  | off      | Use href as link title when no `title` attribute exists.                                                                                                                     |
+| `--url-escape-style <STYLE>` | `angle`, `percent`    | `angle`  | Destination escaping. `angle`: wrap destinations containing spaces or newlines in `<...>`. `percent`: percent-encode every character that is not RFC 3986 unreserved or `/`. |
 
 ## Content
 
-| Flag                        | Values                          | Default | Description                                                                                                                                           |
-| --------------------------- | ------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--hidden-content <CHOICE>` | `drop`, `reachable`, `all`      | `drop`  | Text a browser does not show at first. `reachable` keeps `hidden` and inline-style-hidden elements and declarative shadow roots; `all` also keeps `<template>` and `<noscript>` content. |
-| `--no-expand-abbreviations` | flag                            | off     | Write the text of an `<abbr>` without its title.                                                                                                      |
-| `--no-blockquote-citations` | flag                            | off     | Write a blockquote without its `cite` URL.                                                                                                            |
+| Flag                        | Values                     | Default | Description                                                                                                                                                                              |
+| --------------------------- | -------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--hidden-content <CHOICE>` | `drop`, `reachable`, `all` | `drop`  | Text a browser does not show at first. `reachable` keeps `hidden` and inline-style-hidden elements and declarative shadow roots; `all` also keeps `<template>` and `<noscript>` content. |
+| `--no-expand-abbreviations` | flag                       | off     | Write the text of an `<abbr>` without its title.                                                                                                                                         |
+| `--no-blockquote-citations` | flag                       | off     | Write a blockquote without its `cite` URL.                                                                                                                                               |
 
 ## Images
 
-| Flag                                 | Values                    | Default | Description                                                          |
-| ------------------------------------ | ------------------------- | ------- | -------------------------------------------------------------------- |
-| `--keep-inline-images-in <ELEMENTS>` | comma-separated tag names | none    | Keep images as Markdown in these parent elements. E.g. `"a,strong"`. |
-| `--max-image-size <BYTES>`           | integer                   | `5242880` | Skip inline images whose decoded payload exceeds this size. Requires `--extract-inline-images`. |
-| `--capture-svg`                      | flag                      | off     | Capture inline `<svg>` elements as extracted images. Requires `--extract-inline-images`. |
-| `--no-infer-dimensions`              | flag                      | off     | Skip inferring image width/height from the decoded payload when the HTML omits them. Inference is on by default. Requires `--extract-inline-images`. |
-| `--inline-data-media <CHOICE>`      | `keep`, `alt-text-only`, `drop-element` | `keep` | What to write for an image or media element whose address is a `data:` URL. `keep`: the URL with its payload. `alt-text-only`: the alt text (the title of an inline `<svg>`, the fallback content of `<video>` and `<audio>`). `drop-element`: nothing. A real address on the element wins over the `data:` one. |
+| Flag                                 | Values                                  | Default   | Description                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------ | --------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--keep-inline-images-in <ELEMENTS>` | comma-separated tag names               | none      | Keep images as Markdown in these parent elements. E.g. `"a,strong"`.                                                                                                                                                                                                                                             |
+| `--max-image-size <BYTES>`           | integer                                 | `5242880` | Skip inline images whose decoded payload exceeds this size. Requires `--extract-inline-images`.                                                                                                                                                                                                                  |
+| `--capture-svg`                      | flag                                    | off       | Capture inline `<svg>` elements as extracted images. Requires `--extract-inline-images`.                                                                                                                                                                                                                         |
+| `--no-infer-dimensions`              | flag                                    | off       | Skip inferring image width/height from the decoded payload when the HTML omits them. Inference is on by default. Requires `--extract-inline-images`.                                                                                                                                                             |
+| `--inline-data-media <CHOICE>`       | `keep`, `alt-text-only`, `drop-element` | `keep`    | What to write for an image or media element whose address is a `data:` URL. `keep`: the URL with its payload. `alt-text-only`: the alt text (the title of an inline `<svg>`, the fallback content of `<video>` and `<audio>`). `drop-element`: nothing. A real address on the element wins over the `data:` one. |
 
 ## Tables
 
-| Flag               | Default | Description                                                                         |
-| ------------------ | ------- | ---------------------------------------------------------------------------------- |
-| `--br-in-tables`   | off     | Use `<br>` in table cells instead of converting to spaces.                         |
+| Flag               | Default | Description                                                                                              |
+| ------------------ | ------- | -------------------------------------------------------------------------------------------------------- |
+| `--br-in-tables`   | off     | Use `<br>` in table cells instead of converting to spaces.                                               |
 | `--compact-tables` | off     | Emit compact (unpadded) GFM tables: single space around cell content, no column-width alignment padding. |
 
 ## Highlighting
@@ -113,7 +114,7 @@ html-to-markdown [OPTIONS] [FILE]
 
 There is only one metadata flag. The metadata sub-fields (document, headers, links, images, structured data) populate automatically inside `result.metadata` when `--json` is used — there are no per-field extract flags.
 
-| Flag                 | Description                                                                                  |
+| Flag                 | Description                                                                                 |
 | -------------------- | ------------------------------------------------------------------------------------------- |
 | `--extract-metadata` | Extract title and meta tags as an HTML comment header in Markdown output (plain text mode). |
 
@@ -148,15 +149,15 @@ Metadata is returned in `result.metadata` within the JSON output (use `--json` t
 
 ## Element Handling
 
-| Flag                     | Values          | Default   | Description                                                                          |
-| ------------------------ | --------------- | --------- | ----------------------------------------------------------------------------------- |
-| `--convert-as-inline`    | flag            | off       | Treat block elements as inline (no paragraph breaks).                               |
-| `--strip-tags <TAGS>`    | comma-separated | none      | HTML tags to strip entirely (output only text content). E.g. `"script,style"`.      |
-| `--preserve-tags <TAGS>` | comma-separated | none      | HTML tags to keep verbatim as raw HTML in the output. E.g. `"details,summary"`.     |
-| `--skip-images`          | flag            | off       | Omit all `<img>` elements from the output entirely.                                 |
-| `--data-as-elements <ELEMENTS>` | comma-separated | `span,div` | Elements whose `data-as` attribute names the element to convert them as. Pass an empty value to turn the feature off. |
-| `--exclude-selectors <SELECTORS>` | comma-separated CSS selectors | none | Remove matching elements and their descendants before conversion. E.g. `".ad,#sidebar"`. |
-| `--max-depth <N>`        | integer         | unlimited | Silently truncate subtrees beyond this DOM nesting depth. Omit for unlimited depth. |
+| Flag                              | Values                        | Default    | Description                                                                                                           |
+| --------------------------------- | ----------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| `--convert-as-inline`             | flag                          | off        | Treat block elements as inline (no paragraph breaks).                                                                 |
+| `--strip-tags <TAGS>`             | comma-separated               | none       | HTML tags to strip entirely (output only text content). E.g. `"script,style"`.                                        |
+| `--preserve-tags <TAGS>`          | comma-separated               | none       | HTML tags to keep verbatim as raw HTML in the output. E.g. `"details,summary"`.                                       |
+| `--skip-images`                   | flag                          | off        | Omit all `<img>` elements from the output entirely.                                                                   |
+| `--data-as-elements <ELEMENTS>`   | comma-separated               | `span,div` | Elements whose `data-as` attribute names the element to convert them as. Pass an empty value to turn the feature off. |
+| `--exclude-selectors <SELECTORS>` | comma-separated CSS selectors | none       | Remove matching elements and their descendants before conversion. E.g. `".ad,#sidebar"`.                              |
+| `--max-depth <N>`                 | integer                       | unlimited  | Silently truncate subtrees beyond this DOM nesting depth. Omit for unlimited depth.                                   |
 
 ## Preprocessing
 
@@ -169,15 +170,15 @@ Metadata is returned in `result.metadata` within the JSON output (use `--json` t
 
 ## Parsing
 
-| Flag                    | Short | Default | Description                               |
-| ----------------------- | ----- | ------- | ----------------------------------------- |
-| `--encoding <ENCODING>` | `-e`  | `utf-8` | Input character encoding. E.g. `latin-1`. |
-| `--tier-strategy <STRATEGY>` |  | `auto` | Conversion path selection: `auto` picks the fastest tier the input allows, `tier2` always takes the DOM-walk path. Output is identical either way; for benchmarking and bug isolation. |
+| Flag                         | Short | Default | Description                                                                                                                                                                            |
+| ---------------------------- | ----- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--encoding <ENCODING>`      | `-e`  | `utf-8` | Input character encoding. E.g. `latin-1`.                                                                                                                                              |
+| `--tier-strategy <STRATEGY>` |       | `auto`  | Conversion path selection: `auto` picks the fastest tier the input allows, `tier2` always takes the DOM-walk path. Output is identical either way; for benchmarking and bug isolation. |
 
 ## Output Format
 
-| Flag                       | Short | Values             | Default    | Description           |
-| -------------------------- | ----- | ------------------ | ---------- | --------------------- |
+| Flag                       | Short | Values                      | Default    | Description           |
+| -------------------------- | ----- | --------------------------- | ---------- | --------------------- |
 | `--output-format <FORMAT>` | `-f`  | `markdown`, `djot`, `plain` | `markdown` | Output markup format. |
 
 ## JSON Output
@@ -185,7 +186,7 @@ Metadata is returned in `result.metadata` within the JSON output (use `--json` t
 | Flag                      | Default | Description                                                                                                                                 |
 | ------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--json`                  | off     | Output the full `ConversionResult` as JSON instead of plain Markdown. JSON has keys: `content`, `tables`, `metadata`, `images`, `warnings`. |
-| `--include-structure`     | off     | Include document structure tree and structured tables in JSON output. Requires `--json`.                                                         |
+| `--include-structure`     | off     | Include document structure tree and structured tables in JSON output. Requires `--json`.                                                    |
 | `--extract-inline-images` | off     | Include extracted inline image data in JSON output (`images` key). Requires `--json`.                                                       |
 | `--show-warnings`         | off     | Print non-fatal processing warnings to stderr.                                                                                              |
 | `--no-content`            | off     | Suppress Markdown text output — only extract metadata/tables/images. Useful with `--json` for extraction-only mode.                         |

@@ -3,14 +3,14 @@
 #include <stdio.h>
 
 int main(void) {
-    HTMAlefHandle options =
+    HtmHandle options =
         htm_conversion_options_from_json("{\"heading_style\":\"atx\",\"wrap\":true}");
     if (options == 0) {
         fprintf(stderr, "options failed: %s\n", htm_last_error_context());
         return 1;
     }
 
-    HTMAlefHandle result = htm_convert("<h1>Title</h1><p>Paragraph</p>", options);
+    HtmHandle result = htm_convert("<h1>Title</h1><p>Paragraph</p>", options);
     htm_conversion_options_free(options);
 
     if (result == 0) {

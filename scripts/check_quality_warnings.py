@@ -44,7 +44,7 @@ def _new_quality_warnings(head: dict[str, Any], baseline: dict[str, Any]) -> lis
     return warnings
 
 
-def _poly_payload(root: Path, paths: list[str]) -> tuple[int, dict[str, Any] | None]:
+def _poly_payload(root: Path, paths: list[str], *, tolerate_errors: bool = False) -> tuple[int, dict[str, Any] | None]:
     result = subprocess.run(
         ["poly", "lint", *paths, "--format", "json", "--workspace", "never"],
         cwd=root,
@@ -52,7 +52,9 @@ def _poly_payload(root: Path, paths: list[str]) -> tuple[int, dict[str, Any] | N
         capture_output=True,
         text=True,
     )
-    if result.returncode != 0:
+    # ~keep Exit 1 means lint errors. An older tree can have some under a newer poly, and they say
+    # nothing about which quality warnings it had.
+    if result.returncode != 0 and not (tolerate_errors and result.returncode == 1):
         print(result.stderr, file=sys.stderr, end="")
         return result.returncode, None
     try:
@@ -86,7 +88,7 @@ def _baseline_payload(base: str, paths: list[str]) -> tuple[int, dict[str, Any] 
         baseline_paths = paths if paths == ["."] else [path for path in paths if (baseline_root / path).is_file()]
         if not baseline_paths:
             return 0, {"results": []}
-        return _poly_payload(baseline_root, baseline_paths)
+        return _poly_payload(baseline_root, baseline_paths, tolerate_errors=True)
 
 
 def main() -> int:

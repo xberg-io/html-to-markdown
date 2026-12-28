@@ -15,7 +15,7 @@ Use this when the user gives a URL instead of HTML and wants the page as
 Markdown (or its metadata/tables). The CLI fetches the page over HTTP and
 converts it in one step via `--url`. `--url` conflicts with a positional `FILE`.
 
-For crawling *many* pages or following links, use `crawlberg` instead — this
+For crawling _many_ pages or following links, use `crawlberg` instead — this
 skill is for a single URL.
 
 ## Fetch and convert
@@ -95,11 +95,11 @@ html-to-markdown --url https://example.com --show-warnings > page.md
 
 ## Exit codes
 
-| Code | Meaning |
-| ---- | ------- |
-| 0 | Success |
-| 1 | Conversion or I/O error (including a failed fetch) |
-| 2 | Invalid arguments |
+| Code | Meaning                                            |
+| ---- | -------------------------------------------------- |
+| 0    | Success                                            |
+| 1    | Conversion or I/O error (including a failed fetch) |
+| 2    | Invalid arguments                                  |
 
 See `../../references/cli-reference.md` for the full flag set and
 JSON shape.

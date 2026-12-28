@@ -285,7 +285,7 @@ files that read it are in the package `exclude` list, and it is absent from the 
 redistribution with attribution and the same license is precisely what CC BY-SA permits.
 
 Replacing it with a hand-written fixture was considered and rejected: the value of this corpus
-is that it is the *authoritative* set of specification examples, so a substitute of our own
+is that it is the _authoritative_ set of specification examples, so a substitute of our own
 construction would prove much less while costing the round-trip oracle that depends on it.
 
 The Vendoring Policy in `CONTRIBUTING.md` ("permissively licensed, no copyleft at all") reads as
@@ -361,7 +361,7 @@ code blocks, a bulleted list, heavily mixed/overlapping inline formatting, and a
 ### Project Gutenberg
 
 - **File**: `test_documents/html/gutenberg/pride-and-prejudice-chapter-3.html`
-- **Work**: *Pride and Prejudice* by Jane Austen (published 1813)
+- **Work**: _Pride and Prejudice_ by Jane Austen (published 1813)
 - **Source**: <https://www.gutenberg.org/files/1342/1342-h/1342-h.htm> (Project Gutenberg EBook
   #1342)
 - **License**: Public Domain in the United States (the underlying 1813 work); Project Gutenberg's

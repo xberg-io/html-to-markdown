@@ -82,7 +82,7 @@ import { convert } from "@xberg-io/html-to-markdown";
 // Node's convert() returns a ConversionResult object directly.
 const result = convert(html, { includeDocumentStructure: true });
 for (const table of result.tables ?? []) {
-  console.log(table.markdown);   // rendered table
+  console.log(table.markdown); // rendered table
   // table.grid is a TableGrid: { rows, cols, cells: GridCell[] }
 }
 ```

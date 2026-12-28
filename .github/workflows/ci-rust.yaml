@@ -103,6 +103,10 @@ jobs:
       # ~keep rust is a mise lock gap (rustup script install); rust-toolchain.toml pins it.
       - name: Setup Rust
         uses: xberg-io/actions/setup-rust@v1
+        with:
+          # ~keep No cache: `alef verify` reads swift-bridge output found under target/, so a
+          # target/ restored from an older commit reports the committed bridge as drifted.
+          disable-cache: "true"
 
       - name: Install alef
         uses: xberg-io/actions/install-alef@v1
@@ -112,7 +116,7 @@ jobs:
       - name: Install poly
         uses: polylint/polylint@v0
         with:
-          version: "0.38.0"
+          version: "0.40.1"
 
       - name: Setup mise for module freshness
         uses: xberg-io/actions/setup-mise@v1

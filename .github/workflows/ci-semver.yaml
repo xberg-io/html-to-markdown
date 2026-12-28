@@ -28,6 +28,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # ~keep 4.3.0 is a minor release that adds a field to the exhaustive `ConversionOptions` and
+      # `ConversionOptionsUpdate` structs, approved by the maintainer and listed under "Upgrade
+      # notes" in CHANGELOG.md. For that version only, this lint requires a minor bump instead of
+      # a major one. Every other lint, and every other version, is unchanged. Remove this step
+      # once 4.3.0 is published.
+      - name: Allow the documented 4.3.0 struct field addition
+        run: |
+          if grep -qx 'version = "4.3.0"' Cargo.toml; then
+            printf '\n[package.metadata.cargo-semver-checks.lints]\nconstructible_struct_adds_field = { required-update = "minor" }\n' \
+              >>crates/html-to-markdown/Cargo.toml
+          fi
+
       # ~keep all-features so an enum behind an optional feature is checked too; the heuristic
       # default skips features named `unstable` or `_`-prefixed, which this crate does not use.
       - name: Check semver

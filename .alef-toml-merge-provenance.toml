@@ -80,6 +80,7 @@ values = [
   "**/*_bridge_generated/**",
   "crates/html-to-markdown-node/index.js",
   "test_apps/wasm/tests/**",
+  "test_apps/homebrew/Brewfile",
   "crates/html-to-markdown-ffi/src/lib.rs",
   "crates/html-to-markdown-py/src/lib.rs",
   "crates/html-to-markdown-ffi/include/html_to_markdown.h",
@@ -183,11 +184,6 @@ values = [
 
 [[entries]]
 relative_path = "poly.toml"
-key_path = "engines.rumdl.lang.markdown.format.disable"
-values = ["MD012", "MD013", "MD024", "MD033", "MD036", "MD041", "MD046", "MD051", "MD076", "MD025"]
-
-[[entries]]
-relative_path = "poly.toml"
 key_path = "engines.rumdl.lang.markdown.lint.disable"
 values = ["MD012", "MD013", "MD024", "MD033", "MD036", "MD041", "MD046", "MD051", "MD076"]
 
@@ -271,6 +267,7 @@ values = [
   "**/*_bridge_generated/**",
   "crates/html-to-markdown-node/index.js",
   "test_apps/wasm/tests/**",
+  "test_apps/homebrew/Brewfile",
   "crates/html-to-markdown-ffi/src/lib.rs",
   "crates/html-to-markdown-py/src/lib.rs",
   "crates/html-to-markdown-ffi/include/html_to_markdown.h",
@@ -373,6 +370,7 @@ values = [
   "**/*_bridge_generated/**",
   "crates/html-to-markdown-node/index.js",
   "test_apps/wasm/tests/**",
+  "test_apps/homebrew/Brewfile",
   "crates/html-to-markdown-ffi/src/lib.rs",
   "crates/html-to-markdown-py/src/lib.rs",
   "crates/html-to-markdown-ffi/include/html_to_markdown.h",
@@ -474,6 +472,7 @@ values = [
   "**/*_bridge_generated/**",
   "crates/html-to-markdown-node/index.js",
   "test_apps/wasm/tests/**",
+  "test_apps/homebrew/Brewfile",
   "crates/html-to-markdown-ffi/src/lib.rs",
   "crates/html-to-markdown-py/src/lib.rs",
   "crates/html-to-markdown-ffi/include/html_to_markdown.h",

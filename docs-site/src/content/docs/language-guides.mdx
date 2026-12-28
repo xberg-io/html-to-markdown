@@ -218,7 +218,7 @@ Download a pre-built release archive for your platform from the [GitHub releases
 ```c
 #include "html_to_markdown.h"
 
-HTMAlefHandle result = htm_convert("<h1>Title</h1>", 0);
+HtmHandle result = htm_convert("<h1>Title</h1>", 0);
 if (result != 0) {
     char *content = htm_conversion_result_content(result);
     if (content != NULL) {

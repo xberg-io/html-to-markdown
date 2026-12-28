@@ -11,13 +11,13 @@ int main(void) {
         "</table>";
 
     /* Tables are extracted on every conversion; include_document_structure is not required. */
-    HTMAlefHandle options = htm_conversion_options_from_json("{}");
+    HtmHandle options = htm_conversion_options_from_json("{}");
     if (options == 0) {
         fprintf(stderr, "options failed: %s\n", htm_last_error_context());
         return 1;
     }
 
-    HTMAlefHandle result = htm_convert(html, options);
+    HtmHandle result = htm_convert(html, options);
     htm_conversion_options_free(options);
     if (result == 0) {
         fprintf(stderr, "convert failed: %s\n", htm_last_error_context());

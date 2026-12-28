@@ -2,9 +2,9 @@
 
 Exercises the configured Homebrew formulae from tap `xberg-io/tap` at the release version configured in `Cargo.toml`.
 
-| Formula | Purpose |
-|---------|--------|
-| `html-to-markdown` | CLI binary |
+| Formula               | Purpose                                                |
+| --------------------- | ------------------------------------------------------ |
+| `html-to-markdown`    | CLI binary                                             |
 | `libhtml-to-markdown` | Shared library: C FFI for embedding in other languages |
 
 ## Running

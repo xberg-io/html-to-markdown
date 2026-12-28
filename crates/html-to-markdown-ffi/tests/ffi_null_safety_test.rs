@@ -133,8 +133,8 @@ fn should_return_invalid_handle_when_convert_receives_null_html() {
         );
         assert_eq!(
             htm_last_error_code(),
-            1,
-            "null html should set error code 1 (invalid input)"
+            6,
+            "null html should set error code 6 (invalid argument)"
         );
     }
 }

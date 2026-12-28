@@ -79,6 +79,8 @@ pub struct ConvertConfig {
     /// Markdown notation for superscript text (e.g. `"^"`). Default empty.
     pub sup_symbol: Option<String>,
     pub underline_symbol: Option<String>,
+    /// Keep link destinations inside `<pre>` as `[text](url)`. Default `false`.
+    pub preserve_links_in_pre: Option<bool>,
     /// Hard line-break syntax: `"spaces"` (default) or `"backslash"`.
     pub newline_style: Option<String>,
     /// Fenced code block style: `"backticks"` (default), `"tildes"`, or `"indented"`.
@@ -301,6 +303,7 @@ impl ConvertConfig {
         update.sub_symbol = self.sub_symbol.take();
         update.sup_symbol = self.sup_symbol.take();
         update.underline_symbol = self.underline_symbol.take();
+        update.preserve_links_in_pre = self.preserve_links_in_pre.take();
     }
 
     fn apply_formatting_options(&mut self, update: &mut ConversionOptionsUpdate) -> Result<(), InvalidEnumValue> {

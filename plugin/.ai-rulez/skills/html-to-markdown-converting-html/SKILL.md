@@ -43,7 +43,7 @@ html-to-markdown input.html --output-format djot        # Djot markup
 html-to-markdown input.html -f djot                      # short form
 ```
 
-To get *plain text* (no Markdown syntax), strip tags and treat blocks inline:
+To get _plain text_ (no Markdown syntax), strip tags and treat blocks inline:
 
 ```bash
 html-to-markdown input.html --convert-as-inline --strip-tags "script,style"
@@ -51,11 +51,11 @@ html-to-markdown input.html --convert-as-inline --strip-tags "script,style"
 
 ## Heading and code-block styles
 
-| Flag | Values | Default | Effect |
-| ---- | ------ | ------- | ------ |
-| `--heading-style` | `atx`, `underlined`, `atx-closed` | `atx` | `# h1` vs `h1\n===` vs `# h1 #` |
-| `--code-block-style` | `backticks`, `indented`, `tildes` | `backticks` | Fence style for code blocks |
-| `--code-language` / `-l` | string | `""` | Default language for fenced blocks |
+| Flag                     | Values                            | Default     | Effect                             |
+| ------------------------ | --------------------------------- | ----------- | ---------------------------------- |
+| `--heading-style`        | `atx`, `underlined`, `atx-closed` | `atx`       | `# h1` vs `h1\n===` vs `# h1 #`    |
+| `--code-block-style`     | `backticks`, `indented`, `tildes` | `backticks` | Fence style for code blocks        |
+| `--code-language` / `-l` | string                            | `""`        | Default language for fenced blocks |
 
 ```bash
 html-to-markdown input.html --heading-style underlined --code-block-style tildes

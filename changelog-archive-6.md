@@ -706,7 +706,7 @@
   `<p>P</p><div><span>    </span><img alt="A" src="S"></div>` rendered the image as
   `![A](S)` indented by four columns, which `CommonMark` reads as an indented code block, so
   the image was lost. Issue #460 dropped leading whitespace at the start of a
-  *paragraph*; a `<div>` never set that flag and the run fell through to the verbatim fallback.
+  _paragraph_; a `<div>` never set that flag and the run fell through to the verbatim fallback.
   Leading ASCII whitespace on a line is never Markdown content, so the text-node fallback now
   drops it at a line start of the block's own buffer, the `<div>` handler measures its content
   start the way `<p>` does so an inline wrapper's empty scratch buffer is not mistaken for one
@@ -728,7 +728,7 @@
 - **A headerless table whose rows have different cell counts is padded, not turned into a
   list** ([#500](https://github.com/xberg-io/html-to-markdown/issues/500)).
   `<table><tr><td>A</td><td>B</td></tr><tr><td>C</td></tr></table>` rendered `- A B` / `- C`:
-  ragged row lengths alone classified a table as a *layout* table. A headerless table with a
+  ragged row lengths alone classified a table as a _layout_ table. A headerless table with a
   short row is ordinary tabular data far more often than it is an email-signature grid, and the
   regular renderer already pads a short row to the table's width (issue #13), so it now renders
   `| A | B |`, `| --- | --- |`, `| C |   |`. Layout still triggers on more than one nested table,
@@ -773,13 +773,13 @@
   the construct: setext `-` and `=`, all three thematic breaks, ATX headings, both code
   fences, block quotes, all three bullet markers, both ordered-list delimiters, and HTML
   blocks. The first non-blank character of a continuation line is now backslash-escaped when
-  that line would open a block *that can interrupt a paragraph* -- ordered lists at their
+  that line would open a block _that can interrupt a paragraph_ -- ordered lists at their
   `.`/`)` delimiter, since a digit cannot carry an escape. Lines that open nothing are
   untouched: four columns of indent (indented code cannot interrupt a paragraph), a type-7
   HTML block such as a bare `<span>`, `2. x`, `-x`, seven `#`. The label's first line is never
   escaped -- it is preceded on that same line by the caller's own `[`/`![`. The escaping is
   unconditional, like the existing bracket escaping and unlike the `escape_misc` family: those
-  decide whether text that merely *looks* like Markdown is emitted verbatim, this decides
+  decide whether text that merely _looks_ like Markdown is emitted verbatim, this decides
   whether the image or link survives at all. Multi-line `alt` is not exotic -- TeX4ht emits it
   for every formula it cannot render. Both tiers were affected and both are fixed through the
   one `escape_link_label` helper they share.
@@ -790,7 +790,7 @@
   (verified against comrak), so the break belongs inside the label. Both tiers dropped it for
   the same reason expressed twice -- the whole label was whitespace-trimmed, and once
   flattened a `"  \n"` marker is indistinguishable from the incidental whitespace that really
-  does belong before a `</a>` -- and Tier 2 additionally never emitted a *leading* break at
+  does belong before a `</a>` -- and Tier 2 additionally never emitted a _leading_ break at
   all, because its "nothing on this line yet" test compares a fresh label buffer's length
   against the enclosing block's start offset. A run of breaks at one edge still collapses to a
   single break (two adjacent markers would put a blank line in the label, and a blank line
@@ -858,7 +858,7 @@
   it could be triggered, and each is now pinned by a parity test. An `<img>` in a heading was
   emitted as `![alt](src)` by the fast scanner whenever `keepInlineImagesIn` was empty, where
   the DOM path correctly replaces it with its alt text -- an empty list names no heading, so it
-  permits nothing. A heading whose body merely *ended* in whitespace was never trimmed, because
+  permits nothing. A heading whose body merely _ended_ in whitespace was never trimmed, because
   the trim only ran for bodies containing a newline; a decoded `&nbsp;` therefore survived where
   the DOM path dropped it. And a link title containing a quote was escaped as `&quot;` rather
   than `\"`. The first two were found by the generated-corpus parity test over 3,000 documents,
@@ -866,10 +866,10 @@
 
 - **A wrapper element no longer defeats the nested-table fix**
   ([#488](https://github.com/xberg-io/html-to-markdown/issues/488)). A nested `<table>` inside a
-  `<td>` was detected with a single-node tag-name test over the cell's *direct* children, so
+  `<td>` was detected with a single-node tag-name test over the cell's _direct_ children, so
   wrapping it in a `<div>` bypassed the 3.12.4 deferral, the pipe escaping and the row fold all at
-  once. The inner table's raw `|` characters then read as the *outer* row's cell boundaries on
-  reparse -- content loss, not a cosmetic diff. The nested-table *counter* has always descended
+  once. The inner table's raw `|` characters then read as the _outer_ row's cell boundaries on
+  reparse -- content loss, not a cosmetic diff. The nested-table _counter_ has always descended
   through wrappers; the two now agree. The same line fixes the sibling-cell shape, which was
   corrupt in the same way.
 
@@ -898,7 +898,7 @@
 - **A whitespace-only inline wrapper still separates the words around it**
   ([#491](https://github.com/xberg-io/html-to-markdown/issues/491)).
   `Alpha<span style="white-space:pre">\n</span>13` rendered as `Alpha13`. The predicate added for
-  #430 asks whether the *next sibling is an element*, so a bare text node after the wrapper took
+  #430 asks whether the _next sibling is an element_, so a bare text node after the wrapper took
   the failing path and the newline vanished. Tier 1 was already correct, so the two tiers
   disagreed on this input; they are now pinned together by a parity test. Note that the reported
   `white-space: pre` is incidental -- that property is not implemented, and the defect reproduced

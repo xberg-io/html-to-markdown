@@ -118,6 +118,8 @@ Use \code{\link[ConversionOptions:builder]{ConversionOptions::builder()}} to con
 
 \item{\code{underline_symbol}}{Markdown notation for underlined text (e.g. \code{"<u>"}).}
 
+\item{\code{preserve_links_in_pre}}{Keep the destination of a link inside \verb{<pre>}: \verb{[text](url)} in the code block.}
+
 \item{\code{visitor}}{Optional visitor for custom traversal logic.}
 }}
 

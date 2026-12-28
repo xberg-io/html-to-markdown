@@ -37,10 +37,7 @@ console.log(result.metadata);   // metadata object (when metadata is present)
 ```typescript
 // The only exported function. Returns a ConversionResult object; throws on
 // parse failure or invalid UTF-8.
-export declare function convert(
-  html: string,
-  options?: ConversionOptions | undefined | null,
-): ConversionResult;
+export declare function convert(html: string, options?: ConversionOptions | undefined | null): ConversionResult;
 ```
 
 There are no `convertFile` / `convertStream` helpers in this package — read the
@@ -124,22 +121,22 @@ interface PreprocessingOptions {
 
 ```typescript
 interface ConversionResult {
-  content?: string;                 // converted Markdown/Djot/plain text
-  document?: DocumentStructure;     // present only when includeDocumentStructure = true
-  metadata?: HtmlMetadata;          // title, OG, headers, links, images, structured data
+  content?: string; // converted Markdown/Djot/plain text
+  document?: DocumentStructure; // present only when includeDocumentStructure = true
+  metadata?: HtmlMetadata; // title, OG, headers, links, images, structured data
   tables?: TableData[];
   warnings?: ProcessingWarning[];
 }
 
 interface TableData {
-  grid: TableGrid;     // structured cells
-  markdown: string;    // rendered table in the target format
+  grid: TableGrid; // structured cells
+  markdown: string; // rendered table in the target format
 }
 
 interface TableGrid {
   rows?: number;
   cols?: number;
-  cells?: GridCell[];  // flat, sparse list ordered by (row, col); span origins only
+  cells?: GridCell[]; // flat, sparse list ordered by (row, col); span origins only
 }
 
 interface GridCell {
