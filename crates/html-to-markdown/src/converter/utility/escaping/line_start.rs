@@ -60,8 +60,9 @@ struct LineLead {
     marked: bool,
     /// Whether the text is inside an inline element.
     inline: bool,
-    /// Whether an element that writes nothing stands within what was read.
-    removed: bool,
+    /// Whether the page is to be read a second time: an element that writes nothing stands within
+    /// what was read, or the node budget ran out.
+    recheck: bool,
 }
 
 impl LineLead {
@@ -71,7 +72,7 @@ impl LineLead {
             start: LineStart::Block,
             marked: false,
             inline: false,
-            removed: false,
+            recheck: false,
         }
     }
 }
@@ -460,6 +461,8 @@ pub fn escape_running_line_starts(output: &mut String, from: usize, site: TextSi
     } else {
         return;
     };
+    // ~keep Read before the filter: a reading that the output overrules still asks for the second.
+    let recheck = lead.as_ref().is_some_and(|lead| lead.recheck);
     // ~keep A source line end that the page does not settle can be written as a space. The
     // ~keep output then holds more on the line than the page puts before the text.
     let lead = lead.filter(|lead| {
@@ -470,12 +473,11 @@ pub fn escape_running_line_starts(output: &mut String, from: usize, site: TextSi
     } else {
         look_ahead(site)
     };
-    let removed = lead.as_ref().is_some_and(|lead| lead.removed);
     escape_lines(output, from, lead.as_ref(), &after, format, site.options.wrap);
     // ~keep The white space before an element that writes nothing can be lost with it: the walk
     // ~keep trims it, or a handler takes a stripped `<br>` for a break. Both readings are escaped,
     // ~keep the page as written and the page with the two sides of the element joined.
-    if removed && let Some(joined) = look_behind(site, written_before(output, from), true) {
+    if recheck && let Some(joined) = look_behind(site, written_before(output, from), true) {
         escape_lines(output, from, Some(&joined), &after, format, site.options.wrap);
     }
 }
@@ -682,8 +684,20 @@ impl<'a> Behind<'a> {
             start,
             marked,
             inline,
-            removed: self.removed,
+            recheck: self.removed,
         }
+    }
+
+    /// What stands before the text when the node budget ran out. The second reading takes it from
+    /// `written`, since the page was not read to the start of the line.
+    fn lead_past_budget(&self, written: &str, start: LineStart, marked: bool, inline: bool) -> LineLead {
+        let mut lead = self.lead(start, marked, inline);
+        lead.recheck = true;
+        if self.joined && !written.trim().is_empty() {
+            lead.start = LineStart::Either;
+            lead.before = written.to_string();
+        }
+        lead
     }
 
     /// Read `text`, and return `false` once nothing further back can matter.
@@ -743,7 +757,7 @@ impl<'a> Behind<'a> {
             };
             self.nodes += 1;
             if self.nodes > CONTEXT_NODES {
-                return Err(Stop::BlockStart);
+                return Err(Stop::Budget);
             }
             match piece(handle, site) {
                 Piece::Text(text) if marked && !text.trim().is_empty() => return Err(Stop::Content),
@@ -772,7 +786,7 @@ impl<'a> Behind<'a> {
 
 /// Why the walk back ends.
 enum Stop {
-    BlockStart,
+    Budget,
     Content,
     Object,
     Media,
@@ -793,7 +807,9 @@ fn look_behind(site: TextSite<'_>, written: &str, joined: bool) -> Option<LineLe
         for handle in siblings[..at].iter().rev() {
             match behind.sibling(handle, site) {
                 Ok(()) => {}
-                Err(Stop::BlockStart) => return Some(behind.lead(LineStart::Block, marked, inline)),
+                Err(Stop::Budget) => {
+                    return Some(behind.lead_past_budget(written, LineStart::Block, marked, inline));
+                }
                 Err(Stop::Content) => return behind.lead_below_text(marked, inline),
                 Err(Stop::Object) => {
                     return behind
@@ -824,7 +840,7 @@ fn look_behind(site: TextSite<'_>, written: &str, joined: bool) -> Option<LineLe
         // ~keep Ancestors count against the same budget, so deep nesting stays linear.
         behind.nodes += 1;
         if behind.nodes > CONTEXT_NODES {
-            return Some(behind.lead(LineStart::Either, marked, inline));
+            return Some(behind.lead_past_budget(written, LineStart::Either, marked, inline));
         }
         if !site.ctx.strip_tags.contains(name) {
             if is_emphasis(name) {

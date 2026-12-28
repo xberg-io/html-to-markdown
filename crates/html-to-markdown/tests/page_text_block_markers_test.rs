@@ -591,6 +591,47 @@ fn should_escape_markers_beside_an_element_that_is_both_dropped_and_stripped() {
     assert!(failures.is_empty(), "{failures:#?}");
 }
 
+/// Each page converts to one paragraph in Djot and in Markdown.
+fn assert_one_paragraph(cases: &[(&str, ConversionOptions)]) {
+    let mut failures = Vec::new();
+    for (html, options) in cases {
+        for format in [OutputFormat::Djot, OutputFormat::Markdown] {
+            let options = ConversionOptions {
+                output_format: format,
+                ..options.clone()
+            };
+            let output = convert(html, Some(options)).unwrap().content.unwrap_or_default();
+            let blocks = if format == OutputFormat::Djot {
+                djot_blocks(&output)
+            } else {
+                markdown_blocks(&output)
+            };
+            if blocks != ["paragraph"] {
+                failures.push(format!("{format:?} {html:?} -> {output:?}"));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
+#[test]
+fn should_escape_markers_joined_past_the_context_budget() {
+    let stripped = ConversionOptions {
+        strip_tags: vec!["br".to_string()],
+        ..Default::default()
+    };
+    let scripts = format!("<p>1{}. a</p>", "<noscript></noscript>".repeat(257));
+    let breaks = format!("<p>1{}. a</p>", "<br>".repeat(257));
+    let nested = format!("<p>1<span>{}. a</span></p>", "<br>".repeat(256));
+    let comments = format!("<p>1<br>{}. a</p>", "<!---->".repeat(257));
+    assert_one_paragraph(&[
+        (scripts.as_str(), ConversionOptions::default()),
+        (breaks.as_str(), stripped.clone()),
+        (nested.as_str(), stripped.clone()),
+        (comments.as_str(), stripped),
+    ]);
+}
+
 #[test]
 fn should_escape_markers_that_a_removed_element_joins() {
     let aggressive = ConversionOptions {
@@ -615,7 +656,13 @@ fn should_escape_markers_that_a_removed_element_joins() {
         ..Default::default()
     };
     let span = "<p>1\n<span class=\"banner\">x</span>. a</p>";
-    let cases = [
+    let after_span = "<p><span>1</span>\n<span class=\"banner\">x</span>. a</p>";
+    let after_comment = "<p>1<!---->\n<span class=\"banner\">x</span>. a</p>";
+    assert_one_paragraph(&[
+        (after_span, aggressive.clone()),
+        (after_span, excluded.clone()),
+        (after_comment, aggressive.clone()),
+        (after_comment, excluded.clone()),
         (span, aggressive.clone()),
         (span, strip("span", &aggressive)),
         (span, excluded),
@@ -626,26 +673,7 @@ fn should_escape_markers_that_a_removed_element_joins() {
         ("<div><span>1\n</span><br>. a</div>", strip("br", &plain)),
         ("<p>1\n<br><abbr>. a</abbr></p>", strip("br", &plain)),
         ("<div>1\n<br class=\"sidebar\">. a</div>", aggressive),
-    ];
-    let mut failures = Vec::new();
-    for (html, options) in cases {
-        for format in [OutputFormat::Djot, OutputFormat::Markdown] {
-            let options = ConversionOptions {
-                output_format: format,
-                ..options.clone()
-            };
-            let output = convert(html, Some(options)).unwrap().content.unwrap_or_default();
-            let blocks = if format == OutputFormat::Djot {
-                djot_blocks(&output)
-            } else {
-                markdown_blocks(&output)
-            };
-            if blocks != ["paragraph"] {
-                failures.push(format!("{format:?} {html:?} -> {output:?}"));
-            }
-        }
-    }
-    assert!(failures.is_empty(), "{failures:#?}");
+    ]);
 }
 
 #[test]
