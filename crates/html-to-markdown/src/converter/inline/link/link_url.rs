@@ -326,6 +326,37 @@ fn neutralize_destination(dest: &str, format: crate::options::OutputFormat) -> s
     std::borrow::Cow::Owned(out)
 }
 
+/// Append `dest` as the destination of a link written inside a code block, where a reader
+/// undoes no escape.
+///
+/// ~keep Percent-encoding keeps the URL the same. White space and control characters would end
+/// ~keep the destination or the line, and a lone carriage return would leave an indented block.
+/// ~keep `<`, `>` and backticks stay encoded in case the text around the link is read as markup.
+pub fn append_literal_destination(
+    output: &mut String,
+    dest: &str,
+    url_escape_style: crate::options::validation::UrlEscapeStyle,
+) {
+    use std::fmt::Write as _;
+
+    if url_escape_style == crate::options::validation::UrlEscapeStyle::Percent {
+        output.push_str(&percent_encode_url(dest));
+        return;
+    }
+    let balanced = parens_are_balanced(dest);
+    for c in dest.chars() {
+        if c.is_whitespace() || c.is_control() || matches!(c, '<' | '>' | '`') || (!balanced && matches!(c, '(' | ')'))
+        {
+            let mut bytes = [0; 4];
+            for byte in c.encode_utf8(&mut bytes).bytes() {
+                let _ = write!(output, "%{byte:02X}");
+            }
+        } else {
+            output.push(c);
+        }
+    }
+}
+
 /// Wrap `dest` in `<...>`, escaping the three bytes that would otherwise terminate the wrap
 /// early or merge with an already-escaped character: `\`, `<`, `>` (CommonMark 6.3). A literal
 /// line ending is not permitted inside `<...>` at all -- not even escaped -- so it is folded to

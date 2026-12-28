@@ -7,16 +7,16 @@ description: "Generated, binding-accurate API pages from the Rust source (alef d
 
 These pages are **generated** from the public Rust API surface. You can run `alef docs` after changing types, options, or `alef.toml` so the Markdown under `docs/reference/` stays in sync.
 
-| Topic                               | Link                                                    |
-| ----------------------------------- | ------------------------------------------------------- |
+| Topic                               | Link                                                   |
+| ----------------------------------- | ------------------------------------------------------ |
 | All types and result shapes         | [Types](/reference/types/)                             |
 | Options, metadata, and field tables | [Configuration (generated)](/reference/configuration/) |
 | Error / enum reference              | [Error types (generated)](/reference/errors/)          |
 
 ### Language APIs
 
-| Language          | Page                                                  |
-| ----------------- | ----------------------------------------------------- |
+| Language          | Page                                                 |
+| ----------------- | ---------------------------------------------------- |
 | Rust              | [api-rust](/reference/api-rust/)                     |
 | Python            | [api-python](/reference/api-python/)                 |
 | TypeScript / Node | [api-typescript](/reference/api-typescript/)         |

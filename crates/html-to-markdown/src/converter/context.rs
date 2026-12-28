@@ -131,10 +131,10 @@ impl CapturedOffsets {
         self.0.iter().map(|(_, position)| *position).collect()
     }
 
-    fn insert_byte(&mut self, buffer: usize, at: usize) {
+    fn insert_bytes(&mut self, buffer: usize, at: usize, length: usize) {
         for (owner, position) in &mut self.0 {
             if *owner == buffer && *position >= at {
-                *position += 1;
+                *position += length;
             }
         }
     }
@@ -511,23 +511,28 @@ impl Context {
         self.insert_tracked(output, at, ' ');
     }
 
-    /// Insert the one-byte `inserted` at `at`, and move the offsets kept for `output` with it.
+    /// Insert the character `inserted` at `at`, and move the offsets kept for `output` with it.
     pub(crate) fn insert_tracked(&self, output: &mut String, at: usize, inserted: char) {
-        debug_assert_eq!(inserted.len_utf8(), 1);
+        self.insert_str_tracked(output, at, inserted.encode_utf8(&mut [0; 4]));
+    }
+
+    /// Insert `inserted` at `at`, and move the offsets kept for `output` with it.
+    pub(crate) fn insert_str_tracked(&self, output: &mut String, at: usize, inserted: &str) {
+        let length = inserted.len();
         let buffer = std::ptr::from_ref::<String>(output) as usize;
-        output.insert(at, inserted);
+        output.insert_str(at, inserted);
         if let Some(links) = self.inline_code_links.as_ref() {
             for link in links.borrow_mut().iter_mut().filter(|link| link.buffer == buffer) {
                 if link.range.start >= at {
-                    link.range.start += 1;
+                    link.range.start += length;
                 }
                 if link.range.end > at || link.range.start > at {
-                    link.range.end += 1;
+                    link.range.end += length;
                 }
             }
         }
         if let Some(offsets) = self.pre_cell_break_offsets.as_ref() {
-            offsets.borrow_mut().insert_byte(buffer, at);
+            offsets.borrow_mut().insert_bytes(buffer, at, length);
         }
     }
 

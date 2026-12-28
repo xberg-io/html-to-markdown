@@ -119,6 +119,8 @@ options from language-native types. Prefer \code{\link{ConversionOptionsBuilder}
 
 \item{\code{underline_symbol}}{Optional override for \code{\link[ConversionOptions:underline_symbol]{ConversionOptions::underline_symbol}}.}
 
+\item{\code{preserve_links_in_pre}}{Optional override for \code{\link[ConversionOptions:preserve_links_in_pre]{ConversionOptions::preserve_links_in_pre}}.}
+
 \item{\code{visitor}}{Optional override for \code{\link[ConversionOptions:visitor]{ConversionOptions::visitor}}.}
 }}
 

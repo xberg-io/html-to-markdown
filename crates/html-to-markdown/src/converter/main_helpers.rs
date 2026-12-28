@@ -282,7 +282,7 @@ pub fn trim_line_end_whitespace(output: &mut String, style: CodeBlockStyle) {
 
     let trimmed = cleaned.trim_end_matches('\n');
     if trimmed.is_empty() {
-        *output = String::new();
+        output.clear();
     } else {
         if trimmed.len() < cleaned.len() {
             cleaned.truncate(trimmed.len() + 1);

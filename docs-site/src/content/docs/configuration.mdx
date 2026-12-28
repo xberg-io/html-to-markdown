@@ -54,6 +54,7 @@ All options are passed via `ConversionOptions` (builder pattern in Rust, keyword
 | Option             | Type                                        | Default      | Description                                                               |
 | ------------------ | ------------------------------------------- | ------------ | ------------------------------------------------------------------------- |
 | `code_block_style` | `"indented"` \| `"backticks"` \| `"tildes"` | `"backticks"` | How to format multi-line code blocks.                                     |
+| `preserve_links_in_pre` | `bool` | `false` | Write a link inside `<pre>` as `[text](url)` in the code block, so its destination is kept. |
 | `code_language`    | `string`                                    | `""`         | Default language tag for fenced code blocks without an explicit language. |
 
 ### Links

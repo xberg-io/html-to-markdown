@@ -1,4 +1,5 @@
 # Brewfile — managed by alef. DO NOT EDIT.
+# alef:hash:a901522720ed76276284dbcbe4a1bedc62d4f986335dc7bd3d5f16bfb04e7fb0
 tap("xberg-io/tap")
 brew("xberg-io/tap/html-to-markdown")
 brew("xberg-io/tap/libhtml-to-markdown")

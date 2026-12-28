@@ -83,25 +83,25 @@ Pi loads the bundled skills and prompt templates. Use `/html-to-markdown-convert
 
 ## Skills shipped
 
-| Skill | Trigger |
-|-------|---------|
-| **html-to-markdown** | Convert HTML to Markdown, Djot, or plain text with structured extraction. Use when writing code that calls html-to-markdown APIs in Rust, Python, TypeScript, Go, Ruby, PHP, Java, C#, Elixir, R, C, or WASM. Covers installation, conversion, configuration, metadata extraction, tables, document structure, and CLI usage. |
-| **html-to-markdown-converting-html** | Use when converting HTML to Markdown, Djot, or plain text. Covers output formats, heading and code-block styles, escaping, wrapping, and HTML preprocessing. |
-| **html-to-markdown-extracting-metadata** | Use when extracting metadata from HTML — title, description, language, Open Graph, JSON-LD / Microdata / RDFa, headers, links, and images. Covers the `--json` output shape and the `--extract-metadata` flag. |
-| **html-to-markdown-extracting-tables** | Use when extracting tabular data from HTML. Covers GFM Markdown tables, the structured `tables` array (grid cells + pre-rendered markdown), and `<br>` handling in cells. |
-| **html-to-markdown-fetching-and-converting-urls** | Use when fetching a live URL and converting it to Markdown. Covers `--url`, custom user agents, preprocessing for noisy pages, and the `--json` ConversionResult shape. |
-| **html-to-markdown-using-the-mcp-server** | Use when converting HTML and extracting metadata through the MCP server's `convert_html`/`extract_metadata` tools instead of the CLI. Covers the tool surface and the auto-installing launcher. |
+| Skill                                             | Trigger                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **html-to-markdown**                              | Convert HTML to Markdown, Djot, or plain text with structured extraction. Use when writing code that calls html-to-markdown APIs in Rust, Python, TypeScript, Go, Ruby, PHP, Java, C#, Elixir, R, C, or WASM. Covers installation, conversion, configuration, metadata extraction, tables, document structure, and CLI usage. |
+| **html-to-markdown-converting-html**              | Use when converting HTML to Markdown, Djot, or plain text. Covers output formats, heading and code-block styles, escaping, wrapping, and HTML preprocessing.                                                                                                                                                                  |
+| **html-to-markdown-extracting-metadata**          | Use when extracting metadata from HTML — title, description, language, Open Graph, JSON-LD / Microdata / RDFa, headers, links, and images. Covers the `--json` output shape and the `--extract-metadata` flag.                                                                                                                |
+| **html-to-markdown-extracting-tables**            | Use when extracting tabular data from HTML. Covers GFM Markdown tables, the structured `tables` array (grid cells + pre-rendered markdown), and `<br>` handling in cells.                                                                                                                                                     |
+| **html-to-markdown-fetching-and-converting-urls** | Use when fetching a live URL and converting it to Markdown. Covers `--url`, custom user agents, preprocessing for noisy pages, and the `--json` ConversionResult shape.                                                                                                                                                       |
+| **html-to-markdown-using-the-mcp-server**         | Use when converting HTML and extracting metadata through the MCP server's `convert_html`/`extract_metadata` tools instead of the CLI. Covers the tool surface and the auto-installing launcher.                                                                                                                               |
 
 **Reference materials** (linked from the `html-to-markdown` skill):
 
-| Reference | Content |
-|-----------|---------|
-| **CLI Reference** | All flags, output formats, JSON shape, exit codes |
-| **Configuration Reference** | All 30+ ConversionOptions fields with defaults |
-| **Rust API Reference** | Functions, builder options, feature flags |
-| **Python API Reference** | Functions, dataclasses, type hints |
-| **TypeScript API Reference** | Functions, interfaces, Buffer support |
-| **Other Language Bindings** | Go, Ruby, PHP, Java, C#, Elixir, R, WASM, C FFI |
+| Reference                    | Content                                           |
+| ---------------------------- | ------------------------------------------------- |
+| **CLI Reference**            | All flags, output formats, JSON shape, exit codes |
+| **Configuration Reference**  | All 30+ ConversionOptions fields with defaults    |
+| **Rust API Reference**       | Functions, builder options, feature flags         |
+| **Python API Reference**     | Functions, dataclasses, type hints                |
+| **TypeScript API Reference** | Functions, interfaces, Buffer support             |
+| **Other Language Bindings**  | Go, Ruby, PHP, Java, C#, Elixir, R, WASM, C FFI   |
 
 ## MCP server
 
@@ -143,7 +143,7 @@ import { convert } from "@xberg-io/html-to-markdown";
 
 // Node's convert() returns a ConversionResult object directly.
 const result = convert("<h1>Hello</h1><p>World</p>");
-console.log(result.content);  // # Hello\n\nWorld
+console.log(result.content); // # Hello\n\nWorld
 ```
 
 Prefer the CLI for one-shot conversions and shell pipelines; prefer the SDKs when embedding conversion in application code.
@@ -152,17 +152,17 @@ Prefer the CLI for one-shot conversions and shell pipelines; prefer the SDKs whe
 
 All conversion behavior is controlled by CLI flags (or the matching `ConversionOptions` fields in the SDKs):
 
-| Flag | Values | Default | Purpose |
-|------|--------|---------|---------|
-| `--output-format` / `-f` | `markdown`, `djot`, `plain` | `markdown` | Output markup format. |
-| `--heading-style` | `atx`, `underlined`, `atx-closed` | `atx` | Heading rendering. |
-| `--code-block-style` | `backticks`, `indented`, `tildes` | `backticks` | Code fence style. |
-| `--preprocess` / `-p` | flag | off | Strip nav, ads, forms before converting. |
-| `--preset` | `minimal`, `standard`, `aggressive` | `standard` | Preprocessing aggressiveness (needs `--preprocess`). |
-| `--wrap` / `-w`, `--wrap-width` | flag, 20–500 | off, `80` | Text wrapping. |
-| `--json` | flag | off | Emit the full `ConversionResult` JSON. |
-| `--include-structure` | flag | off | Add the document-structure tree (needs `--json`). |
-| `--no-content` | flag | off | Extraction-only — skip the Markdown text. |
+| Flag                            | Values                              | Default     | Purpose                                              |
+| ------------------------------- | ----------------------------------- | ----------- | ---------------------------------------------------- |
+| `--output-format` / `-f`        | `markdown`, `djot`, `plain`         | `markdown`  | Output markup format.                                |
+| `--heading-style`               | `atx`, `underlined`, `atx-closed`   | `atx`       | Heading rendering.                                   |
+| `--code-block-style`            | `backticks`, `indented`, `tildes`   | `backticks` | Code fence style.                                    |
+| `--preprocess` / `-p`           | flag                                | off         | Strip nav, ads, forms before converting.             |
+| `--preset`                      | `minimal`, `standard`, `aggressive` | `standard`  | Preprocessing aggressiveness (needs `--preprocess`). |
+| `--wrap` / `-w`, `--wrap-width` | flag, 20–500                        | off, `80`   | Text wrapping.                                       |
+| `--json`                        | flag                                | off         | Emit the full `ConversionResult` JSON.               |
+| `--include-structure`           | flag                                | off         | Add the document-structure tree (needs `--json`).    |
+| `--no-content`                  | flag                                | off         | Extraction-only — skip the Markdown text.            |
 
 See `skills/html-to-markdown/references/configuration.md` for the full 30+ option table and `skills/html-to-markdown/references/cli-reference.md` for every flag.
 

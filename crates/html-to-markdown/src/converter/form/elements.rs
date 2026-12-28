@@ -538,7 +538,7 @@ pub fn handle_input(
                 .attributes()
                 .get("type")
                 .flatten()
-                .map_or_else(|| std::borrow::Cow::Borrowed("text"), |v| v.as_utf8_str())
+                .map_or(std::borrow::Cow::Borrowed("text"), |v| v.as_utf8_str())
                 .into_owned();
             let name = tag
                 .attributes()

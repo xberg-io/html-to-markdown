@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from pathlib import Path
 from unittest.mock import Mock
 
 import check_quality_warnings
@@ -55,6 +56,20 @@ def test_no_quality_warning_passes(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(check_quality_warnings, "_baseline_payload", Mock(return_value=(0, {"results": []})))
 
     assert check_quality_warnings.main() == 0
+
+
+@pytest.mark.parametrize(("tolerate_errors", "expected"), [(True, 0), (False, 1)])
+def test_lint_errors_stop_the_head_run_only(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *, tolerate_errors: bool, expected: int
+) -> None:
+    result = _poly_result({"results": []})
+    result.returncode = 1
+    result.stderr = ""
+    monkeypatch.setattr(check_quality_warnings.subprocess, "run", Mock(return_value=result))
+
+    code, _payload = check_quality_warnings._poly_payload(tmp_path, ["."], tolerate_errors=tolerate_errors)
+
+    assert code == expected
 
 
 def test_preexisting_quality_warning_does_not_fail_when_measurement_moves() -> None:

@@ -9,10 +9,10 @@ The exact-inventory policy compares fixture group, input bytes, and output bytes
 table-whitespace correction deterministically changed two fixture outputs, so the temporary schema-v1 baseline metadata
 was normalized without changing any timing or threshold:
 
-| Fixture | Previous bytes | Corrected bytes |
-| --- | ---: | ---: |
-| `real-world/issues/gh-190/ozonekorea.html` | 25541 | 25383 |
-| `real-world/issues/gh-190/kimbrain.html` | 40082 | 40078 |
+| Fixture                                    | Previous bytes | Corrected bytes |
+| ------------------------------------------ | -------------: | --------------: |
+| `real-world/issues/gh-190/ozonekorea.html` |          25541 |           25383 |
+| `real-world/issues/gh-190/kimbrain.html`   |          40082 |           40078 |
 
 Review the baseline diff with zero context to verify these are its only changes:
 

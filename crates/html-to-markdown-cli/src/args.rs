@@ -325,6 +325,13 @@ pub struct ConversionArgs {
     #[arg(help_heading = "Tables")]
     pub br_in_tables: bool,
 
+    /// Keep link destinations inside `<pre>`
+    ///
+    /// Write a link in a code block as `[text](url)` instead of its text only
+    #[arg(long)]
+    #[arg(help_heading = "Code Blocks")]
+    pub preserve_links_in_pre: bool,
+
     /// Emit compact (unpadded) GFM tables
     ///
     /// Single space around cell content, no column-width alignment padding
