@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Page text no longer opens a block beside an element that writes nothing. `<p>#<noscript>x</noscript> a</p>` with
+  the `Aggressive` preset and `strip_tags` naming `noscript` was written as the heading `# a`. Text such as `1` and
+  `. a` on the two sides of an element that is dropped, excluded or a stripped `<br>` could be joined into the list
+  `1. a`.
+- **Output change:** beside such an element, a mark can take a backslash where the two sides stay apart.
+
+### Changed
+
+- Line-start escaping no longer runs the preprocessing drop check under presets that drop no inline element.
+
 ## [4.2.1] - 2026-12-27
 
 ### Security
