@@ -9,9 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- Page text no longer opens a block beside an element that preprocessing drops and `strip_tags` also names, such as
-  `<p>#<noscript>x</noscript> a</p>` with the `Aggressive` preset, which was written as the heading `# a`. The same
-  applies beside a `<br>` that `strip_tags` names.
+- Page text no longer opens a block beside an element that writes nothing. `<p>#<noscript>x</noscript> a</p>` with
+  the `Aggressive` preset and `strip_tags` naming `noscript` was written as the heading `# a`. Text such as `1` and
+  `. a` on the two sides of an element that is dropped, excluded or a stripped `<br>` could be joined into the list
+  `1. a`.
+- **Output change:** beside such an element, a mark can take a backslash where the two sides stay apart.
 
 ### Changed
 

@@ -60,6 +60,8 @@ struct LineLead {
     marked: bool,
     /// Whether the text is inside an inline element.
     inline: bool,
+    /// Whether an element that writes nothing stands within what was read.
+    removed: bool,
 }
 
 impl LineLead {
@@ -69,6 +71,7 @@ impl LineLead {
             start: LineStart::Block,
             marked: false,
             inline: false,
+            removed: false,
         }
     }
 }
@@ -272,7 +275,7 @@ fn has_no_element_beside(id: u32, site: TextSite<'_>) -> bool {
                     || match piece(handle, site) {
                         // ~keep A comment can stand between two runs of marks.
                         Piece::Text(text) => !is_mark_run(&text, &['-', '*', '_']),
-                        Piece::Break | Piece::Nothing => true,
+                        Piece::Break | Piece::Nothing | Piece::Removed => true,
                         _ => false,
                     }
             })
@@ -323,7 +326,7 @@ fn is_followed_by_text(site: TextSite<'_>, marks: &[char]) -> bool {
                 }
                 Piece::Break | Piece::BlockEdge | Piece::Media => return false,
                 Piece::Marked(children) | Piece::Transparent(children) => stack.push(children.iter()),
-                Piece::Object | Piece::Nothing => {}
+                Piece::Object | Piece::Nothing | Piece::Removed => {}
             }
         }
         let Some(parent) = parent.filter(|&parent| {
@@ -467,7 +470,14 @@ pub fn escape_running_line_starts(output: &mut String, from: usize, site: TextSi
     } else {
         look_ahead(site)
     };
+    let removed = lead.as_ref().is_some_and(|lead| lead.removed);
     escape_lines(output, from, lead.as_ref(), &after, format, site.options.wrap);
+    // ~keep The white space before an element that writes nothing can be lost with it: the walk
+    // ~keep trims it, or a handler takes a stripped `<br>` for a break. Both readings are escaped,
+    // ~keep the page as written and the page with the two sides of the element joined.
+    if removed && let Some(joined) = look_behind(site, written_before(output, from), true) {
+        escape_lines(output, from, Some(&joined), &after, format, site.options.wrap);
+    }
 }
 
 /// Whether `output[..from]` holds nothing on its line but container markers and `before`.
@@ -493,9 +503,13 @@ fn may_hold_marker(text: &str) -> bool {
     number.len() < rest.len() && (number.starts_with(['.', ')']) || number.is_empty() && rest.len() <= 16)
 }
 
+/// What `output` holds on the line of `output[from..]` before it, without container markers.
+fn written_before(output: &str, from: usize) -> &str {
+    near_line_start(output, from).map_or("", |start| without_containers(&output[start..from]))
+}
+
 fn line_lead(output: &String, from: usize, site: TextSite<'_>) -> Option<LineLead> {
-    let written = near_line_start(output, from).map_or("", |start| without_containers(&output[start..from]));
-    look_behind(site, written).or_else(|| {
+    look_behind(site, written_before(output, from), false).or_else(|| {
         // ~keep Content that the page holds but the output does not, such as an excluded
         // ~keep element, leaves the text at the start of its line all the same.
         let before = &output[..from];
@@ -529,6 +543,8 @@ enum Piece<'a> {
     /// An element that writes only its content.
     Transparent(&'a [NodeHandle]),
     Nothing,
+    /// An element that the walk skips or strips with nothing in its place.
+    Removed,
 }
 
 fn is_block_edge(name: &str) -> bool {
@@ -568,9 +584,9 @@ fn piece<'a>(handle: &'a NodeHandle, site: TextSite<'a>) -> Piece<'a> {
                 .dom_ctx
                 .children_of(id, site.parser)
                 .map_or(&[][..], |children| &children[..]);
-            if is_silent(id, name, tag, site) {
-                Piece::Nothing
-            } else if name == "br" && !site.ctx.strip_tags.contains(name) {
+            if is_silent(id, name, tag, site) || (name == "br" && site.ctx.strip_tags.contains(name)) {
+                Piece::Removed
+            } else if name == "br" {
                 Piece::Break
             } else if is_block_edge(name) {
                 Piece::BlockEdge
@@ -635,6 +651,12 @@ struct Behind<'a> {
     /// Whether that content has been read.
     content_above: bool,
     nodes: usize,
+    /// Whether a removed element has been read.
+    removed: bool,
+    /// Whether the next text read stands before a removed element.
+    gap: bool,
+    /// Whether the white space before a removed element is read as lost.
+    joined: bool,
 }
 
 impl<'a> Behind<'a> {
@@ -660,11 +682,23 @@ impl<'a> Behind<'a> {
             start,
             marked,
             inline,
+            removed: self.removed,
         }
     }
 
     /// Read `text`, and return `false` once nothing further back can matter.
-    fn text(&mut self, text: Cow<'a, str>) -> bool {
+    fn text(&mut self, mut text: Cow<'a, str>) -> bool {
+        if self.joined && self.gap {
+            let end = text.trim_end_matches([' ', '\t', '\r', '\n']).len();
+            if end == 0 {
+                return true;
+            }
+            self.gap = false;
+            match &mut text {
+                Cow::Borrowed(borrowed) => *borrowed = &borrowed[..end],
+                Cow::Owned(owned) => owned.truncate(end),
+            }
+        }
         if !self.content_above {
             let end = text.trim_end().len();
             self.line_ends += text[end..].matches('\n').count();
@@ -726,6 +760,10 @@ impl<'a> Behind<'a> {
                 Piece::Marked(children) => stack.push((children.iter(), true)),
                 Piece::Transparent(children) => stack.push((children.iter(), marked)),
                 Piece::Nothing => {}
+                Piece::Removed => {
+                    self.removed = true;
+                    self.gap = true;
+                }
             }
         }
         Ok(())
@@ -742,8 +780,11 @@ enum Stop {
 
 /// What stands before the text of `site` on its line, or `None` when marks or a long run of
 /// text stand there.
-fn look_behind(site: TextSite<'_>, written: &str) -> Option<LineLead> {
-    let mut behind = Behind::default();
+fn look_behind(site: TextSite<'_>, written: &str, joined: bool) -> Option<LineLead> {
+    let mut behind = Behind {
+        joined,
+        ..Behind::default()
+    };
     let mut marked = false;
     let mut inline = false;
     let mut id = site.node_handle.get_inner();
@@ -844,7 +885,7 @@ fn look_ahead(site: TextSite<'_>) -> String {
                 }
                 Piece::Marked(children) => stack.push((children.iter(), true)),
                 Piece::Transparent(children) => stack.push((children.iter(), marked)),
-                Piece::Nothing => {}
+                Piece::Nothing | Piece::Removed => {}
             }
         }
         let Some(parent) = parent else {

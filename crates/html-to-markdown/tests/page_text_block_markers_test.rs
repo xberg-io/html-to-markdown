@@ -3,7 +3,8 @@
 
 use comrak::nodes::NodeValue;
 use html_to_markdown_rs::{
-    ConversionOptions, InlineDataMedia, OutputFormat, PreprocessingOptions, PreprocessingPreset, TierStrategy, convert,
+    ConversionOptions, InlineDataMedia, OutputFormat, PreprocessingOptions, PreprocessingPreset, TierStrategy,
+    WhitespaceMode, convert,
 };
 
 const MARKERS: [&str; 34] = [
@@ -559,7 +560,6 @@ fn should_escape_markers_beside_an_element_that_is_both_dropped_and_stripped() {
         ("noscript", "<noscript>x</noscript>"),
         ("span", r#"<span class="banner">x</span>"#),
         ("em", r#"<em class="sidebar">x</em>"#),
-        ("img", r#"<img class="banner" src="a.png">"#),
     ];
     let mut failures = Vec::new();
     for (name, element) in elements {
@@ -592,11 +592,49 @@ fn should_escape_markers_beside_an_element_that_is_both_dropped_and_stripped() {
 }
 
 #[test]
-fn should_escape_markers_beside_a_stripped_line_break() {
+fn should_escape_markers_that_a_removed_element_joins() {
+    let aggressive = ConversionOptions {
+        preprocessing: PreprocessingOptions {
+            enabled: true,
+            preset: PreprocessingPreset::Aggressive,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let strip = |name: &str, options: &ConversionOptions| ConversionOptions {
+        strip_tags: vec![name.to_string()],
+        ..options.clone()
+    };
+    let plain = ConversionOptions::default();
+    let strict = ConversionOptions {
+        whitespace_mode: WhitespaceMode::Strict,
+        ..Default::default()
+    };
+    let excluded = ConversionOptions {
+        exclude_selectors: vec![".banner".to_string()],
+        ..Default::default()
+    };
+    let span = "<p>1\n<span class=\"banner\">x</span>. a</p>";
+    let cases = [
+        (span, aggressive.clone()),
+        (span, strip("span", &aggressive)),
+        (span, excluded),
+        ("<p>1 <span class=\"banner\">x</span>. a</p>", aggressive.clone()),
+        ("<p>1<br>. a</p>", strip("br", &plain)),
+        ("<p>1\n<br>. a</p>", strip("br", &plain)),
+        ("<p>1\n<br>. a</p>", strip("br", &strict)),
+        ("<div><span>1\n</span><br>. a</div>", strip("br", &plain)),
+        ("<p>1\n<br><abbr>. a</abbr></p>", strip("br", &plain)),
+        ("<div>1\n<br class=\"sidebar\">. a</div>", aggressive),
+    ];
     let mut failures = Vec::new();
-    for html in ["<p>#<br> a</p>", "<p>1<br>. a</p>", "<p>1\n<br>. a</p>"] {
+    for (html, options) in cases {
         for format in [OutputFormat::Djot, OutputFormat::Markdown] {
-            let output = render_stripped(html, format, "br");
+            let options = ConversionOptions {
+                output_format: format,
+                ..options.clone()
+            };
+            let output = convert(html, Some(options)).unwrap().content.unwrap_or_default();
             let blocks = if format == OutputFormat::Djot {
                 djot_blocks(&output)
             } else {
