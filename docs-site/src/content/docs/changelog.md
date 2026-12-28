@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-28
+
+A minor release with breaking changes. Read the upgrade notes before you update.
+
 ### Added
 
 - `preserve_links_in_pre` keeps the destination of a link inside `<pre>`: the code block holds `[text](url)` in
@@ -17,16 +21,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Upgrade notes
 
-- **Breaking for Rust struct literals:** `ConversionOptions` and `ConversionOptionsUpdate` have the new field
-  `preserve_links_in_pre`. Code that builds either one with an exhaustive struct literal no longer compiles; add
-  the field, or end the literal with `..Default::default()`.
-- **Breaking for C FFI users** (from the alef 1.3.1 regeneration): a null pointer or invalid UTF-8 now sets
-  last-error code 6 (invalid argument, was 1) and JSON that does not parse sets 7 (was 2). The header renames
-  `HTMAlefHandle` to `HtmHandle`, `HTMAlefFfiErrorCode` and its `HtmAlef*` members to `HtmErrorCode` and
-  `HtmErrorCode*`, and `HTMHtmContext` and `HTMHtmVisitorCallbacks` to `HtmContext` and `HtmVisitorCallbacks`.
-  Rename these in hand-written C and rebuild against the new header.
-- **Stricter values** (same regeneration): Java and C# raise `NativeArgumentException` and `NativeJsonException` for
-  codes 6 and 7. PHP, Dart, R and Node reject a number that does not fit instead of changing it.
+The option breaks code that lists every field or constructor argument:
+
+- **Rust:** `ConversionOptions` and `ConversionOptionsUpdate` have the new field `preserve_links_in_pre`. An
+  exhaustive struct literal no longer compiles. Add the field, or end the literal with `..Default::default()`.
+- **Java:** the `ConversionOptions` and `ConversionOptionsUpdate` record constructors take `preserveLinksInPre`
+  before `visitor`. Use the builders.
+- **PHP and WASM:** the positional `ConversionOptions` constructor takes `preserveLinksInPre` after
+  `underlineSymbol`, so `maxInputSize` and the arguments behind it move by one. PHP requires the new `bool`, so an
+  old call fails with `TypeError` or `ArgumentCountError`. In WASM, pass `undefined` in the new position, or set
+  properties on the object.
+- **Dart:** `ConversionOptions` requires `preserveLinksInPre`. **Zig:** a `ConversionOptions` literal needs
+  `preserve_links_in_pre`. **Kotlin Android:** the data classes have a new property, so rebuild compiled code.
+
+The move to alef 1.3.1 regenerates every binding, with these breaking changes:
+
+- **C FFI error codes:** an invalid argument (null pointer, invalid UTF-8, unknown variant, index out of range)
+  now sets last-error code 6 (was 1), and JSON that does not parse sets 7 (was 2). Code that tests for 1 or 2 to
+  find these must test for 6 and 7.
+- **C header names:** `HTMAlefHandle` is now `HtmHandle`, the enum `HTMAlefFfiErrorCode` is now `HtmErrorCode`,
+  its members `HtmAlef*` are now `HtmErrorCode*` (for example `HtmAlefNone` is `HtmErrorCodeNone`), and
+  `HTMHtmContext` and `HTMHtmVisitorCallbacks` are now `HtmContext` and `HtmVisitorCallbacks`. Rename them in
+  hand-written C and cgo and rebuild against the new header. The layout of the callbacks struct is unchanged.
+- **Java and C# exceptions:** codes 6 and 7 raise the new `NativeArgumentException` and `NativeJsonException`.
+  Java raised `ConversionErrorException` and `CoreErrorException` for them, and C# raised
+  `HtmlToMarkdownRsException` or `ConversionErrorException`. Catch the new classes, or their base class
+  `HtmlToMarkdownRsException`.
+- **Swift:** `PreprocessingOptions`, `PreprocessingOptionsUpdate`, `PreprocessingPreset` and `HiddenContent` are
+  now Swift structs and enums, not aliases of the `RustBridge` classes. Read properties without parentheses
+  (`options.enabled`), and build options with the labelled initializer
+  `PreprocessingOptions(enabled:preset:removeNavigation:removeForms:)`.
+- **TypeScript (Node):** `DocumentNode.children` and `annotations`, and `GridCell.rowSpan`, `colSpan`,
+  `isHeader`, `inferredHeader`, `text` and `annotations` are now typed as optional. Under strict null checks, give
+  each read a default.
+- **Zig visitor layout:** `IHtmlVisitor` now starts with `free_string` and `free_user_data`. Code that sets the
+  fields by name only needs a rebuild; code that depends on their order must follow the new one.
+- **Numbers out of range:** PHP, Dart and R raise an error for a negative or too large integer option (R also for
+  a fraction) where they wrapped or truncated it. Node throws when a returned integer has no exact JavaScript
+  number. WASM setters for `maxInputSize` and `maxImageSize` throw `RangeError` for a `BigInt` outside `u64`.
+  Pass values in the range of the field.
+- **WASM arguments:** `convert` and `convertWithAccessibleNames` copy the options object and no longer consume
+  it. You can reuse it, and you free it with `free()` when you are done.
 
 ## [4.2.1] - 2026-12-27
 
