@@ -3,7 +3,8 @@
 
 use comrak::nodes::NodeValue;
 use html_to_markdown_rs::{
-    ConversionOptions, InlineDataMedia, OutputFormat, PreprocessingOptions, PreprocessingPreset, TierStrategy, convert,
+    ConversionOptions, InlineDataMedia, OutputFormat, PreprocessingOptions, PreprocessingPreset, TierStrategy,
+    WhitespaceMode, convert,
 };
 
 const MARKERS: [&str; 34] = [
@@ -551,6 +552,128 @@ fn should_escape_markers_beside_an_element_that_preprocessing_or_stripping_chang
             assert_eq!(blocks, ["paragraph"], "{format:?} {html} -> {output:?}");
         }
     }
+}
+
+#[test]
+fn should_escape_markers_beside_an_element_that_is_both_dropped_and_stripped() {
+    let elements = [
+        ("noscript", "<noscript>x</noscript>"),
+        ("span", r#"<span class="banner">x</span>"#),
+        ("em", r#"<em class="sidebar">x</em>"#),
+    ];
+    let mut failures = Vec::new();
+    for (name, element) in elements {
+        for marker in ["#", "-", "&gt;", "1."] {
+            for format in [OutputFormat::Djot, OutputFormat::Markdown] {
+                let html = format!("<p>{marker}{element} a</p>");
+                let options = ConversionOptions {
+                    output_format: format,
+                    strip_tags: vec![name.to_string()],
+                    preprocessing: PreprocessingOptions {
+                        enabled: true,
+                        preset: PreprocessingPreset::Aggressive,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                let output = convert(&html, Some(options)).unwrap().content.unwrap_or_default();
+                let blocks = if format == OutputFormat::Djot {
+                    djot_blocks(&output)
+                } else {
+                    markdown_blocks(&output)
+                };
+                if blocks != ["paragraph"] {
+                    failures.push(format!("{format:?} {html:?} -> {output:?}"));
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
+/// Each page converts to one paragraph in Djot and in Markdown.
+fn assert_one_paragraph(cases: &[(&str, ConversionOptions)]) {
+    let mut failures = Vec::new();
+    for (html, options) in cases {
+        for format in [OutputFormat::Djot, OutputFormat::Markdown] {
+            let options = ConversionOptions {
+                output_format: format,
+                ..options.clone()
+            };
+            let output = convert(html, Some(options)).unwrap().content.unwrap_or_default();
+            let blocks = if format == OutputFormat::Djot {
+                djot_blocks(&output)
+            } else {
+                markdown_blocks(&output)
+            };
+            if blocks != ["paragraph"] {
+                failures.push(format!("{format:?} {html:?} -> {output:?}"));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
+#[test]
+fn should_escape_markers_joined_past_the_context_budget() {
+    let stripped = ConversionOptions {
+        strip_tags: vec!["br".to_string()],
+        ..Default::default()
+    };
+    let scripts = format!("<p>1{}. a</p>", "<noscript></noscript>".repeat(257));
+    let breaks = format!("<p>1{}. a</p>", "<br>".repeat(257));
+    let nested = format!("<p>1<span>{}. a</span></p>", "<br>".repeat(256));
+    let comments = format!("<p>1<br>{}. a</p>", "<!---->".repeat(257));
+    assert_one_paragraph(&[
+        (scripts.as_str(), ConversionOptions::default()),
+        (breaks.as_str(), stripped.clone()),
+        (nested.as_str(), stripped.clone()),
+        (comments.as_str(), stripped),
+    ]);
+}
+
+#[test]
+fn should_escape_markers_that_a_removed_element_joins() {
+    let aggressive = ConversionOptions {
+        preprocessing: PreprocessingOptions {
+            enabled: true,
+            preset: PreprocessingPreset::Aggressive,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let strip = |name: &str, options: &ConversionOptions| ConversionOptions {
+        strip_tags: vec![name.to_string()],
+        ..options.clone()
+    };
+    let plain = ConversionOptions::default();
+    let strict = ConversionOptions {
+        whitespace_mode: WhitespaceMode::Strict,
+        ..Default::default()
+    };
+    let excluded = ConversionOptions {
+        exclude_selectors: vec![".banner".to_string()],
+        ..Default::default()
+    };
+    let span = "<p>1\n<span class=\"banner\">x</span>. a</p>";
+    let after_span = "<p><span>1</span>\n<span class=\"banner\">x</span>. a</p>";
+    let after_comment = "<p>1<!---->\n<span class=\"banner\">x</span>. a</p>";
+    assert_one_paragraph(&[
+        (after_span, aggressive.clone()),
+        (after_span, excluded.clone()),
+        (after_comment, aggressive.clone()),
+        (after_comment, excluded.clone()),
+        (span, aggressive.clone()),
+        (span, strip("span", &aggressive)),
+        (span, excluded),
+        ("<p>1 <span class=\"banner\">x</span>. a</p>", aggressive.clone()),
+        ("<p>1<br>. a</p>", strip("br", &plain)),
+        ("<p>1\n<br>. a</p>", strip("br", &plain)),
+        ("<p>1\n<br>. a</p>", strip("br", &strict)),
+        ("<div><span>1\n</span><br>. a</div>", strip("br", &plain)),
+        ("<p>1\n<br><abbr>. a</abbr></p>", strip("br", &plain)),
+        ("<div>1\n<br class=\"sidebar\">. a</div>", aggressive),
+    ]);
 }
 
 #[test]

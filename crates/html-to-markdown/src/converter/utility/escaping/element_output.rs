@@ -6,7 +6,7 @@ use crate::converter::inline::HandlerContext;
 use crate::converter::preprocessing_helpers::should_drop_for_preprocessing;
 use crate::converter::text_node::TextSite;
 use crate::dom::{Node, NodeHandle};
-use crate::options::OutputFormat;
+use crate::options::{OutputFormat, PreprocessingPreset};
 
 /// Whether `name` is an element that may end a block of its own after what it writes.
 pub(super) fn writes_blocks(name: &str) -> bool {
@@ -19,12 +19,15 @@ pub(super) fn writes_blocks(name: &str) -> bool {
 /// Whether the element `id` writes neither itself nor what it holds.
 pub(super) fn is_silent(id: u32, name: &str, tag: &crate::dom::HTMLTag<'_>, site: TextSite<'_>) -> bool {
     let stripped = |name: &str| site.ctx.strip_tags.contains(name);
+    // ~keep The walk applies preprocessing before `strip_tags`, so a dropped element writes nothing
+    // ~keep even when it is also stripped. Only the aggressive preset drops inline elements. A dropped
+    // ~keep block is left out here: the output shows what it did to the line.
+    let preprocessed_away = site.options.preprocessing.preset == PreprocessingPreset::Aggressive
+        && !is_block_level_name(name, false)
+        && should_drop_for_preprocessing(name, tag, site.options, false);
     // ~keep A stripped element gives its text to the page: so do `rp` under a stripped `ruby`.
-    // ~keep Preprocessing drops more. A dropped block is left out here: the output shows what it
-    // ~keep did to the line.
-    let dropped = !stripped(name)
-        && (matches!(name, "head" | "noscript" | "script" | "style" | "template" | "title")
-            || (!is_block_level_name(name, false) && should_drop_for_preprocessing(name, tag, site.options, false)));
+    let dropped = preprocessed_away
+        || (!stripped(name) && matches!(name, "head" | "noscript" | "script" | "style" | "template" | "title"));
     let ruby_parenthesis = name == "rp"
         && !stripped(name)
         && !stripped("ruby")

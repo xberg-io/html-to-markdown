@@ -63,6 +63,18 @@ The move to alef 1.3.1 regenerates every binding, with these breaking changes:
 - **WASM arguments:** `convert` and `convertWithAccessibleNames` copy the options object and no longer consume
   it. You can reuse it, and you free it with `free()` when you are done.
 
+### Security
+
+- Page text no longer opens a block beside an element that writes nothing. `<p>#<noscript>x</noscript> a</p>` with
+  the `Aggressive` preset and `strip_tags` naming `noscript` was written as the heading `# a`. Text such as `1` and
+  `. a` on the two sides of an element that is dropped, excluded or a stripped `<br>` could be joined into the list
+  `1. a`.
+- **Output change:** beside such an element, a mark can take a backslash where the two sides stay apart.
+
+### Changed
+
+- Line-start escaping no longer runs the preprocessing drop check under presets that drop no inline element.
+
 ## [4.2.1] - 2026-12-27
 
 ### Security
