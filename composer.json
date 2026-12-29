@@ -14,6 +14,11 @@
   "name": "xberg-io/html-to-markdown",
   "description": "High-performance HTML to Markdown converter",
   "license": "MIT",
+  "homepage": "https://docs.html-to-markdown.xberg.io",
+  "support": {
+    "issues": "https://github.com/xberg-io/html-to-markdown/issues",
+    "source": "https://github.com/xberg-io/html-to-markdown"
+  },
   "type": "php-ext",
   "require": {
     "php": ">=8.2"

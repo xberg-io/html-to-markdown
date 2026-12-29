@@ -768,6 +768,7 @@ workspace_root = "."
 features = ["serde", "metadata", "visitor", "inline-images", "testkit"]
 
 [crates.python]
+readme = "README.md"
 module_name = "_html_to_markdown"
 pip_name = "html-to-markdown"
 reexported_types = ["ConversionResult"]

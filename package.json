@@ -2,6 +2,7 @@
   "name": "html-to-markdown-monorepo",
   "version": "4.3.0",
   "private": true,
+  "license": "MIT",
   "description": "HTML to Markdown converter - monorepo root",
   "scripts": {
     "build": "pnpm run build:node && pnpm run build:wasm && pnpm run build:ts",
