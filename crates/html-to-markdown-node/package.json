@@ -13,6 +13,10 @@
   "version": "4.3.0",
   "description": "High-performance HTML to Markdown converter",
   "license": "MIT",
+  "homepage": "https://docs.html-to-markdown.xberg.io",
+  "bugs": {
+    "url": "https://github.com/xberg-io/html-to-markdown/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/xberg-io/html-to-markdown.git"

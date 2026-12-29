@@ -3,6 +3,7 @@
   "name": "io.github.xberg-io/html-to-markdown",
   "title": "HTML to Markdown",
   "description": "Convert HTML to clean Markdown with a fast Rust engine, over a local stdio MCP server.",
+  "websiteUrl": "https://docs.html-to-markdown.xberg.io",
   "repository": {
     "url": "https://github.com/xberg-io/html-to-markdown",
     "source": "github"

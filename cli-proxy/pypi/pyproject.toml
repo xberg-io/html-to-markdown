@@ -28,7 +28,8 @@ classifiers = [
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
 ]
-urls.Homepage = "https://github.com/xberg-io/html-to-markdown"
+urls.Documentation = "https://docs.html-to-markdown.xberg.io"
+urls.Homepage = "https://docs.html-to-markdown.xberg.io"
 urls.Issues = "https://github.com/xberg-io/html-to-markdown/issues"
 urls.Repository = "https://github.com/xberg-io/html-to-markdown.git"
 scripts.html-to-markdown = "html_to_markdown_cli.cli:main"
