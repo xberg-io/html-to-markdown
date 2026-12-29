@@ -65,6 +65,7 @@ The move to alef 1.5.0 regenerates every binding, with these breaking changes:
   `AttributeError` at run time, is now a type error. Build a new value instead.
 - **Breaking (WASM arguments):** `convert` and `convertWithAccessibleNames` copy the options object and no longer consume
   it. You can reuse it, and you free it with `free()` when you are done.
+- **Breaking (Dart):** `DocumentNode` and `GridCell` constructors are no longer `const`; drop `const` at call sites.
 
 ### Security
 
