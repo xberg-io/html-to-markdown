@@ -149,10 +149,10 @@ packages:
     dependency: "direct main"
     description:
       name: h2m
-      sha256: "0220c7c807b0188af208ae1ca7a2f02868012ccca61d5f8911f048c36112c32d"
+      sha256: "980dab0d9e2274dd47325ff08befe942c38e34715d61565cab4b26ab494f2ede"
       url: "https://pub.dev"
     source: hosted
-    version: "4.2.1"
+    version: "4.3.0"
   http:
     dependency: "direct dev"
     description:
