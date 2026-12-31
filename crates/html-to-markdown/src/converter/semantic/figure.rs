@@ -45,7 +45,12 @@ pub fn handle_figure(
 
         let figure_start = output.len();
 
-        let mut figure_content = collect_figure_content(tag, parser, handler);
+        let figure_ctx = caption_context(output, handler.ctx, handler.options);
+        let mut figure_content = collect_figure_content(
+            tag,
+            parser,
+            super::HandlerContext::new(handler.options, &figure_ctx, handler.depth, handler.dom_ctx),
+        );
 
         // ~keep A trailing <br> run with no following sibling has no next dispatch to catch
         // ~keep it in `walk_node`'s pre-block-dispatch strip, since the figure's content is
@@ -329,7 +334,7 @@ pub fn close_figcaption(
     if visit_figcaption(tag, node_handle, parser, output, text, handler) {
         return;
     }
-    separate_caption(output);
+    separate_caption(output, handler);
     use crate::converter::inline::wrapped::{needs_block_wrapping, wrap_block_runs};
     let symbol = handler.options.strong_em_symbol;
     if needs_block_wrapping(text) {
@@ -376,7 +381,7 @@ fn visit_figcaption(
         VisitResult::Continue => false,
         VisitResult::Skip => true,
         VisitResult::Custom(custom) => {
-            separate_caption(output);
+            separate_caption(output, handler);
             output.push_str(&custom);
             if !custom.ends_with('\n') {
                 output.push_str("\n\n");
@@ -397,8 +402,43 @@ fn visit_figcaption(
     }
 }
 
-fn separate_caption(output: &mut String) {
+/// The context for what a figure holds, with the answer whether the list item is still open where
+/// the figure is written.
+///
+/// ~keep Only the caption uses the answer. The other blocks keep the one they had, because a
+/// ~keep figure can be written where the item is open and `nested_block_context` does not see it,
+/// ~keep such as after a table or a marker without its space.
+fn caption_context(output: &str, ctx: &super::Context, options: &crate::options::ConversionOptions) -> super::Context {
+    let probe = super::Context {
+        list_item_open: ctx.figure_item_open.unwrap_or(ctx.list_item_open),
+        ..ctx.clone()
+    };
+    let open = crate::converter::list::utils::nested_block_context(output, &probe, options).list_item_open;
+    super::Context {
+        figure_item_open: Some(open),
+        item_lines: crate::converter::list::utils::ItemLineScan::new_item(),
+        ..ctx.clone()
+    }
+}
+
+/// Start the caption after what the figure holds before it.
+///
+/// ~keep A caption that opens the figure gets no indent: the figure starts at the content column,
+/// ~keep and four spaces at its start are read as an indented code block (#819).
+fn separate_caption(output: &mut String, handler: super::HandlerContext<'_>) {
     if output.is_empty() {
+        return;
+    }
+    let ctx = handler.ctx;
+    let in_item = ctx.in_list_item && !ctx.in_table_cell && !ctx.convert_as_inline;
+    let before = output.trim_ascii_start();
+    if in_item && !before.is_empty() && !ends_with_indented_image(before) {
+        let caption_ctx = super::Context {
+            list_item_open: ctx.figure_item_open.unwrap_or(ctx.list_item_open),
+            item_lines: crate::converter::list::utils::ItemLineScan::new_item(),
+            ..ctx.clone()
+        };
+        crate::converter::list::utils::start_block_in_list_item(output, &caption_ctx, handler.options);
         return;
     }
     if output.ends_with("```\n") {
@@ -413,6 +453,20 @@ fn separate_caption(output: &mut String) {
     } else if !output.ends_with('\n') {
         output.push_str("\n\n");
     }
+}
+
+/// Whether the last block of `content` holds a line that is an indent and an image.
+///
+/// ~keep The figure takes one space of that indent when it closes, which ends the list item. A
+/// ~keep caption at the content column would then be read as an indented code block.
+fn ends_with_indented_image(content: &str) -> bool {
+    let content = content.trim_end();
+    let last_block = content
+        .rfind("\n\n")
+        .map_or(content, |position| &content[position + 2..]);
+    last_block
+        .lines()
+        .any(|line| line.starts_with(' ') && line.trim_start_matches(' ').starts_with("!["))
 }
 
 /// Dispatcher for figure-related elements.
@@ -449,8 +503,9 @@ pub fn open_figure(
         return None;
     }
     children.extend(tag.children().top().iter().copied());
+    let figure_ctx = caption_context(output, site.context, site.options);
     Some(crate::converter::walk::Open {
-        scope: None,
+        scope: Some(std::rc::Rc::new(figure_ctx)),
         close: crate::converter::walk::Close::Capture(crate::converter::walk::CaptureEnd::Figure(output.len())),
     })
 }

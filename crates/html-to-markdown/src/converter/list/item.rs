@@ -266,6 +266,7 @@ fn item_context(
     Context {
         in_list_item: true,
         list_item_open,
+        figure_item_open: None,
         list_depth: marker.ctx.list_depth + 1,
         list_indent_columns: marker_column + marker_width,
         real_item_columns: if item_is_real {
