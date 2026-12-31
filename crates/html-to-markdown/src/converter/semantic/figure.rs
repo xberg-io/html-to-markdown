@@ -415,6 +415,7 @@ fn caption_context(output: &str, ctx: &super::Context, options: &crate::options:
     let open = crate::converter::list::utils::nested_block_context(output, &probe, options).list_item_open;
     super::Context {
         figure_item_open: Some(open),
+        figure_joined: std::rc::Rc::default(),
         item_lines: crate::converter::list::utils::ItemLineScan::new_item(),
         ..ctx.clone()
     }
@@ -436,8 +437,13 @@ fn join_images(content: &str, in_item: bool) -> String {
     }
     let mut result = String::with_capacity(joined.len());
     let mut copied = 0;
+    let mut searched = 0;
+    let mut line_start = 0;
     for (position, _) in joined.match_indices(" ![") {
-        let line_start = joined[..position].rfind('\n').map_or(0, |end| end + 1);
+        if let Some(end) = joined[searched..position].rfind('\n') {
+            line_start = searched + end + 1;
+        }
+        searched = position;
         let is_indent =
             joined[..line_start].ends_with("\n\n") && joined[line_start..position].bytes().all(|byte| byte == b' ');
         if !is_indent {
@@ -447,6 +453,29 @@ fn join_images(content: &str, in_item: bool) -> String {
     }
     result.push_str(&joined[copied..]);
     result
+}
+
+/// Join the lines before images that the figure wrote since its last caption.
+///
+/// ~keep Reading the whole buffer for each caption takes quadratic time.
+fn join_new_image_lines(output: &mut String, joined: &std::cell::Cell<(usize, usize)>) {
+    let buffer = output.as_ptr() as usize;
+    let (last_buffer, end) = joined.get();
+    // ~keep One byte back: the line end can be old and the image after it new.
+    let mut start = if buffer == last_buffer {
+        end.min(output.len()).saturating_sub(1)
+    } else {
+        0
+    };
+    while !output.is_char_boundary(start) {
+        start -= 1;
+    }
+    if output[start..].contains("\n![") {
+        let tail = output[start..].replace("\n![", "![");
+        output.truncate(start);
+        output.push_str(&tail);
+    }
+    joined.set((output.as_ptr() as usize, output.len()));
 }
 
 /// Start the caption after what the figure holds before it.
@@ -463,11 +492,10 @@ fn separate_caption(output: &mut String, handler: super::HandlerContext<'_>) {
         // ~keep line reads as content that ended the item. A caption outside a figure shares its
         // ~keep buffer with the document, which stays as it is.
         if ctx.figure_item_open.is_some() {
-            *output = output.replace("\n![", "![");
+            join_new_image_lines(output, &ctx.figure_joined);
         }
         let caption_ctx = super::Context {
             list_item_open: ctx.figure_item_open.unwrap_or(ctx.list_item_open),
-            item_lines: crate::converter::list::utils::ItemLineScan::new_item(),
             ..ctx.clone()
         };
         crate::converter::list::utils::start_block_in_list_item(output, &caption_ctx, handler.options);

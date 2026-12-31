@@ -6,6 +6,9 @@
 //! a paragraph checks the lines before it the same way (issue #662). An ordered list checks
 //! whether the output still ends with the ordered list before it (issue #666). The library converts
 //! untrusted HTML, so each is a denial-of-service vector.
+//!
+//! Each caption of an item read the whole output, and each image of a figure searched back for the
+//! start of its line.
 
 use std::time::{Duration, Instant};
 
@@ -28,7 +31,8 @@ const REPEATS_PER_SAMPLE: usize = 3;
 const BASE_SIZE: usize = 2_000;
 
 /// The name, the HTML for `n` repeats, and whether the headings are underlined.
-fn shapes(n: usize) -> [(&'static str, String, bool); 14] {
+#[expect(clippy::too_many_lines, reason = "one table entry per shape")]
+fn shapes(n: usize) -> [(&'static str, String, bool); 17] {
     [
         (
             "items of paragraphs",
@@ -112,6 +116,27 @@ fn shapes(n: usize) -> [(&'static str, String, bool); 14] {
             format!(
                 "<ol><li>a</li></ol><pre>{}</pre><ol><li>b</li></ol>",
                 format!("<span>{}</span>", " ".repeat(50)).repeat(n * 10)
+            ),
+            false,
+        ),
+        (
+            "captions in one figure in an item",
+            format!(
+                "<ul><li>x<figure>{}</figure></li></ul>",
+                "<figcaption>c</figcaption>".repeat(n)
+            ),
+            false,
+        ),
+        (
+            "captions in one item",
+            format!("<ul><li>x{}</li></ul>", "<figcaption>c</figcaption>".repeat(n)),
+            false,
+        ),
+        (
+            "images on one line of a figure in an item",
+            format!(
+                "<ul><li>x<figure>{}</figure></li></ul>",
+                "<img src=\"a\" alt=\"a\"> ".repeat(n * 8)
             ),
             false,
         ),

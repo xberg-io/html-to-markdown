@@ -241,6 +241,8 @@ pub struct Context {
     pub(crate) list_item_open: bool,
     /// Whether the item is open where the enclosing figure is written, for its caption only.
     pub(crate) figure_item_open: Option<bool>,
+    /// The buffer of the enclosing figure's last caption, and how far its images are joined.
+    pub(crate) figure_joined: Rc<Cell<(usize, usize)>>,
     /// Whether the current output buffer is written between inline markers (a summary's `**`,
     /// a caption's `*`): the first line of a list rendered into it is text, so its items are
     /// not open and write no content column for a block (issues #583, #615).
@@ -738,6 +740,7 @@ impl Context {
             last_list: crate::converter::list::utils::LastList::default(),
             item_lines: crate::converter::list::utils::ItemLineScan::default(),
             figure_item_open: None,
+            figure_joined: Rc::default(),
             first_writer: None,
             djot_rule_like_text: None,
             at_fresh_block_start: Rc::new(Cell::new(self.at_fresh_block_start.get())),
