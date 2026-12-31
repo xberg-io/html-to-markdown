@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A `<figcaption>` in a list item is written at the item's indent when it follows other content of the figure. It was
+  written at the start of the line, which ended the list.
+
 ## [4.3.0] - 2026-12-29
 
 A minor release with breaking changes. Read the upgrade notes before you update.
