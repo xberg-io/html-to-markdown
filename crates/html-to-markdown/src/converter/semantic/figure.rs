@@ -455,14 +455,28 @@ fn separate_caption(output: &mut String, handler: super::HandlerContext<'_>) {
     }
 }
 
-/// Whether a line of `content` is an indent and an image.
+/// Whether a line of `content` outside a fenced code block is an indent and an image.
 ///
 /// ~keep The figure takes one space of that indent when it closes, which ends the list item. A
 /// ~keep caption at the content column would then be read as an indented code block.
 fn has_indented_image(content: &str) -> bool {
-    content
-        .lines()
-        .any(|line| line.starts_with(' ') && line.trim_start_matches(' ').starts_with("!["))
+    let mut open_fence = None;
+    content.lines().any(|line| {
+        let text = line.trim_matches(' ');
+        let marker = text.chars().next().filter(|c| matches!(c, '`' | '~'));
+        let run = marker.map_or(0, |c| text.chars().take_while(|&other| other == c).count());
+        if let Some((fence, length)) = open_fence {
+            if marker == Some(fence) && run >= length && run == text.len() {
+                open_fence = None;
+            }
+            false
+        } else {
+            if run >= 3 {
+                open_fence = marker.map(|c| (c, run));
+            }
+            line.starts_with(' ') && text.starts_with("![")
+        }
+    })
 }
 
 /// Dispatcher for figure-related elements.

@@ -145,3 +145,18 @@ fn should_not_indent_a_caption_when_an_image_before_it_left_the_item() {
         "10. Text\n\n    A\n\n   ![a](a.png)\n\n    B\n\n*Cap*\n",
     );
 }
+
+#[test]
+fn should_keep_a_caption_in_the_item_when_a_code_block_shows_an_image() {
+    let html = "<ul><li>x<figure><pre>x\n  ![a](b)</pre><p>B</p><figcaption>Cap</figcaption></figure></li></ul>";
+    assert_markdown(html, "- x\n\n  ```\n  x\n   ![a](b)\n  ```\n\n  B\n\n  *Cap*\n");
+    let tildes = ConversionOptions {
+        code_block_style: CodeBlockStyle::Tildes,
+        ..ConversionOptions::default()
+    };
+    assert_with(
+        &tildes,
+        html,
+        "- x\n\n  ~~~\n  x\n   ![a](b)\n  ~~~\n\n  B\n\n  *Cap*\n",
+    );
+}
