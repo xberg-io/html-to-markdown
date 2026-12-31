@@ -51,7 +51,7 @@ pub fn open_blockquote(
             },
             quote_starts_after_markers: follows_markers,
             item_lines: crate::converter::list::utils::ItemLineScan::new_item(),
-            figure_joined: crate::converter::semantic::figure::JoinedImages::default(),
+            figure_joined: handler.context.figure_joined.as_ref().map(|_| Default::default()),
             ..handler.context.clone()
         }
     };

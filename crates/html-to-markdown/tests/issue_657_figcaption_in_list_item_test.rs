@@ -217,3 +217,30 @@ mod visitor {
         );
     }
 }
+
+/// Issue #1029: the item of a list in a figure is not the item the figure is in.
+#[test]
+fn should_keep_a_caption_after_two_images_in_a_list_item_in_a_figure() {
+    let list =
+        "<ul><li><img src=\"a.png\" alt=\"a\">\n<img src=\"b.png\" alt=\"b\"><figcaption>c</figcaption></li></ul>";
+    assert_in_all_modes(
+        &format!("<figure>{list}</figure>"),
+        "- ![a](a.png)![b](b.png)\n\n  *c*\n",
+    );
+    assert_in_all_modes(
+        &format!("<ul><li><figure>{list}</figure></li></ul>"),
+        "- * ![a](a.png)![b](b.png)\n\n    *c*\n",
+    );
+}
+
+#[test]
+fn should_keep_the_space_after_a_marker_before_an_image_in_a_figure() {
+    assert_in_all_modes(
+        "<figure><ol start=\"10\"><li><img src=\"a.png\" alt=\"a\"></li></ol></figure>",
+        "10. ![a](a.png)\n",
+    );
+    assert_in_all_modes(
+        "<figure><ul><li><input type=\"checkbox\" checked> <img src=\"a.png\" alt=\"a\"></li></ul></figure>",
+        "- [x] ![a](a.png)\n",
+    );
+}
