@@ -153,3 +153,67 @@ fn should_leave_a_figure_outside_a_list_as_it_is() {
         "*Cap*\n\n![A](a.png)\n",
     );
 }
+
+/// Two images on separate lines and their caption.
+const TWO_IMAGES: &str = "<img src=\"a.png\" alt=\"A\">\n<img src=\"b.png\" alt=\"B\">\n<figcaption>Cap</figcaption>";
+
+/// What stands before `TWO_IMAGES` in these cases, longer than the images.
+const LONG: &str = "a paragraph that is longer than the two images that follow it in the other buffer";
+
+fn expected_after_long() -> String {
+    format!("- x\n\n  {LONG}\n\n  *One*\n\n  ![A](a.png)![B](b.png)\n\n  *Cap*\n")
+}
+
+#[test]
+fn should_read_the_images_of_each_block_of_a_figure_from_its_own_start() {
+    assert_markdown(
+        &format!(
+            "<ul><li>x<figure><section><p>{LONG}</p><figcaption>One</figcaption></section>\
+             <section>{TWO_IMAGES}</section></figure></li></ul>"
+        ),
+        &expected_after_long(),
+    );
+}
+
+#[test]
+fn should_keep_the_caption_of_a_list_item_in_a_figure_at_that_item() {
+    assert_markdown(
+        "<ul><li>x<figure><ul><li><p>y</p><figcaption>Cap</figcaption></li></ul></figure></li></ul>",
+        "- x\n\n  * y\n\n    *Cap*\n",
+    );
+}
+
+#[cfg(feature = "visitor")]
+mod visitor {
+    use super::*;
+    use html_to_markdown_rs::visitor::{HtmlVisitor, NodeContext, VisitResult};
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Debug)]
+    struct SkipAtEnd;
+
+    impl HtmlVisitor for SkipAtEnd {
+        fn visit_element_end(&mut self, context: &NodeContext<'_>, _: &str) -> VisitResult {
+            if context.tag_name == "x-cut" {
+                VisitResult::Skip
+            } else {
+                VisitResult::Continue
+            }
+        }
+    }
+
+    #[test]
+    fn should_join_the_images_written_where_a_visitor_removed_an_element() {
+        let html = format!(
+            "<ul><li>x<figure><x-cut><p>{LONG}</p><figcaption>old</figcaption></x-cut>{TWO_IMAGES}</figure></li></ul>"
+        );
+        assert_with(
+            &ConversionOptions {
+                visitor: Some(Arc::new(Mutex::new(SkipAtEnd))),
+                ..ConversionOptions::default()
+            },
+            &html,
+            "- x\n\n  ![A](a.png)![B](b.png)\n\n  *Cap*\n",
+        );
+    }
+}

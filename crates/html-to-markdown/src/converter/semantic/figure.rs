@@ -415,7 +415,7 @@ fn caption_context(output: &str, ctx: &super::Context, options: &crate::options:
     let open = crate::converter::list::utils::nested_block_context(output, &probe, options).list_item_open;
     super::Context {
         figure_item_open: Some(open),
-        figure_joined: std::rc::Rc::default(),
+        figure_joined: JoinedImages::default(),
         item_lines: crate::converter::list::utils::ItemLineScan::new_item(),
         ..ctx.clone()
     }
@@ -455,27 +455,37 @@ fn join_images(content: &str, in_item: bool) -> String {
     result
 }
 
+/// The buffer whose images were last joined, where its content ended, and the text ending there.
+#[derive(Debug, Clone, Default)]
+pub struct JoinedImages(std::rc::Rc<std::cell::RefCell<Option<(usize, usize, String)>>>);
+
+/// Enough of the text before the joined end to notice another buffer at the same address.
+const CHECKED_BYTES: usize = 64;
+
 /// Join the lines before images that the figure wrote since its last caption.
 ///
-/// ~keep Reading the whole buffer for each caption takes quadratic time.
-fn join_new_image_lines(output: &mut String, joined: &std::cell::Cell<(usize, usize)>) {
+/// ~keep Reading the whole buffer for each caption takes quadratic time. The stored end counts only
+/// ~keep while the text ending there is unchanged: a visitor can truncate a buffer that then grows
+/// ~keep again, and a later buffer can have the address of a dropped one.
+fn join_new_image_lines(output: &mut String, joined: &JoinedImages) {
     let buffer = output.as_ptr() as usize;
-    let (last_buffer, end) = joined.get();
-    // ~keep One byte back: the line end can be old and the image after it new.
-    let mut start = if buffer == last_buffer {
-        end.min(output.len()).saturating_sub(1)
-    } else {
-        0
-    };
-    while !output.is_char_boundary(start) {
-        start -= 1;
-    }
+    let start = joined
+        .0
+        .borrow()
+        .as_ref()
+        .filter(|(last_buffer, end, text)| {
+            let checked = end.checked_sub(text.len()).and_then(|from| output.get(from..*end));
+            *last_buffer == buffer && checked == Some(text.as_str())
+        })
+        .map_or(0, |(_, end, _)| *end);
     if output[start..].contains("\n![") {
         let tail = output[start..].replace("\n![", "![");
         output.truncate(start);
         output.push_str(&tail);
     }
-    joined.set((output.as_ptr() as usize, output.len()));
+    let end = output.trim_end().len();
+    let from = crate::converter::utility::content::floor_char_boundary(output, end.saturating_sub(CHECKED_BYTES));
+    *joined.0.borrow_mut() = Some((output.as_ptr() as usize, end, output[from..end].to_string()));
 }
 
 /// Start the caption after what the figure holds before it.
