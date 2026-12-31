@@ -137,3 +137,11 @@ fn should_leave_a_figure_outside_a_list_as_it_is() {
         "*Cap*\n\n![A](a.png)\n",
     );
 }
+
+#[test]
+fn should_not_indent_a_caption_when_an_image_before_it_left_the_item() {
+    assert_markdown(
+        "<ol start=\"10\"><li>Text<figure><p>A</p><p><img src=\"a.png\" alt=\"a\"></p><p>B</p><figcaption>Cap</figcaption></figure></li></ol>",
+        "10. Text\n\n    A\n\n   ![a](a.png)\n\n    B\n\n*Cap*\n",
+    );
+}

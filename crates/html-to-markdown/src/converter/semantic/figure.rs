@@ -432,7 +432,7 @@ fn separate_caption(output: &mut String, handler: super::HandlerContext<'_>) {
     let ctx = handler.ctx;
     let in_item = ctx.in_list_item && !ctx.in_table_cell && !ctx.convert_as_inline;
     let before = output.trim_ascii_start();
-    if in_item && !before.is_empty() && !ends_with_indented_image(before) {
+    if in_item && !before.is_empty() && !has_indented_image(before) {
         let caption_ctx = super::Context {
             list_item_open: ctx.figure_item_open.unwrap_or(ctx.list_item_open),
             item_lines: crate::converter::list::utils::ItemLineScan::new_item(),
@@ -455,16 +455,12 @@ fn separate_caption(output: &mut String, handler: super::HandlerContext<'_>) {
     }
 }
 
-/// Whether the last block of `content` holds a line that is an indent and an image.
+/// Whether a line of `content` is an indent and an image.
 ///
 /// ~keep The figure takes one space of that indent when it closes, which ends the list item. A
 /// ~keep caption at the content column would then be read as an indented code block.
-fn ends_with_indented_image(content: &str) -> bool {
-    let content = content.trim_end();
-    let last_block = content
-        .rfind("\n\n")
-        .map_or(content, |position| &content[position + 2..]);
-    last_block
+fn has_indented_image(content: &str) -> bool {
+    content
         .lines()
         .any(|line| line.starts_with(' ') && line.trim_start_matches(' ').starts_with("!["))
 }
