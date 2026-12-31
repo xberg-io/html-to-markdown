@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A `<figcaption>` in a list item is written at the item's indent when it follows other content of the figure. It was
   written at the start of the line, which ended the list.
+- An image in a `<figure>` in a list item keeps the item's indent when it follows a paragraph or a caption. It lost
+  one space of it, which ended the list or, in an item numbered 100 or more, turned the image into a code block.
 
 ## [4.3.0] - 2026-12-29
 

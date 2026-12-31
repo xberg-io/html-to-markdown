@@ -62,8 +62,7 @@ pub fn handle_figure(
             handler.options,
         );
 
-        figure_content = figure_content.replace("\n![", "![");
-        figure_content = figure_content.replace(" ![", "![");
+        figure_content = join_images(&figure_content, in_item(handler.ctx));
 
         let content = figure_content
             .trim_start_matches('\n')
@@ -421,6 +420,35 @@ fn caption_context(output: &str, ctx: &super::Context, options: &crate::options:
     }
 }
 
+/// Whether a block written in this context is placed in a list item.
+const fn in_item(ctx: &super::Context) -> bool {
+    ctx.in_list_item && !ctx.in_table_cell && !ctx.convert_as_inline
+}
+
+/// Remove the line end or the space that the figure holds before an image.
+///
+/// ~keep In a list item the spaces that start a block are the item's indent. Taking one of them ends
+/// ~keep the item, or turns the image into an indented code block once the column is 5 or more.
+fn join_images(content: &str, in_item: bool) -> String {
+    let joined = content.replace("\n![", "![");
+    if !in_item {
+        return joined.replace(" ![", "![");
+    }
+    let mut result = String::with_capacity(joined.len());
+    let mut copied = 0;
+    for (position, _) in joined.match_indices(" ![") {
+        let line_start = joined[..position].rfind('\n').map_or(0, |end| end + 1);
+        let is_indent =
+            joined[..line_start].ends_with("\n\n") && joined[line_start..position].bytes().all(|byte| byte == b' ');
+        if !is_indent {
+            result.push_str(&joined[copied..position]);
+            copied = position + 1;
+        }
+    }
+    result.push_str(&joined[copied..]);
+    result
+}
+
 /// Start the caption after what the figure holds before it.
 ///
 /// ~keep A caption that opens the figure gets no indent: the figure starts at the content column,
@@ -430,9 +458,13 @@ fn separate_caption(output: &mut String, handler: super::HandlerContext<'_>) {
         return;
     }
     let ctx = handler.ctx;
-    let in_item = ctx.in_list_item && !ctx.in_table_cell && !ctx.convert_as_inline;
-    let before = output.trim_ascii_start();
-    if in_item && !before.is_empty() && !ends_with_indented_image(before) {
+    if in_item(ctx) && !output.trim_ascii_start().is_empty() {
+        // ~keep The figure joins these lines when it closes. Left apart, an image at the start of a
+        // ~keep line reads as content that ended the item. A caption outside a figure shares its
+        // ~keep buffer with the document, which stays as it is.
+        if ctx.figure_item_open.is_some() {
+            *output = output.replace("\n![", "![");
+        }
         let caption_ctx = super::Context {
             list_item_open: ctx.figure_item_open.unwrap_or(ctx.list_item_open),
             item_lines: crate::converter::list::utils::ItemLineScan::new_item(),
@@ -453,20 +485,6 @@ fn separate_caption(output: &mut String, handler: super::HandlerContext<'_>) {
     } else if !output.ends_with('\n') {
         output.push_str("\n\n");
     }
-}
-
-/// Whether the last block of `content` holds a line that is an indent and an image.
-///
-/// ~keep The figure takes one space of that indent when it closes, which ends the list item. A
-/// ~keep caption at the content column would then be read as an indented code block.
-fn ends_with_indented_image(content: &str) -> bool {
-    let content = content.trim_end();
-    let last_block = content
-        .rfind("\n\n")
-        .map_or(content, |position| &content[position + 2..]);
-    last_block
-        .lines()
-        .any(|line| line.starts_with(' ') && line.trim_start_matches(' ').starts_with("!["))
 }
 
 /// Dispatcher for figure-related elements.
@@ -534,8 +552,7 @@ pub fn close_figure(
         handler.options,
     );
 
-    figure_content = figure_content.replace("\n![", "![");
-    figure_content = figure_content.replace(" ![", "![");
+    figure_content = join_images(&figure_content, in_item(handler.ctx));
 
     let content = figure_content
         .trim_start_matches('\n')

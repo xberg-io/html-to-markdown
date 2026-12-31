@@ -79,12 +79,28 @@ fn should_keep_a_caption_next_to_an_image_outside_the_item() {
     );
 }
 
-/// The image after the paragraph is written one space short of the item, so the item has ended.
 #[test]
-fn should_not_turn_a_caption_after_an_image_outside_the_item_into_code() {
+fn should_keep_an_image_after_a_paragraph_and_its_caption_in_the_item() {
     assert_in_all_modes(
         "<ol start=\"10\"><li>x<figure><p>p</p><img src=\"a.png\" alt=\"A\"><figcaption>Cap</figcaption></figure></li></ol>",
-        "10. x\n\n    p\n\n   ![A](a.png)\n\n*Cap*\n",
+        "10. x\n\n    p\n\n    ![A](a.png)\n\n    *Cap*\n",
+    );
+}
+
+/// With one space of the indent gone, the image was read as an indented code block here.
+#[test]
+fn should_keep_an_image_after_a_caption_in_the_item() {
+    assert_in_all_modes(
+        "<ol start=\"100\"><li>x<figure><figcaption>Cap</figcaption><img src=\"a.png\" alt=\"A\"></figure></li><li>y</li></ol>",
+        "100. x\n\n     *Cap*\n\n     ![A](a.png)\n101. y\n",
+    );
+}
+
+#[test]
+fn should_keep_a_caption_after_images_on_separate_lines_in_the_item() {
+    assert_in_all_modes(
+        "<ul><li>x<figure>\n<img src=\"a.png\" alt=\"A\">\n<img src=\"b.png\" alt=\"B\">\n<figcaption>Cap</figcaption>\n</figure></li><li>y</li></ul>",
+        "- x\n\n  ![A](a.png)![B](b.png)\n\n  *Cap*\n- y\n",
     );
 }
 
