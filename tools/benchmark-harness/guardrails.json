@@ -1,27 +1,27 @@
 {
   "schema": 2,
-  "campaign_id": "0b134cf7394cb26d1d0c9ce7f8c2aa31093d43ff:2026-11-14T13:53:00.192653021Z",
+  "campaign_id": "f75f2cb1968ae60186f40306b925bd97606d8d49:2027-01-01T14:03:01.530520780Z",
   "thresholds": {
-    "clean_medium": {
-      "max_regression_pct": 8.0
+    "clean_large": {
+      "max_regression_pct": 5.0
     },
-    "fallthrough_bare_lt": {
+    "fallthrough_custom_elements": {
       "max_regression_pct": 10.0
     },
     "spec_rules": {
       "max_regression_pct": 10.0
     },
-    "clean_small": {
-      "max_regression_pct": 10.0
-    },
-    "fallthrough_custom_elements": {
-      "max_regression_pct": 10.0
-    },
     "adversarial": {
       "max_regression_pct": 30.0
     },
-    "clean_large": {
-      "max_regression_pct": 5.0
+    "clean_small": {
+      "max_regression_pct": 10.0
+    },
+    "fallthrough_bare_lt": {
+      "max_regression_pct": 10.0
+    },
+    "clean_medium": {
+      "max_regression_pct": 8.0
     }
   },
   "calibration_provenance": {
@@ -29,9 +29,9 @@
     "arch": "x86_64",
     "cpu_model": "Intel(R) Xeon(R) 6975P-C",
     "cpu_count": 4,
-    "rustc_verbose": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5",
+    "rustc_verbose": "rustc 1.101.0 (4fe83d837 2026-12-22)\nbinary: rustc\ncommit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25\ncommit-date: 2026-12-22\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0\nLLVM version: 23.1.8",
     "rustc_host": "x86_64-unknown-linux-gnu",
-    "cargo_version": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "cargo_version": "cargo 1.101.0 (6b5fa4792 2026-12-16)",
     "profile": "release",
     "build_flags": "-D warnings -A unpredictable-function-pointer-comparisons -A mismatched-lifetime-syntaxes",
     "measurement_mode": "nine-batch-median-mad-v2",
@@ -51,179 +51,179 @@
     "runner_class": "github-hosted"
   },
   "fixture_floors": {
-    "real-world/issues/gh-190/ozonekorea.html": {
-      "sample_count": 40,
-      "median_ms": 2.4980692160714284,
-      "mad_ms": 0.007100727976190324,
-      "floor_ms": 0.018382476190476282
-    },
-    "mdream/github-markdown-complete.html": {
-      "sample_count": 40,
-      "median_ms": 9.826443833333332,
-      "mad_ms": 0.03482166666666675,
-      "floor_ms": 0.5198900000000002
-    },
-    "real-world/issues/gh-190/flex2025.html": {
-      "sample_count": 40,
-      "median_ms": 0.17145596510092437,
-      "mad_ms": 0.0005278889604550807,
-      "floor_ms": 0.0027084215156794322
-    },
-    "synthetic/unclosed_at_eof.html": {
-      "sample_count": 40,
-      "median_ms": 0.0076396756689718825,
-      "mad_ms": 0.00003662258296942538,
-      "floor_ms": 0.00028065498832082793
-    },
-    "real-world/wikipedia/tables_countries.html": {
-      "sample_count": 40,
-      "median_ms": 17.992938000000002,
-      "mad_ms": 0.054884999999996964,
-      "floor_ms": 0.2565436666666656
-    },
-    "real-world/wikipedia/medium_python.html": {
-      "sample_count": 40,
-      "median_ms": 60.6439885,
-      "mad_ms": 0.5639494999999997,
-      "floor_ms": 1.865429000000006
-    },
-    "real-world/issues/gh-190/plusblog.html": {
-      "sample_count": 40,
-      "median_ms": 2.03644152,
-      "mad_ms": 0.005786059999999926,
-      "floor_ms": 0.017927439999999795
-    },
     "real-world/issues/gh-190/sjsu.html": {
       "sample_count": 40,
-      "median_ms": 0.6787752,
-      "mad_ms": 0.00228102416666659,
-      "floor_ms": 0.006870958333333399
-    },
-    "real-world/issues/gh-121-hacker-news.html": {
-      "sample_count": 40,
-      "median_ms": 2.176602458333333,
-      "mad_ms": 0.006534645833333741,
-      "floor_ms": 0.02349156521739104
-    },
-    "real-world/issues/gh-127-issue.html": {
-      "sample_count": 40,
-      "median_ms": 16.27841425,
-      "mad_ms": 0.056001625000002164,
-      "floor_ms": 0.17857725000000002
-    },
-    "mdream/vuejs-docs.html": {
-      "sample_count": 40,
-      "median_ms": 4.901790272727272,
-      "mad_ms": 0.010831818181818331,
-      "floor_ms": 0.04893990909090906
-    },
-    "real-world/issues/gh-190/insight.html": {
-      "sample_count": 40,
-      "median_ms": 0.3191814838709678,
-      "mad_ms": 0.0015399783238884135,
-      "floor_ms": 0.0055272109417301984
-    },
-    "real-world/issues/gh-190/rbloggers.html": {
-      "sample_count": 40,
-      "median_ms": 1.7387084166666664,
-      "mad_ms": 0.004312917241379388,
-      "floor_ms": 0.01789389655172413
-    },
-    "real-world/wikipedia/small_html.html": {
-      "sample_count": 40,
-      "median_ms": 29.639249749999998,
-      "mad_ms": 0.16081849999999953,
-      "floor_ms": 0.5891395000000017
-    },
-    "synthetic/unclosed_p.html": {
-      "sample_count": 40,
-      "median_ms": 0.008926430270896252,
-      "mad_ms": 0.000038647838413973824,
-      "floor_ms": 0.0002285294471880816
-    },
-    "synthetic/unescaped_lt.html": {
-      "sample_count": 40,
-      "median_ms": 0.0036288691152872197,
-      "mad_ms": 0.000034729516629075944,
-      "floor_ms": 0.00014123339693867913
-    },
-    "mdream/nuxt-example.html": {
-      "sample_count": 40,
-      "median_ms": 0.05160854729705403,
-      "mad_ms": 0.00026221170625512213,
-      "floor_ms": 0.0009426300941297108
-    },
-    "synthetic/table_no_tbody.html": {
-      "sample_count": 40,
-      "median_ms": 0.017287993857801644,
-      "mad_ms": 0.00015609872061257864,
-      "floor_ms": 0.0005341974827676316
-    },
-    "real-world/wikipedia/lists_timeline.html": {
-      "sample_count": 40,
-      "median_ms": 9.110254083333334,
-      "mad_ms": 0.022242583333333954,
-      "floor_ms": 0.08496383333332957
-    },
-    "real-world/wikipedia/large_rust.html": {
-      "sample_count": 40,
-      "median_ms": 31.44646025,
-      "mad_ms": 0.15901525000000127,
-      "floor_ms": 0.5967800000000025
-    },
-    "mdream/react-learn.html": {
-      "sample_count": 40,
-      "median_ms": 10.1605717,
-      "mad_ms": 0.05759670000000039,
-      "floor_ms": 0.2662873999999995
-    },
-    "mdream/wikipedia-small.html": {
-      "sample_count": 40,
-      "median_ms": 5.892265833333333,
-      "mad_ms": 0.03604283333333358,
-      "floor_ms": 0.15821922222222184
-    },
-    "real-world/issues/gh-190/kimbrain.html": {
-      "sample_count": 40,
-      "median_ms": 3.4475203666666667,
-      "mad_ms": 0.008489533333333243,
-      "floor_ms": 0.038111600000000134
-    },
-    "real-world/issues/gh-190/mitrade.html": {
-      "sample_count": 40,
-      "median_ms": 0.04825861851823712,
-      "mad_ms": 0.00018855339573705526,
-      "floor_ms": 0.0009187366811277131
-    },
-    "synthetic/cdata_in_svg.html": {
-      "sample_count": 40,
-      "median_ms": 0.010449104382254576,
-      "mad_ms": 0.00005102062874641662,
-      "floor_ms": 0.0003317618961993698
-    },
-    "synthetic/bare_fragment.html": {
-      "sample_count": 40,
-      "median_ms": 0.00027166122140891206,
-      "mad_ms": 8.68832576724583e-7,
-      "floor_ms": 4.031978280736464e-6
+      "median_ms": 0.9075221517857143,
+      "mad_ms": 0.0009615079545454153,
+      "floor_ms": 0.00561510714285729
     },
     "synthetic/optional_li.html": {
       "sample_count": 40,
-      "median_ms": 0.008324819247418406,
-      "mad_ms": 0.000043494417086935126,
-      "floor_ms": 0.00022233840431972775
+      "median_ms": 0.009554201962343608,
+      "mad_ms": 0.00003857096123082403,
+      "floor_ms": 0.00015738416578532297
+    },
+    "real-world/issues/gh-190/plusblog.html": {
+      "sample_count": 40,
+      "median_ms": 2.278568704545455,
+      "mad_ms": 0.00237195454545458,
+      "floor_ms": 0.012395173913043678
+    },
+    "mdream/react-learn.html": {
+      "sample_count": 40,
+      "median_ms": 10.8733886,
+      "mad_ms": 0.015585100000000018,
+      "floor_ms": 0.03447279999999964
+    },
+    "real-world/wikipedia/large_rust.html": {
+      "sample_count": 40,
+      "median_ms": 40.691614,
+      "mad_ms": 0.06274575000000127,
+      "floor_ms": 0.3794630000000012
+    },
+    "real-world/wikipedia/lists_timeline.html": {
+      "sample_count": 40,
+      "median_ms": 10.367745,
+      "mad_ms": 0.007730900000000318,
+      "floor_ms": 0.03520599999999874
+    },
+    "real-world/wikipedia/tables_countries.html": {
+      "sample_count": 40,
+      "median_ms": 24.865432249999998,
+      "mad_ms": 0.07431383333333486,
+      "floor_ms": 0.5266071666666683
+    },
+    "real-world/issues/gh-190/mitrade.html": {
+      "sample_count": 40,
+      "median_ms": 0.05688387384021998,
+      "mad_ms": 0.00020799810360903892,
+      "floor_ms": 0.000644528460653597
+    },
+    "mdream/nuxt-example.html": {
+      "sample_count": 40,
+      "median_ms": 0.06977235990993719,
+      "mad_ms": 0.00009339151852783695,
+      "floor_ms": 0.0004888118395584562
+    },
+    "real-world/issues/gh-190/flex2025.html": {
+      "sample_count": 40,
+      "median_ms": 0.21491686205810645,
+      "mad_ms": 0.0007330005255676009,
+      "floor_ms": 0.0021881160923961362
+    },
+    "real-world/issues/gh-190/insight.html": {
+      "sample_count": 40,
+      "median_ms": 0.37955829189015855,
+      "mad_ms": 0.001172497543622697,
+      "floor_ms": 0.0036547452593918006
+    },
+    "real-world/issues/gh-190/kimbrain.html": {
+      "sample_count": 40,
+      "median_ms": 4.250792333333333,
+      "mad_ms": 0.004678333333333562,
+      "floor_ms": 0.01882116666666711
+    },
+    "synthetic/table_no_tbody.html": {
+      "sample_count": 40,
+      "median_ms": 0.02095579886290765,
+      "mad_ms": 0.00007314005153140346,
+      "floor_ms": 0.00023352611756393207
+    },
+    "synthetic/unclosed_at_eof.html": {
+      "sample_count": 40,
+      "median_ms": 0.008913553240664718,
+      "mad_ms": 0.000041694234725771044,
+      "floor_ms": 0.00017040912188972558
+    },
+    "mdream/github-markdown-complete.html": {
+      "sample_count": 40,
+      "median_ms": 11.2875722,
+      "mad_ms": 0.033854700000000904,
+      "floor_ms": 0.2237265999999991
+    },
+    "real-world/wikipedia/small_html.html": {
+      "sample_count": 40,
+      "median_ms": 43.05517974999999,
+      "mad_ms": 0.1270325000000021,
+      "floor_ms": 0.42070799999999764
+    },
+    "real-world/wikipedia/medium_python.html": {
+      "sample_count": 40,
+      "median_ms": 69.40262200000001,
+      "mad_ms": 0.15054349999999772,
+      "floor_ms": 0.960015999999996
     },
     "mdream/mdn-array.html": {
       "sample_count": 40,
-      "median_ms": 9.502940916666667,
-      "mad_ms": 0.07090516666666602,
-      "floor_ms": 0.25296866666666773
+      "median_ms": 10.493604699999999,
+      "mad_ms": 0.04998009999999997,
+      "floor_ms": 0.17917079999999963
+    },
+    "synthetic/unescaped_lt.html": {
+      "sample_count": 40,
+      "median_ms": 0.004167851304621617,
+      "mad_ms": 0.000029403921117064462,
+      "floor_ms": 0.00009102014901632254
+    },
+    "synthetic/cdata_in_svg.html": {
+      "sample_count": 40,
+      "median_ms": 0.011191123551413064,
+      "mad_ms": 0.00004037595253212657,
+      "floor_ms": 0.00018303761624826644
+    },
+    "synthetic/bare_fragment.html": {
+      "sample_count": 40,
+      "median_ms": 0.00046178212766461195,
+      "mad_ms": 6.5146781562183e-7,
+      "floor_ms": 3.479610048899443e-6
     },
     "real-world/issues/gh-190/firsteigen.html": {
       "sample_count": 40,
-      "median_ms": 4.775334454545455,
-      "mad_ms": 0.013419909090909066,
-      "floor_ms": 0.04413072727272738
+      "median_ms": 5.0621261,
+      "mad_ms": 0.005392100000000344,
+      "floor_ms": 0.023967800000000317
+    },
+    "mdream/wikipedia-small.html": {
+      "sample_count": 40,
+      "median_ms": 7.318765714285714,
+      "mad_ms": 0.011553999999999842,
+      "floor_ms": 0.04029371428571338
+    },
+    "mdream/vuejs-docs.html": {
+      "sample_count": 40,
+      "median_ms": 5.2311277,
+      "mad_ms": 0.008070000000000022,
+      "floor_ms": 0.03696940000000026
+    },
+    "real-world/issues/gh-127-issue.html": {
+      "sample_count": 40,
+      "median_ms": 17.3797645,
+      "mad_ms": 0.01765416666666475,
+      "floor_ms": 0.07860433333333106
+    },
+    "real-world/issues/gh-190/ozonekorea.html": {
+      "sample_count": 40,
+      "median_ms": 2.782255323099415,
+      "mad_ms": 0.002658764619883014,
+      "floor_ms": 0.011174195906432427
+    },
+    "real-world/issues/gh-121-hacker-news.html": {
+      "sample_count": 40,
+      "median_ms": 4.384526791666667,
+      "mad_ms": 0.005597250000000109,
+      "floor_ms": 0.017100916666666244
+    },
+    "real-world/issues/gh-190/rbloggers.html": {
+      "sample_count": 40,
+      "median_ms": 2.0634981999999997,
+      "mad_ms": 0.00277785999999991,
+      "floor_ms": 0.009782640000000065
+    },
+    "synthetic/unclosed_p.html": {
+      "sample_count": 40,
+      "median_ms": 0.009902292019406105,
+      "mad_ms": 0.00004650735081676658,
+      "floor_ms": 0.00015459205900163198
     }
   }
 }
