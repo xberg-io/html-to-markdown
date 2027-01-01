@@ -79,6 +79,23 @@ struct CaptureBuffer(Box<CaptureText>);
 #[derive(Default)]
 struct CaptureText(String);
 
+/// The largest allocation that a spare capture buffer keeps.
+///
+/// ~keep A spare buffer stays allocated while the elements around it are open. Without a limit each
+/// ~keep nesting level keeps the room for all the content below it, which is depth times content.
+const MAX_SPARE_CAPACITY: usize = 4096;
+
+impl CaptureBuffer {
+    /// Empty the buffer for the next capture. The text keeps its address.
+    fn recycle(&mut self) {
+        if self.0.0.capacity() > MAX_SPARE_CAPACITY {
+            self.0.0 = String::new();
+        } else {
+            self.0.0.clear();
+        }
+    }
+}
+
 fn end_media_boundary(
     scope: &Context,
     media_state: Option<MediaBoundaryState>,
@@ -464,8 +481,10 @@ impl<'a> Walker for MarkdownWalk<'a, '_> {
         let options = frame.options.as_deref().unwrap_or(self.root.options);
         frame.join.check(output, &frame.scope, options);
         if let Some(mut buffer) = captured {
-            buffer.0.0.clear();
+            buffer.recycle();
             self.spare_captures.push(buffer);
+            #[cfg(test)]
+            tests::record_retained(&self.spare_captures);
         }
     }
 
@@ -839,4 +858,60 @@ pub fn walk_opened(
         HandlerContext::new(handler.options, ctx, handler.depth + 1, handler.dom_ctx),
     );
     close_tag(close, parser, output, handler);
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+
+    use super::CaptureBuffer;
+
+    thread_local! {
+        /// The most room that the spare capture buffers of one walk held on this thread.
+        static RETAINED: Cell<usize> = const { Cell::new(0) };
+    }
+
+    pub(super) fn record_retained(spares: &[CaptureBuffer]) {
+        let held = spares.iter().map(|buffer| buffer.0.0.capacity()).sum();
+        RETAINED.set(RETAINED.get().max(held));
+    }
+
+    /// Convert `depth` nested `tag` elements around `content`. Return the length of the Markdown
+    /// and the most room that the spare buffers held.
+    fn convert_nested(tag: &str, depth: usize, content: &str) -> (usize, usize) {
+        let html = format!(
+            "{}{content}{}",
+            format!("<{tag}>").repeat(depth),
+            format!("</{tag}>").repeat(depth)
+        );
+        RETAINED.set(0);
+        let result = crate::convert(&html, None).expect("conversion succeeds");
+        (result.content.unwrap_or_default().len(), RETAINED.get())
+    }
+
+    #[test]
+    fn should_not_retain_the_content_at_every_level_of_nested_sections() {
+        let content = format!("<p>{}</p>", "x".repeat(100)).repeat(500);
+
+        let (output, retained) = convert_nested("section", 200, &content);
+
+        assert!(output > 50_000, "the content is converted: {output}");
+        assert!(
+            retained < output,
+            "retained {retained} bytes for {output} bytes of output"
+        );
+    }
+
+    #[test]
+    fn should_not_retain_the_content_at_every_level_of_nested_block_quotes() {
+        let content = format!("a{}b", "<br>".repeat(500));
+
+        let (output, retained) = convert_nested("blockquote", 60, &content);
+
+        assert!(output > 50_000, "the content is converted: {output}");
+        assert!(
+            retained < output,
+            "retained {retained} bytes for {output} bytes of output"
+        );
+    }
 }

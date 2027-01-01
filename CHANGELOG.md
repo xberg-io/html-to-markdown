@@ -7,8 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Block quotes and list items add a marker or an indent around one another up to 64 levels, counted together. A
+  deeper quote, list or item is converted as a plain block, which keeps its text and links, and the result carries a
+  `DepthLimitExceeded` warning. Output for documents nested 64 levels or less is the same.
+- A heading inside 8 or more other headings is not listed in the metadata headers or the document structure. The
+  structure adds text annotations for up to 64 elements one inside another, and no separate code block for a `<pre>`
+  inside a `<pre>`.
+
 ### Fixed
 
+- Converting deeply nested elements uses less memory: a finished element no longer keeps a buffer of the size of its
+  content.
 - A `<figcaption>` in a list item is written at the item's indent when it follows other content of the figure. It was
   written at the start of the line, which ended the list.
 - An image in a `<figure>` in a list item keeps the item's indent when it follows a paragraph or a caption. It lost

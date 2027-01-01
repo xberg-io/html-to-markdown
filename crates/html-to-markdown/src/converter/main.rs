@@ -284,8 +284,11 @@ fn walk_document(
 }
 
 fn depth_warning(ctx: &Context, options: &ConversionOptions) -> Option<crate::types::ProcessingWarning> {
+    if !ctx.depth_limit_reached.get() {
+        return ctx.markup_limit_reached.get().then(markup_limit_warning);
+    }
     let max_depth = effective_max_depth(options);
-    ctx.depth_limit_reached.get().then(|| {
+    Some({
         tracing::warn!(
             target: "html_to_markdown::convert",
             max_depth,
@@ -298,6 +301,21 @@ fn depth_warning(ctx: &Context, options: &ConversionOptions) -> Option<crate::ty
             ),
         }
     })
+}
+
+fn markup_limit_warning() -> crate::types::ProcessingWarning {
+    let limit = crate::converter::main_helpers::MAX_MARKUP_NESTING;
+    tracing::warn!(
+        target: "html_to_markdown::convert",
+        limit,
+        "quote and list nesting reached the limit; deeper ones were converted as plain blocks"
+    );
+    crate::types::ProcessingWarning {
+        kind: crate::types::WarningKind::DepthLimitExceeded,
+        message: format!(
+            "Quote and list nesting reached the limit of {limit}; deeper quotes and lists were converted as plain blocks."
+        ),
+    }
 }
 
 fn append_references(

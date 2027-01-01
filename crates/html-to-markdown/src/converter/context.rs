@@ -394,6 +394,9 @@ pub struct Context {
     pub(crate) excluded_node_ids: Rc<HashSet<u32>>,
     /// Shared flag set when the guarded DOM walk reaches its effective depth limit.
     pub(crate) depth_limit_reached: Rc<Cell<bool>>,
+    /// Shared flag set when a quote, list or item was converted as a plain block because the
+    /// nesting reached [`crate::converter::main_helpers::MAX_MARKUP_NESTING`].
+    pub(crate) markup_limit_reached: Rc<Cell<bool>>,
     /// Shared flag set when `inline_data_media` replaced or dropped an element. A link reads it to
     /// tell a label emptied by that option from an empty one.
     pub(crate) inline_data_replaced: Rc<Cell<bool>>,
@@ -746,6 +749,7 @@ impl Context {
             djot_rule_like_text: None,
             at_fresh_block_start: Rc::new(Cell::new(self.at_fresh_block_start.get())),
             depth_limit_reached: Rc::new(Cell::new(self.depth_limit_reached.get())),
+            markup_limit_reached: Rc::new(Cell::new(self.markup_limit_reached.get())),
             inline_data_replaced: Rc::new(Cell::new(false)),
             media_boundary: self
                 .media_boundary

@@ -29,6 +29,12 @@ pub fn effective_max_depth(options: &ConversionOptions) -> usize {
     }
 }
 
+/// How many block quotes and list items, together, add a marker or an indent around one another.
+///
+/// ~keep Each one repeats on every line of its content, so without a limit the output grows with
+/// ~keep the nesting depth times the number of lines.
+pub const MAX_MARKUP_NESTING: usize = 64;
+
 /// Compare two tag names case-insensitively.
 pub fn tag_name_eq(a: impl AsRef<str>, b: &str) -> bool {
     a.as_ref().eq_ignore_ascii_case(b)

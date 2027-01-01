@@ -120,7 +120,9 @@ fn should_preserve_nested_container_bytes_on_a_two_megabyte_stack() {
                 .expect("reference thread starts")
                 .join()
                 .expect("reference returns");
-            assert!(expected.warnings.is_empty());
+            // ~keep The quote and the two list cases pass the markup nesting limit, which warns.
+            let warnings = usize::from((1..=3).contains(&case));
+            assert_eq!(expected.warnings.len(), warnings, "{:?}", expected.warnings);
             assert_eq!(
                 expected
                     .content
@@ -137,7 +139,7 @@ fn should_preserve_nested_container_bytes_on_a_two_megabyte_stack() {
                 .join()
                 .expect("small-stack returns");
             assert_eq!(actual.content, expected.content);
-            assert!(actual.warnings.is_empty());
+            assert_eq!(actual.warnings.len(), warnings);
         }
         return;
     }

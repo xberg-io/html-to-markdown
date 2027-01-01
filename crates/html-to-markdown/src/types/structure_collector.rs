@@ -31,6 +31,8 @@ pub(crate) enum TextCaptureKind {
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct TextCaptureId(u64);
 
+mod limits;
+
 struct OpenAnnotation {
     token: u64,
     start: usize,
@@ -296,6 +298,7 @@ impl StructureCollector {
                 }
             })
             .collect();
+        let kind = kind.filter(|_| self.can_annotate_a_nested_element());
         let annotation = kind.map(|kind| (self.begin_annotation(kind.clone()), kind));
         self.element_captures.push(ElementCapture {
             loose_paragraph: self.loose_paragraph,

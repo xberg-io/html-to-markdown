@@ -256,7 +256,7 @@ impl<'a> Tier1Scanner<'a> {
         validate_cell_open(&mut self.state, spec, name_lower)?;
         validate_list_open(&mut self.state, spec, name_lower)?;
         let (prev_ctx, ol_start) = self.prepare_open_metadata(spec, name_lower, &attrs)?;
-        check_open_depth(&self.state, self.options)?;
+        check_open_depth(&self.state, spec.kind, self.options)?;
         emit_open(
             &mut self.state,
             spec,
@@ -757,7 +757,25 @@ fn validate_list_item_block(state: &Tier1State, spec: &TagSpec, name_lower: &[u8
     }
 }
 
-fn check_open_depth(state: &Tier1State, options: &ConversionOptions) -> Result<(), BailReason> {
+/// Bail where Tier-2 may convert a quote, list or item as a plain block.
+///
+/// ~keep The count of open frames is never below Tier-2's quote and item depth, so Tier-1 bails
+/// ~keep first. Tier-2 writes the same output up to the limit.
+fn check_markup_nesting(state: &Tier1State, kind: TagKind) -> Result<(), BailReason> {
+    let nests = |kind| matches!(kind, TagKind::Blockquote | TagKind::List(_) | TagKind::ListItem);
+    let max_depth = crate::converter::main_helpers::MAX_MARKUP_NESTING;
+    if !nests(kind) || state.stack.len() < max_depth {
+        return Ok(());
+    }
+    let depth = state.stack.iter().filter(|frame| nests(frame.spec.kind)).count();
+    if depth < max_depth {
+        return Ok(());
+    }
+    Err(BailReason::DepthLimitExceeded { depth, max_depth })
+}
+
+fn check_open_depth(state: &Tier1State, kind: TagKind, options: &ConversionOptions) -> Result<(), BailReason> {
+    check_markup_nesting(state, kind)?;
     let max_depth = crate::converter::main_helpers::effective_max_depth(options);
     if state.stack.len() >= max_depth {
         return Err(BailReason::DepthLimitExceeded {

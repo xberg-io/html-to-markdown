@@ -399,8 +399,18 @@ pub fn handle_pre(tag: &crate::dom::HTMLTag, handler: HandlerContext<'_>) {
         handler.options,
         handler.context,
     );
-    if let Some(ref collector) = handler.context.structure_collector {
-        collector.borrow_mut().push_code(&processed, language.as_deref());
+    push_code_node(&handler, &processed, language.as_deref());
+}
+
+/// Add the code block to the document structure.
+///
+/// ~keep A `pre` inside a `pre` is text of the outer block, which holds it already. A node for
+/// ~keep each level holds the text once for each level.
+fn push_code_node(handler: &HandlerContext<'_>, code: &str, language: Option<&str>) {
+    if let Some(collector) = handler.context.structure_collector.as_ref()
+        && !handler.context.in_code_block
+    {
+        collector.borrow_mut().push_code(code, language);
     }
 }
 
@@ -1014,9 +1024,7 @@ pub fn close_pre(end: &PreEnd, captured: &str, handler: HandlerContext<'_>) {
         handler.options,
         handler.context,
     );
-    if let Some(ref collector) = handler.context.structure_collector {
-        collector.borrow_mut().push_code(&processed, language.as_deref());
-    }
+    push_code_node(&handler, &processed, language.as_deref());
 }
 
 pub fn open_line_element_in_pre(

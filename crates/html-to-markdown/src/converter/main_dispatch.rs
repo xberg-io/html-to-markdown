@@ -298,6 +298,9 @@ fn code_collection_handler(tag_name: &str) -> bool {
 impl TagDispatcher<'_, '_> {
     /// Run the handler of the element. Returns whether the element has no end.
     fn dispatch(&mut self) -> bool {
+        if self.flatten_deep_markup() {
+            return false;
+        }
         if self.open_inline() || self.open_inline_styled() || self.dispatch_inline() || self.dispatch_blocks() {
             return false;
         }
@@ -313,6 +316,20 @@ impl TagDispatcher<'_, '_> {
         }
         self.dispatch_fallback();
         false
+    }
+
+    /// Convert a quote, list or item past the markup nesting limit as a plain block: its content
+    /// is converted as usual, without one more marker or indent.
+    fn flatten_deep_markup(&mut self) -> bool {
+        let ctx = self.handler.ctx;
+        if !matches!(self.tag_name, "blockquote" | "ul" | "ol" | "li")
+            || ctx.blockquote_depth + ctx.list_depth < crate::converter::main_helpers::MAX_MARKUP_NESTING
+        {
+            return false;
+        }
+        ctx.markup_limit_reached.set(true);
+        self.dispatch_div_like();
+        true
     }
 
     fn open_children(&mut self) {
