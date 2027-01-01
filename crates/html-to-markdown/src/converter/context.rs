@@ -458,6 +458,12 @@ pub struct Context {
     /// Set together with `skip_visitor_hooks` when constructing `prepass_ctx`
     /// in `block::table::builder::handle_table`. Resolves issue #406.
     pub(crate) measure_width_only: bool,
+    /// Set inside the cell preview that a row visitor reads. A preview inside a preview measures
+    /// its nested tables instead of converting them.
+    ///
+    /// ~keep Each level converts a nested table once for the preview and once for the output, so
+    /// ~keep previews inside previews cost 2 to the power of the nesting depth.
+    pub(crate) in_row_preview: bool,
     /// Effective base URL for resolving relative `href`/`src` destinations, already
     /// combined with any document `<base href>` (see `converter::url_resolve`).
     /// `None` when `options.base_url` is unset -- every resolution call becomes a

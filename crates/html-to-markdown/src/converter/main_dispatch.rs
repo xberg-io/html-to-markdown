@@ -318,18 +318,44 @@ impl TagDispatcher<'_, '_> {
         false
     }
 
-    /// Convert a quote, list or item past the markup nesting limit as a plain block: its content
-    /// is converted as usual, without one more marker or indent.
+    /// Convert a quote, list, item or table past its nesting limit as a plain block, and a link
+    /// past its limit as its content alone: no more marker, indent, grid or destination.
     fn flatten_deep_markup(&mut self) -> bool {
         let ctx = self.handler.ctx;
-        if !matches!(self.tag_name, "blockquote" | "ul" | "ol" | "li")
-            || ctx.blockquote_depth + ctx.list_depth < crate::converter::main_helpers::MAX_MARKUP_NESTING
-        {
-            return false;
+        let past_limit = match self.tag_name {
+            "blockquote" | "ul" | "ol" | "li" => {
+                ctx.blockquote_depth + ctx.list_depth >= crate::converter::main_helpers::MAX_MARKUP_NESTING
+            }
+            "table" => self.is_inside_tables(crate::converter::main_helpers::MAX_TABLE_NESTING),
+            // ~keep A caption belongs to its table, so it is one level deeper than that table. A
+            // ~keep caption outside a table nests in captions, and each takes native stack.
+            "caption" => {
+                self.is_inside_tables(crate::converter::main_helpers::MAX_TABLE_NESTING + 1)
+                    || self.is_inside_any("caption", crate::converter::main_helpers::MAX_TABLE_NESTING)
+            }
+            "a" if self.is_inside_any("a", crate::converter::main_helpers::MAX_LINK_NESTING) => {
+                ctx.markup_limit_reached.set(true);
+                self.open_children();
+                return true;
+            }
+            _ => false,
+        };
+        if past_limit {
+            ctx.markup_limit_reached.set(true);
+            self.dispatch_div_like();
         }
-        ctx.markup_limit_reached.set(true);
-        self.dispatch_div_like();
-        true
+        past_limit
+    }
+
+    /// Whether at least `count` tables are ancestors of the element.
+    fn is_inside_tables(&self, count: usize) -> bool {
+        self.is_inside_any("table", count)
+    }
+
+    /// Whether at least `count` elements with the tag `name` are ancestors of the element.
+    fn is_inside_any(&self, name: &str, count: usize) -> bool {
+        let id = self.node_handle.get_inner();
+        self.handler.dom_ctx.is_inside(id, &[name], count, self.parser)
     }
 
     fn open_children(&mut self) {

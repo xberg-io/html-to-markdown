@@ -9,17 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Block quotes and list items add a marker or an indent around one another up to 64 levels, counted together. A
-  deeper quote, list or item is converted as a plain block, which keeps its text and links, and the result carries a
-  `DepthLimitExceeded` warning. Output for documents nested 64 levels or less is the same.
-- A heading inside 8 or more other headings is not listed in the metadata headers or the document structure. The
-  structure adds text annotations for up to 64 elements one inside another, and no separate code block for a `<pre>`
-  inside a `<pre>`.
+- Block quotes and list items add a marker or an indent around one another up to 64 levels, counted together, and
+  tables are converted as tables up to 20 levels. A deeper quote, list, item or table is converted as a plain block,
+  which keeps its text and links. A link inside 8 other links is converted as its content alone. Each of these gives
+  the result a `DepthLimitExceeded` warning.
+- A heading, paragraph or list item inside 4 or more others is not listed in the document structure, nor a heading
+  inside 4 or more others in the metadata headers. The structure adds text annotations for up to 8 elements one
+  inside another, and no separate code block for a `<pre>` inside a `<pre>`.
 
 ### Fixed
 
-- Converting deeply nested elements uses less memory: a finished element no longer keeps a buffer of the size of its
-  content.
+- Converting deeply nested elements uses less memory and time.
+- Deeply nested `<caption>`, `<td>` or `<th>` elements outside a table no longer overflow a small stack.
+- Plain text output writes the content of a table in a `<caption>` once. It wrote it twice at every level.
 - A `<figcaption>` in a list item is written at the item's indent when it follows other content of the figure. It was
   written at the start of the line, which ended the list.
 - An image in a `<figure>` in a list item keeps the item's indent when it follows a paragraph or a caption. It lost

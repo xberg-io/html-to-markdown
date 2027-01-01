@@ -35,7 +35,8 @@ fn should_preserve_nested_tables_on_a_two_megabyte_stack() {
                     .expect("reference thread starts")
                     .join()
                     .expect("reference returns");
-                assert!(expected.warnings.is_empty());
+                // ~keep 200 tables pass the table nesting limit, which warns once.
+                assert_eq!(expected.warnings.len(), 1, "{:?}", expected.warnings);
                 assert_eq!(
                     expected
                         .content
@@ -52,7 +53,7 @@ fn should_preserve_nested_tables_on_a_two_megabyte_stack() {
                     .join()
                     .expect("small-stack returns");
                 assert_eq!(actual.content, expected.content);
-                assert!(actual.warnings.is_empty());
+                assert_eq!(actual.warnings.len(), 1);
             }
         }
         return;

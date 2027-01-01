@@ -375,6 +375,17 @@ impl DomContext {
             .filter(|parent| *parent != NO_NODE)
     }
 
+    /// Whether at least `count` elements with one of the tags `names` are ancestors of `id`.
+    pub(crate) fn is_inside(&self, id: u32, names: &[&str], count: usize, parser: &crate::dom::Parser) -> bool {
+        std::iter::successors(self.parent_of(id), |&parent| self.parent_of(parent))
+            .filter(|&parent| {
+                self.tag_info(parent, parser)
+                    .is_some_and(|info| names.contains(&info.name.as_str()))
+            })
+            .nth(count - 1)
+            .is_some()
+    }
+
     /// The closest tag sibling before `id`, if the context recorded one.
     pub(crate) fn prev_tag_id(&self, id: u32) -> Option<u32> {
         self.prev_tag_links.back(id)

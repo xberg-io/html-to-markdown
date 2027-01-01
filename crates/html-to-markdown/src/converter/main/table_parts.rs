@@ -2,10 +2,27 @@ use std::rc::Rc;
 
 use super::{Begun, Context, DomContext, HandlerContext, TagCapture};
 
+/// The parts of a table, which `walk_table_parts` takes when no table handler does.
+const TABLE_PARTS: [&str; 6] = ["td", "th", "tr", "thead", "tbody", "tfoot"];
+
+/// How many cells, rows, row groups and captions can be around a part that `walk_table_parts`
+/// takes.
+///
+/// ~keep That walk takes a native stack frame for each element in a part that is no part itself,
+/// ~keep so a deeper part is an ordinary element of the walk, which uses the heap alone.
+const MAX_NESTED_PARTS: usize = 64;
+
 pub(super) fn is_table_part(node: &crate::dom::NodeHandle, parser: &crate::dom::Parser, dom_ctx: &DomContext) -> bool {
+    let id = node.get_inner();
     dom_ctx
-        .tag_info(node.get_inner(), parser)
-        .is_some_and(|info| matches!(info.name.as_str(), "td" | "th" | "tr" | "thead" | "tbody" | "tfoot"))
+        .tag_info(id, parser)
+        .is_some_and(|info| TABLE_PARTS.contains(&info.name.as_str()))
+        && !dom_ctx.is_inside(
+            id,
+            &["td", "th", "tr", "thead", "tbody", "tfoot", "caption"],
+            MAX_NESTED_PARTS,
+            parser,
+        )
 }
 
 struct TablePartExit<'a> {

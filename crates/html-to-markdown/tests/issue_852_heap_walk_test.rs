@@ -120,8 +120,8 @@ fn should_preserve_nested_container_bytes_on_a_two_megabyte_stack() {
                 .expect("reference thread starts")
                 .join()
                 .expect("reference returns");
-            // ~keep The quote and the two list cases pass the markup nesting limit, which warns.
-            let warnings = usize::from((1..=3).contains(&case));
+            // ~keep The quote, the two list cases and the table case pass a nesting limit, which warns.
+            let warnings = usize::from([1, 2, 3, 5].contains(&case));
             assert_eq!(expected.warnings.len(), warnings, "{:?}", expected.warnings);
             assert_eq!(
                 expected

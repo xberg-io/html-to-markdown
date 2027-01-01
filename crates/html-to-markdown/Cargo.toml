@@ -79,9 +79,18 @@ url.workspace = true
 [dev-dependencies]
 comrak = { version = "1.5.0", default-features = false }
 jotdown = "0.10.0"
+peak_alloc = "0.3.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 toml.workspace = true
+
+[[test]]
+name = "markup_nesting_limit_test"
+required-features = ["metadata"]
+
+[[test]]
+name = "nested_element_memory_test"
+required-features = ["full"]
 
 [[test]]
 name = "issue_489_regressions"

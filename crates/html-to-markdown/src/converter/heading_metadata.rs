@@ -93,7 +93,7 @@ impl HeaderCapture {
             }
         }
         if let Some(heading) = element.heading {
-            let listed = self.active <= crate::options::conversion::MAX_NESTED_HEADINGS;
+            let listed = self.active <= crate::options::conversion::MAX_NESTED_TEXT_BLOCKS;
             if listed && heading.eligible && (!element.replaced || element.replacement.is_some()) {
                 self.pending.push(PendingHeader {
                     level: heading.level,

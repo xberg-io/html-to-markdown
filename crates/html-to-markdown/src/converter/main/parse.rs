@@ -414,7 +414,7 @@ mod tests {
                         1,
                         1,
                     ),
-                    (format!("{}x", "<table><td>".repeat(300)), "", 2, 1),
+                    (format!("{}x", "<table><td>".repeat(300)), "x\n", 2, 1),
                 ];
                 for (html, content, parses, warnings) in cases {
                     let options = ConversionOptions {

@@ -35,6 +35,18 @@ pub fn effective_max_depth(options: &ConversionOptions) -> usize {
 /// ~keep the nesting depth times the number of lines.
 pub const MAX_MARKUP_NESTING: usize = 64;
 
+/// How many tables, one inside another, are converted as tables.
+///
+/// ~keep Each table renders its content again and `result.tables` holds the content of every
+/// ~keep table, so without a limit both the time and the memory grow with the nesting depth.
+pub const MAX_TABLE_NESTING: usize = 20;
+
+/// How many links, one inside another, are converted as links.
+///
+/// ~keep A link holds its whole label while it is written, so without a limit nested links hold
+/// ~keep the text once for each level.
+pub const MAX_LINK_NESTING: usize = 8;
+
 /// Compare two tag names case-insensitively.
 pub fn tag_name_eq(a: impl AsRef<str>, b: &str) -> bool {
     a.as_ref().eq_ignore_ascii_case(b)

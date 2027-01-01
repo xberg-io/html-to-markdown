@@ -2,7 +2,7 @@
 //! output grows with the nesting depth times the number of lines. Past 64 levels of quotes and list
 //! items together, a further quote, list or item is converted as a plain block.
 
-use html_to_markdown_rs::{ConversionOptions, ConversionResult, TierStrategy, WarningKind, convert};
+use html_to_markdown_rs::{ConversionOptions, ConversionResult, OutputFormat, TierStrategy, WarningKind, convert};
 
 const LIMIT: usize = 64;
 
@@ -145,5 +145,74 @@ fn should_annotate_a_bounded_number_of_nested_elements() {
 
     let document = format!("{:?}", result.document);
     let annotations = document.matches("Italic").count();
-    assert!((1..=64).contains(&annotations), "{annotations} annotations");
+    assert!((1..=8).contains(&annotations), "{annotations} annotations");
+}
+
+#[test]
+fn should_convert_tables_and_links_to_their_limits() {
+    let tables = format!(
+        "{}cell{}",
+        "<table><tr><td>".repeat(40),
+        "</td></tr></table>".repeat(40)
+    );
+    let links = format!(
+        "{}text{}",
+        r#"<a href="/x"><object>"#.repeat(40),
+        "</object></a>".repeat(40)
+    );
+
+    let tables = convert_with(&tables, TierStrategy::Auto);
+    let links = convert_with(&links, TierStrategy::Auto);
+
+    assert_eq!(tables.tables.len(), 20);
+    assert!(markdown(&tables).contains("cell"));
+    assert!(has_depth_warning(&tables));
+    assert_eq!(markdown(&links).matches("](/x)").count(), 8);
+    assert!(has_depth_warning(&links));
+}
+
+#[test]
+fn should_write_a_table_in_a_caption_once_as_plain_text() {
+    let html = format!(
+        "{}text{}",
+        "<table><caption>".repeat(12),
+        "</caption></table>".repeat(12)
+    );
+    let options = ConversionOptions {
+        output_format: OutputFormat::Plain,
+        ..Default::default()
+    };
+
+    let result = convert(&html, Some(options)).expect("conversion succeeds");
+
+    assert_eq!(markdown(&result).matches("text").count(), 1);
+}
+
+#[test]
+fn should_keep_the_text_of_table_cells_nested_past_the_depth_limit() {
+    let html = format!(
+        "{}cell{}",
+        "<table><tr><td>".repeat(600),
+        "</td></tr></table>".repeat(600)
+    );
+
+    let result = convert_with(&html, TierStrategy::Auto);
+
+    assert!(markdown(&result).contains("cell"));
+    assert!(has_depth_warning(&result));
+}
+
+#[test]
+fn should_convert_table_parts_outside_a_table_without_native_recursion() {
+    for element in ["td", "th", "caption"] {
+        let html = format!(
+            "{}cell{}",
+            format!("<{element}><div>").repeat(400),
+            format!("</div></{element}>").repeat(400)
+        );
+
+        let result = convert_with(&html, TierStrategy::Auto);
+
+        assert!(markdown(&result).contains("cell"), "{element}");
+    }
 }

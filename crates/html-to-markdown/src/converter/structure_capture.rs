@@ -171,7 +171,7 @@ fn begin_block(tag_name: &str, ctx: &Context) -> Option<BlockTextCapture> {
         _ => return None,
     };
     let collector = ctx.structure_collector.as_ref()?;
-    if matches!(kind, TextCaptureKind::Heading) && !collector.borrow().can_list_a_nested_heading() {
+    if !collector.borrow().can_list_a_nested_block() {
         return None;
     }
     let id = collector.borrow_mut().begin_text_capture(kind);

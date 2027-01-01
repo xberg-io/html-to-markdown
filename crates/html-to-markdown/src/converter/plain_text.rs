@@ -339,6 +339,17 @@ fn collect_descendant_handles(
     } else {
         tag.children().top().iter().copied().collect()
     };
+    // ~keep The walker writes each caption of a table on its own, so the rows of a table in a
+    // ~keep caption are not rows of this table. Collected here too, they were written twice at
+    // ~keep every level, which is 2 to the power of the nesting depth.
+    if tag.name().as_utf8_str().eq_ignore_ascii_case("table") {
+        stack.retain(|handle| {
+            !matches!(
+                handle.get(parser),
+                Some(crate::dom::Node::Tag(child)) if child.name().as_utf8_str().eq_ignore_ascii_case("caption")
+            )
+        });
+    }
     stack.reverse();
 
     while let Some(handle) = stack.pop() {

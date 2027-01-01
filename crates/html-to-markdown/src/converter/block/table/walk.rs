@@ -449,6 +449,8 @@ impl TableWalk {
         let mut ctx = site.context.clone();
         if spec.kind.is_preview() {
             ctx.in_table_cell = true;
+            ctx.measure_width_only |= ctx.in_row_preview;
+            ctx.in_row_preview = true;
             detach_collectors(&mut ctx);
         } else if matches!(spec.kind, CellKind::Layout) {
             ctx.convert_as_inline = true;

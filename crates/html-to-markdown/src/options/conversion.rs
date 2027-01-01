@@ -15,16 +15,17 @@ pub(crate) const MAX_CONFIGURABLE_DEPTH: usize = 1024;
 /// ~keep Heap-based conversion traversal permits the full bounded depth budget (#852, #924).
 pub(crate) const DEFAULT_MAX_DEPTH: usize = MAX_CONFIGURABLE_DEPTH;
 
-/// How many headings, one inside another, are listed in the metadata and the document structure.
+/// How many headings, paragraphs and list items, one inside another, are listed in the metadata
+/// and the document structure.
 ///
-/// ~keep Each listed heading holds all the text in it, so without a limit nested headings hold
-/// ~keep the text once for each level.
-pub(crate) const MAX_NESTED_HEADINGS: usize = 8;
+/// ~keep Each listed block holds all the text in it, so without a limit nested blocks hold the
+/// ~keep text once for each level.
+pub(crate) const MAX_NESTED_TEXT_BLOCKS: usize = 4;
 
 /// How many elements, one inside another, add a text annotation to the document structure.
 ///
 /// ~keep Each text block inside them holds all of their annotations.
-pub(crate) const MAX_NESTED_ANNOTATIONS: usize = 64;
+pub(crate) const MAX_NESTED_ANNOTATIONS: usize = 8;
 
 /// Default HTML input limit for WebAssembly builds: 2 MiB. ~keep
 pub const DEFAULT_WASM_MAX_INPUT_SIZE: u64 = 2 * 1024 * 1024;

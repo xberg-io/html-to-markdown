@@ -224,10 +224,9 @@ fn deeply_nested_tables_do_not_overflow_stack() {
         !content.trim().is_empty(),
         "deeply nested table conversion must not silently return empty output"
     );
-    assert!(
-        content.contains('|'),
-        "expected at least the outer table rows to render as pipe-delimited content. Got:\n{content}"
-    );
+    // ~keep Each table wraps one cell, so it writes no grid of its own, and the innermost one is
+    // ~keep past the table nesting limit, so it is converted as a plain block.
+    assert_eq!(content, "leaf\n");
 }
 
 #[test]
