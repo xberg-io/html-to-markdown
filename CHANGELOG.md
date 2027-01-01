@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Converting deeply nested elements uses less memory and time.
+- A table with one wide row and many short ones, or many large `colspan` values, no longer writes output that grows
+  with the square of the input. A table that needs more than 10,000 filler cells, and more than 4 for each of its
+  cells, writes each cell once and leaves the rows after the first short, with a `MalformedHtml` warning. A service
+  that converts untrusted HTML should also set `max_input_size`.
 - Deeply nested `<caption>`, `<td>` or `<th>` elements outside a table no longer overflow a small stack.
 - Plain text output writes the content of a table in a `<caption>` once. It wrote it twice at every level.
 - A `<figcaption>` in a list item is written at the item's indent when it follows other content of the figure. It was

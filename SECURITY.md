@@ -38,6 +38,8 @@ date rather than let the report go quiet.
 
 This library converts **untrusted HTML**, so hostile input is the primary threat. In scope: entity-expansion and decompression amplification, deeply nested or malformed markup causing unbounded memory, CPU, or stack use, panics and crashes in any parser path, and any content that escapes its context into the produced Markdown.
 
+A service that converts untrusted HTML should set the `max_input_size` option, which native builds leave unset: the time and memory of a conversion grow with the input.
+
 ## Out of scope
 
 - Vulnerabilities in third-party dependencies: report those to the dependency's

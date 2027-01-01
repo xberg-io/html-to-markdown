@@ -117,8 +117,9 @@ All options are passed via `ConversionOptions` (builder pattern in Rust, keyword
 | `data_as_elements` | `array`                      | unset (uses `["span", "div"]`) | Elements whose `data-as` attribute names the element they stand for. An element in the list with `data-as="p"` (or `h1`-`h6`, `li`, `ul`, `ol`, `blockquote`, `pre`, `div`) is converted as that element, so Mintlify's adjacent `<span data-as="p">` paragraphs stay separate. Tag names match without regard to case. Unset uses `["span", "div"]`; an empty array turns the feature off. |
 | `tier_strategy`     | `"auto"` \| `"tier2"`        | `"auto"`   | Which internal conversion path to use. `auto` runs a fast byte-scanner (Tier 1) when eligible and falls back to the full DOM walk (Tier 2) otherwise. `tier2` always uses the DOM-walk path. Not exposed as a stable option in every binding. |
 
-Conversion output is not sanitized. There is no configurable cap on input size — callers that accept HTML
-from untrusted sources are responsible for enforcing their own size limits before calling `convert()`. See
+Conversion output is not sanitized. A service that converts HTML from untrusted sources should set
+`max_input_size`, which native builds leave unset: the time and memory of a conversion grow with the input,
+and no option limits the size of the output. See
 [Security](https://github.com/xberg-io/html-to-markdown/blob/main/SECURITY.md).
 
 ### Parsing

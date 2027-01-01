@@ -21,7 +21,7 @@ const OUTPUT_CAPACITY_DIVISOR: usize = 3;
 pub struct TableState {
     /// Completed rows; each cell is `(text, colspan)`.
     ///
-    /// Tier-2's `convert_table_cell` (block/table/cell.rs:248) emits the cell
+    /// Tier-2's `emit_cell_text` (block/table/cell.rs) emits the cell
     /// text once then `colspan` trailing ` |` separators.  Storing the colspan
     /// here lets `emit_gfm_table` mirror that exactly while keeping the
     /// per-row vector small (no empty filler entries).

@@ -84,8 +84,8 @@ pub struct ConversionParameters<'a> {
 /// Internal implementation of HTML to Markdown conversion.
 ///
 /// Returns the converted content, optional document structure, extracted tables, and at most
-/// one warning: the depth-limit warning of the walk, or else the warning of a repair that
-/// reached a limit.
+/// one warning: the depth-limit warning of the walk, or else the warning about unpadded table
+/// rows, or else the warning of a repair that reached a limit.
 pub fn convert_html_impl(
     html: &str,
     options: &ConversionOptions,
@@ -153,7 +153,9 @@ pub fn convert_html_impl(
     #[cfg(feature = "metadata")]
     super::heading_metadata::flush(&ctx);
 
-    let depth_warning = depth_warning(&ctx, options).or_else(|| repair_warning.map(repair_limit_warning));
+    let depth_warning = depth_warning(&ctx, options)
+        .or_else(|| ctx.table_padding_skipped.get().then(table_padding_warning))
+        .or_else(|| repair_warning.map(repair_limit_warning));
 
     // ~keep Drop ctx before unwrapping the structure collector Rc — ctx holds a cloned Rc
     // ~keep reference to the same collector, and Rc::try_unwrap requires exactly one reference.
@@ -324,6 +326,19 @@ fn markup_limit_warning() -> crate::types::ProcessingWarning {
             "Nesting reached the limit of {markup} quotes and list items, {tables} tables, {links} links, \
              {emphasis} emphasis elements or {preformatted} preformatted blocks; deeper ones were converted as plain content."
         ),
+    }
+}
+
+fn table_padding_warning() -> crate::types::ProcessingWarning {
+    tracing::warn!(
+        target: "html_to_markdown::convert",
+        "a table needed too many filler cells; its spans were ignored and its short rows left short"
+    );
+    crate::types::ProcessingWarning {
+        kind: crate::types::WarningKind::MalformedHtml,
+        message: "A table needed too many filler cells for missing cells and spans; its spans were ignored and \
+                  rows after its first were left short."
+            .to_owned(),
     }
 }
 

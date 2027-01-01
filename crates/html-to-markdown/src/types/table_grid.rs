@@ -50,6 +50,25 @@ const MAX_TABLE_COLS: u32 = 1000;
 /// reach past the table it stands in.
 const MAX_ROW_SPAN: u32 = 65534;
 
+/// The filler cells any table may be written with.
+const MIN_PADDED_CELLS: usize = 10_000;
+
+/// Past [`MIN_PADDED_CELLS`], the filler cells written for each cell of the table.
+const PADDED_CELLS_PER_CELL: usize = 4;
+
+/// Whether a table of `rows` by `cols` needs more filler cells than are written: the padding of
+/// missing cells and the extra cells of a `colspan`. `covered` counts the grid positions its
+/// `cells` fill.
+///
+/// ~keep Padding every row to the widest one writes rows times columns cells, so one wide row
+/// ~keep above many short rows made the output grow with the square of the input. A `colspan`
+/// ~keep writes up to 1000 cells for one.
+pub fn has_too_many_missing_cells(rows: usize, cols: usize, cells: usize, covered: usize) -> bool {
+    let missing = rows.saturating_mul(cols).saturating_sub(covered);
+    let filler = missing.saturating_add(covered.saturating_sub(cells));
+    filler > MIN_PADDED_CELLS.max(cells.saturating_mul(PADDED_CELLS_PER_CELL))
+}
+
 /// A row, and the row group it belongs to.
 struct TableRow {
     handle: NodeHandle,
@@ -178,6 +197,9 @@ fn cover(columns: &mut Vec<u32>, col: u32, col_span: u32, covered_until: u32) {
 pub struct RenderColumns {
     /// Number of columns, at most [`MAX_TABLE_COLS`].
     pub cols: u32,
+    /// Whether the table needs too many filler cells: each cell is then written once, whatever
+    /// its `colspan`, and the rows after the first are not padded.
+    pub skips_padding: bool,
     /// The column of each cell, by node id, that does not directly follow the cell before it.
     shifted: HashMap<u32, u32>,
 }
@@ -205,12 +227,17 @@ pub fn render_columns(
     let excluded = Some(excluded);
     let mut columns = RenderColumns {
         cols: 0,
+        skips_padding: false,
         shifted: HashMap::new(),
     };
+    let (mut row_count, mut cell_count, mut covered) = (0usize, 0usize, 0usize);
     let mut pending = vec![tag];
     while let Some(container) = pending.pop() {
         let rows = collect_rows(container, parser, excluded);
+        row_count += rows.len();
         let cols = place_rows(&rows, parser, excluded, |placed| {
+            cell_count += 1;
+            covered += placed.col_span as usize;
             if placed.col > placed.previous_end {
                 columns.shifted.insert(placed.handle.get_inner(), placed.col);
             }
@@ -218,6 +245,7 @@ pub fn render_columns(
         columns.cols = columns.cols.max(cols);
         pending.extend(inert_children(container, parser, excluded, &keeps_inert));
     }
+    columns.skips_padding = has_too_many_missing_cells(row_count, columns.cols as usize, cell_count, covered);
     columns
 }
 

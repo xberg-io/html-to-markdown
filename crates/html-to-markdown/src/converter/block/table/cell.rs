@@ -408,49 +408,11 @@ fn escape_cell_text(text: &str, options: &crate::options::ConversionOptions) -> 
     escaped
 }
 
-/// Convert a table cell (td or th) to Markdown format.
-///
-/// Processes cell content and renders it with pipe delimiters for Markdown tables.
-/// Handles colspan by adding extra pipes, and escapes pipes in cell content.
-///
-/// # Arguments
-/// * `node_handle` - Handle to the cell element
-/// * `parser` - HTML parser instance
-/// * `output` - Mutable string to append cell content
-/// * `options` - Conversion options (escape settings, `br_in_tables`)
-/// * `ctx` - Conversion context (visitor, etc)
-/// * `_tag_name` - Tag name (for consistency, not used)
-/// * `dom_ctx` - DOM context for content extraction
-/// * `col_width` - Optional target width for padding (None = no padding)
-/// * `depth` - Current recursion depth (the cell's own depth; children are walked at `depth + 1`)
-/// * `deferred_tables` - See [`render_cell_text`]; forwarded unchanged.
-#[allow(clippy::trivially_copy_pass_by_ref)]
-pub fn convert_table_cell(
-    node_handle: &crate::dom::NodeHandle,
-    parser: &crate::dom::Parser,
-    output: &mut String,
-    handler: HandlerContext<'_>,
-    col_width: Option<usize>,
-    deferred_tables: Option<&mut Vec<String>>,
-) {
-    let text = render_cell_text(node_handle, parser, handler, deferred_tables);
-    emit_cell_text(node_handle, parser, output, &text, col_width);
-}
-
 /// Emit already-rendered cell text with its padding and colspan pipe delimiters.
 ///
-/// Split out from [`convert_table_cell`] so a cell rendered during the column-width
-/// pre-pass can be emitted without walking its subtree a second time.
-#[allow(clippy::trivially_copy_pass_by_ref)]
-pub fn emit_cell_text(
-    node_handle: &crate::dom::NodeHandle,
-    parser: &crate::dom::Parser,
-    output: &mut String,
-    text: &str,
-    col_width: Option<usize>,
-) {
-    let colspan = get_colspan(node_handle, parser);
-
+/// Apart from [`render_cell_text`] so a cell rendered during the column-width pre-pass can be
+/// emitted without walking its subtree a second time.
+pub fn emit_cell_text(output: &mut String, text: &str, col_width: Option<usize>, colspan: usize) {
     output.push(' ');
     output.push_str(text);
     if let Some(width) = col_width {

@@ -12,9 +12,7 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::ops::Range;
 
-use super::cell::{
-    cell_text_content, collect_table_cells, convert_table_cell, emit_cell_text, get_colspan, render_cell_text,
-};
+use super::cell::{cell_text_content, collect_table_cells, emit_cell_text, get_colspan, render_cell_text};
 
 /// Maximum allowed table columns to prevent unbounded memory usage.
 const MAX_TABLE_COLS: usize = 1000;
@@ -364,17 +362,19 @@ pub fn collect_row_cell_widths(
 
     let mut col = 0usize;
     for cell_handle in &cells {
-        col = columns.column_of(*cell_handle, col);
+        // ~keep No table is wider than this, so a cell past the last column has no width of its
+        // ~keep own: without the limit each `colspan` grew the list of widths.
+        col = columns.column_of(*cell_handle, col).min(MAX_TABLE_COLS);
 
         let text = cell_text_content(cell_handle, env.parser, env.options, env.ctx, env.dom_ctx, depth + 1);
         let width = text.chars().count().min(MAX_CELL_WIDTH);
         cell_cache.store(cell_handle.get_inner(), text);
 
-        if col >= col_widths.len() {
-            col_widths.resize(col + 1, 0);
-        }
-        if width > col_widths[col] {
-            col_widths[col] = width;
+        if col < MAX_TABLE_COLS {
+            if col >= col_widths.len() {
+                col_widths.resize(col + 1, 0);
+            }
+            col_widths[col] = col_widths[col].max(width);
         }
 
         col = col.saturating_add(get_colspan(cell_handle, env.parser));
@@ -385,7 +385,7 @@ pub fn collect_row_cell_widths(
 ///
 /// `env.ctx` is used as the cell's own context (already carrying `in_table_cell = true`).
 /// `depth` is the cell's own recursion depth. `deferred_tables` is forwarded to
-/// [`convert_table_cell`]; see [`super::cell::render_cell_text`] for what it does.
+/// [`render_cell_text`], which says what it does.
 #[allow(clippy::trivially_copy_pass_by_ref)]
 fn emit_row_cell(
     cell_handle: &crate::dom::NodeHandle,
@@ -395,6 +395,7 @@ fn emit_row_cell(
     render: &mut RowRender<'_>,
     is_single_cell_row: bool,
 ) {
+    let colspan = render.written_span(cell_handle, env.parser);
     let deferred_tables = is_single_cell_row.then_some(&mut *render.deferred_tables);
     if let Some(widths) = render.rendered_widths.as_deref_mut() {
         let text = render.cell_cache.take(cell_handle.get_inner()).unwrap_or_else(|| {
@@ -407,23 +408,20 @@ fn emit_row_cell(
         });
         let text_len = text.chars().count();
         let padding_start = row_text.len() + 1 + text.len();
-        emit_cell_text(cell_handle, env.parser, row_text, &text, emission.col_width);
+        emit_cell_text(row_text, &text, emission.col_width, colspan);
         let old_padding = emission.col_width.unwrap_or(0).saturating_sub(text_len);
         widths.record_cell(padding_start..padding_start + old_padding, emission.column, text_len);
         return;
     }
-    if let Some(text) = render.cell_cache.take(cell_handle.get_inner()) {
-        emit_cell_text(cell_handle, env.parser, row_text, &text, emission.col_width);
-    } else {
-        convert_table_cell(
+    let text = render.cell_cache.take(cell_handle.get_inner()).unwrap_or_else(|| {
+        render_cell_text(
             cell_handle,
             env.parser,
-            row_text,
             HandlerContext::new(env.options, env.ctx, emission.depth, env.dom_ctx),
-            emission.col_width,
             deferred_tables,
-        );
-    }
+        )
+    });
+    emit_cell_text(row_text, &text, emission.col_width, colspan);
 }
 
 #[derive(Clone, Copy)]
@@ -651,10 +649,11 @@ pub fn convert_table_row(
     let mut filled_cols = render_row_cells(&cells, &mut row_text, row_env, render, is_single_cell_row);
     // ~keep Empty emitted cells contain only padding and delimiters; a literal content pipe is escaped.
     *render.has_content |= row_text.chars().any(|ch| ch != '|' && !ch.is_whitespace());
+    let padded_cols = render.padded_cols();
     pad_row(
         &mut row_text,
         &mut filled_cols,
-        render.total_cols,
+        padded_cols,
         render.col_widths,
         render.rendered_widths.as_deref_mut(),
     );
@@ -703,6 +702,30 @@ pub struct RowRender<'a> {
     pub rendered_widths: Option<&'a mut RenderedWidths>,
 }
 
+impl RowRender<'_> {
+    /// The number of cells `cell` is written as.
+    #[allow(clippy::trivially_copy_pass_by_ref)]
+    fn written_span(&self, cell: &crate::dom::NodeHandle, parser: &crate::dom::Parser) -> usize {
+        if self.columns.skips_padding {
+            1
+        } else {
+            get_colspan(cell, parser)
+        }
+    }
+
+    /// The columns this row is padded to.
+    ///
+    /// ~keep A GFM header row must be as wide as the separator, so row 0 is always padded; a
+    /// ~keep later row may be short.
+    const fn padded_cols(&self) -> usize {
+        if self.columns.skips_padding && self.row_index > 0 {
+            0
+        } else {
+            self.total_cols
+        }
+    }
+}
+
 fn render_row_cells(
     cells: &[crate::dom::NodeHandle],
     row_text: &mut String,
@@ -744,7 +767,7 @@ fn render_spanned_row(
         pad_row(
             row_text,
             &mut col_index,
-            column.min(render.total_cols),
+            column.min(render.padded_cols()),
             render.col_widths,
             render.rendered_widths.as_deref_mut(),
         );
@@ -760,7 +783,7 @@ fn render_spanned_row(
             render,
             is_single_cell_row,
         );
-        col_index = col_index.saturating_add(get_colspan(cell_handle, env.parser));
+        col_index = col_index.saturating_add(render.written_span(cell_handle, env.parser));
     }
     col_index
 }
