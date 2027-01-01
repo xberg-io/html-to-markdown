@@ -377,7 +377,7 @@ pub fn collect_row_cell_widths(
             col_widths[col] = col_widths[col].max(width);
         }
 
-        col = col.saturating_add(get_colspan(cell_handle, env.parser));
+        col = col.saturating_add(columns.written_span(*cell_handle, get_colspan(cell_handle, env.parser)));
     }
 }
 
@@ -706,11 +706,7 @@ impl RowRender<'_> {
     /// The number of cells `cell` is written as.
     #[allow(clippy::trivially_copy_pass_by_ref)]
     fn written_span(&self, cell: &crate::dom::NodeHandle, parser: &crate::dom::Parser) -> usize {
-        if self.columns.skips_padding {
-            1
-        } else {
-            get_colspan(cell, parser)
-        }
+        self.columns.written_span(*cell, get_colspan(cell, parser))
     }
 
     /// The columns this row is padded to.
@@ -718,7 +714,7 @@ impl RowRender<'_> {
     /// ~keep A GFM header row must be as wide as the separator, so row 0 is always padded; a
     /// ~keep later row may be short.
     const fn padded_cols(&self) -> usize {
-        if self.columns.skips_padding && self.row_index > 0 {
+        if self.columns.skips_padding() && self.row_index > 0 {
             0
         } else {
             self.total_cols
@@ -767,7 +763,7 @@ fn render_spanned_row(
         pad_row(
             row_text,
             &mut col_index,
-            column.min(render.padded_cols()),
+            column.min(render.total_cols),
             render.col_widths,
             render.rendered_widths.as_deref_mut(),
         );

@@ -56,7 +56,7 @@ pub(super) fn table_columns(
         crate::converter::main_dispatch::walks_kept_inert_element(&node, parser, handler)
     });
     columns.cols = columns.cols.max(1);
-    if columns.skips_padding {
+    if columns.is_limited() {
         handler.ctx.table_padding_skipped.set(true);
     }
     columns

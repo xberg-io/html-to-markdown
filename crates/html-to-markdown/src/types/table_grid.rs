@@ -44,7 +44,7 @@ pub struct TableLayout {
 
 /// The most columns one table may have: the renderer writes no wider table, so a cell past the
 /// last column shares it and a hostile `colspan` cannot size the grid.
-const MAX_TABLE_COLS: u32 = 1000;
+pub const MAX_TABLE_COLS: u32 = 1000;
 
 /// The most rows one cell may span, the limit HTML gives `rowspan`, so a hostile value cannot
 /// reach past the table it stands in.
@@ -93,7 +93,7 @@ pub fn layout(tag: &HTMLTag<'_>, parser: &Parser<'_>, excluded: Option<&HashSet<
         return None;
     }
     let mut cells = Vec::new();
-    let cols = place_rows(&rows, parser, excluded, |placed| {
+    let cols = place_rows(&rows, parser, excluded, MAX_TABLE_COLS, |placed| {
         let is_header = rows[placed.row].in_thead || tag_name(placed.handle, parser) == "th";
         cells.push(PositionedCell {
             handle: placed.handle,
@@ -139,6 +139,7 @@ fn place_rows(
     rows: &[TableRow],
     parser: &Parser<'_>,
     excluded: Option<&HashSet<u32>>,
+    span_limit: u32,
     mut place: impl FnMut(Placement),
 ) -> u32 {
     let group_ends = row_group_ends(rows);
@@ -158,6 +159,7 @@ fn place_rows(
         for cell_handle in row_cells(row.handle, parser, excluded) {
             let previous_end = col;
             let (col_span, raw_row_span) = spans(cell_handle, parser);
+            let col_span = col_span.min(span_limit);
             // ~keep The table stays within MAX_TABLE_COLS columns: a cell past the last one shares
             // ~keep it instead of growing `columns` to whatever the source asks for.
             col = first_free_column(&columns, col, col_span, row_number).min(MAX_TABLE_COLS - 1);
@@ -193,15 +195,17 @@ fn cover(columns: &mut Vec<u32>, col: u32, col_span: u32, covered_until: u32) {
     }
 }
 
-/// The columns the Markdown renderer writes a table's cells in: the positions [`layout`] reports.
 pub struct RenderColumns {
     /// Number of columns, at most [`MAX_TABLE_COLS`].
     pub cols: u32,
-    /// Whether the table needs too many filler cells: each cell is then written once, whatever
-    /// its `colspan`, and the rows after the first are not padded.
-    pub skips_padding: bool,
     /// The column of each cell, by node id, that does not directly follow the cell before it.
     shifted: HashMap<u32, u32>,
+    /// The widest `colspan` written. It is below [`MAX_TABLE_COLS`] only for a table that needed
+    /// too many filler cells with its own spans.
+    span_limit: u32,
+    /// The spans written in a table that needs too many filler cells even so, by node id; every
+    /// other cell there is written once. The rows after the first are then not padded.
+    short_row_spans: Option<HashMap<u32, u32>>,
 }
 
 impl RenderColumns {
@@ -211,6 +215,24 @@ impl RenderColumns {
             .get(&cell.get_inner())
             .map_or(next, |col| next.max(*col as usize))
     }
+
+    /// The number of cells `cell`, which has the `colspan` given, is written as.
+    pub fn written_span(&self, cell: NodeHandle, colspan: usize) -> usize {
+        match &self.short_row_spans {
+            Some(spans) => spans.get(&cell.get_inner()).map_or(1, |span| *span as usize),
+            None => colspan.min(self.span_limit as usize),
+        }
+    }
+
+    /// Whether the rows after the first are written with their own cells only.
+    pub const fn skips_padding(&self) -> bool {
+        self.short_row_spans.is_some()
+    }
+
+    /// Whether a `colspan` is written narrower than the source gives it, or rows are left short.
+    pub const fn is_limited(&self) -> bool {
+        self.span_limit < MAX_TABLE_COLS || self.skips_padding()
+    }
 }
 
 /// Place the cells the renderer writes.
@@ -218,6 +240,9 @@ impl RenderColumns {
 /// `keeps_inert` names the `<template>` and `<noscript>` elements whose rows the renderer writes
 /// although [`layout`] does not report them. Each is placed on its own, so that its spans stay
 /// inside it and the rows around it keep the positions [`layout`] gives them.
+///
+/// A table that needs too many filler cells is placed again with no `colspan` wider than the
+/// columns its rows use without spans, so one oversized span does not widen the whole table.
 pub fn render_columns(
     tag: &HTMLTag<'_>,
     parser: &Parser<'_>,
@@ -225,28 +250,104 @@ pub fn render_columns(
     keeps_inert: impl Fn(NodeHandle) -> bool,
 ) -> RenderColumns {
     let excluded = Some(excluded);
-    let mut columns = RenderColumns {
-        cols: 0,
-        skips_padding: false,
-        shifted: HashMap::new(),
-    };
-    let (mut row_count, mut cell_count, mut covered) = (0usize, 0usize, 0usize);
+    let mut groups = Vec::new();
     let mut pending = vec![tag];
     while let Some(container) = pending.pop() {
-        let rows = collect_rows(container, parser, excluded);
-        row_count += rows.len();
-        let cols = place_rows(&rows, parser, excluded, |placed| {
-            cell_count += 1;
-            covered += placed.col_span as usize;
+        groups.push(collect_rows(container, parser, excluded));
+        pending.extend(inert_children(container, parser, excluded, &keeps_inert));
+    }
+    let place = |span_limit: u32| place_groups(&groups, parser, excluded, span_limit);
+    let (mut columns, size) = place(MAX_TABLE_COLS);
+    if !size.needs_too_many_filler_cells(columns.cols) {
+        return columns;
+    }
+    let (unspanned, _) = place(1);
+    let (narrowed, size) = place(unspanned.cols.max(1));
+    columns = narrowed;
+    if size.needs_too_many_filler_cells(columns.cols) {
+        shorten_rows(&mut columns, &groups, parser, excluded, size.cells);
+    }
+    columns
+}
+
+/// The size of the rows of a table.
+#[derive(Default)]
+struct TableSize {
+    rows: usize,
+    cells: usize,
+    /// The grid positions the cells fill.
+    covered: usize,
+}
+
+impl TableSize {
+    fn needs_too_many_filler_cells(&self, cols: u32) -> bool {
+        has_too_many_missing_cells(self.rows, cols as usize, self.cells, self.covered)
+    }
+}
+
+fn place_groups(
+    groups: &[Vec<TableRow>],
+    parser: &Parser<'_>,
+    excluded: Option<&HashSet<u32>>,
+    span_limit: u32,
+) -> (RenderColumns, TableSize) {
+    let mut columns = RenderColumns {
+        cols: 0,
+        shifted: HashMap::new(),
+        span_limit,
+        short_row_spans: None,
+    };
+    let mut size = TableSize::default();
+    for rows in groups {
+        size.rows += rows.len();
+        let cols = place_rows(rows, parser, excluded, span_limit, |placed| {
+            size.cells += 1;
+            size.covered += placed.col_span as usize;
             if placed.col > placed.previous_end {
                 columns.shifted.insert(placed.handle.get_inner(), placed.col);
             }
         });
         columns.cols = columns.cols.max(cols);
-        pending.extend(inert_children(container, parser, excluded, &keeps_inert));
     }
-    columns.skips_padding = has_too_many_missing_cells(row_count, columns.cols as usize, cell_count, covered);
-    columns
+    (columns, size)
+}
+
+/// Choose the blanks and the spans of a table whose rows are left short. Each kind has its own
+/// budget, spent in document order, so that the cells of ordinary rows stay in their columns.
+fn shorten_rows(
+    columns: &mut RenderColumns,
+    groups: &[Vec<TableRow>],
+    parser: &Parser<'_>,
+    excluded: Option<&HashSet<u32>>,
+    cells: usize,
+) {
+    let budget = MIN_PADDED_CELLS.max(cells.saturating_mul(PADDED_CELLS_PER_CELL));
+    let (mut blanks_left, mut spans_left) = (budget, budget);
+    let mut shifted = HashMap::new();
+    let mut spans = HashMap::new();
+    for rows in groups {
+        let (mut row, mut written) = (usize::MAX, 0usize);
+        place_rows(rows, parser, excluded, columns.span_limit, |placed| {
+            if placed.row != row {
+                (row, written) = (placed.row, 0);
+            }
+            let blanks = (placed.col as usize).saturating_sub(written);
+            if blanks > 0 && blanks <= blanks_left {
+                blanks_left -= blanks;
+                written += blanks;
+                shifted.insert(placed.handle.get_inner(), placed.col);
+            }
+            let extra = placed.col_span as usize - 1;
+            written += 1;
+            if extra > 0 && extra <= spans_left {
+                spans_left -= extra;
+                written += extra;
+                spans.insert(placed.handle.get_inner(), placed.col_span);
+            }
+        });
+    }
+    columns.shifted = shifted;
+    columns.short_row_spans = Some(spans);
 }
 
 /// The kept inert elements among the children of `tag` and of its row groups.

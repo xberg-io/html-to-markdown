@@ -332,12 +332,12 @@ fn markup_limit_warning() -> crate::types::ProcessingWarning {
 fn table_padding_warning() -> crate::types::ProcessingWarning {
     tracing::warn!(
         target: "html_to_markdown::convert",
-        "a table needed too many filler cells; its spans were ignored and its short rows left short"
+        "a table needed too many filler cells; spans were narrowed or ignored and short rows left short"
     );
     crate::types::ProcessingWarning {
         kind: crate::types::WarningKind::MalformedHtml,
-        message: "A table needed too many filler cells for missing cells and spans; its spans were ignored and \
-                  rows after its first were left short."
+        message: "A table needed too many filler cells for missing cells and spans; wide spans were narrowed, \
+                  and if that was not enough, rows after its first were left short."
             .to_owned(),
     }
 }

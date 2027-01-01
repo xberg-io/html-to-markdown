@@ -26,8 +26,9 @@ Every call to `convert()` populates `result.tables` with one entry per `<table>`
 Table extraction runs on every call. There is no opt-in flag. Use JSON output with `--no-content` in the CLI, or ignore `result.content` in library code, when you only want table data.
 
 A table that needs more than 10,000 filler cells (the padding of missing cells and the extra cells of a `colspan`),
-and more than 4 for each of its cells, writes each cell once and leaves the rows after the first short. The result
-carries a `MalformedHtml` warning.
+and more than 4 for each of its cells, narrows any `colspan` to the columns its rows use without spans. If it
+still needs too many, the rows after the first are left short, and blanks before a cell and the extra cells of a
+span are written only up to that number each. The result carries a `MalformedHtml` warning.
 
 ## TableData
 

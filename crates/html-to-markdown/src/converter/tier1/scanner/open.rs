@@ -988,7 +988,7 @@ fn open_table_cell(
         .and_then(|b| std::str::from_utf8(b).ok())
         .and_then(|s| s.parse::<u16>().ok())
         .unwrap_or(1)
-        .max(1);
+        .clamp(1, crate::types::table_grid::MAX_TABLE_COLS as u16);
     if let Some(ts) = state.table_stack.last_mut() {
         ts.current_cell.clear();
         ts.in_cell = true;

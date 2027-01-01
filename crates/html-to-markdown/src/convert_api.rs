@@ -541,8 +541,10 @@ fn mentions_table(html: &str) -> bool {
     let mut index = 0;
     while index + 6 <= bytes.len() {
         if bytes[index..index + 6].eq_ignore_ascii_case(b"<table") {
+            // ~keep The name ends where the fast converter ends it: any byte it does not read as
+            // ~keep part of a name, or it took a table for which this guard was never asked.
             let next = bytes.get(index + 6).copied();
-            if matches!(next, Some(b'>' | b'/' | b' ' | b'\t' | b'\n' | b'\r') | None) {
+            if !next.is_some_and(crate::converter::tier1::parse::is_tag_name_continue) {
                 return true;
             }
         }
@@ -1000,4 +1002,19 @@ fn fast_text_only(html: &str, options: &ConversionOptions) -> Option<String> {
     }
     output.push('\n');
     Some(output)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn should_see_a_table_wherever_the_fast_converter_reads_one() {
+        for end in [
+            "", ">", "/", " ", "\t", "\n", "\r", "\u{c}", "\u{b}", ":", ".", "\"", "<", "\u{e9}",
+        ] {
+            assert!(super::mentions_table(&format!("<TABLE{end}")), "{end:?}");
+        }
+        for end in ["s", "2", "-", "_"] {
+            assert!(!super::mentions_table(&format!("<table{end}>")), "{end:?}");
+        }
+    }
 }
