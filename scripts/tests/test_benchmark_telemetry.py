@@ -245,6 +245,27 @@ def test_single_background_tick_between_capture_boundaries_is_quantization_noise
     telemetry.check_background_cpu(samples, {"identity": {"cpu_count": 4}, "clock_ticks": 100})
 
 
+@pytest.mark.parametrize(("elapsed", "ticks"), [(0.012, 2), (0.3, 20)])
+def test_ticks_between_close_samples_are_judged_over_the_minimum_window(elapsed: float, ticks: int) -> None:
+    runner = {"pid": 23, "start": 4, "exe": "/bin/Runner.Worker", "ticks": 10}
+    samples = [
+        {"monotonic": 100.0, "processes": [runner]},
+        {"monotonic": 100.0 + elapsed, "processes": [{**runner, "ticks": 10 + ticks}]},
+    ]
+    telemetry.check_background_cpu(samples, {"identity": {"cpu_count": 4}, "clock_ticks": 100})
+
+
+@pytest.mark.parametrize(("elapsed", "ticks"), [(0.012, 21), (1.0, 21), (5.0, 101)])
+def test_background_cpu_above_the_fraction_is_rejected(elapsed: float, ticks: int) -> None:
+    runner = {"pid": 23, "start": 4, "exe": "/bin/busy", "ticks": 10}
+    samples = [
+        {"monotonic": 100.0, "processes": [runner]},
+        {"monotonic": 100.0 + elapsed, "processes": [{**runner, "ticks": 10 + ticks}]},
+    ]
+    with pytest.raises(ValueError, match="competing background CPU workload"):
+        telemetry.check_background_cpu(samples, {"identity": {"cpu_count": 4}, "clock_ticks": 100})
+
+
 def test_unknown_cpu_workload_cannot_hide_behind_quiet_load(tmp_path: Path) -> None:
     evidence = campaign(tmp_path)
     rows = [json.loads(line) for line in evidence.read_text().splitlines()]

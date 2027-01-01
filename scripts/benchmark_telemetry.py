@@ -18,6 +18,8 @@ MAX_GAP_SECONDS = 10
 QUIET_SECONDS = 300
 LOAD_FRACTION = 0.25
 BACKGROUND_CPU_FRACTION = 0.05
+# Process CPU time advances in whole clock ticks, so a shorter interval cannot resolve the fraction. ~keep
+MIN_CPU_WINDOW_SECONDS = 1.0
 SETTLE_SECONDS = 1800
 WORKLOAD = re.compile(
     r"^(cargo|rustc|rustdoc|cc|gcc|g\+\+|clang.*|cmake|ninja|make|pytest.*|htmbench|"
@@ -245,9 +247,10 @@ def check_background_cpu(samples: list[dict], header: dict) -> None:
             if Path(process["exe"]).name == "htmbench":
                 continue
             background_ticks += delta
-        limit = elapsed * ticks_per_second * header["identity"]["cpu_count"] * BACKGROUND_CPU_FRACTION
         # Capture boundaries can be closer together than a meaningful CPU sampling window. ~keep
-        if background_ticks > max(1, limit):
+        window = max(elapsed, MIN_CPU_WINDOW_SECONDS)
+        limit = window * ticks_per_second * header["identity"]["cpu_count"] * BACKGROUND_CPU_FRACTION
+        if background_ticks > limit:
             raise ValueError("competing background CPU workload")
 
 

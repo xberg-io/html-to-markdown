@@ -109,7 +109,8 @@ fails. The shared collector samples `/proc/loadavg`'s five-minute value and the 
 every five seconds, first allowing up to 30 minutes for build load to settle, then requiring five uninterrupted quiet
 minutes before capture. It continues throughout every capture, allowing only the exact collector and benchmark
 PID/start-time/executable/argument identities; child workloads receive no blanket exclusion. Background process CPU
-usage above 5% of total logical CPU capacity also aborts. Missing, malformed or more-than-ten-second-gapped evidence
+usage above 5% of total logical CPU capacity also aborts, judged over at least one second so that
+clock-tick quantization between two close samples does not count. Missing, malformed or more-than-ten-second-gapped evidence
 is invalid. A failed observation terminates the benchmark process group and leaves diagnosis and raw captures, never
 promotable timing floors. Retain the complete artifact, not just the capture JSON files.
 
