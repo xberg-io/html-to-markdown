@@ -172,7 +172,15 @@ fn measure(shape: Shape) -> Result<(), String> {
     ))
 }
 
+/// ~keep One measurement at a time. A conversion on another thread runs the same code, and under
+/// ~keep coverage instrumentation the threads contend for its counters: ratios of the same shape
+/// ~keep then range from 1.2 to 5.0, and alone they stay within 0.05 of each other.
+static ONE_MEASUREMENT: Mutex<()> = Mutex::new(());
+
 fn assert_bounded_growth(shape: Shape) {
+    let _alone = ONE_MEASUREMENT
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut failures = Vec::with_capacity(MAX_MEASUREMENT_ATTEMPTS);
     for attempt in 1..=MAX_MEASUREMENT_ATTEMPTS {
         match measure(shape) {
