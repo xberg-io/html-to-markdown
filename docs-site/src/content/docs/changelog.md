@@ -9,8 +9,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.1] - 2027-01-01
+
+A security patch release. Update if you convert untrusted HTML.
+
+### Security
+
+- Converting deeply nested block quotes and list items could use CPU time, memory and output far out of proportion
+  to the size of the input, a denial of service for a service that converts untrusted HTML
+  (GHSA-49x7-gmgc-2vcq). The limits under Changed bound it, and converting deeply nested elements of other kinds
+  uses less memory and time too.
+- A table with one wide row and many short ones, or many large `colspan` values, no longer writes output that grows
+  with the square of the input. A table that needs more than 10,000 filler cells, and more than 4 for each of its
+  cells, narrows any `colspan` to the columns its rows use without spans. If it still needs too many, the rows after
+  the first are left short, and blanks and spans are written only up to the same number each. Either gives a
+  `MalformedHtml` warning. A service that converts untrusted HTML should also set `max_input_size`.
+
+### Changed
+
+- Block quotes and list items add a marker or an indent around one another up to 64 levels, counted together, and
+  tables are converted as tables up to 20 levels. A deeper quote, list, item or table is converted as a plain block,
+  which keeps its text and links. A link inside 8 other links, or an `<em>` or `<i>` inside 8 emphasis elements
+  (`<em>`, `<i>`, `<figcaption>`), is converted as its content alone, and a `<pre>` inside 8 others is converted as a plain block. Each of these gives
+  the result a `DepthLimitExceeded` warning.
+- A heading, paragraph or list item inside 4 or more others is not listed in the document structure, nor a heading
+  inside 4 or more others in the metadata headers. The structure adds text annotations for up to 8 elements one
+  inside another, and no separate code block for a `<pre>` inside a `<pre>`.
+
 ### Fixed
 
+- A `<table>` tag whose name is followed by a form feed or another unusual byte is guarded like any other table.
+- Deeply nested `<caption>`, `<td>` or `<th>` elements outside a table no longer overflow a small stack.
+- Plain text output writes the content of a table in a `<caption>` once. It wrote it twice at every level.
 - A `<figcaption>` in a list item is written at the item's indent when it follows other content of the figure. It was
   written at the start of the line, which ended the list.
 - An image in a `<figure>` in a list item keeps the item's indent when it follows a paragraph or a caption. It lost

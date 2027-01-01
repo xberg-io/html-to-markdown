@@ -4,7 +4,7 @@ requires = ["setuptools>=69"]
 
 [project]
 name = "html-to-markdown-workspace"
-version = "4.3.0"
+version = "4.3.1"
 description = "Workspace-only metadata for tooling."
 license = "MIT"
 requires-python = ">=3.11"

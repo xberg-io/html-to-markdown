@@ -1,21 +1,21 @@
 {
   "schema_version": "v1",
-  "source_hash": "blake3:7d344da6d37b0e271a48fb147ce88df3ffd70c6279c12c7dc88acd10fcc8ab98",
+  "source_hash": "blake3:ddeeda8c2584658d789fc3f7c0482857790739ab52bb80e1e5d70a4989d4be60",
   "outputs": {
     ".agents/plugins/marketplace.json": {
       "content_hash": "blake3:b1d7504d173c334df5e7fa8a40cfb90879b96f5623a86f90385760831a783eea",
       "mode": "0644"
     },
     ".claude-plugin/marketplace.json": {
-      "content_hash": "blake3:6d7466d1701ff050b976de5fdde5bf16e36690195ed6ab129b5cbaa22ed16a42",
+      "content_hash": "blake3:504790256c409ceda2d88d5b4642af0954d1075039b69bea21368c51d8d40836",
       "mode": "0644"
     },
     ".claude-plugin/plugin.json": {
-      "content_hash": "blake3:1783d84426fde49ffa4df4c4682468baedc36ca54828f4c42068994af521cecc",
+      "content_hash": "blake3:4a1b018d0f18c265cdc603128c35c30789d468831eba5a079b1624bc5fca7731",
       "mode": "0644"
     },
     ".codex-plugin/plugin.json": {
-      "content_hash": "blake3:6bfd15ac17c2c647d9f4fa93cd1813830c5b28bb562e49023dc2580a0e4445c8",
+      "content_hash": "blake3:366223e5e8a986483b9b2a9be8310ecc1fdf97de8dc7c114c981638eb99eb2d4",
       "mode": "0644"
     },
     ".cursor-plugin/commands/html-to-markdown-convert.md": {
@@ -27,11 +27,11 @@
       "mode": "0644"
     },
     ".cursor-plugin/marketplace.json": {
-      "content_hash": "blake3:a18b7763c3b3f8a14864a8759293d1c69cac19239ef515799e39c3e5c89c6871",
+      "content_hash": "blake3:f8a06d14a8d52eb7a977f91144b67b1b5f10e69ffa3ec28812d1213bb1164e74",
       "mode": "0644"
     },
     ".cursor-plugin/plugin.json": {
-      "content_hash": "blake3:e3bf93515f1713655a09a4124d927b0f79b5337adc787c8534c7c42865877e53",
+      "content_hash": "blake3:c57edb77acbf277a4764d6f33471b66949e9be5bdd35d08f7012fadfeeb5aa41",
       "mode": "0644"
     },
     ".cursor-plugin/skills/html-to-markdown-converting-html/SKILL.md": {
@@ -227,19 +227,19 @@
       "mode": "0644"
     },
     ".factory-plugin/plugin.json": {
-      "content_hash": "blake3:24b18abfc7f9652b5763dbf1f3336a81ead86b039d5cb8dd7b584331634962dd",
+      "content_hash": "blake3:4970473f7f2ab14a1fa65dc0981948b7a1169dccd6ba3cbb9e21e8a46e67aacd",
       "mode": "0644"
     },
     ".github/plugin/marketplace.json": {
-      "content_hash": "blake3:5fc86467e4a95a6eca9c63f0eb262a6ca57b5842550603c6ef625a79043cb11e",
+      "content_hash": "blake3:87a5c4920072761c3d9c9e090decc390082a3c192e5cb64003f9b789203a1f31",
       "mode": "0644"
     },
     ".hermes/package/pyproject.toml": {
-      "content_hash": "blake3:10366b783c81cf24e86b822927979b508ed7a2fcb5778287b7c728e85952df8e",
+      "content_hash": "blake3:b5fdaec2032feb1d368e9cccbd192b0b4f419b7987c755e79f3981e1adf3aa4e",
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/__init__.py": {
-      "content_hash": "blake3:8f03c847e24dea60609ff15661a0a284dde6fa64ee62cecb069632108eda89af",
+      "content_hash": "blake3:738c57193645b9175c88c359accaeb4177f62bc11dd9d0a83832a08769ddbbc8",
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/commands/html-to-markdown-convert.md": {
@@ -255,7 +255,7 @@
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/plugin.yaml": {
-      "content_hash": "blake3:71250f35f29c15d0a020e3ccb25fc274630af3d95a523b0e532b7107dd1388e8",
+      "content_hash": "blake3:58bfd8609493de11c116f73c1589de530d0de97b61395ab7c766beb49c7c2d02",
       "mode": "0644"
     },
     ".hermes/package/src/html_to_markdown_hermes_plugin/skills/html-to-markdown-converting-html/SKILL.md": {
@@ -451,7 +451,7 @@
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/__init__.py": {
-      "content_hash": "blake3:8f03c847e24dea60609ff15661a0a284dde6fa64ee62cecb069632108eda89af",
+      "content_hash": "blake3:738c57193645b9175c88c359accaeb4177f62bc11dd9d0a83832a08769ddbbc8",
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/commands/html-to-markdown-convert.md": {
@@ -467,7 +467,7 @@
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/plugin.yaml": {
-      "content_hash": "blake3:71250f35f29c15d0a020e3ccb25fc274630af3d95a523b0e532b7107dd1388e8",
+      "content_hash": "blake3:58bfd8609493de11c116f73c1589de530d0de97b61395ab7c766beb49c7c2d02",
       "mode": "0644"
     },
     ".hermes/plugins/html-to-markdown/skills/html-to-markdown-converting-html/SKILL.md": {
@@ -1103,11 +1103,11 @@
       "mode": "0644"
     },
     "gemini-extension.json": {
-      "content_hash": "blake3:0fd0f298418721d20efeb07858eecc4eef8a6bb448fb2c89290108c9d5741a13",
+      "content_hash": "blake3:44cad48ca1d197073c504a4766cfcfcc816b70429fa9ea30e8c7a1ce99a0282d",
       "mode": "0644"
     },
     "kimi.plugin.json": {
-      "content_hash": "blake3:3478eac780b819bb2070d32e86f8ef500bee1db784c032ef96fb6976609950c8",
+      "content_hash": "blake3:b3638b87b43bb0b4d0e70a645fc8bef32fe57f18518aa3b828203ecf187a09d7",
       "mode": "0644"
     },
     "mcp.json": {
@@ -1115,15 +1115,15 @@
       "mode": "0644"
     },
     "package.json": {
-      "content_hash": "blake3:701389314c9476a0bbfbb096112a77f8220995dbb24a651b10b561e58087f039",
+      "content_hash": "blake3:f5f5a85f36505ab26db84816d99cb0949b6176f7d36c6f46c335928ee9bc4800",
       "mode": "0644"
     },
     "plugin.json": {
-      "content_hash": "blake3:fef364cb38218bc11c206a5d35f209776d20c2a48627e0c1a6b7728012813024",
+      "content_hash": "blake3:6cc8870a67c01560a71ac6df5ac5915d377ad1ae00d044d6c4d6f16961fa1cdc",
       "mode": "0644"
     },
     "scripts/mcp-launch.sh": {
-      "content_hash": "blake3:e2692b0c08be4b0e87650b4c6253ccc91b3e29130f436c5bb70c3f2c552307c2",
+      "content_hash": "blake3:8f378665f3adf6130315a194709f8558176f07b2934f4ef4f9be110aa3da4b6f",
       "mode": "0755"
     },
     "skills/html-to-markdown-converting-html/SKILL.md": {

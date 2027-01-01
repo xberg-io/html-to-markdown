@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.1] - 2027-01-01
+
+A security patch release. Update if you convert untrusted HTML.
+
+### Security
+
+- Converting deeply nested block quotes and list items could use CPU time, memory and output far out of proportion
+  to the size of the input, a denial of service for a service that converts untrusted HTML
+  (GHSA-49x7-gmgc-2vcq). The limits under Changed bound it, and converting deeply nested elements of other kinds
+  uses less memory and time too.
+- A table with one wide row and many short ones, or many large `colspan` values, no longer writes output that grows
+  with the square of the input. A table that needs more than 10,000 filler cells, and more than 4 for each of its
+  cells, narrows any `colspan` to the columns its rows use without spans. If it still needs too many, the rows after
+  the first are left short, and blanks and spans are written only up to the same number each. Either gives a
+  `MalformedHtml` warning. A service that converts untrusted HTML should also set `max_input_size`.
+
 ### Changed
 
 - Block quotes and list items add a marker or an indent around one another up to 64 levels, counted together, and
@@ -20,12 +36,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Converting deeply nested elements uses less memory and time.
-- A table with one wide row and many short ones, or many large `colspan` values, no longer writes output that grows
-  with the square of the input. A table that needs more than 10,000 filler cells, and more than 4 for each of its
-  cells, narrows any `colspan` to the columns its rows use without spans. If it still needs too many, the rows after
-  the first are left short, and blanks and spans are written only up to the same number each. Either gives a
-  `MalformedHtml` warning. A service that converts untrusted HTML should also set `max_input_size`.
 - A `<table>` tag whose name is followed by a form feed or another unusual byte is guarded like any other table.
 - Deeply nested `<caption>`, `<td>` or `<th>` elements outside a table no longer overflow a small stack.
 - Plain text output writes the content of a table in a `<caption>` once. It wrote it twice at every level.

@@ -58,7 +58,7 @@ clap_mangen.workspace = true
 encoding_rs.workspace = true
 html-to-markdown-rs = { workspace = true, features = ["metadata", "inline-images", "visitor", "serde"] }
 mimalloc = { workspace = true, optional = true }
-reqwest = { version = "0.13.5", default-features = false, features = [
+reqwest = { version = "0.13.6", default-features = false, features = [
   "blocking",
   "rustls",
   "gzip",
