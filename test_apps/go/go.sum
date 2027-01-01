@@ -1,2 +1,5 @@
+github.com/stretchr/objx v0.5.3/go.mod h1:rDQraq+vQZU7Fde9LOZLr8Tax6zZvy4kuNKF+QYS+U0=
+github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/xberg-io/html-to-markdown/packages/go/v4 v4.3.0 h1:b37GzPvi67kTDS4RWN3HL+wqMEjwD2K+eQErt015v7M=
 github.com/xberg-io/html-to-markdown/packages/go/v4 v4.3.0/go.mod h1:6/7M8GtICK029+8QnEIBL8T39Ed6OW71QiqHicaWa4I=
+go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
