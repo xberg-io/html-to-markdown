@@ -542,7 +542,7 @@ pub fn preceding_same_type_list_separator_comment(
 /// Strip one bare list marker -- a single bullet char (`-`, `*`, `+`) followed by a space,
 /// or one-or-more ASCII digits followed by `". "` or `") "` -- from the front of `text`,
 /// returning what remains after it. Returns `None` when `text` does not start with a marker.
-pub(super) fn strip_leading_bare_marker(text: &str) -> Option<&str> {
+pub fn strip_leading_bare_marker(text: &str) -> Option<&str> {
     let digit_count = text.bytes().take_while(u8::is_ascii_digit).count();
     if digit_count > 0 {
         let rest = &text[digit_count..];
@@ -669,7 +669,7 @@ pub fn nested_block_context(output: &str, ctx: &Context, options: &ConversionOpt
     Context {
         list_item_open: item_is_open(output, &indent, ctx),
         item_lines: ItemLineScan::new_item(),
-        figure_joined: crate::converter::semantic::figure::JoinedImages::default(),
+        figure_joined: ctx.figure_joined.as_ref().map(|_| Default::default()),
         ..ctx.clone()
     }
 }

@@ -415,7 +415,7 @@ fn caption_context(output: &str, ctx: &super::Context, options: &crate::options:
     let open = crate::converter::list::utils::nested_block_context(output, &probe, options).list_item_open;
     super::Context {
         figure_item_open: Some(open),
-        figure_joined: JoinedImages::default(),
+        figure_joined: Some(JoinedImages::default()),
         item_lines: crate::converter::list::utils::ItemLineScan::new_item(),
         ..ctx.clone()
     }
@@ -432,9 +432,6 @@ const fn in_item(ctx: &super::Context) -> bool {
 /// ~keep the item, or turns the image into an indented code block once the column is 5 or more.
 fn join_images(content: &str, in_item: bool) -> String {
     let joined = content.replace("\n![", "![");
-    if !in_item {
-        return joined.replace(" ![", "![");
-    }
     let mut result = String::with_capacity(joined.len());
     let mut copied = 0;
     let mut searched = 0;
@@ -444,9 +441,10 @@ fn join_images(content: &str, in_item: bool) -> String {
             line_start = searched + end + 1;
         }
         searched = position;
-        let is_indent =
-            joined[..line_start].ends_with("\n\n") && joined[line_start..position].bytes().all(|byte| byte == b' ');
-        if !is_indent {
+        let is_indent = in_item
+            && joined[..line_start].ends_with("\n\n")
+            && joined[line_start..position].bytes().all(|byte| byte == b' ');
+        if !is_indent && !follows_list_marker(&joined[line_start..=position]) {
             result.push_str(&joined[copied..position]);
             copied = position + 1;
         }
@@ -488,6 +486,26 @@ fn join_new_image_lines(output: &mut String, joined: &JoinedImages) {
     *joined.0.borrow_mut() = Some((output.as_ptr() as usize, end, output[from..end].to_string()));
 }
 
+/// Whether `line`, up to and with a space, is list markers and a task box before that space, after
+/// any quote prefixes.
+///
+/// ~keep That space is part of the marker: without it the line is no list item.
+fn follows_list_marker(line: &str) -> bool {
+    const BEFORE_MARKER: [char; 3] = [' ', '\t', '>'];
+    let mut rest = line.trim_start_matches(BEFORE_MARKER);
+    let mut has_marker = false;
+    while let Some(next) = crate::converter::list::utils::strip_leading_bare_marker(rest) {
+        // ~keep A marker can open a quote, which then holds the next marker.
+        rest = if next.starts_with('>') {
+            next.trim_start_matches(BEFORE_MARKER)
+        } else {
+            next
+        };
+        has_marker = true;
+    }
+    has_marker && matches!(rest, "" | "[ ] " | "[x] ")
+}
+
 /// Start the caption after what the figure holds before it.
 ///
 /// ~keep A caption that opens the figure gets no indent: the figure starts at the content column,
@@ -501,8 +519,8 @@ fn separate_caption(output: &mut String, handler: super::HandlerContext<'_>) {
         // ~keep The figure joins these lines when it closes. Left apart, an image at the start of a
         // ~keep line reads as content that ended the item. A caption outside a figure shares its
         // ~keep buffer with the document, which stays as it is.
-        if ctx.figure_item_open.is_some() {
-            join_new_image_lines(output, &ctx.figure_joined);
+        if let Some(joined) = ctx.figure_joined.as_ref() {
+            join_new_image_lines(output, joined);
         }
         let caption_ctx = super::Context {
             list_item_open: ctx.figure_item_open.unwrap_or(ctx.list_item_open),
