@@ -669,6 +669,7 @@ pub fn nested_block_context(output: &str, ctx: &Context, options: &ConversionOpt
     Context {
         list_item_open: item_is_open(output, &indent, ctx),
         item_lines: ItemLineScan::new_item(),
+        figure_joined: crate::converter::semantic::figure::JoinedImages::default(),
         ..ctx.clone()
     }
 }

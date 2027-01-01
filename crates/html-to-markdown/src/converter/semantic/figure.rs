@@ -45,7 +45,12 @@ pub fn handle_figure(
 
         let figure_start = output.len();
 
-        let mut figure_content = collect_figure_content(tag, parser, handler);
+        let figure_ctx = caption_context(output, handler.ctx, handler.options);
+        let mut figure_content = collect_figure_content(
+            tag,
+            parser,
+            super::HandlerContext::new(handler.options, &figure_ctx, handler.depth, handler.dom_ctx),
+        );
 
         // ~keep A trailing <br> run with no following sibling has no next dispatch to catch
         // ~keep it in `walk_node`'s pre-block-dispatch strip, since the figure's content is
@@ -57,8 +62,7 @@ pub fn handle_figure(
             handler.options,
         );
 
-        figure_content = figure_content.replace("\n![", "![");
-        figure_content = figure_content.replace(" ![", "![");
+        figure_content = join_images(&figure_content, in_item(handler.ctx));
 
         let content = figure_content
             .trim_start_matches('\n')
@@ -329,7 +333,7 @@ pub fn close_figcaption(
     if visit_figcaption(tag, node_handle, parser, output, text, handler) {
         return;
     }
-    separate_caption(output);
+    separate_caption(output, handler);
     use crate::converter::inline::wrapped::{needs_block_wrapping, wrap_block_runs};
     let symbol = handler.options.strong_em_symbol;
     if needs_block_wrapping(text) {
@@ -376,7 +380,7 @@ fn visit_figcaption(
         VisitResult::Continue => false,
         VisitResult::Skip => true,
         VisitResult::Custom(custom) => {
-            separate_caption(output);
+            separate_caption(output, handler);
             output.push_str(&custom);
             if !custom.ends_with('\n') {
                 output.push_str("\n\n");
@@ -397,8 +401,114 @@ fn visit_figcaption(
     }
 }
 
-fn separate_caption(output: &mut String) {
+/// The context for what a figure holds, with the answer whether the list item is still open where
+/// the figure is written.
+///
+/// ~keep Only the caption uses the answer. The other blocks keep the one they had, because a
+/// ~keep figure can be written where the item is open and `nested_block_context` does not see it,
+/// ~keep such as after a table or a marker without its space.
+fn caption_context(output: &str, ctx: &super::Context, options: &crate::options::ConversionOptions) -> super::Context {
+    let probe = super::Context {
+        list_item_open: ctx.figure_item_open.unwrap_or(ctx.list_item_open),
+        ..ctx.clone()
+    };
+    let open = crate::converter::list::utils::nested_block_context(output, &probe, options).list_item_open;
+    super::Context {
+        figure_item_open: Some(open),
+        figure_joined: JoinedImages::default(),
+        item_lines: crate::converter::list::utils::ItemLineScan::new_item(),
+        ..ctx.clone()
+    }
+}
+
+/// Whether a block written in this context is placed in a list item.
+const fn in_item(ctx: &super::Context) -> bool {
+    ctx.in_list_item && !ctx.in_table_cell && !ctx.convert_as_inline
+}
+
+/// Remove the line end or the space that the figure holds before an image.
+///
+/// ~keep In a list item the spaces that start a block are the item's indent. Taking one of them ends
+/// ~keep the item, or turns the image into an indented code block once the column is 5 or more.
+fn join_images(content: &str, in_item: bool) -> String {
+    let joined = content.replace("\n![", "![");
+    if !in_item {
+        return joined.replace(" ![", "![");
+    }
+    let mut result = String::with_capacity(joined.len());
+    let mut copied = 0;
+    let mut searched = 0;
+    let mut line_start = 0;
+    for (position, _) in joined.match_indices(" ![") {
+        if let Some(end) = joined[searched..position].rfind('\n') {
+            line_start = searched + end + 1;
+        }
+        searched = position;
+        let is_indent =
+            joined[..line_start].ends_with("\n\n") && joined[line_start..position].bytes().all(|byte| byte == b' ');
+        if !is_indent {
+            result.push_str(&joined[copied..position]);
+            copied = position + 1;
+        }
+    }
+    result.push_str(&joined[copied..]);
+    result
+}
+
+/// The buffer whose images were last joined, where its content ended, and the text ending there.
+#[derive(Debug, Clone, Default)]
+pub struct JoinedImages(std::rc::Rc<std::cell::RefCell<Option<(usize, usize, String)>>>);
+
+/// Enough of the text before the joined end to notice another buffer at the same address.
+const CHECKED_BYTES: usize = 64;
+
+/// Join the lines before images that the figure wrote since its last caption.
+///
+/// ~keep Reading the whole buffer for each caption takes quadratic time. The stored end counts only
+/// ~keep while the text ending there is unchanged: a visitor can truncate a buffer that then grows
+/// ~keep again, and a later buffer can have the address of a dropped one.
+fn join_new_image_lines(output: &mut String, joined: &JoinedImages) {
+    let buffer = output.as_ptr() as usize;
+    let start = joined
+        .0
+        .borrow()
+        .as_ref()
+        .filter(|(last_buffer, end, text)| {
+            let checked = end.checked_sub(text.len()).and_then(|from| output.get(from..*end));
+            *last_buffer == buffer && checked == Some(text.as_str())
+        })
+        .map_or(0, |(_, end, _)| *end);
+    if output[start..].contains("\n![") {
+        let tail = output[start..].replace("\n![", "![");
+        output.truncate(start);
+        output.push_str(&tail);
+    }
+    let end = output.trim_end().len();
+    let from = crate::converter::utility::content::floor_char_boundary(output, end.saturating_sub(CHECKED_BYTES));
+    *joined.0.borrow_mut() = Some((output.as_ptr() as usize, end, output[from..end].to_string()));
+}
+
+/// Start the caption after what the figure holds before it.
+///
+/// ~keep A caption that opens the figure gets no indent: the figure starts at the content column,
+/// ~keep and four spaces at its start are read as an indented code block (#819).
+fn separate_caption(output: &mut String, handler: super::HandlerContext<'_>) {
     if output.is_empty() {
+        return;
+    }
+    let ctx = handler.ctx;
+    if in_item(ctx) && !output.trim_ascii_start().is_empty() {
+        // ~keep The figure joins these lines when it closes. Left apart, an image at the start of a
+        // ~keep line reads as content that ended the item. A caption outside a figure shares its
+        // ~keep buffer with the document, which stays as it is.
+        if ctx.figure_item_open.is_some() {
+            join_new_image_lines(output, &ctx.figure_joined);
+        }
+        let caption_ctx = super::Context {
+            list_item_open: ctx.figure_item_open.unwrap_or(ctx.list_item_open),
+            ..ctx.clone()
+        };
+        crate::converter::list::utils::start_block_in_list_item(output, &caption_ctx, handler.options);
         return;
     }
     if output.ends_with("```\n") {
@@ -449,8 +559,9 @@ pub fn open_figure(
         return None;
     }
     children.extend(tag.children().top().iter().copied());
+    let figure_ctx = caption_context(output, site.context, site.options);
     Some(crate::converter::walk::Open {
-        scope: None,
+        scope: Some(std::rc::Rc::new(figure_ctx)),
         close: crate::converter::walk::Close::Capture(crate::converter::walk::CaptureEnd::Figure(output.len())),
     })
 }
@@ -479,8 +590,7 @@ pub fn close_figure(
         handler.options,
     );
 
-    figure_content = figure_content.replace("\n![", "![");
-    figure_content = figure_content.replace(" ![", "![");
+    figure_content = join_images(&figure_content, in_item(handler.ctx));
 
     let content = figure_content
         .trim_start_matches('\n')
