@@ -244,3 +244,16 @@ fn should_keep_the_space_after_a_marker_before_an_image_in_a_figure() {
         "- [x] ![a](a.png)\n",
     );
 }
+
+#[test]
+fn should_keep_the_space_after_a_marker_in_a_quote_in_a_figure() {
+    let list = "<ul><li><img src=\"a.png\" alt=\"a\"></li></ul>";
+    assert_in_all_modes(
+        &format!("<figure><blockquote>{list}</blockquote></figure>"),
+        "> - ![a](a.png)\n",
+    );
+    assert_in_all_modes(
+        &format!("<figure><blockquote><blockquote>{list}</blockquote></blockquote></figure>"),
+        "> > - ![a](a.png)\n",
+    );
+}

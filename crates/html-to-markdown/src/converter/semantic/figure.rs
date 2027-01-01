@@ -486,14 +486,21 @@ fn join_new_image_lines(output: &mut String, joined: &JoinedImages) {
     *joined.0.borrow_mut() = Some((output.as_ptr() as usize, end, output[from..end].to_string()));
 }
 
-/// Whether `line`, up to and with a space, is only list markers and a task box before that space.
+/// Whether `line`, up to and with a space, is list markers and a task box before that space, after
+/// any quote prefixes.
 ///
 /// ~keep That space is part of the marker: without it the line is no list item.
 fn follows_list_marker(line: &str) -> bool {
-    let mut rest = line.trim_start_matches([' ', '\t']);
+    const BEFORE_MARKER: [char; 3] = [' ', '\t', '>'];
+    let mut rest = line.trim_start_matches(BEFORE_MARKER);
     let mut has_marker = false;
     while let Some(next) = crate::converter::list::utils::strip_leading_bare_marker(rest) {
-        rest = next;
+        // ~keep A marker can open a quote, which then holds the next marker.
+        rest = if next.starts_with('>') {
+            next.trim_start_matches(BEFORE_MARKER)
+        } else {
+            next
+        };
         has_marker = true;
     }
     has_marker && matches!(rest, "" | "[ ] " | "[x] ")
