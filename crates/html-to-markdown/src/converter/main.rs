@@ -307,18 +307,22 @@ fn markup_limit_warning() -> crate::types::ProcessingWarning {
     let markup = crate::converter::main_helpers::MAX_MARKUP_NESTING;
     let tables = crate::converter::main_helpers::MAX_TABLE_NESTING;
     let links = crate::converter::main_helpers::MAX_LINK_NESTING;
+    let emphasis = crate::converter::main_helpers::MAX_EMPHASIS_NESTING;
+    let preformatted = crate::converter::main_helpers::MAX_PREFORMATTED_NESTING;
     tracing::warn!(
         target: "html_to_markdown::convert",
         markup,
         tables,
         links,
-        "quote, list, table or link nesting reached its limit; deeper ones were converted as plain content"
+        emphasis,
+        preformatted,
+        "element nesting reached its limit; deeper elements were converted as plain content"
     );
     crate::types::ProcessingWarning {
         kind: crate::types::WarningKind::DepthLimitExceeded,
         message: format!(
-            "Nesting reached the limit of {markup} quotes and list items, {tables} tables or {links} links; \
-             deeper ones were converted as plain content."
+            "Nesting reached the limit of {markup} quotes and list items, {tables} tables, {links} links, \
+             {emphasis} emphasis elements or {preformatted} preformatted blocks; deeper ones were converted as plain content."
         ),
     }
 }

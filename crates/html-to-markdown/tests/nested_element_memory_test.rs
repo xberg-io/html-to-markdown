@@ -20,6 +20,7 @@ const DEPTH: usize = 100;
 const WORDS: usize = 2_000;
 /// The largest peak, as a multiple of the length of the input.
 const MAX_AMPLIFICATION: usize = 175;
+const PARAGRAPHS: usize = 200;
 
 /// The sources that name the elements the converter handles.
 const DISPATCH_SOURCES: [&str; 2] = [
@@ -91,7 +92,7 @@ fn elements() -> BTreeSet<&'static str> {
         .collect()
 }
 
-fn document(group: &str) -> String {
+fn document(group: &str, depth: usize, body: &str) -> String {
     let tags: Vec<&str> = group.split('>').collect();
     let attributes = |tag: &str| match tag {
         "a" => r#" href="https://example.com/page""#,
@@ -102,7 +103,7 @@ fn document(group: &str) -> String {
     };
     let open: String = tags.iter().flat_map(|tag| ["<", tag, attributes(tag), ">"]).collect();
     let close: String = tags.iter().rev().flat_map(|tag| ["</", tag, ">"]).collect();
-    format!("{}{}{}", open.repeat(DEPTH), "word ".repeat(WORDS), close.repeat(DEPTH))
+    format!("{}{body}{}", open.repeat(depth), close.repeat(depth))
 }
 
 fn modes() -> Vec<(&'static str, ConversionOptions)> {
@@ -147,8 +148,27 @@ fn modes() -> Vec<(&'static str, ConversionOptions)> {
     ]
 }
 
+/// The cases whose output for many paragraphs still grows when the depth doubles. An element that
+/// adds a marker to each paragraph, with no limit, writes nearly twice as much.
+fn cases_with_output_growing_with_depth(groups: &[String]) -> Vec<String> {
+    let body = "<p>word</p>".repeat(PARAGRAPHS);
+    let output_length = |group: &str, depth: usize| {
+        let result = convert(&document(group, depth, &body), None).expect("conversion succeeds");
+        result.content.map_or(0, |content| content.len())
+    };
+    groups
+        .iter()
+        .filter_map(|group| {
+            let shallow = output_length(group, DEPTH);
+            let deep = output_length(group, 2 * DEPTH);
+            // ~keep A few elements, such as `<q>`, write a mark of their own at every level.
+            (deep > shallow * 3 / 2 + body.len()).then(|| format!("{group}: {shallow} to {deep} bytes of output"))
+        })
+        .collect()
+}
+
 #[test]
-fn should_keep_the_heap_a_small_multiple_of_the_input_for_every_nested_element() {
+fn should_keep_the_heap_and_the_output_bounded_for_every_nested_element() {
     let elements = elements();
     for known in ["a", "blockquote", "h1", "li", "p", "pre", "table", "td"] {
         assert!(elements.contains(known), "the sources name <{known}>");
@@ -159,9 +179,10 @@ fn should_keep_the_heap_a_small_multiple_of_the_input_for_every_nested_element()
     let groups: Vec<String> = nested_in_itself.chain(GROUPS.iter().map(ToString::to_string)).collect();
     assert!(groups.len() > 500, "{} cases", groups.len());
 
-    let mut over = Vec::new();
+    let words = "word ".repeat(WORDS);
+    let mut over = cases_with_output_growing_with_depth(&groups);
     for group in &groups {
-        let html = document(group);
+        let html = document(group, DEPTH, &words);
         for (mode, options) in modes() {
             let before = ALLOCATOR.current_usage();
             ALLOCATOR.reset_peak_usage();

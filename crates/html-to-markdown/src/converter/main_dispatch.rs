@@ -319,7 +319,7 @@ impl TagDispatcher<'_, '_> {
     }
 
     /// Convert a quote, list, item or table past its nesting limit as a plain block, and a link
-    /// past its limit as its content alone: no more marker, indent, grid or destination.
+    /// or emphasis past its limit as its content alone: no more marker, indent, grid or destination.
     fn flatten_deep_markup(&mut self) -> bool {
         let ctx = self.handler.ctx;
         let past_limit = match self.tag_name {
@@ -338,6 +338,13 @@ impl TagDispatcher<'_, '_> {
                 self.open_children();
                 return true;
             }
+            "em" | "i" if self.is_inside_emphasis() => {
+                ctx.markup_limit_reached.set(true);
+                self.open_children();
+                return true;
+            }
+            "figcaption" => self.is_inside_emphasis(),
+            "pre" => self.is_inside_any("pre", crate::converter::main_helpers::MAX_PREFORMATTED_NESTING),
             _ => false,
         };
         if past_limit {
@@ -345,6 +352,17 @@ impl TagDispatcher<'_, '_> {
             self.dispatch_div_like();
         }
         past_limit
+    }
+
+    /// Whether the element is inside as many emphasis elements as add their markers.
+    fn is_inside_emphasis(&self) -> bool {
+        let id = self.node_handle.get_inner();
+        self.handler.dom_ctx.is_inside(
+            id,
+            &crate::converter::main_helpers::EMPHASIS_ELEMENTS,
+            crate::converter::main_helpers::MAX_EMPHASIS_NESTING,
+            self.parser,
+        )
     }
 
     /// Whether at least `count` tables are ancestors of the element.

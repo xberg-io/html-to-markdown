@@ -194,7 +194,9 @@ fn should_preserve_remaining_container_bytes_on_a_two_megabyte_stack() {
             .expect("reference thread starts")
             .join()
             .expect("reference returns");
-        assert!(expected.warnings.is_empty(), "{open}: {:?}", expected.warnings);
+        // ~keep 1000 `<pre>` pass the preformatted nesting limit, which warns.
+        let warnings = usize::from(open == "<pre>");
+        assert_eq!(expected.warnings.len(), warnings, "{open}: {:?}", expected.warnings);
         assert_eq!(
             expected
                 .content
@@ -211,7 +213,7 @@ fn should_preserve_remaining_container_bytes_on_a_two_megabyte_stack() {
             .join()
             .expect("small-stack returns");
         assert_eq!(actual.content, expected.content);
-        assert!(actual.warnings.is_empty());
+        assert_eq!(actual.warnings.len(), warnings);
         return;
     }
     let mut failures = Vec::new();
@@ -260,7 +262,9 @@ fn should_preserve_recursive_specialized_containers_on_a_two_megabyte_stack() {
             .expect("reference thread")
             .join()
             .expect("reference result");
-        assert!(expected.warnings.is_empty());
+        // ~keep 1000 captions pass the emphasis nesting limit, which warns.
+        let warnings = usize::from(name == "figcaption");
+        assert_eq!(expected.warnings.len(), warnings);
         assert_eq!(
             expected
                 .content
@@ -277,7 +281,7 @@ fn should_preserve_recursive_specialized_containers_on_a_two_megabyte_stack() {
             .join()
             .expect("small-stack result");
         assert_eq!(actual.content, expected.content);
-        assert!(actual.warnings.is_empty());
+        assert_eq!(actual.warnings.len(), warnings);
         return;
     }
     let mut failures = Vec::new();

@@ -216,3 +216,34 @@ fn should_convert_table_parts_outside_a_table_without_native_recursion() {
         assert!(markdown(&result).contains("cell"), "{element}");
     }
 }
+
+#[test]
+fn should_bound_the_markers_that_nested_emphasis_adds_to_each_paragraph() {
+    for element in ["em", "i", "figcaption"] {
+        let html = format!(
+            "{}{}{}",
+            format!("<{element}><div>").repeat(200),
+            "<p>word</p>".repeat(100),
+            format!("</div></{element}>").repeat(200)
+        );
+
+        let result = convert_with(&html, TierStrategy::Auto);
+
+        let longest = markdown(&result).lines().map(str::len).max().unwrap_or_default();
+        assert_eq!(markdown(&result).matches("word").count(), 100, "{element}");
+        assert!(longest <= "word".len() + 2 * 8, "{element}: {longest}");
+        assert!(has_depth_warning(&result), "{element}");
+    }
+}
+
+#[test]
+fn should_stop_adding_code_fences_past_the_limit() {
+    let html = format!("{}code{}", "<pre>".repeat(40), "</pre>".repeat(40));
+
+    let result = convert_with(&html, TierStrategy::Auto);
+
+    let fences = markdown(&result).lines().filter(|line| line.starts_with("```")).count();
+    assert_eq!(fences, 2 * 8);
+    assert!(markdown(&result).contains("code"));
+    assert!(has_depth_warning(&result));
+}

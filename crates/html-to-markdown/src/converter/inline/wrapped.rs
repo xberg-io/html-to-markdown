@@ -643,7 +643,9 @@ mod tests {
                     "\\\n"
                 };
                 assert_eq!(result.content.as_deref(), Some(format!("**a**{marker}b\n").as_str()));
-                assert_eq!(prefix_reads, depth);
+                // ~keep Only emphasis up to the nesting limit adds markers and reads the prefix.
+                let emphasis_depth = depth.min(crate::converter::main_helpers::MAX_EMPHASIS_NESTING);
+                assert_eq!(prefix_reads, emphasis_depth);
                 assert_eq!(content_reads, depth);
                 let (entries, capacity) =
                     crate::converter::dom_context::AUTHORED_BREAK_CACHE_STATS.with(std::cell::Cell::get);

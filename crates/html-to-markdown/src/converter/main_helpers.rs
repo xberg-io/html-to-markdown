@@ -47,6 +47,21 @@ pub const MAX_TABLE_NESTING: usize = 20;
 /// ~keep the text once for each level.
 pub const MAX_LINK_NESTING: usize = 8;
 
+/// The elements that put an emphasis marker around each paragraph of their content.
+pub const EMPHASIS_ELEMENTS: [&str; 3] = ["em", "i", "figcaption"];
+
+/// How many emphasis elements, one inside another, add their markers.
+///
+/// ~keep Each one adds its markers to every paragraph it holds, so without a limit the output
+/// ~keep grows with the number of paragraphs times the depth.
+pub const MAX_EMPHASIS_NESTING: usize = 8;
+
+/// How many preformatted blocks, one inside another, write a code fence.
+///
+/// ~keep A fence is longer than the fences it holds, so without a limit the output grows with the
+/// ~keep square of the depth.
+pub const MAX_PREFORMATTED_NESTING: usize = 8;
+
 /// Compare two tag names case-insensitively.
 pub fn tag_name_eq(a: impl AsRef<str>, b: &str) -> bool {
     a.as_ref().eq_ignore_ascii_case(b)

@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Block quotes and list items add a marker or an indent around one another up to 64 levels, counted together, and
   tables are converted as tables up to 20 levels. A deeper quote, list, item or table is converted as a plain block,
-  which keeps its text and links. A link inside 8 other links is converted as its content alone. Each of these gives
+  which keeps its text and links. A link inside 8 other links, or an `<em>` or `<i>` inside 8 emphasis elements
+  (`<em>`, `<i>`, `<figcaption>`), is converted as its content alone, and a `<pre>` inside 8 others is converted as a plain block. Each of these gives
   the result a `DepthLimitExceeded` warning.
 - A heading, paragraph or list item inside 4 or more others is not listed in the document structure, nor a heading
   inside 4 or more others in the metadata headers. The structure adds text annotations for up to 8 elements one
